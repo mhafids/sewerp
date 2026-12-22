@@ -1,0 +1,68 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Frontend: Dev Server (Vite :3000)",
+      "type": "shell",
+      "command": "bun run dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE v.*ready|vite v",
+          "endsPattern": "Local:\\s+http://"
+        }
+      }
+    },
+    {
+      "label": "Frontend: Typecheck",
+      "type": "shell",
+      "command": "bun run typecheck",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Frontend: Build",
+      "type": "shell",
+      "command": "bun run build",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Frontend: Preview",
+      "type": "shell",
+      "command": "bun run serve",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Test Unit",
+      "type": "shell",
+      "command": "bun run test:unit",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Test Unit Watch",
+      "type": "shell",
+      "command": "bun run test:unit:watch",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Test E2E",
+      "type": "shell",
+      "command": "bun run test:e2e",
+      "problemMatcher": []
+    }
+  ]
+}

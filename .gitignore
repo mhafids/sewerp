@@ -1,0 +1,10 @@
+.agents/
+.opencode/
+opencode.json
+graphify-out/
+.codegraph/
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,97 @@
+{
+  "SewERP AdaptiveCard": {
+    "scope": "typescriptreact",
+    "prefix": "swcard",
+    "description": "SewERP AdaptiveCard component",
+    "body": [
+      "<AdaptiveCard",
+      "  header={${1:<Heading level={3}>Judul</Heading>}}",
+      "  actions={${2:undefined}}",
+      "  footer={${3:undefined}}",
+      ">",
+      "  $0",
+      "</AdaptiveCard>"
+    ]
+  },
+  "SewERP AdaptiveSheetModal": {
+    "scope": "typescriptreact",
+    "prefix": "swmodal",
+    "description": "SewERP AdaptiveSheetModal with ModalHeader, ModalBody, ModalFooter",
+    "body": [
+      "<AdaptiveSheetModal",
+      "  open={${1:isOpen()}}",
+      "  onClose={() => ${2:setIsOpen(false)}}",
+      ">",
+      "  <ModalHeader title=\"${3:Judul Modal}\" onClose={() => ${2:setIsOpen(false)}} />",
+      "  <ModalBody>",
+      "    $0",
+      "  </ModalBody>",
+      "  <ModalFooter>",
+      "    <Button variant=\"ghost\" onClick={() => ${2:setIsOpen(false)}}>",
+      "      Batal",
+      "    </Button>",
+      "    <Button variant=\"primary\" loading={${4:false}} onClick={${5:handleSubmit}}>",
+      "      Simpan",
+      "    </Button>",
+      "  </ModalFooter>",
+      "</AdaptiveSheetModal>"
+    ]
+  },
+  "SewERP Button": {
+    "scope": "typescriptreact",
+    "prefix": "swbtn",
+    "description": "SewERP Button with variant, size, and loading",
+    "body": [
+      "<Button",
+      "  variant=\"${1|primary,secondary,outline,ghost,danger,success|}\"",
+      "  size=\"${2|md,floor,sm|}\"",
+      "  loading={${3:false}}",
+      "  onClick={${4:handleClick}}",
+      ">",
+      "  ${5:Simpan}",
+      "</Button>"
+    ]
+  },
+  "SewERP DataTable + Pagination": {
+    "scope": "typescriptreact",
+    "prefix": "swtable",
+    "description": "Setup useStandardPagination, ColumnDef<T>[], and DataTable",
+    "body": [
+      "const pagination = useStandardPagination({ storageKey: 'sewerp:${1:module}:page-size' });",
+      "const { page, perPage } = pagination;",
+      "",
+      "const columns: ColumnDef<${2:RowType}>[] = [",
+      "  {",
+      "    id: '${3:name}',",
+      "    header: '${4:Nama}',",
+      "    cell: (row) => row.${3:name},",
+      "  },",
+      "];",
+      "",
+      "// <DataTable",
+      "//   data={${5:query.data?.data ?? []}}",
+      "//   columns={columns}",
+      "//   loading={${5:query.isPending}}",
+      "//   pagination={pagination.tableProps(${5:query.data?.meta})}",
+      "// />"
+    ]
+  },
+  "SewERP Toast": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swtoast",
+    "description": "Trigger SewERP toast notification",
+    "body": [
+      "toast.${1|success,error,warning,info|}('${2:Berhasil disimpan.}');"
+    ]
+  },
+  "SewERP Acrylic Container": {
+    "scope": "typescriptreact",
+    "prefix": "swacrylic",
+    "description": "Tailwind acrylic container (card/overlay/tint)",
+    "body": [
+      "<div class=\"${1|acrylic-card,acrylic-chrome,acrylic-overlay,acrylic-tint-matcha,acrylic-tint-sakura|} rounded-2xl p-4\">",
+      "  $0",
+      "</div>"
+    ]
+  }
+}

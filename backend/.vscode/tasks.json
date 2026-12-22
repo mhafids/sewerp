@@ -1,0 +1,80 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend: Docker Postgres Up",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: Docker Postgres Down",
+      "type": "shell",
+      "command": "docker compose down",
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: Migrate Up",
+      "type": "shell",
+      "command": "go run ./cmd/migrate up",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Backend: Migrate Down",
+      "type": "shell",
+      "command": "go run ./cmd/migrate down",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Backend: Migrate Seed",
+      "type": "shell",
+      "command": "go run ./cmd/migrate seed",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Backend: Run API (:8080)",
+      "type": "shell",
+      "command": "go run ./cmd/api",
+      "isBackground": true,
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Backend: Build API",
+      "type": "shell",
+      "command": "go build -o bin/api ./cmd/api",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Backend: Go Vet",
+      "type": "shell",
+      "command": "go vet ./...",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Backend: Test All",
+      "type": "shell",
+      "command": "go test ./...",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Backend: Test API",
+      "type": "shell",
+      "command": "go test -v ./tests/api/...",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Backend: Test Security",
+      "type": "shell",
+      "command": "go test -v ./tests/security/...",
+      "problemMatcher": ["$go"]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "[go]": {
+    "editor.insertSpaces": false,
+    "editor.tabSize": 4,
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  "[sql]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2
+  },
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "go.useLanguageServer": true,
+  "go.formatTool": "gofmt",
+  "go.testFlags": ["-v"],
+  "go.testTimeout": "60s",
+  "go.coverOnSingleTest": true,
+  "gopls": {
+    "ui.semanticTokens": true,
+    "formatting.gofumpt": false,
+    "build.directoryFilters": [
+      "-bin",
+      "-storage_data",
+      "-.codegraph",
+      "-graphify-out"
+    ],
+    "analyses": {
+      "unusedparams": true,
+      "nilness": true
+    }
+  },
+  "search.exclude": {
+    "**/bin": true,
+    "**/storage_data": true,
+    "**/.codegraph": true,
+    "**/graphify-out": true,
+    "**/coverage.out": true
+  },
+  "files.watcherExclude": {
+    "**/bin/**": true,
+    "**/storage_data/**": true,
+    "**/.codegraph/**": true,
+    "**/graphify-out/**": true
+  }
+}

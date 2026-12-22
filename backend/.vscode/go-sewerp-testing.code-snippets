@@ -1,0 +1,87 @@
+{
+  "SewERP Go Unit Test": {
+    "scope": "go",
+    "prefix": "swgotest",
+    "description": "Standard Go test function with require assertions",
+    "body": [
+      "func Test${1:FeatureName}(t *testing.T) {",
+      "\t${2:// arrange}",
+      "",
+      "\t${3:// act}",
+      "",
+      "\trequire.${4|NoError,Equal,True,NotNil|}(t, ${5:actual})",
+      "}"
+    ]
+  },
+  "SewERP Go Table-Driven Test": {
+    "scope": "go",
+    "prefix": "swgotdt",
+    "description": "Table-driven Go test with subtests",
+    "body": [
+      "func Test${1:FunctionName}(t *testing.T) {",
+      "\ttests := []struct {",
+      "\t\tname    string",
+      "\t\tinput   ${2:string}",
+      "\t\twantErr bool",
+      "\t}{",
+      "\t\t{",
+      "\t\t\tname:    \"${3:valid input}\",",
+      "\t\t\tinput:   ${4:\"example\"},",
+      "\t\t\twantErr: false,",
+      "\t\t},",
+      "\t}",
+      "",
+      "\tfor _, tc := range tests {",
+      "\t\tt.Run(tc.name, func(t *testing.T) {",
+      "\t\t\t${0}",
+      "\t\t})",
+      "\t}",
+      "}"
+    ]
+  },
+  "SewERP Fiber API Integration Test": {
+    "scope": "go",
+    "prefix": "swgotestapi",
+    "description": "Fiber httptest integration test with Idempotency-Key and JSON decode",
+    "body": [
+      "func Test${1:EndpointName}(t *testing.T) {",
+      "\tapp, cleanup := setupTestApp(t)",
+      "\tdefer cleanup()",
+      "",
+      "\tpayload := map[string]any{",
+      "\t\t\"${2:name}\": \"${3:Sample}\",",
+      "\t}",
+      "\tbodyBytes, err := json.Marshal(payload)",
+      "\trequire.NoError(t, err)",
+      "",
+      "\treq := httptest.NewRequest(http.${4|MethodPost,MethodGet,MethodPut,MethodPatch,MethodDelete|}, \"/api/v1/${5:resource}\", bytes.NewReader(bodyBytes))",
+      "\treq.Header.Set(\"Content-Type\", \"application/json\")",
+      "\treq.Header.Set(\"Idempotency-Key\", uuid.Must(uuid.NewV7()).String())",
+      "",
+      "\tresp, err := app.Test(req, -1)",
+      "\trequire.NoError(t, err)",
+      "\tdefer resp.Body.Close()",
+      "",
+      "\trequire.Equal(t, http.${6|StatusCreated,StatusOK|}, resp.StatusCode)",
+      "\t$0",
+      "}"
+    ]
+  },
+  "SewERP SQL Migration": {
+    "scope": "sql",
+    "prefix": "swgomig",
+    "description": "PostgreSQL transactional migration block",
+    "body": [
+      "BEGIN;",
+      "",
+      "${1:CREATE TABLE IF NOT EXISTS ${2:schema}.${3:table} (",
+      "  id UUID PRIMARY KEY,",
+      "  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),",
+      "  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),",
+      "  deleted_at TIMESTAMPTZ",
+      ");}",
+      "",
+      "COMMIT;"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+DROP TABLE IF EXISTS iam.auth_events;
+DROP TABLE IF EXISTS iam.endpoint_permissions;
+DROP TABLE IF EXISTS iam.oauth_states;
+DROP TABLE IF EXISTS iam.sessions;
+DROP TABLE IF EXISTS iam.menu_actions;
+DROP TABLE IF EXISTS iam.menus;
+DROP TABLE IF EXISTS iam.menu_sections;
+DROP TABLE IF EXISTS iam.role_permissions;
+DROP TABLE IF EXISTS iam.user_roles;
+DROP TABLE IF EXISTS iam.permissions;
+DROP TABLE IF EXISTS iam.users;
+DROP TABLE IF EXISTS iam.roles;
+DROP SCHEMA IF EXISTS iam;

@@ -1,0 +1,49 @@
+{
+  "folders": [
+    {
+      "name": "frontend",
+      "path": "frontend"
+    },
+    {
+      "name": "backend",
+      "path": "backend"
+    }
+  ],
+  "settings": {
+    "files.eol": "\n",
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true
+  },
+  "extensions": {
+    "recommendations": [
+      "bradlc.vscode-tailwindcss",
+      "vitest.explorer",
+      "ms-playwright.playwright",
+      "christian-kohler.path-intellisense",
+      "formulahendry.auto-rename-tag",
+      "golang.go",
+      "ms-azuretools.vscode-docker",
+      "cweijan.vscode-postgresql-client2",
+      "usernamehw.errorlens",
+      "humao.rest-client"
+    ]
+  },
+  "launch": {
+    "compounds": [
+      {
+        "name": "Fullstack: Backend API + Frontend Chrome",
+        "configurations": [
+          {
+            "folder": "backend",
+            "name": "Backend: Debug API (cmd/api)"
+          },
+          {
+            "folder": "frontend",
+            "name": "Frontend: Chrome (Vite :3000)"
+          }
+        ],
+        "stopAll": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+// Package testdb points integration tests at an isolated database so they never
+// write to the development database and so parallel test packages (which Go may
+// run simultaneously) do not collide with each other.
+package testdb
+
+import (
+	"database/sql"
+	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/joho/godotenv"
+)
+
+// defaultBaseURL is the docker-compose Postgres instance. Each test package
+// gets its own database on top of it.
+const defaultBaseURL = "postgres://sewerp:sewerp_dev_password@127.0.0.1:5433"
+
+// Configure loads .env, forces APP_ENV=test, and points DATABASE_URL at a
+// dedicated database named sewerp_test_<name>, creating it when missing.
+//
+// When TEST_DATABASE_URL is set explicitly it is used verbatim, giving CI full
+// control (at the cost of package-level isolation).
+func Configure(name string) error {
+	loadEnv()
+	_ = os.Setenv("APP_ENV", "test")
+
+	if explicit := strings.TrimSpace(os.Getenv("TEST_DATABASE_URL")); explicit != "" {
+		return os.Setenv("DATABASE_URL", explicit)
+	}
+
+	base, err := url.Parse(defaultBaseURL)
+	if err != nil {
+		return fmt.Errorf("parse default test db url: %w", err)
+	}
+
+	dbName := "sewerp_test_" + sanitize(name)
+	if err := ensureDatabase(base, dbName); err != nil {
+		return err
+	}
+
+	target := *base
+	target.Path = "/" + dbName
+	return os.Setenv("DATABASE_URL", target.String())
+}
+
+func loadEnv() {
+	if _, file, _, ok := runtime.Caller(0); ok {
+		// .../backend/tests/testdb/testdb.go -> .../backend/.env
+		repoRoot := filepath.Dir(filepath.Dir(filepath.Dir(file)))
+		_ = godotenv.Load(filepath.Join(repoRoot, ".env"))
+	}
+}
+
+func ensureDatabase(base *url.URL, dbName string) error {
+	admin := *base
+	admin.Path = "/postgres"
+
+	db, err := sql.Open("pgx", admin.String())
+	if err != nil {
+		return fmt.Errorf("open admin connection: %w", err)
+	}
+	defer db.Close()
+
+	var exists int
+	err = db.QueryRow("SELECT 1 FROM pg_database WHERE datname = $1", dbName).Scan(&exists)
+	switch {
+	case err == nil:
+		return nil
+	case err == sql.ErrNoRows:
+		if _, err := db.Exec(fmt.Sprintf(`CREATE DATABASE %q`, dbName)); err != nil {
+			return fmt.Errorf("create test database %s: %w", dbName, err)
+		}
+		return nil
+	default:
+		return fmt.Errorf("check test database %s: %w", dbName, err)
+	}
+}
+
+func sanitize(name string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '_' {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte('_')
+		}
+	}
+	return b.String()
+}

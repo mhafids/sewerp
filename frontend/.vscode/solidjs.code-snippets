@@ -1,0 +1,168 @@
+{
+  "SolidJS Component with splitProps": {
+    "scope": "typescriptreact",
+    "prefix": "sfc",
+    "description": "Named SolidJS component with Props interface and splitProps",
+    "body": [
+      "import { splitProps, type JSX } from 'solid-js';",
+      "import { cn } from '@/shared/utils/cn';",
+      "",
+      "export interface ${1:ComponentName}Props extends JSX.HTMLAttributes<HTMLDivElement> {",
+      "  ${2:label?: string;}",
+      "}",
+      "",
+      "export function ${1:ComponentName}(props: ${1:ComponentName}Props) {",
+      "  const [local, rest] = splitProps(props, ['class', 'children']);",
+      "",
+      "  return (",
+      "    <div {...rest} class={cn('${3:acrylic-card rounded-2xl p-4}', local.class)}>",
+      "      {local.children}",
+      "    </div>",
+      "  );",
+      "}"
+    ]
+  },
+  "SolidJS Minimal Component": {
+    "scope": "typescriptreact",
+    "prefix": "sfce",
+    "description": "Minimal named SolidJS functional component",
+    "body": [
+      "export interface ${1:ComponentName}Props {",
+      "  ${2:title: string;}",
+      "}",
+      "",
+      "export function ${1:ComponentName}(props: ${1:ComponentName}Props) {",
+      "  return (",
+      "    <div>",
+      "      $0",
+      "    </div>",
+      "  );",
+      "}"
+    ]
+  },
+  "SewERP Module Page": {
+    "scope": "typescriptreact",
+    "prefix": "spage",
+    "description": "Scaffold a SolidJS module page with AppShell and Heading",
+    "body": [
+      "import { createMemo, createSignal } from 'solid-js';",
+      "import { AppShell, Heading, Text } from '@/shared/components';",
+      "",
+      "export function ${1:ModuleName}Page() {",
+      "  const [search, setSearch] = createSignal('');",
+      "",
+      "  const hasSearch = createMemo(() => search().trim().length > 0);",
+      "",
+      "  return (",
+      "    <AppShell>",
+      "      <div class=\"space-y-4\">",
+      "        <div class=\"flex flex-wrap items-center justify-between gap-3\">",
+      "          <div>",
+      "            <Heading level={1}>${2:Judul Halaman}</Heading>",
+      "            <Text variant=\"muted\">${3:Deskripsi singkat halaman}</Text>",
+      "          </div>",
+      "        </div>",
+      "        $0",
+      "      </div>",
+      "    </AppShell>",
+      "  );",
+      "}"
+    ]
+  },
+  "SolidJS createSignal": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "ssig",
+    "description": "SolidJS createSignal hook",
+    "body": [
+      "const [${1:state}, set${1/(.*)/${1:/capitalize}/}] = createSignal<${2:string}>(${3:''});"
+    ]
+  },
+  "SolidJS createMemo": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "smemo",
+    "description": "SolidJS createMemo derived signal",
+    "body": [
+      "const ${1:derived} = createMemo(() => {",
+      "  return ${2:null};",
+      "});"
+    ]
+  },
+  "SolidJS createEffect": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "seff",
+    "description": "SolidJS createEffect reactive side effect",
+    "body": [
+      "createEffect(() => {",
+      "  $0",
+      "});"
+    ]
+  },
+  "SolidJS createResource": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "sres",
+    "description": "SolidJS createResource async fetcher",
+    "body": [
+      "const [${1:data}, { refetch: refetch${1/(.*)/${1:/capitalize}/} }] = createResource(${2:source}, ${3:fetcher});"
+    ]
+  },
+  "SolidJS createStore": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "sstore",
+    "description": "SolidJS createStore module state",
+    "body": [
+      "import { createStore } from 'solid-js/store';",
+      "",
+      "interface ${1:Module}State {",
+      "  ${2:isLoading: boolean;}",
+      "}",
+      "",
+      "const [${3:state}, set${3/(.*)/${1:/capitalize}/}] = createStore<${1:Module}State>({",
+      "  ${4:isLoading: false,}",
+      "});",
+      "",
+      "export { ${3:state}, set${3/(.*)/${1:/capitalize}/} };"
+    ]
+  },
+  "SolidJS splitProps": {
+    "scope": "typescriptreact",
+    "prefix": "sprops",
+    "description": "SolidJS splitProps helper",
+    "body": [
+      "const [local, rest] = splitProps(props, ['${1:class}', '${2:children}']);"
+    ]
+  },
+  "SolidJS Show": {
+    "scope": "typescriptreact",
+    "prefix": "sshow",
+    "description": "SolidJS <Show> control flow",
+    "body": [
+      "<Show when={${1:condition}} fallback={${2:null}}>",
+      "  $0",
+      "</Show>"
+    ]
+  },
+  "SolidJS For": {
+    "scope": "typescriptreact",
+    "prefix": "sfor",
+    "description": "SolidJS <For> list control flow",
+    "body": [
+      "<For each={${1:items}}>",
+      "  {(${2:item}, ${3:index}) => (",
+      "    $0",
+      "  )}",
+      "</For>"
+    ]
+  },
+  "SolidJS Switch Match": {
+    "scope": "typescriptreact",
+    "prefix": "sswitch",
+    "description": "SolidJS <Switch> / <Match> control flow",
+    "body": [
+      "<Switch fallback={${1:null}}>",
+      "  <Match when={${2:condition}}>",
+      "    $0",
+      "  </Match>",
+      "</Switch>"
+    ]
+  }
+}
