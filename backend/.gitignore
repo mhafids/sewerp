@@ -1,0 +1,10 @@
+.agents/
+.opencode/
+opencode.json
+graphify-out/
+.env
+bin/
+*.exe
+coverage.out
+*.log
+.DS_Store

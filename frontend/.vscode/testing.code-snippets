@@ -1,0 +1,73 @@
+{
+  "SewERP Vitest API & Zod Schema": {
+    "scope": "typescript",
+    "prefix": "swtestapi",
+    "description": "Vitest unit test suite for API and Zod .strict() schema",
+    "body": [
+      "import { beforeEach, describe, expect, it } from 'vitest';",
+      "",
+      "describe('${1:Module} Zod Strict Schema & API', () => {",
+      "  beforeEach(() => {",
+      "    ${2:// reset store or mocks}",
+      "  });",
+      "",
+      "  it('${3:rejects unknown keys via .strict()}', () => {",
+      "    $0",
+      "  });",
+      "});"
+    ]
+  },
+  "SewERP Solid Testing Library Screen": {
+    "scope": "typescriptreact",
+    "prefix": "swtestui",
+    "description": "Vitest screen test with QueryClientProvider, MemoryRouter, and ToastContainer",
+    "body": [
+      "import { beforeEach, describe, expect, it } from 'vitest';",
+      "import { render, screen } from '@solidjs/testing-library';",
+      "import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router';",
+      "import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';",
+      "import { ToastContainer } from '@/shared/components';",
+      "",
+      "function renderWithProviders(initialPath: string) {",
+      "  const queryClient = new QueryClient({",
+      "    defaultOptions: { queries: { retry: false } },",
+      "  });",
+      "  const history = createMemoryHistory();",
+      "  history.set({ value: initialPath });",
+      "",
+      "  return {",
+      "    history,",
+      "    ...render(() => (",
+      "      <QueryClientProvider client={queryClient}>",
+      "        <MemoryRouter history={history}>",
+      "          <Route path=\"${1:/path}\" component={${2:TargetPage}} />",
+      "        </MemoryRouter>",
+      "        <ToastContainer />",
+      "      </QueryClientProvider>",
+      "    )),",
+      "  };",
+      "}",
+      "",
+      "describe('${2:TargetPage}', () => {",
+      "  beforeEach(() => {",
+      "    ${3:// setup}",
+      "  });",
+      "",
+      "  it('${4:renders expected content}', async () => {",
+      "    renderWithProviders('${1:/path}');",
+      "    $0",
+      "  });",
+      "});"
+    ]
+  },
+  "Vitest it block": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swit",
+    "description": "Async Vitest it(...) block",
+    "body": [
+      "it('${1:should behave as expected}', async () => {",
+      "  $0",
+      "});"
+    ]
+  }
+}

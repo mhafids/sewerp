@@ -1,0 +1,83 @@
+package model
+
+import (
+	"time"
+
+	"github.com/hikuga/sewerp/backend/internal/modules/orders/entities"
+)
+
+func ToOrderResponse(o entities.Order) OrderResponse {
+	statusLogs := make([]OrderStatusLogResponse, 0, len(o.Blocks))
+	for _, blk := range o.Blocks {
+		statusLogs = append(statusLogs, OrderStatusLogResponse{
+			ID:          blk.ID.String(),
+			FromStatus:  blk.FromStatus,
+			ToStatus:    blk.ToStatus,
+			ActionLabel: blk.ActionLabel,
+			ActorName:   blk.ActorName,
+			CreatedAt:   blk.CreatedAt.UTC().Format(time.RFC3339),
+		})
+	}
+	var plID string
+	if o.PriceListID != nil {
+		plID = o.PriceListID.String()
+	}
+	perOrderSurcharges := o.PerOrderSurchargeIDs
+	if perOrderSurcharges == nil {
+		perOrderSurcharges = []string{}
+	}
+	items := o.Items
+	if items == nil {
+		items = []entities.OrderItem{}
+	}
+	paymentLogs := o.PaymentLogs
+	if paymentLogs == nil {
+		paymentLogs = []entities.OrderPaymentLog{}
+	}
+	blocks := o.Blocks
+	if blocks == nil {
+		blocks = []entities.OrderBlock{}
+	}
+	payStatus := "unpaid"
+	if o.PaidAmount >= o.GrandTotal && o.GrandTotal > 0 {
+		payStatus = "paid"
+	} else if o.PaidAmount > 0 {
+		payStatus = "partial"
+	}
+	return OrderResponse{
+		ID:                      o.ID.String(),
+		Code:                    o.Code,
+		OrderNumber:             o.Code,
+		Name:                    o.Name,
+		CustomerID:              o.CustomerID.String(),
+		CustomerName:            o.CustomerName,
+		CustomerNameSnapshot:    o.CustomerName,
+		CustomerCode:            o.CustomerCode,
+		PriceListID:             plID,
+		PriceListName:           o.PriceListName,
+		Description:             o.Description,
+		ShippingFee:             o.ShippingFee,
+		PerOrderSurchargeIDs:    perOrderSurcharges,
+		Items:                   items,
+		SubtotalItems:           o.SubtotalItems,
+		TotalPerOrderSurcharges: o.TotalPerOrderSurcharges,
+		GrandTotal:              o.GrandTotal,
+		TotalAmount:             o.GrandTotal,
+		DPTargetAmount:          o.GrandTotal / 2,
+		PaidAmount:              o.PaidAmount,
+		PaymentStatus:           payStatus,
+		Deadline:                o.CreatedAt.Add(7 * 24 * time.Hour).UTC().Format("2006-01-02"),
+		Status:                  string(o.Status),
+		IsArchived:              o.IsArchived,
+		QCReady:                 o.QCReady,
+		PrevOrderID:             o.PrevOrderID.String(),
+		OrderHash:               o.OrderHash,
+		ChainValid:              o.ChainValid,
+		Shipment:                o.Shipment,
+		PaymentLogs:             paymentLogs,
+		StatusLogs:              statusLogs,
+		Blocks:                  blocks,
+		CreatedAt:               o.CreatedAt.UTC().Format(time.RFC3339),
+		UpdatedAt:               o.UpdatedAt.UTC().Format(time.RFC3339),
+	}
+}

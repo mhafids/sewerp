@@ -1,0 +1,132 @@
+{
+  "SewERP Query Keys Factory": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swkeys",
+    "description": "TanStack Query keys factory following SewERP convention",
+    "body": [
+      "export const ${1:RESOURCE}_QUERY_KEYS = {",
+      "  all: ['${2:domain}', '${3:resource}'] as const,",
+      "  lists: () => ['${2:domain}', '${3:resource}', 'list'] as const,",
+      "  list: (params?: ${4:ListParams}) => ['${2:domain}', '${3:resource}', 'list', params ?? {}] as const,",
+      "  detail: (id: string) => ['${2:domain}', '${3:resource}', 'detail', id] as const,",
+      "};"
+    ]
+  },
+  "SewERP createQuery Wrapper": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swquery",
+    "description": "TanStack Solid Query wrapper with resolveQueryClient",
+    "body": [
+      "export function create${1:Resource}Query(",
+      "  params?: () => ${2:ListParams} | undefined,",
+      "  customClient?: QueryClient",
+      ") {",
+      "  const client = resolveQueryClient(customClient);",
+      "  return createQuery(",
+      "    () => {",
+      "      const currentParams = params?.();",
+      "      return {",
+      "        queryKey: ${3:RESOURCE}_QUERY_KEYS.list(currentParams),",
+      "        queryFn: () => ${4:fetchResource}(currentParams),",
+      "      };",
+      "    },",
+      "    () => client",
+      "  );",
+      "}"
+    ]
+  },
+  "SewERP createMutation Wrapper": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swmut",
+    "description": "TanStack Solid Query mutation with invalidateQueries",
+    "body": [
+      "export function create${1:Action}Mutation(customClient?: QueryClient) {",
+      "  const client = resolveQueryClient(customClient);",
+      "  return createMutation(",
+      "    () => ({",
+      "      mutationFn: (${2:input}: ${3:InputType}) => ${4:mutateFn}(${2:input}),",
+      "      onSuccess: () => {",
+      "        client.invalidateQueries({ queryKey: ${5:RESOURCE}_QUERY_KEYS.all });",
+      "      },",
+      "    }),",
+      "    () => client",
+      "  );",
+      "}"
+    ]
+  },
+  "SewERP apiClient GET": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swapi",
+    "description": "GET service function using apiClient<T>",
+    "body": [
+      "export async function fetch${1:Resource}(",
+      "  params?: ${2:ListParams}",
+      "): Promise<ApiResponse<${3:RecordType}[]>> {",
+      "  return apiClient<${3:RecordType}[]>(API_ENDPOINTS.${4:ENDPOINT}, {",
+      "    method: 'GET',",
+      "    params: {",
+      "      page: params?.page,",
+      "      per_page: params?.per_page,",
+      "      search: params?.search?.trim() || undefined,",
+      "    },",
+      "  });",
+      "}"
+    ]
+  },
+  "SewERP apiClient Idempotent Mutation": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swapim",
+    "description": "Idempotent POST/PUT service function with Zod validation",
+    "body": [
+      "export async function create${1:Resource}(",
+      "  input: ${2:FormInput},",
+      "  idempotencyKey = generateIdempotencyKey()",
+      "): Promise<${3:RecordType}> {",
+      "  const parsed = ${4:formSchema}.safeParse(input);",
+      "  if (!parsed.success) {",
+      "    throwZodValidation('Validasi ${1:Resource} Gagal', parsed.error.issues, '${5:resource}');",
+      "  }",
+      "  const res = await apiClient<${3:RecordType}>(API_ENDPOINTS.${6:ENDPOINT}, {",
+      "    method: 'POST',",
+      "    idempotent: true,",
+      "    headers: { 'Idempotency-Key': idempotencyKey },",
+      "    body: JSON.stringify(parsed.data),",
+      "  });",
+      "  return res.data;",
+      "}"
+    ]
+  },
+  "SewERP Zod Strict Schema": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swzod",
+    "description": "Zod v4 strict object schema with Indonesian validation messages",
+    "body": [
+      "export const ${1:resource}Schema = z",
+      "  .object({",
+      "    ${2:name}: z",
+      "      .string()",
+      "      .trim()",
+      "      .min(2, '${3:Nama} minimal 2 karakter')",
+      "      .max(120, '${3:Nama} maksimal 120 karakter'),",
+      "    $0",
+      "  })",
+      "  .strict();"
+    ]
+  },
+  "SewERP ProblemDetails Error Catch": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "swerr",
+    "description": "Handle ProblemDetailsException with toast.fromProblemDetails",
+    "body": [
+      "try {",
+      "  $0",
+      "} catch (err) {",
+      "  if (err instanceof ProblemDetailsException) {",
+      "    toast.fromProblemDetails(err.problem);",
+      "    return;",
+      "  }",
+      "  toast.error('${1:Terjadi kesalahan saat memproses permintaan.}');",
+      "}"
+    ]
+  }
+}

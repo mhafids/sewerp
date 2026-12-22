@@ -1,0 +1,1235 @@
+import { Can } from '@/shared/components/guards/PermissionGuard';
+import { createEffect, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import { createStore, produce, reconcile, unwrap } from 'solid-js/store';
+import { useNavigate, useParams } from '@solidjs/router';
+import {
+  ArrowLeft,
+  Eye,
+  FileText,
+  Image as ImageIcon,
+  Layers,
+  Lock,
+  Package,
+  Plus,
+  Save,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-solid';
+import {
+  createCreateOrderMutation,
+  createCustomerPriceListsQuery,
+  createOrderCustomerSearchQuery,
+  createOrderDetailQuery,
+  createOrderSurchargeLookupQuery,
+  createUpdateOrderMutation,
+  GARMENT_SIZE_VALUES,
+  orderFormSchema,
+  uploadOrderMockup,
+  zodIssuesToFieldErrors,
+  type OrderDetailItemInput,
+  type OrderFormInput,
+  type OrderItemSizeRowInput,
+  type OrderSizeOption,
+  type PriceListDetailItem,
+  type Surcharge,
+} from '@/shared/APIs';
+import { generateIdempotencyKey } from '@/shared/APIs/client';
+import { ProblemDetailsException } from '@/shared/APIs/types';
+import {
+  AdaptiveCard,
+  AppShell,
+  Button,
+  Heading,
+  MockupPreviewModal,
+  NumberStepper,
+  RupiahInput,
+  SearchableSelect,
+  Select,
+  ShimmerSkeleton,
+  Text,
+  Textarea,
+  TextInput,
+  toast,
+  type MockupPreviewTarget,
+} from '@/shared/components';
+import { formatRupiah } from '@/shared/utils/currency';
+import { revokeMockupUrl } from '@/shared/utils/imageToWebp';
+
+function createEmptySizeRow(size: OrderSizeOption = 'M'): OrderItemSizeRowInput {
+  return {
+    size,
+    qty: 1,
+    unit_price: 0,
+    per_size_surcharge_ids: [],
+  };
+}
+
+function createEmptyOrderItem(): OrderDetailItemInput {
+  return {
+    product_name: '',
+    description: '',
+    mockups: [],
+    per_item_surcharge_ids: [],
+    sizes: [createEmptySizeRow('M')],
+  };
+}
+
+function resolveTierUnitPrice(plItem: PriceListDetailItem, totalItemQty: number): number {
+  const sorted = [...plItem.tiers].sort((a, b) => a.min_qty - b.min_qty);
+  let matched = sorted[0]?.unit_price ?? 0;
+  for (const tier of sorted) {
+    if (totalItemQty >= tier.min_qty) {
+      matched = tier.unit_price;
+    }
+  }
+  return matched;
+}
+
+export function OrderFormPage() {
+  const params = useParams<{ id?: string }>();
+  const navigate = useNavigate();
+
+  const detailQuery = createOrderDetailQuery(() => params.id);
+  const createMutation = createCreateOrderMutation();
+  const updateMutation = createUpdateOrderMutation();
+
+  const [customerSearch, setCustomerSearch] = createSignal('');
+  const customerSearchQuery = createOrderCustomerSearchQuery(customerSearch);
+
+  // Lane 1: Main Information
+  const [customerId, setCustomerId] = createSignal('');
+  const [name, setName] = createSignal('');
+  const [description, setDescription] = createSignal('');
+  const [shippingFee, setShippingFee] = createSignal(0);
+  const [perOrderSurchargeIds, setPerOrderSurchargeIds] = createSignal<string[]>([]);
+  const [priceListId, setPriceListId] = createSignal('');
+
+  const customerPriceListsQuery = createCustomerPriceListsQuery(() => customerId() || undefined);
+  const perOrderSurchargesQuery = createOrderSurchargeLookupQuery(() => 'per_order');
+  const perItemSurchargesQuery = createOrderSurchargeLookupQuery(() => 'per_item');
+  const perSizeSurchargesQuery = createOrderSurchargeLookupQuery(() => 'per_size');
+
+  // Lane 2: Detail Information (Multi)
+  const [items, setItems] = createStore<OrderDetailItemInput[]>([createEmptyOrderItem()]);
+
+  const [fieldErrors, setFieldErrors] = createSignal<Record<string, string>>({});
+  const [hasSubmitted, setHasSubmitted] = createSignal(false);
+  const [hydratedId, setHydratedId] = createSignal<string | null>(null);
+  const [submitIdempKey, setSubmitIdempKey] = createSignal(generateIdempotencyKey());
+  const [previewMockup, setPreviewMockup] = createSignal<MockupPreviewTarget | null>(null);
+  const [uploadingIndex, setUploadingIndex] = createSignal<number | null>(null);
+
+  const createdBlobUrls = new Set<string>();
+  onCleanup(() => {
+    for (const url of createdBlobUrls) {
+      revokeMockupUrl(url);
+    }
+    createdBlobUrls.clear();
+  });
+
+  const isEditMode = createMemo(() => Boolean(params.id && detailQuery.data));
+  const isEditLocked = createMemo(() =>
+    Boolean(isEditMode() && detailQuery.data && detailQuery.data.status !== 'draft')
+  );
+
+  createEffect(() => {
+    const data = detailQuery.data;
+    if (params.id && data && hydratedId() !== data.id) {
+      setCustomerId(data.customer_id);
+      setName(data.name);
+      setDescription(data.description ?? '');
+      setShippingFee(data.shipping_fee);
+      setPerOrderSurchargeIds([...data.per_order_surcharge_ids]);
+      setPriceListId(data.price_list_id ?? '');
+      setItems(
+        reconcile(
+          data.items.length > 0
+            ? data.items.map((it) => ({
+                id: it.id,
+                price_list_item_id: it.price_list_item_id,
+                sku: it.sku,
+                product_name: it.product_name,
+                description: it.description,
+                mockups: it.mockups.map((m) => ({ ...m })),
+                per_item_surcharge_ids: [...it.per_item_surcharge_ids],
+                sizes: it.sizes.map((s) => ({
+                  id: s.id,
+                  size: s.size,
+                  qty: s.qty,
+                  unit_price: s.unit_price,
+                  per_size_surcharge_ids: [...s.per_size_surcharge_ids],
+                })),
+              }))
+            : [createEmptyOrderItem()]
+        )
+      );
+      setFieldErrors({});
+      setHasSubmitted(false);
+      setSubmitIdempKey(generateIdempotencyKey());
+      setHydratedId(data.id);
+    }
+  });
+
+  const customerOptions = createMemo(() => {
+    const list = customerSearchQuery.data ?? [];
+    const options = list.map((c) => ({
+      value: c.id,
+      label: c.name,
+      sublabel: `${c.code} • ${c.phone}`,
+    }));
+    const currentData = detailQuery.data;
+    if (
+      currentData &&
+      currentData.customer_id === customerId() &&
+      !options.some((o) => o.value === currentData.customer_id)
+    ) {
+      options.unshift({
+        value: currentData.customer_id,
+        label: currentData.customer_name,
+        sublabel: currentData.customer_code,
+      });
+    }
+    return options;
+  });
+
+  const availablePriceLists = createMemo(() => customerPriceListsQuery.data ?? []);
+  const hasCustomerPriceLists = createMemo(() => availablePriceLists().length > 0);
+  const selectedPriceList = createMemo(() =>
+    availablePriceLists().find((pl) => pl.id === priceListId()) ?? null
+  );
+
+  const surchargeMap = createMemo(() => {
+    const map = new Map<string, Surcharge>();
+    for (const s of [
+      ...(perOrderSurchargesQuery.data ?? []),
+      ...(perItemSurchargesQuery.data ?? []),
+      ...(perSizeSurchargesQuery.data ?? []),
+    ]) {
+      map.set(s.id, s);
+    }
+    return map;
+  });
+
+  const getPriceListItem = (plItemId?: string): PriceListDetailItem | undefined => {
+    if (!plItemId) return undefined;
+    return selectedPriceList()?.items.find((it) => it.id === plItemId);
+  };
+
+  // Sync tiered unit prices whenever an item is linked to a Price List item and its total qty changes
+  const syncItemTierPriceIfLinked = (itemIdx: number) => {
+    const item = items[itemIdx];
+    const plItem = getPriceListItem(item?.price_list_item_id);
+    if (!plItem) return;
+    const totalQty = item.sizes.reduce((sum, r) => sum + r.qty, 0);
+    const tierPrice = resolveTierUnitPrice(plItem, Math.max(1, totalQty));
+    setItems(
+      itemIdx,
+      'sizes',
+      produce((draft) => {
+        for (const row of draft) {
+          row.unit_price = tierPrice;
+        }
+      })
+    );
+  };
+
+  const handleCustomerChange = (nextCustomerId: string) => {
+    setCustomerId(nextCustomerId);
+    setPriceListId('');
+    setItems(
+      produce((draft) => {
+        for (const item of draft) {
+          item.price_list_item_id = undefined;
+          item.sku = undefined;
+        }
+      })
+    );
+    handleFieldChange('customer_id');
+  };
+
+  const handlePriceListChange = (nextPlId: string) => {
+    setPriceListId(nextPlId);
+    setItems(
+      produce((draft) => {
+        for (const item of draft) {
+          item.price_list_item_id = undefined;
+          item.sku = undefined;
+        }
+      })
+    );
+  };
+
+  const handleSelectPriceListItem = (itemIdx: number, plItemId: string) => {
+    if (!plItemId) {
+      setItems(itemIdx, 'price_list_item_id', undefined);
+      setItems(itemIdx, 'sku', undefined);
+      return;
+    }
+    const plItem = getPriceListItem(plItemId);
+    if (!plItem) return;
+
+    const totalQty = items[itemIdx].sizes.reduce((sum, r) => sum + r.qty, 0);
+    const tierPrice = resolveTierUnitPrice(plItem, Math.max(1, totalQty));
+    const map = surchargeMap();
+    const plPerItemIds = plItem.surcharge_ids.filter((sid) => map.get(sid)?.scope === 'per_item');
+    const plPerSizeIds = new Set(
+      plItem.surcharge_ids.filter((sid) => map.get(sid)?.scope === 'per_size')
+    );
+
+    setItems(
+      itemIdx,
+      produce((draft) => {
+        draft.price_list_item_id = plItem.id;
+        draft.sku = plItem.sku;
+        draft.product_name = plItem.item_name;
+        draft.description = plItem.description;
+        draft.mockups = plItem.mockups.map((m) => ({ ...m }));
+        draft.per_item_surcharge_ids = [...plPerItemIds];
+        for (const row of draft.sizes) {
+          row.unit_price = tierPrice;
+          row.per_size_surcharge_ids = row.per_size_surcharge_ids.filter((sid) =>
+            plPerSizeIds.has(sid)
+          );
+        }
+      })
+    );
+  };
+
+  const buildPayload = (): OrderFormInput => ({
+    customer_id: customerId(),
+    name: name(),
+    description: description().trim() || undefined,
+    price_list_id: priceListId() || undefined,
+    shipping_fee: shippingFee(),
+    per_order_surcharge_ids: [...perOrderSurchargeIds()],
+    items: unwrap(items).map((it) => ({
+      ...it,
+      mockups: it.mockups.map((m) => ({ ...m })),
+      per_item_surcharge_ids: [...it.per_item_surcharge_ids],
+      sizes: it.sizes.map((s) => ({
+        ...s,
+        per_size_surcharge_ids: [...s.per_size_surcharge_ids],
+      })),
+    })),
+  });
+
+  const validateSinglePath = (path: string) => {
+    const parsed = orderFormSchema.safeParse(buildPayload());
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (parsed.success) {
+        delete next[path];
+        return next;
+      }
+      const allErrors = zodIssuesToFieldErrors(parsed.error.issues);
+      if (allErrors[path]) next[path] = allErrors[path];
+      else delete next[path];
+      return next;
+    });
+  };
+
+  const handleFieldChange = (path: string) => {
+    if (hasSubmitted() || fieldErrors()[path]) {
+      validateSinglePath(path);
+    }
+  };
+
+  const handleMockupUpload = async (itemIdx: number, fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setUploadingIndex(itemIdx);
+    let successCount = 0;
+    try {
+      for (const file of Array.from(fileList)) {
+        try {
+          const uploaded = await uploadOrderMockup(file);
+          if (uploaded.url.startsWith('blob:')) {
+            createdBlobUrls.add(uploaded.url);
+          }
+          setItems(
+            itemIdx,
+            'mockups',
+            produce((draft) => {
+              draft.push(uploaded);
+            })
+          );
+          successCount += 1;
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : `Gagal memproses ${file.name}.`);
+        }
+      }
+      if (successCount > 0) {
+        toast.success(`${successCount} mockup berhasil ditambahkan.`);
+      }
+    } finally {
+      setUploadingIndex(null);
+    }
+  };
+
+  const handleRemoveMockup = (itemIdx: number, mockupIdx: number) => {
+    const targetUrl = items[itemIdx]?.mockups[mockupIdx]?.url;
+    if (targetUrl && createdBlobUrls.has(targetUrl)) {
+      revokeMockupUrl(targetUrl);
+      createdBlobUrls.delete(targetUrl);
+    }
+    setItems(
+      itemIdx,
+      'mockups',
+      produce((draft) => {
+        draft.splice(mockupIdx, 1);
+      })
+    );
+  };
+
+  const calcSizeRowTotal = (row: OrderItemSizeRowInput): number => {
+    const map = surchargeMap();
+    const perSizeUnit = row.per_size_surcharge_ids.reduce(
+      (sum, sid) => sum + (map.get(sid)?.amount ?? 0),
+      0
+    );
+    return (row.unit_price + perSizeUnit) * row.qty;
+  };
+
+  const calcItemTotal = (item: OrderDetailItemInput): number => {
+    const map = surchargeMap();
+    const perItemFlat = item.per_item_surcharge_ids.reduce(
+      (sum, sid) => sum + (map.get(sid)?.amount ?? 0),
+      0
+    );
+    const sizesTotal = item.sizes.reduce((sum, r) => sum + calcSizeRowTotal(r), 0);
+    return sizesTotal + perItemFlat;
+  };
+
+  const subtotalItems = createMemo(() =>
+    items.reduce((sum, item) => sum + calcItemTotal(item), 0)
+  );
+  const totalPerOrderSurcharges = createMemo(() => {
+    const map = surchargeMap();
+    return perOrderSurchargeIds().reduce((sum, sid) => sum + (map.get(sid)?.amount ?? 0), 0);
+  });
+  const grandTotal = createMemo(
+    () => subtotalItems() + totalPerOrderSurcharges() + shippingFee()
+  );
+
+  const isSubmitting = () => createMutation.isPending || updateMutation.isPending;
+
+  const handleSubmit = async (e: Event) => {
+    e.preventDefault();
+    if (isEditLocked()) return;
+    setHasSubmitted(true);
+
+    const payload = buildPayload();
+    const parsed = orderFormSchema.safeParse(payload);
+    if (!parsed.success) {
+      setFieldErrors(zodIssuesToFieldErrors(parsed.error.issues));
+      toast.error('Periksa kembali isian formulir order yang belum valid.');
+      return;
+    }
+
+    setFieldErrors({});
+    try {
+      if (isEditMode() && params.id) {
+        const updated = await updateMutation.mutateAsync({
+          id: params.id,
+          input: parsed.data,
+          idempotencyKey: submitIdempKey(),
+        });
+        setSubmitIdempKey(generateIdempotencyKey());
+        toast.success(`Order "${updated.name}" berhasil diperbarui (Draft).`);
+        navigate(`/orders/${updated.id}`);
+      } else {
+        const created = await createMutation.mutateAsync({
+          input: parsed.data,
+          idempotencyKey: submitIdempKey(),
+        });
+        setSubmitIdempKey(generateIdempotencyKey());
+        toast.success(`Order "${created.name}" berhasil dibuat (Draft).`);
+        navigate(`/orders/${created.id}`);
+      }
+    } catch (err) {
+      if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
+      else toast.error('Gagal menyimpan order.');
+    }
+  };
+
+  return (
+    <AppShell>
+      <div class="w-full space-y-5 min-w-0">
+        {/* Header */}
+        <div class="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Kembali ke daftar order"
+            onClick={() => navigate('/orders')}
+            class="px-2.5"
+          >
+            <ArrowLeft class="w-4 h-4" />
+          </Button>
+          <div class="min-w-0">
+            <Heading level={1} class="flex items-center gap-2">
+              <Package class="w-6 h-6 text-matcha-600 shrink-0" />
+              <span>{isEditMode() ? 'Edit Order (Draft)' : 'Buat Order Baru'}</span>
+            </Heading>
+            <Text variant="caption" class="mt-0.5">
+              Lengkapi Main Information dan Detail Information (multi-item & ukuran). Kode transaksi TR dibuat otomatis.
+            </Text>
+          </div>
+        </div>
+
+        <Show when={isEditLocked()}>
+          <div class="acrylic-tint-sakura rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-sm font-medium text-sakura-800">
+              <Lock class="w-4 h-4 shrink-0" />
+              <span>Order ini berstatus <strong>{detailQuery.data?.status}</strong> dan tidak dapat diedit (hanya status Draft yang boleh diedit).</span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<ArrowLeft class="w-3.5 h-3.5" />}
+              onClick={() => navigate(`/orders/${params.id}`)}
+            >
+              Ke Detail Order
+            </Button>
+          </div>
+        </Show>
+
+        <Show
+          when={!(params.id && detailQuery.isPending)}
+          fallback={<ShimmerSkeleton variant="card" count={3} />}
+        >
+          <form onSubmit={(e) => void handleSubmit(e)} noValidate class="space-y-5">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+              {/* Lane 1: Main Information */}
+              <div class="xl:col-span-4 space-y-4">
+                <AdaptiveCard
+                  header={
+                    <div>
+                      <Heading level={2}>Main Information</Heading>
+                      <Text variant="muted">Customer, nama order, ongkir, & biaya per order.</Text>
+                    </div>
+                  }
+                >
+                  <div class="space-y-4">
+                    <SearchableSelect
+                      label="Customer *"
+                      placeholder="Pilih customer (maks 20)..."
+                      searchPlaceholder="Cari nama customer..."
+                      value={customerId()}
+                      options={customerOptions()}
+                      loading={customerSearchQuery.isPending}
+                      disabled={isEditLocked()}
+                      onSearchChange={setCustomerSearch}
+                      onChange={handleCustomerChange}
+                      onBlur={() => validateSinglePath('customer_id')}
+                      error={fieldErrors()['customer_id']}
+                    />
+
+                    <TextInput
+                      label="Nama Order *"
+                      placeholder="Contoh: Seragam Kantor Q4 Batch 1"
+                      value={name()}
+                      disabled={isEditLocked()}
+                      onInput={(e) => {
+                        setName(e.currentTarget.value);
+                        handleFieldChange('name');
+                      }}
+                      onBlur={() => validateSinglePath('name')}
+                      error={fieldErrors()['name']}
+                    />
+
+                    <Show when={hasCustomerPriceLists()}>
+                      <SearchableSelect
+                        label="Daftar Harga (Price List)"
+                        placeholder="Pilih price list customer (opsional)..."
+                        searchPlaceholder="Cari price list..."
+                        clearable
+                        disabled={isEditLocked()}
+                        value={priceListId()}
+                        options={availablePriceLists().map((pl) => ({
+                          value: pl.id,
+                          label: pl.name,
+                          sublabel: `${pl.code} • ${pl.items.length} item`,
+                        }))}
+                        onChange={handlePriceListChange}
+                      />
+                    </Show>
+
+                    <RupiahInput
+                      label="Ongkos Kirim (Ongkir) *"
+                      value={shippingFee()}
+                      disabled={isEditLocked()}
+                      onValueChange={(val) => {
+                        setShippingFee(val);
+                        handleFieldChange('shipping_fee');
+                      }}
+                      error={fieldErrors()['shipping_fee']}
+                    />
+
+                    <Textarea
+                      label="Deskripsi (Opsional)"
+                      placeholder="Catatan pesanan, jadwal, atau instruksi khusus..."
+                      value={description()}
+                      disabled={isEditLocked()}
+                      maxLength={500}
+                      onInput={(e) => {
+                        setDescription(e.currentTarget.value);
+                        handleFieldChange('description');
+                      }}
+                      error={fieldErrors()['description']}
+                    />
+
+                    {/* Per Order Surcharges (Optional) */}
+                    <div class="rounded-xl border border-matcha-200/70 bg-matcha-50/20 p-3 space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <div class="text-xs font-semibold text-[#435246]">
+                            Surcharges Per Order (Opsional)
+                          </div>
+                          <div class="text-[11px] text-[#5F6F62]">
+                            Biaya tambahan yang berlaku sekali per order.
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isEditLocked()}
+                          leftIcon={<Plus class="w-3.5 h-3.5" />}
+                          onClick={() => {
+                            const available = (perOrderSurchargesQuery.data ?? []).find(
+                              (s) => !perOrderSurchargeIds().includes(s.id)
+                            );
+                            if (!available) {
+                              toast.error('Semua opsi surcharge per order sudah dipilih.');
+                              return;
+                            }
+                            setPerOrderSurchargeIds((prev) => [...prev, available.id]);
+                          }}
+                        >
+                          Tambah
+                        </Button>
+                      </div>
+
+                      <Show
+                        when={perOrderSurchargeIds().length > 0}
+                        fallback={<p class="text-xs text-[#5F6F62]">Tidak ada surcharge per order.</p>}
+                      >
+                        <div class="space-y-2">
+                          <For each={perOrderSurchargeIds()}>
+                            {(sid, sIdx) => {
+                              const matched = () => surchargeMap().get(sid);
+                              return (
+                                <div class="flex items-center gap-2">
+                                  <div class="flex-1 min-w-0">
+                                    <SearchableSelect
+                                      ariaLabel={`Surcharge per order ${sIdx() + 1}`}
+                                      value={sid}
+                                      disabled={isEditLocked()}
+                                      options={(perOrderSurchargesQuery.data ?? []).map((s) => ({
+                                        value: s.id,
+                                        label: s.name,
+                                        sublabel: `+${formatRupiah(s.amount)}`,
+                                        disabled: s.id !== sid && perOrderSurchargeIds().includes(s.id),
+                                      }))}
+                                      onChange={(val) =>
+                                        setPerOrderSurchargeIds((prev) =>
+                                          prev.map((item, i) => (i === sIdx() ? val : item))
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                  <Show when={matched()}>
+                                    {(m) => (
+                                      <span class="text-xs font-mono text-[#435246] shrink-0">
+                                        +{formatRupiah(m().amount)}
+                                      </span>
+                                    )}
+                                  </Show>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    disabled={isEditLocked()}
+                                    aria-label="Hapus surcharge per order"
+                                    leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
+                                    onClick={() =>
+                                      setPerOrderSurchargeIds((prev) =>
+                                        prev.filter((_, i) => i !== sIdx())
+                                      )
+                                    }
+                                  >
+                                    Hapus
+                                  </Button>
+                                </div>
+                              );
+                            }}
+                          </For>
+                        </div>
+                      </Show>
+                    </div>
+                  </div>
+                </AdaptiveCard>
+
+                {/* Summary Total Harga */}
+                <AdaptiveCard
+                  header={<Heading level={2}>Summary Total Harga</Heading>}
+                >
+                  <div class="space-y-2 text-sm">
+                    <div class="flex justify-between text-[#5F6F62]">
+                      <span>Subtotal Item ({items.length} item)</span>
+                      <span class="font-mono tabular-nums">{formatRupiah(subtotalItems())}</span>
+                    </div>
+                    <div class="flex justify-between text-[#5F6F62]">
+                      <span>Surcharges Per Order</span>
+                      <span class="font-mono tabular-nums">
+                        +{formatRupiah(totalPerOrderSurcharges())}
+                      </span>
+                    </div>
+                    <div class="flex justify-between text-[#5F6F62]">
+                      <span>Ongkos Kirim</span>
+                      <span class="font-mono tabular-nums">+{formatRupiah(shippingFee())}</span>
+                    </div>
+                    <div class="flex justify-between pt-2.5 border-t border-matcha-200 font-bold text-base text-[#131B14]">
+                      <span>Grand Total</span>
+                      <span class="font-mono tabular-nums text-matcha-800">
+                        {formatRupiah(grandTotal())}
+                      </span>
+                    </div>
+                  </div>
+                </AdaptiveCard>
+              </div>
+
+              {/* Lane 2: Detail Information (Multi) */}
+              <div class="xl:col-span-8 space-y-4">
+                <AdaptiveCard
+                  header={
+                    <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <div>
+                        <Heading level={2}>Detail Information ({items.length} Item)</Heading>
+                        <Text variant="muted">
+                          Rincian produk, mockup (WEBP/PDF), surcharge per item, & detail ukuran baju.
+                        </Text>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isEditLocked()}
+                        leftIcon={<Plus class="w-3.5 h-3.5" />}
+                        onClick={() =>
+                          setItems(
+                            produce((draft) => {
+                              draft.push(createEmptyOrderItem());
+                            })
+                          )
+                        }
+                      >
+                        Tambah Item
+                      </Button>
+                    </div>
+                  }
+                >
+                  <div class="space-y-6">
+                    <For each={items}>
+                      {(item, idx) => {
+                        const linkedPlItem = () => getPriceListItem(item.price_list_item_id);
+                        const isLockedByPriceList = () => Boolean(linkedPlItem());
+
+                        const availablePerItemSurcharges = createMemo(() => {
+                          const all = perItemSurchargesQuery.data ?? [];
+                          const pl = linkedPlItem();
+                          if (!pl) return all;
+                          const allowed = new Set(pl.surcharge_ids);
+                          return all.filter((s) => allowed.has(s.id));
+                        });
+
+                        const availablePerSizeSurcharges = createMemo(() => {
+                          const all = perSizeSurchargesQuery.data ?? [];
+                          const pl = linkedPlItem();
+                          if (!pl) return all;
+                          const allowed = new Set(pl.surcharge_ids);
+                          return all.filter((s) => allowed.has(s.id));
+                        });
+
+                        return (
+                          <div
+                            class={
+                              idx() > 0
+                                ? 'pt-6 border-t border-dashed border-matcha-200 space-y-4'
+                                : 'space-y-4'
+                            }
+                          >
+                            <div class="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-matcha-200">
+                              <span class="text-xs font-bold text-matcha-800">
+                                Item #{idx() + 1}
+                                {linkedPlItem() ? ` — ${linkedPlItem()!.sku}` : ''}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                disabled={items.length <= 1 || isEditLocked()}
+                                leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
+                                onClick={() =>
+                                  setItems(
+                                    produce((draft) => {
+                                      if (draft.length > 1) draft.splice(idx(), 1);
+                                    })
+                                  )
+                                }
+                              >
+                                Hapus Item
+                              </Button>
+                            </div>
+
+                            <Show when={selectedPriceList()}>
+                              {(pl) => (
+                                <SearchableSelect
+                                  label="Pilih Produk dari Price List (Opsional)"
+                                  placeholder="Pilih produk price list atau isi manual..."
+                                  searchPlaceholder="Cari SKU atau nama item..."
+                                  clearable
+                                  disabled={isEditLocked()}
+                                  value={item.price_list_item_id ?? ''}
+                                  options={pl().items.map((pli) => ({
+                                    value: pli.id,
+                                    label: pli.item_name,
+                                    sublabel: `${pli.sku} • Dasar ${formatRupiah(pli.tiers[0]?.unit_price ?? 0)}`,
+                                  }))}
+                                  onChange={(val) => handleSelectPriceListItem(idx(), val)}
+                                />
+                              )}
+                            </Show>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              <TextInput
+                                label="Nama Produk *"
+                                placeholder="Contoh: Kaos Combed 30s Custom"
+                                value={item.product_name}
+                                disabled={isEditLocked() || isLockedByPriceList()}
+                                onInput={(e) => {
+                                  setItems(idx(), 'product_name', e.currentTarget.value);
+                                  handleFieldChange(`items.${idx()}.product_name`);
+                                }}
+                                error={fieldErrors()[`items.${idx()}.product_name`]}
+                              />
+                              <Textarea
+                                label="Deskripsi Produk *"
+                                placeholder="Detail bahan, sablon, jahitan, finishing..."
+                                value={item.description}
+                                disabled={isEditLocked() || isLockedByPriceList()}
+                                onInput={(e) => {
+                                  setItems(idx(), 'description', e.currentTarget.value);
+                                  handleFieldChange(`items.${idx()}.description`);
+                                }}
+                                error={fieldErrors()[`items.${idx()}.description`]}
+                              />
+                            </div>
+
+                            {/* Mockups (always editable even when Price List item selected) */}
+                            <div class="border-t border-dashed border-matcha-200 pt-3 space-y-2">
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-[#435246]">
+                                  Mockup Desain (Gambar → WEBP / PDF)
+                                </span>
+                                <label class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-matcha-200 bg-white text-xs font-semibold text-matcha-800 hover:bg-matcha-50 cursor-pointer">
+                                  <Upload class="w-3.5 h-3.5" />
+                                  <span>
+                                    {uploadingIndex() === idx() ? 'Memproses...' : 'Upload Mockup'}
+                                  </span>
+                                  <input
+                                    type="file"
+                                    accept="image/*,application/pdf"
+                                    multiple
+                                    disabled={isEditLocked()}
+                                    class="hidden"
+                                    onChange={(e) => {
+                                      const files = e.currentTarget.files;
+                                      void handleMockupUpload(idx(), files);
+                                      e.currentTarget.value = '';
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                              <Show when={item.mockups.length > 0}>
+                                <div class="space-y-1.5">
+                                  <For each={item.mockups}>
+                                    {(m, mIdx) => (
+                                      <div class="flex flex-wrap items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-matcha-50/40">
+                                        <div class="flex items-center gap-2 text-xs text-[#435246] min-w-0">
+                                          {m.mime_type === 'application/pdf' ? (
+                                            <FileText class="w-4 h-4 text-sakura-600 shrink-0" />
+                                          ) : (
+                                            <ImageIcon class="w-4 h-4 text-matcha-600 shrink-0" />
+                                          )}
+                                          <span class="font-medium truncate">{m.file_name}</span>
+                                          <span class="px-1.5 py-0.5 rounded bg-white border border-matcha-200 text-[10px] font-mono uppercase shrink-0">
+                                            {m.mime_type === 'application/pdf' ? 'PDF' : 'WEBP'}
+                                          </span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            leftIcon={<Eye class="w-3.5 h-3.5" />}
+                                            onClick={() => setPreviewMockup(m)}
+                                          >
+                                            Preview
+                                          </Button>
+                                          <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            disabled={isEditLocked()}
+                                            leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
+                                            onClick={() => handleRemoveMockup(idx(), mIdx())}
+                                          >
+                                            Hapus
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </For>
+                                </div>
+                              </Show>
+                            </div>
+
+                            {/* Surcharges Per Item */}
+                            <div class="rounded-xl border border-matcha-200/70 bg-matcha-50/20 p-3 space-y-2">
+                              <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 text-xs font-semibold text-[#435246]">
+                                  <Layers class="w-3.5 h-3.5 text-matcha-600" />
+                                  <span>
+                                    Surcharges Per Item
+                                    {isLockedByPriceList() ? ' (Berdasarkan Price List Detail)' : ''}
+                                  </span>
+                                </div>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={isEditLocked() || availablePerItemSurcharges().length === 0}
+                                  leftIcon={<Plus class="w-3.5 h-3.5" />}
+                                  onClick={() => {
+                                    const next = availablePerItemSurcharges().find(
+                                      (s) => !item.per_item_surcharge_ids.includes(s.id)
+                                    );
+                                    if (!next) {
+                                      toast.error('Semua surcharge per item yang tersedia sudah dipilih.');
+                                      return;
+                                    }
+                                    setItems(
+                                      idx(),
+                                      'per_item_surcharge_ids',
+                                      produce((draft) => {
+                                        draft.push(next.id);
+                                      })
+                                    );
+                                  }}
+                                >
+                                  Tambah
+                                </Button>
+                              </div>
+                              <Show
+                                when={item.per_item_surcharge_ids.length > 0}
+                                fallback={<p class="text-xs text-[#5F6F62]">Tidak ada surcharge per item.</p>}
+                              >
+                                <div class="space-y-2">
+                                  <For each={item.per_item_surcharge_ids}>
+                                    {(sid, sIdx) => (
+                                      <div class="flex items-center gap-2">
+                                        <div class="flex-1 min-w-0">
+                                          <SearchableSelect
+                                            value={sid}
+                                            disabled={isEditLocked()}
+                                            options={availablePerItemSurcharges().map((s) => ({
+                                              value: s.id,
+                                              label: s.name,
+                                              sublabel: `+${formatRupiah(s.amount)} flat`,
+                                              disabled:
+                                                s.id !== sid &&
+                                                item.per_item_surcharge_ids.includes(s.id),
+                                            }))}
+                                            onChange={(val) =>
+                                              setItems(idx(), 'per_item_surcharge_ids', sIdx(), val)
+                                            }
+                                          />
+                                        </div>
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="sm"
+                                          disabled={isEditLocked()}
+                                          leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
+                                          onClick={() =>
+                                            setItems(
+                                              idx(),
+                                              'per_item_surcharge_ids',
+                                              produce((draft) => {
+                                                draft.splice(sIdx(), 1);
+                                              })
+                                            )
+                                          }
+                                        >
+                                          Hapus
+                                        </Button>
+                                      </div>
+                                    )}
+                                  </For>
+                                </div>
+                              </Show>
+                            </div>
+
+                            {/* Detail Ukuran (Multiple) */}
+                            <div class="rounded-xl border border-matcha-200/70 bg-white p-3 space-y-3">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-[#435246]">
+                                  Detail Ukuran Baju ({item.sizes.length} baris)
+                                </span>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={isEditLocked()}
+                                  leftIcon={<Plus class="w-3.5 h-3.5" />}
+                                  onClick={() => {
+                                    const used = new Set(item.sizes.map((r) => r.size));
+                                    const nextSize =
+                                      GARMENT_SIZE_VALUES.find((sz) => !used.has(sz)) ?? 'Custom';
+                                    const pl = linkedPlItem();
+                                    const nextRow = createEmptySizeRow(nextSize);
+                                    if (pl) {
+                                      const totalQty =
+                                        item.sizes.reduce((sum, r) => sum + r.qty, 0) + 1;
+                                      nextRow.unit_price = resolveTierUnitPrice(pl, totalQty);
+                                    }
+                                    setItems(
+                                      idx(),
+                                      'sizes',
+                                      produce((draft) => {
+                                        draft.push(nextRow);
+                                      })
+                                    );
+                                    syncItemTierPriceIfLinked(idx());
+                                  }}
+                                >
+                                  Tambah Ukuran
+                                </Button>
+                              </div>
+
+                              <div class="space-y-3">
+                                <For each={item.sizes}>
+                                  {(row, rIdx) => (
+                                    <div class="p-3 rounded-lg border border-matcha-200 bg-matcha-50/25 space-y-3">
+                                      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                                        <div class="sm:col-span-3">
+                                          <Select
+                                            label="Ukuran Baju *"
+                                            value={row.size}
+                                            disabled={isEditLocked()}
+                                            options={GARMENT_SIZE_VALUES.map((sz) => ({
+                                              value: sz,
+                                              label: sz,
+                                            }))}
+                                            onChange={(e) => {
+                                              setItems(
+                                                idx(),
+                                                'sizes',
+                                                rIdx(),
+                                                'size',
+                                                e.currentTarget.value as OrderSizeOption
+                                              );
+                                              handleFieldChange(`items.${idx()}.sizes.${rIdx()}.size`);
+                                            }}
+                                            error={fieldErrors()[`items.${idx()}.sizes.${rIdx()}.size`]}
+                                          />
+                                        </div>
+
+                                        <div class="sm:col-span-3">
+                                          <label class="block text-sm font-medium text-[#435246] mb-1.5">
+                                            Qty *
+                                          </label>
+                                          <NumberStepper
+                                            value={row.qty}
+                                            min={1}
+                                            max={100000}
+                                            onChange={(val) => {
+                                              setItems(idx(), 'sizes', rIdx(), 'qty', val);
+                                              syncItemTierPriceIfLinked(idx());
+                                            }}
+                                          />
+                                        </div>
+
+                                        <div class="sm:col-span-4">
+                                          <RupiahInput
+                                            label="Harga Satuan *"
+                                            value={row.unit_price}
+                                            disabled={isEditLocked() || isLockedByPriceList()}
+                                            onValueChange={(val) => {
+                                              setItems(idx(), 'sizes', rIdx(), 'unit_price', val);
+                                            }}
+                                            error={
+                                              fieldErrors()[
+                                                `items.${idx()}.sizes.${rIdx()}.unit_price`
+                                              ]
+                                            }
+                                          />
+                                        </div>
+
+                                        <div class="sm:col-span-2 flex justify-end">
+                                          <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            disabled={item.sizes.length <= 1 || isEditLocked()}
+                                            leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
+                                            onClick={() => {
+                                              setItems(
+                                                idx(),
+                                                'sizes',
+                                                produce((draft) => {
+                                                  if (draft.length > 1) draft.splice(rIdx(), 1);
+                                                })
+                                              );
+                                              syncItemTierPriceIfLinked(idx());
+                                            }}
+                                          >
+                                            Hapus
+                                          </Button>
+                                        </div>
+                                      </div>
+
+                                      {/* Surcharges Per Size */}
+                                      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-matcha-200/70">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                          <span class="text-[11px] font-semibold text-[#5F6F62]">
+                                            Surcharge Per Size:
+                                          </span>
+                                          <For each={row.per_size_surcharge_ids}>
+                                            {(sid, sIdx) => {
+                                              const s = () => surchargeMap().get(sid);
+                                              return (
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-matcha-200 text-[11px]">
+                                                  <span>
+                                                    {s()?.name ?? sid} (+{formatRupiah(s()?.amount ?? 0)}/pcs)
+                                                  </span>
+                                                  <Show when={!isEditLocked()}>
+                                                    <button
+                                                      type="button"
+                                                      onClick={() =>
+                                                        setItems(
+                                                          idx(),
+                                                          'sizes',
+                                                          rIdx(),
+                                                          'per_size_surcharge_ids',
+                                                          produce((draft) => {
+                                                            draft.splice(sIdx(), 1);
+                                                          })
+                                                        )
+                                                      }
+                                                      class="text-rose-600 hover:text-rose-800"
+                                                      aria-label="Hapus surcharge per size"
+                                                    >
+                                                      <X class="w-3 h-3" />
+                                                    </button>
+                                                  </Show>
+                                                </span>
+                                              );
+                                            }}
+                                          </For>
+                                          <Show when={availablePerSizeSurcharges().length > 0 && !isEditLocked()}>
+                                            <select
+                                              aria-label={`Tambah surcharge per size baris ${rIdx() + 1}`}
+                                              value=""
+                                              onChange={(e) => {
+                                                const val = e.currentTarget.value;
+                                                if (!val) return;
+                                                if (!row.per_size_surcharge_ids.includes(val)) {
+                                                  setItems(
+                                                    idx(),
+                                                    'sizes',
+                                                    rIdx(),
+                                                    'per_size_surcharge_ids',
+                                                    produce((draft) => {
+                                                      draft.push(val);
+                                                    })
+                                                  );
+                                                }
+                                                e.currentTarget.value = '';
+                                              }}
+                                              class="h-7 px-2 rounded-lg border border-matcha-200 bg-white text-[11px] text-[#435246]"
+                                            >
+                                              <option value="">+ Surcharge Size</option>
+                                              <For each={availablePerSizeSurcharges()}>
+                                                {(s) => (
+                                                  <option
+                                                    value={s.id}
+                                                    disabled={row.per_size_surcharge_ids.includes(s.id)}
+                                                  >
+                                                    {s.name} (+{formatRupiah(s.amount)}/pcs)
+                                                  </option>
+                                                )}
+                                              </For>
+                                            </select>
+                                          </Show>
+                                        </div>
+
+                                        <div class="text-xs font-mono font-bold text-[#131B14]">
+                                          Total Size: {formatRupiah(calcSizeRowTotal(row))}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+                                </For>
+                              </div>
+
+                              <div class="flex justify-end pt-2 border-t border-matcha-200 text-sm font-bold text-matcha-800 font-mono">
+                                Total Item #{idx() + 1}: {formatRupiah(calcItemTotal(item))}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }}
+                    </For>
+                  </div>
+                </AdaptiveCard>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                leftIcon={<X class="w-4 h-4" />}
+                onClick={() => navigate('/orders')}
+                disabled={isSubmitting()}
+              >
+                Batal
+              </Button>
+              <Show when={!isEditLocked()}>
+                <Can anyOf={['ordering.order.create', 'ordering.order.update']}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={isSubmitting()}
+                  leftIcon={<Save class="w-4 h-4" />}
+                >
+                  {isEditMode() ? 'Simpan Perubahan (Draft)' : 'Simpan Order (Draft)'}
+                </Button>
+                </Can>
+              </Show>
+            </div>
+          </form>
+        </Show>
+      </div>
+
+      <MockupPreviewModal
+        mockup={previewMockup()}
+        onClose={() => setPreviewMockup(null)}
+      />
+    </AppShell>
+  );
+}

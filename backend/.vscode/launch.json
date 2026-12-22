@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: Debug API (cmd/api)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/api"
+    },
+    {
+      "name": "Backend: Debug Migrate Up",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/migrate",
+      "args": ["up"]
+    },
+    {
+      "name": "Backend: Debug Migrate Seed",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/migrate",
+      "args": ["seed"]
+    },
+    {
+      "name": "Backend: Debug Current Test Package",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "${fileDirname}",
+      "args": ["-test.v"]
+    },
+    {
+      "name": "Backend: Debug API Integration Tests",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "${workspaceFolder}/tests/api",
+      "args": ["-test.v"]
+    }
+  ]
+}
