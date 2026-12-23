@@ -25,15 +25,15 @@ export function PrintInvoicePage() {
         fallback={<div class="p-6 text-sm text-slate-500">Memuat faktur &amp; kwitansi...</div>}
       >
         {(ord) => (
-          <div class="space-y-5 thermal:space-y-2">
+          <div class="space-y-4 sm:space-y-5 thermal:space-y-2">
             <PrintLetterhead />
-            <div class="flex justify-between items-start gap-4 p-4 border border-slate-300 rounded-lg thermal:block thermal:rounded-none thermal:p-2">
-              <div>
+            <div class="flex flex-col sm:flex-row print:flex-row justify-between items-start gap-2 sm:gap-4 p-3 sm:p-4 border border-slate-300 rounded-lg thermal:block thermal:rounded-none thermal:p-2">
+              <div class="min-w-0 break-words">
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Ditagihkan Kepada</div>
                 <div class="font-bold text-base thermal:text-sm">{ord().customer_name}</div>
                 <div class="text-xs font-mono text-slate-600">{ord().customer_code}</div>
               </div>
-              <div class="text-right thermal:text-left thermal:mt-1">
+              <div class="text-left sm:text-right print:text-right thermal:text-left thermal:mt-1">
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Jatuh Tempo</div>
                 <div class="font-bold text-base text-rose-700 thermal:text-sm">
                   {formatDateIndo(ord().deadline)}
@@ -44,12 +44,13 @@ export function PrintInvoicePage() {
               </div>
             </div>
 
-            <table class="w-full text-left border-collapse border border-slate-400 thermal:text-[8px] thermal:leading-tight">
+            <div class="overflow-x-auto print:overflow-visible">
+            <table class="w-full text-left border-collapse border border-slate-400 text-[11px] sm:text-sm thermal:text-[8px] thermal:leading-tight">
               <thead>
-                <tr class="bg-slate-200 text-xs font-bold uppercase thermal:text-[8px]">
-                  <th class="border border-slate-400 p-2.5 thermal:p-1">Deskripsi Produk</th>
-                  <th class="border border-slate-400 p-2.5 text-center thermal:p-1">Jumlah</th>
-                  <th class="border border-slate-400 p-2.5 text-right thermal:p-1">Subtotal</th>
+                <tr class="bg-slate-200 text-[11px] sm:text-xs font-bold uppercase thermal:text-[8px]">
+                  <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">Deskripsi Produk</th>
+                  <th class="border border-slate-400 p-1.5 sm:p-2.5 text-center thermal:p-1">Jumlah</th>
+                  <th class="border border-slate-400 p-1.5 sm:p-2.5 text-right thermal:p-1">Subtotal</th>
                 </tr>
               </thead>
               <tbody>
@@ -141,10 +142,11 @@ export function PrintInvoicePage() {
                 </tr>
               </tfoot>
             </table>
+            </div>
 
-            <div class="grid grid-cols-2 gap-6 pt-4 thermal:grid-cols-1 thermal:gap-3 thermal:pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 sm:gap-6 pt-4 thermal:grid-cols-1 thermal:gap-3 thermal:pt-2">
               <Show when={site.activeBankAccounts().length > 0}>
-                <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1.5 thermal:rounded-none thermal:p-2">
+                <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1.5 thermal:rounded-none thermal:p-2 break-words">
                   <strong class="block text-slate-800 mb-1">Rekening Pembayaran</strong>
                   <For each={site.activeBankAccounts()}>
                     {(acc) => (
@@ -165,10 +167,10 @@ export function PrintInvoicePage() {
               </Show>
 
               <div class="text-center text-xs">
-                <p class="font-semibold mb-14 thermal:mb-6">
+                <p class="font-semibold mb-10 sm:mb-14 print:mb-14 thermal:mb-6">
                   {settings().signer_title.trim() || 'Bagian Keuangan / Kasir'}
                 </p>
-                <div class="border-t border-slate-400 pt-1 w-48 mx-auto thermal:w-full">
+                <div class="border-t border-slate-400 pt-1 w-full max-w-[192px] mx-auto thermal:max-w-full">
                   <Show when={settings().signer_name.trim()} fallback="( .................... )">
                     {settings().signer_name.trim()}
                   </Show>

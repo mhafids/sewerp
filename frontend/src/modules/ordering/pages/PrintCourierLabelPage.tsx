@@ -2,7 +2,6 @@ import { Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
 import { createCustomerDetailQuery, createOrderDetailQuery } from '@/shared/APIs';
 import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
-import { QrCodeSvg } from '@/shared/components/print/QrCodeSvg';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
 import { PrintFooterNote } from '@/shared/components/print/PrintLetterhead';
 
@@ -38,23 +37,12 @@ export function PrintCourierLabelPage() {
         fallback={<div class="p-6 text-sm text-slate-500">Memuat label kurir...</div>}
       >
         {(ord) => (
-          <div class="border-2 border-slate-800 rounded-lg p-4 space-y-4 text-sm thermal:rounded-none thermal:p-1 thermal:space-y-2 thermal:text-[9px]">
-            {/* Header: Pengirim + QR No. Order */}
-            <div class="flex items-start justify-between gap-3 border-b border-slate-300 pb-3 thermal:block thermal:pb-1">
-              <div class="min-w-0">
+          <div class="border-2 border-slate-800 rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4 text-sm thermal:rounded-none thermal:p-1.5 thermal:space-y-2 thermal:text-[9px]">
+            {/* Header: Pengirim (nama perusahaan tanpa logo & tanpa QR) */}
+            <div class="border-b border-slate-300 pb-2.5 sm:pb-3 thermal:pb-1.5">
+              <div class="min-w-0 break-words">
                 <div class="text-xs text-slate-500 thermal:text-[8px]">Pengirim</div>
-                <div class="flex items-center gap-2">
-                  <Show when={site.squareLogoUrl()}>
-                    {(url) => (
-                      <img
-                        src={url()}
-                        alt=""
-                        class="print-logo-square object-contain shrink-0 thermal:max-h-7"
-                      />
-                    )}
-                  </Show>
-                  <div class="font-bold thermal:text-xs">{site.companyName()}</div>
-                </div>
+                <div class="font-bold text-base thermal:text-xs">{site.companyName()}</div>
                 <Show when={senderAddress()}>
                   <div class="text-xs text-slate-600 thermal:text-[8px]">{senderAddress()}</div>
                 </Show>
@@ -66,13 +54,10 @@ export function PrintCourierLabelPage() {
                   </div>
                 </Show>
               </div>
-              <div class="shrink-0 thermal:mt-1">
-                <QrCodeSvg value={ord().code.toUpperCase()} size={88} class="print-qr" />
-              </div>
             </div>
 
             {/* Penerima: alamat lengkap, kode pos, dan telp di bawah nama */}
-            <div class="p-3 bg-slate-50 border border-slate-300 rounded thermal:rounded-none thermal:p-1">
+            <div class="p-2.5 sm:p-3 bg-slate-50 border border-slate-300 rounded thermal:rounded-none thermal:p-1.5 break-words">
               <div class="text-xs text-slate-500 thermal:text-[8px]">Penerima</div>
               <div class="font-bold text-base thermal:text-sm">{ord().customer_name}</div>
               <Show when={receiverAddress()}>
@@ -90,7 +75,7 @@ export function PrintCourierLabelPage() {
               </Show>
             </div>
 
-            <div class="text-center font-mono text-xs thermal:text-[8px]">
+            <div class="text-center font-mono text-xs thermal:text-[8px] break-words">
               {ord().code.toUpperCase()} • {ord().items.length} item • {ord().items.reduce((n, it) => n + it.total_qty, 0)} pcs
             </div>
             <PrintFooterNote class="text-[9px] text-slate-500 thermal:text-[7px] text-center" />

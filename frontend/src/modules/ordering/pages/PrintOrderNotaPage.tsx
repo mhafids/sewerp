@@ -17,15 +17,15 @@ export function PrintOrderNotaPage() {
         fallback={<div class="p-6 text-sm text-slate-500">Memuat nota pesanan...</div>}
       >
         {(ord) => (
-          <div class="space-y-5 thermal:space-y-2">
+          <div class="space-y-4 sm:space-y-5 thermal:space-y-2">
             <PrintLetterhead />
-            <div class="flex justify-between items-start gap-4 border-b border-slate-300 pb-4 thermal:block thermal:pb-2">
-              <div>
+            <div class="flex flex-col sm:flex-row print:flex-row justify-between items-start gap-2 sm:gap-4 border-b border-slate-300 pb-3 sm:pb-4 thermal:block thermal:pb-2">
+              <div class="min-w-0 break-words">
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Pelanggan</div>
                 <div class="font-bold text-base thermal:text-sm">{ord().customer_name}</div>
                 <div class="text-xs font-mono text-slate-600">{ord().customer_code}</div>
               </div>
-              <div class="text-right thermal:text-left thermal:mt-1">
+              <div class="text-left sm:text-right print:text-right thermal:text-left thermal:mt-1">
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Kode Pesanan</div>
                 <div class="font-mono font-bold text-base uppercase thermal:text-sm">{ord().code}</div>
                 <div class="text-xs text-slate-500 mt-1 thermal:mt-0">
@@ -41,12 +41,13 @@ export function PrintOrderNotaPage() {
               </Show>
             </div>
 
-            <table class="nota-table w-full text-left border-collapse border border-slate-400 thermal:text-[8px] thermal:leading-tight">
+            <div class="overflow-x-auto print:overflow-visible">
+            <table class="nota-table w-full text-left border-collapse border border-slate-400 text-[11px] sm:text-sm thermal:text-[8px] thermal:leading-tight">
               <thead>
-                <tr class="bg-slate-100 text-xs font-bold uppercase thermal:text-[8px]">
-                  <th class="border border-slate-400 p-2 thermal:p-1">Produk &amp; Ukuran</th>
-                  <th class="border border-slate-400 p-2 text-center thermal:p-1">Jumlah</th>
-                  <th class="border border-slate-400 p-2 text-right thermal:p-1">Subtotal</th>
+                <tr class="bg-slate-100 text-[11px] sm:text-xs font-bold uppercase thermal:text-[8px]">
+                  <th class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">Produk &amp; Ukuran</th>
+                  <th class="border border-slate-400 p-1.5 sm:p-2 text-center thermal:p-1">Jumlah</th>
+                  <th class="border border-slate-400 p-1.5 sm:p-2 text-right thermal:p-1">Subtotal</th>
                 </tr>
               </thead>
               <tbody>
@@ -145,6 +146,7 @@ export function PrintOrderNotaPage() {
                 </tr>
               </tfoot>
             </table>
+            </div>
 
             <div class="text-[10px] text-slate-500 thermal:text-[8px]">
               Dicetak {formatDateIndo(new Date().toISOString())} — {ord().customer_name}
