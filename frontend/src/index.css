@@ -150,10 +150,6 @@ body {
     border-radius: 0 !important;
   }
   /* Mode thermal/label: hitam-putih, tanpa latar, garis hitam, teks ringkas. */
-  .print-thermal {
-    font-size: 9px !important;
-    line-height: 1.3 !important;
-  }
   .print-thermal * {
     color: #000000 !important;
     background-color: transparent !important;
@@ -162,89 +158,9 @@ body {
     box-shadow: none !important;
     text-shadow: none !important;
   }
-  .print-thermal table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-  }
-  .print-thermal th,
-  .print-thermal td {
-    padding: 2px 3px !important;
-    word-break: break-word;
-  }
-  .print-thermal img,
-  .print-thermal svg {
-    max-width: 100% !important;
-    height: auto !important;
-  }
   .print-thermal img,
   .print-mono img {
     filter: grayscale(1) contrast(1.1);
-  }
-  .print-logo-wide {
-    max-height: 56px;
-    max-width: 220px;
-  }
-  .print-logo-square {
-    max-height: 36px;
-    max-width: 36px;
-  }
-  .thermal .print-logo-square,
-  .print-thermal .print-logo-square {
-    max-height: 28px !important;
-    max-width: 28px !important;
-  }
-  .print-thermal tr,
-  .print-thermal td,
-  .print-thermal th {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  /* QR tetap terbaca namun tidak melebar di kertas thermal. */
-  .print-thermal .print-qr {
-    width: 18mm !important;
-    height: 18mm !important;
-  }
-  /* Nota 58mm: baris tabel jadi kartu bertumpuk agar tidak terpotong. */
-  .print-thermal[data-print-paper='58mm'] .nota-table thead {
-    display: none !important;
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tbody tr {
-    display: block !important;
-    border-bottom: 1px solid #000000 !important;
-    padding: 2px 0 !important;
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tbody td {
-    display: inline-block !important;
-    border: 0 !important;
-    padding: 1px 0 !important;
-    text-align: left !important;
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tbody td:first-child {
-    display: block !important;
-    width: 100% !important;
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tbody td:nth-child(2)::before {
-    content: 'Qty: ';
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tbody td:nth-child(3) {
-    float: right !important;
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tfoot tr {
-    display: flex !important;
-    justify-content: space-between !important;
-    gap: 4px !important;
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tfoot td {
-    border: 0 !important;
-    padding: 1px 0 !important;
-    text-align: left !important;
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tfoot td:first-child {
-    flex: 1 1 auto !important;
-  }
-  .print-thermal[data-print-paper='58mm'] .nota-table tfoot td:last-child {
-    flex: 0 0 auto !important;
-    text-align: right !important;
   }
   /* Mode hitam-putih untuk kertas biasa: warna diganti hitam, latar putih. */
   .print-mono * {
@@ -260,6 +176,34 @@ body {
   }
 }
 
+/* Ukuran logo & pratinjau dokumen cetak agar konsisten di layar (mobile & desktop) maupun saat dicetak. */
+.print-page {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+}
+.print-logo-wide {
+  max-height: 44px;
+  max-width: 150px;
+  width: auto;
+}
+@media (min-width: 640px), print {
+  .print-logo-wide {
+    max-height: 56px;
+    max-width: 220px;
+  }
+}
+.print-logo-square {
+  max-height: 36px;
+  max-width: 36px;
+  width: auto;
+}
+.thermal .print-logo-square,
+.print-thermal .print-logo-square {
+  max-height: 28px !important;
+  max-width: 28px !important;
+}
+
 /* Pratinjau thermal di layar supaya mendekati hasil cetak. */
 .print-thermal {
   font-size: 10px;
@@ -267,4 +211,66 @@ body {
 }
 .print-thermal * {
   color: #000000 !important;
+}
+.print-thermal table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+.print-thermal th,
+.print-thermal td {
+  padding: 2px 3px !important;
+  word-break: break-word;
+}
+.print-thermal img,
+.print-thermal svg {
+  max-width: 100% !important;
+  height: auto !important;
+}
+.print-thermal tr,
+.print-thermal td,
+.print-thermal th {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+/* Nota 58mm: baris tabel jadi kartu bertumpuk agar tidak terpotong. */
+.print-thermal[data-print-paper='58mm'] .nota-table thead {
+  display: none !important;
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tbody tr {
+  display: block !important;
+  border-bottom: 1px solid #000000 !important;
+  padding: 2px 0 !important;
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tbody td {
+  display: inline-block !important;
+  border: 0 !important;
+  padding: 1px 0 !important;
+  text-align: left !important;
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tbody td:first-child {
+  display: block !important;
+  width: 100% !important;
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tbody td:nth-child(2)::before {
+  content: 'Qty: ';
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tbody td:nth-child(3) {
+  float: right !important;
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tfoot tr {
+  display: flex !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tfoot td {
+  border: 0 !important;
+  padding: 1px 0 !important;
+  text-align: left !important;
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tfoot td:first-child {
+  flex: 1 1 auto !important;
+}
+.print-thermal[data-print-paper='58mm'] .nota-table tfoot td:last-child {
+  flex: 0 0 auto !important;
+  text-align: right !important;
 }

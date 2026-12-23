@@ -39,7 +39,7 @@ export function PrintLetterhead(props: PrintLetterheadProps) {
         'flex items-start justify-between gap-4 border-b border-slate-300 pb-3 mb-4 thermal:pb-2 thermal:mb-2'
       }
     >
-      <div class="flex items-start gap-3 min-w-0 thermal:gap-2">
+      <div class="flex flex-col sm:flex-row print:flex-row thermal:flex-row items-start gap-2 sm:gap-3 min-w-0 thermal:gap-2">
         <Show when={props.showLogo !== false && site.squareLogoUrl()}>
           <img
             src={site.squareLogoUrl()}
@@ -54,8 +54,8 @@ export function PrintLetterhead(props: PrintLetterheadProps) {
             class="thermal:hidden print-logo-wide object-contain shrink-0"
           />
         </Show>
-        <div class="min-w-0">
-          <div class="font-bold text-lg leading-tight thermal:text-xs">{site.companyName()}</div>
+        <div class="min-w-0 w-full break-words">
+          <div class="font-bold text-base sm:text-lg print:text-lg leading-tight thermal:text-xs">{site.companyName()}</div>
           <Show when={settings().legal_name.trim()}>
             <div class="text-[11px] text-slate-500 thermal:text-[8px]">
               {settings().legal_name}
