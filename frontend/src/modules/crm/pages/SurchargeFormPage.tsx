@@ -49,6 +49,7 @@ export function SurchargeFormPage() {
   const [name, setName] = createSignal('');
   const [scope, setScope] = createSignal<SurchargeScope>('per_size');
   const [amount, setAmount] = createSignal(0);
+  const [durationDays, setDurationDays] = createSignal('');
   const [status, setStatus] = createSignal<SurchargeStatus>('active');
   const [description, setDescription] = createSignal('');
   const [fieldErrors, setFieldErrors] = createSignal<Record<string, string>>({});
@@ -61,6 +62,7 @@ export function SurchargeFormPage() {
       setName(data.name);
       setScope(data.scope);
       setAmount(data.amount);
+      setDurationDays(data.duration_days != null ? String(data.duration_days) : '');
       setStatus(data.status);
       setDescription(data.description ?? '');
       setFieldErrors({});
@@ -77,6 +79,7 @@ export function SurchargeFormPage() {
       name: name(),
       scope: scope(),
       amount: amount(),
+      duration_days: durationDays().trim() === '' ? undefined : Number(durationDays()),
       status: status(),
       description: description(),
     };
@@ -200,6 +203,19 @@ export function SurchargeFormPage() {
                   value={amount()}
                   onValueChange={setAmount}
                   error={fieldErrors()['amount']}
+                  class="md:col-span-2"
+                />
+
+                <TextInput
+                  label="Tambahan Waktu (Hari)"
+                  type="number"
+                  min={0}
+                  max={3650}
+                  placeholder="Kosongkan jika tidak menambah waktu pengerjaan"
+                  hint="Dihitung sekali per surcharge terpilih (tidak dikalikan qty)."
+                  value={durationDays()}
+                  onInput={(e) => setDurationDays(e.currentTarget.value)}
+                  error={fieldErrors()['duration_days']}
                   class="md:col-span-2"
                 />
 

@@ -28,6 +28,7 @@ type SurchargeRecord struct {
 	Scope          SurchargeScope
 	Status         SurchargeStatus
 	AmountEnc      string
+	DurationDays   *int
 	DescriptionEnc string
 	EncryptedDEK   string
 	KEKVersion     int16

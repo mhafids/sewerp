@@ -36,6 +36,7 @@ import {
   type LineChartData,
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
+import { OrderCalendarCard } from '../components/OrderCalendarCard';
 import { formatDateIndo, formatDateTimeIndo } from '@/shared/utils/date';
 
 const PERIOD_OPTIONS: { value: DashboardPeriod; label: string }[] = [
@@ -323,6 +324,9 @@ export function OwnerDashboardPage() {
             </For>
           </div>
         </AdaptiveCard>
+
+        {/* Kalender Kerja */}
+        <OrderCalendarCard />
 
         {/* Main Trend Chart */}
         <AdaptiveCard>

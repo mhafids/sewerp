@@ -21,6 +21,12 @@ export const surchargeFormSchema = z
       .int('Nominal harus bilangan bulat Rupiah')
       .min(0, 'Nominal tidak boleh negatif')
       .max(100000000, 'Nominal terlalu besar'),
+    duration_days: z
+      .number({ message: 'Durasi harus berupa angka' })
+      .int('Durasi harus bilangan bulat hari')
+      .min(0, 'Durasi tidak boleh negatif')
+      .max(3650, 'Durasi terlalu lama')
+      .optional(),
     description: z
       .string()
       .trim()

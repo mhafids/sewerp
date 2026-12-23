@@ -9,6 +9,7 @@ import { Text } from '@/shared/components/typography/Text';
 import { useToast } from '@/shared/hooks/useToast';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { ProblemDetailsException } from '@/shared/APIs/types';
+import { CalendarSettingsCard } from '../components/CalendarSettingsCard';
 import {
   createDeleteSiteLogoMutation,
   createSiteSettingsQuery,
@@ -675,6 +676,8 @@ export function SettingsWebsitePage() {
                 </Show>
               </div>
             </section>
+
+            <CalendarSettingsCard />
           </Show>
         </Show>
       </div>

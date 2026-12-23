@@ -2,7 +2,12 @@ package main
 
 import (
 	"context"
+	"time"
 
+	"github.com/hikuga/sewerp/backend/internal/integration/harilibur"
+	calctl "github.com/hikuga/sewerp/backend/internal/modules/calendar/controller"
+	calrepo "github.com/hikuga/sewerp/backend/internal/modules/calendar/repositories"
+	caluc "github.com/hikuga/sewerp/backend/internal/modules/calendar/usecases"
 	ordctl "github.com/hikuga/sewerp/backend/internal/modules/orders/controller"
 	ordrepo "github.com/hikuga/sewerp/backend/internal/modules/orders/repositories"
 	orduc "github.com/hikuga/sewerp/backend/internal/modules/orders/usecases"
@@ -29,4 +34,8 @@ func (d *dependencies) buildFulfillment() {
 	}
 
 	d.orders = ordctl.NewOrderController(ordUC, d.validator)
+
+	calRepo := calrepo.NewCalendarRepository(d.db)
+	calUC := caluc.NewCalendarUsecase(calRepo, harilibur.NewClient("", 15*time.Second), ordRepo)
+	d.calendar = calctl.NewCalendarController(calUC, d.validator)
 }

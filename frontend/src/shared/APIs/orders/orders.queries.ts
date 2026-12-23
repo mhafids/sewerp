@@ -8,6 +8,7 @@ export {
   createOrderSurchargeLookupQuery,
   createOrderCouriersQuery,
   createOrderPaymentGatewaysQuery,
+  createOrderCalendarQuery,
 } from './orders.read.queries';
 export {
   invalidateOrderRelations,
@@ -20,4 +21,6 @@ export {
   createShipOrderMutation,
   createCompleteOrderMutation,
   createPayOrderMutation,
+  createPauseOrderMutation,
+  createResumeOrderMutation,
 } from './orders.mutations';

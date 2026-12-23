@@ -26,6 +26,7 @@ export interface PriceListDetailItem {
   id: string;
   sku: string;
   item_name: string;
+  duration_days: number;
   tiers: PriceListTier[];
   description: string;
   mockups: PriceListMockup[];
@@ -62,6 +63,7 @@ export interface PriceListDetailItemInput {
   id?: string;
   sku: string;
   item_name: string;
+  duration_days?: number;
   tiers: PriceListTier[];
   description: string;
   mockups: PriceListMockup[];

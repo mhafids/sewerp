@@ -5,6 +5,7 @@ import {
   fetchAvailableOrderCustomers,
   fetchCustomerPriceLists,
   fetchOrderById,
+  fetchOrderCalendar,
   fetchOrderCouriers,
   fetchOrderPaymentGateways,
   fetchOrderSurchargesByScope,
@@ -126,6 +127,25 @@ export function createOrderPaymentGatewaysQuery(customClient?: QueryClient) {
       queryKey: ORDERS_QUERY_KEYS.paymentGateways(),
       queryFn: () => fetchOrderPaymentGateways(),
     }),
+    () => client
+  );
+}
+
+export function createOrderCalendarQuery(
+  year: () => number,
+  month: () => number,
+  customClient?: QueryClient
+) {
+  const client = resolveQueryClient(customClient);
+  return createQuery(
+    () => {
+      const y = year();
+      const m = month();
+      return {
+        queryKey: ORDERS_QUERY_KEYS.calendar(y, m),
+        queryFn: () => fetchOrderCalendar(y, m),
+      };
+    },
     () => client
   );
 }

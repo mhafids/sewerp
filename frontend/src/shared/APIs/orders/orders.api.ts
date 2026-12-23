@@ -29,6 +29,7 @@ import {
 } from './orders.schema';
 import type {
   AvailableOrderCustomer,
+  OrderCalendarResponse,
   OrderFormInput,
   OrderListParams,
   OrderPaymentGatewayOption,
@@ -281,6 +282,33 @@ export async function payOrder(
     idempotent: true,
     headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
     body: JSON.stringify(parsed.data),
+  });
+  return res.data;
+}
+
+export async function pauseOrder(id: string, reason: string): Promise<OrderRecord> {
+  const res = await apiClient<OrderRecord>(API_ENDPOINTS.ORDER_PAUSE(id), {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  });
+  return res.data;
+}
+
+export async function resumeOrder(id: string): Promise<OrderRecord> {
+  const res = await apiClient<OrderRecord>(API_ENDPOINTS.ORDER_RESUME(id), {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+  return res.data;
+}
+
+export async function fetchOrderCalendar(
+  year: number,
+  month: number
+): Promise<OrderCalendarResponse> {
+  const res = await apiClient<OrderCalendarResponse>(API_ENDPOINTS.ORDERS_CALENDAR, {
+    method: 'GET',
+    params: { year, month },
   });
   return res.data;
 }

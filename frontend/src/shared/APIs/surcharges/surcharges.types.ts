@@ -6,6 +6,7 @@ export interface Surcharge {
   name: string;
   scope: SurchargeScope;
   amount: number; // Integer IDR tanpa titik
+  duration_days?: number | null;
   description?: string;
   status: SurchargeStatus;
   created_at: string;
@@ -26,6 +27,7 @@ export interface SurchargeFormInput {
   name: string;
   scope: SurchargeScope;
   amount: number;
+  duration_days?: number;
   description?: string;
   status: SurchargeStatus;
 }

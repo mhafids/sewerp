@@ -14,11 +14,12 @@ func NewSurchargeModelConnector() SurchargeModelConnector {
 func (m SurchargeModelConnector) ToEntity(req SurchargeFormRequest) entities.Surcharge {
 	req = req.Trim()
 	return entities.Surcharge{
-		Name:        req.Name,
-		Scope:       entities.SurchargeScope(req.Scope),
-		Amount:      *req.Amount,
-		Description: req.Description,
-		Status:      entities.SurchargeStatus(req.Status),
+		Name:         req.Name,
+		Scope:        entities.SurchargeScope(req.Scope),
+		Amount:       *req.Amount,
+		DurationDays: req.DurationDays,
+		Description:  req.Description,
+		Status:       entities.SurchargeStatus(req.Status),
 	}
 }
 
@@ -36,14 +37,15 @@ func (m SurchargeModelConnector) ToListFilter(q SurchargeListQuery) entities.Sur
 
 func (m SurchargeModelConnector) ToResponse(s entities.Surcharge) SurchargeResponse {
 	return SurchargeResponse{
-		ID:          s.ID.String(),
-		Name:        s.Name,
-		Scope:       string(s.Scope),
-		Amount:      s.Amount,
-		Description: s.Description,
-		Status:      string(s.Status),
-		CreatedAt:   s.CreatedAt,
-		UpdatedAt:   s.UpdatedAt,
+		ID:           s.ID.String(),
+		Name:         s.Name,
+		Scope:        string(s.Scope),
+		Amount:       s.Amount,
+		DurationDays: s.DurationDays,
+		Description:  s.Description,
+		Status:       string(s.Status),
+		CreatedAt:    s.CreatedAt,
+		UpdatedAt:    s.UpdatedAt,
 	}
 }
 

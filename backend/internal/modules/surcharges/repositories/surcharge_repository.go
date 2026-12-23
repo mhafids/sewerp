@@ -216,7 +216,7 @@ func (r SurchargeRepository) Update(ctx context.Context, record entities.Surchar
 		row := toSurchargeBunModel(record)
 		res, err := tx.NewUpdate().
 			Model(&row).
-			Column("name", "scope", "status", "amount_enc", "description_enc", "encrypted_dek", "kek_version", "updated_at").
+			Column("name", "scope", "status", "amount_enc", "duration_days", "description_enc", "encrypted_dek", "kek_version", "updated_at").
 			WherePK().
 			Exec(ctx)
 		if err != nil {
@@ -319,6 +319,7 @@ func toSurchargeBunModel(rec entities.SurchargeRecord) surchargeBunModel {
 		Scope:          string(rec.Scope),
 		Status:         string(rec.Status),
 		AmountEnc:      rec.AmountEnc,
+		DurationDays:   rec.DurationDays,
 		DescriptionEnc: descPtr,
 		EncryptedDEK:   rec.EncryptedDEK,
 		KEKVersion:     rec.KEKVersion,
@@ -338,6 +339,7 @@ func toSurchargeEntityRecord(row surchargeBunModel) entities.SurchargeRecord {
 		Scope:          entities.SurchargeScope(row.Scope),
 		Status:         entities.SurchargeStatus(row.Status),
 		AmountEnc:      row.AmountEnc,
+		DurationDays:   row.DurationDays,
 		DescriptionEnc: descEnc,
 		EncryptedDEK:   row.EncryptedDEK,
 		KEKVersion:     row.KEKVersion,

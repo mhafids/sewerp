@@ -47,6 +47,12 @@ export const priceListDetailItemSchema = z
       .trim()
       .min(2, 'Nama item minimal 2 karakter')
       .max(120, 'Nama item maksimal 120 karakter'),
+    duration_days: z
+      .number({ message: 'Durasi harus berupa angka' })
+      .int('Durasi harus bilangan bulat hari')
+      .min(0, 'Durasi tidak boleh negatif')
+      .max(3650, 'Durasi terlalu lama')
+      .default(0),
     tiers: z
       .array(priceListTierSchema)
       .min(1, 'Minimal 1 tier harga wajib diisi')

@@ -15,6 +15,9 @@ import (
 	"github.com/hikuga/sewerp/backend/internal/config"
 	"github.com/hikuga/sewerp/backend/internal/infrastructure/crypto"
 	"github.com/hikuga/sewerp/backend/internal/infrastructure/database"
+	calentities "github.com/hikuga/sewerp/backend/internal/modules/calendar/entities"
+	calrepo "github.com/hikuga/sewerp/backend/internal/modules/calendar/repositories"
+	caluc "github.com/hikuga/sewerp/backend/internal/modules/calendar/usecases"
 	couriersuc "github.com/hikuga/sewerp/backend/internal/modules/couriers/usecases"
 	custentities "github.com/hikuga/sewerp/backend/internal/modules/customers/entities"
 	custrepo "github.com/hikuga/sewerp/backend/internal/modules/customers/repositories"
@@ -27,6 +30,7 @@ import (
 	srgrepo "github.com/hikuga/sewerp/backend/internal/modules/surcharges/repositories"
 	srguc "github.com/hikuga/sewerp/backend/internal/modules/surcharges/usecases"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
+	"github.com/hikuga/sewerp/backend/internal/shared/workingdays"
 )
 
 // workflowEnv holds the real DB-backed dependencies for the workflow unit
@@ -34,11 +38,12 @@ import (
 // skip the fulfillment module when curUC == nil, keeping these tests focused
 // on the order workflow itself (block chain, guards, status transitions).
 type workflowEnv struct {
-	db    *bun.DB
-	cfg   config.Config
-	cust  custuc.CustomerUsecase
-	srg   srguc.SurchargeUsecase
-	order OrderUsecase
+	db      *bun.DB
+	cfg     config.Config
+	cust    custuc.CustomerUsecase
+	srg     srguc.SurchargeUsecase
+	order   OrderUsecase
+	ordRepo ordrepo.OrderRepository
 }
 
 func setupWorkflowEnv(t *testing.T) workflowEnv {
@@ -76,7 +81,7 @@ func setupWorkflowEnv(t *testing.T) workflowEnv {
 	// notifier nil: notify() is a no-op without it; courier UC nil (see workflowEnv).
 	ordUC := NewOrderUsecase(ordRepo, custUC, srgUC, couriersuc.CourierUsecase{}, notifuc.NotificationUsecase{}, OrderOptions{})
 
-	return workflowEnv{db: db, cfg: cfg, cust: custUC, srg: srgUC, order: ordUC}
+	return workflowEnv{db: db, cfg: cfg, cust: custUC, srg: srgUC, order: ordUC, ordRepo: ordRepo}
 }
 
 // newWorkflowCustomer creates a real customer row (CreateOrder resolves the
@@ -416,4 +421,270 @@ func TestOrderWorkflowUnknownIDsReturnNotFound(t *testing.T) {
 
 	_, err = f.env.order.PayOrder(ctx, ghost, workflowPayRequest("cash"))
 	require.ErrorIs(t, err, sharedentities.ErrNotFound)
+}
+
+func TestOrderWorkflowEstimationPauseResumeAndCalendar(t *testing.T) {
+	f := newWorkflowFixtures(t)
+	ctx := context.Background()
+
+	duration := 5
+	req := model.OrderFormRequest{
+		CustomerID:           f.custID.String(),
+		Name:                 fmt.Sprintf("Order Estimasi %d", f.runTag),
+		Description:          "Order uji estimasi dan jeda",
+		ShippingFee:          0,
+		PerOrderSurchargeIDs: []string{f.srgID.String()},
+		Items: []model.OrderDetailItemInput{{
+			ProductName:         "Kaos Estimasi",
+			Description:         "Kaos lengan pendek uji estimasi",
+			PerItemSurchargeIDs: []string{},
+			DurationDays:        &duration,
+			Sizes: []model.OrderSizeRowInput{{
+				Size:                "L",
+				Qty:                 3,
+				UnitPrice:           50000,
+				PerSizeSurchargeIDs: []string{},
+			}},
+		}},
+	}
+	ord, err := f.env.order.CreateOrder(ctx, req)
+	require.NoError(t, err)
+	t.Cleanup(func() { cleanupOrderData(t, f.env.db, ord.ID) })
+	require.Equal(t, 5, ord.EstimatedDays)
+	require.Len(t, ord.Items, 1)
+	require.Equal(t, 5, ord.Items[0].EstimatedDays)
+	require.Equal(t, 5, ord.Items[0].BaseDays)
+	require.Equal(t, 0, ord.Items[0].SurchargeDays)
+	require.Nil(t, ord.StartDate)
+
+	_, err = f.env.order.ProcessOrder(ctx, ord.ID)
+	require.NoError(t, err)
+	paid, err := f.env.order.PayOrder(ctx, ord.ID, workflowPayRequest("cash"))
+	require.NoError(t, err)
+	require.Equal(t, entities.StatusProcess, paid.Status)
+	require.NotNil(t, paid.StartDate)
+	require.NotNil(t, paid.EstimatedEndDate)
+
+	cal, err := workingdays.Load(ctx, f.env.db)
+	require.NoError(t, err)
+	payTime := paid.Blocks[len(paid.Blocks)-1].CreatedAt
+	expectedStart := cal.NextWorkingDayAfter(payTime)
+	expectedEnd := cal.AddWorkingDays(expectedStart, 5)
+	require.Equal(t, workingdays.DateKey(expectedStart), workingdays.DateKey(*paid.StartDate))
+	require.Equal(t, workingdays.DateKey(expectedEnd), workingdays.DateKey(*paid.EstimatedEndDate))
+
+	// Pause: reason encrypted at rest, never in audit block payload.
+	reason := "Menunggu konfirmasi bahan dari customer"
+	actorID := mustUUIDv7(t)
+	paused, err := f.env.order.PauseOrder(ctx, ord.ID, &actorID, model.OrderPauseRequest{Reason: reason})
+	require.NoError(t, err)
+	require.NotNil(t, paused.PausedAt)
+	require.Len(t, paused.Pauses, 1)
+	require.Equal(t, reason, paused.Pauses[0].Reason)
+
+	var row struct {
+		ID           uuid.UUID `bun:"id"`
+		ReasonEnc    string    `bun:"reason_enc"`
+		EncryptedDEK string    `bun:"encrypted_dek"`
+		KEKVersion   int16     `bun:"kek_version"`
+	}
+	err = f.env.db.NewSelect().TableExpr("ordering.order_pauses").
+		Column("id", "reason_enc", "encrypted_dek", "kek_version").
+		Where("order_id = ?", ord.ID).Scan(ctx, &row)
+	require.NoError(t, err)
+	require.NotEmpty(t, row.ReasonEnc)
+	require.NotEmpty(t, row.EncryptedDEK)
+	require.NotContains(t, row.ReasonEnc, reason)
+	require.NotEqual(t, reason, row.ReasonEnc)
+
+	// AAD terikat pada pause ID + ":reason": AAD lain harus gagal didekripsi.
+	envCrypto, err := crypto.NewEnvelopeCrypto(f.env.cfg.KEKs, f.env.cfg.ActiveKEKVer)
+	require.NoError(t, err)
+	dek, err := envCrypto.UnwrapDEK(row.EncryptedDEK, row.KEKVersion, row.ID.String())
+	require.NoError(t, err)
+	_, err = envCrypto.DecryptField(dek, row.ReasonEnc, row.ID.String()+":other")
+	require.Error(t, err)
+	plain, err := envCrypto.DecryptField(dek, row.ReasonEnc, row.ID.String()+":reason")
+	require.NoError(t, err)
+	require.Equal(t, reason, plain)
+
+	for _, blk := range paused.Blocks {
+		require.NotContains(t, blk.PayloadJSON, reason)
+	}
+	// Payload blok juga tersimpan terenkripsi di database.
+	var encPayloads []string
+	err = f.env.db.NewSelect().TableExpr("ordering.order_blocks").
+		Column("payload_enc").Where("order_id = ?", ord.ID).Scan(ctx, &encPayloads)
+	require.NoError(t, err)
+	for _, payload := range encPayloads {
+		require.NotContains(t, payload, reason)
+	}
+
+	// Pause kedua saat masih dijeda ditolak.
+	_, err = f.env.order.PauseOrder(ctx, ord.ID, &actorID, model.OrderPauseRequest{Reason: "Alasan lain yang valid"})
+	require.ErrorIs(t, err, sharedentities.ErrValidation)
+
+	// Resume: sisa hari kerja dihitung dari tanggal resume, bukan dari tanggal
+	// selesai lama. Set start_date ke Senin 5 Jan 2026 dan paused_at ke Rabu
+	// 7 Jan 2026 (2 hari kerja sudah terpakai, sisa 3 hari).
+	fixedStart := time.Date(2026, 1, 5, 0, 0, 0, 0, workingdays.Jakarta)
+	fixedEnd := cal.AddWorkingDays(fixedStart, 5)
+	_, err = f.env.db.ExecContext(ctx,
+		`UPDATE ordering.order_timelines SET start_date = ?, estimated_end_date = ? WHERE order_id = ?`,
+		fixedStart.Format("2006-01-02"), fixedEnd.Format("2006-01-02"), ord.ID)
+	require.NoError(t, err)
+	_, err = f.env.db.ExecContext(ctx,
+		`UPDATE ordering.order_pauses SET paused_at = ? WHERE order_id = ?`,
+		time.Date(2026, 1, 7, 1, 0, 0, 0, time.UTC), ord.ID)
+	require.NoError(t, err)
+
+	resumed, err := f.env.order.ResumeOrder(ctx, ord.ID, &actorID)
+	require.NoError(t, err)
+	require.Nil(t, resumed.PausedAt)
+	require.Len(t, resumed.Pauses, 1)
+	require.NotNil(t, resumed.Pauses[0].ResumedAt)
+	require.NotNil(t, resumed.EstimatedEndDate)
+
+	// Kalender memuat order process; tanggal selesai = 3 hari kerja dari resume.
+	resumedAt := *resumed.Pauses[0].ResumedAt
+	expectedResumedEnd := cal.AddWorkingDays(resumedAt, 3)
+	require.Equal(t, workingdays.DateKey(expectedResumedEnd), workingdays.DateKey(*resumed.EstimatedEndDate))
+
+	calendarOrders, err := f.env.order.CalendarOrders(ctx, resumedAt.Year(), int(resumedAt.Month()))
+	require.NoError(t, err)
+	found := false
+	for _, co := range calendarOrders {
+		if co.ID == ord.ID {
+			found = true
+			require.Equal(t, string(entities.StatusProcess), co.Status)
+		}
+	}
+	require.True(t, found, "order process harus muncul di kalender bulan berjalan")
+
+	// Resume saat tidak dijeda ditolak.
+	_, err = f.env.order.ResumeOrder(ctx, ord.ID, &actorID)
+	require.ErrorIs(t, err, sharedentities.ErrValidation)
+}
+
+type fakeHolidayFetcher struct {
+	items []calentities.HolidayInput
+}
+
+func (f fakeHolidayFetcher) FetchNationalHolidays(_ context.Context, _ int) ([]calentities.HolidayInput, error) {
+	return f.items, nil
+}
+
+func TestCalendarSyncUpsertAndActiveTimelineRecalc(t *testing.T) {
+	f := newWorkflowFixtures(t)
+	ctx := context.Background()
+	calRepo := calrepo.NewCalendarRepository(f.env.db)
+
+	// Custom holiday di tanggal yang sama harus dipertahankan saat sync.
+	_, err := f.env.db.ExecContext(ctx,
+		`INSERT INTO supporting.holidays (holiday_date, name, type, is_active, source, synced_at)
+		 VALUES ('2024-01-01', 'Libur Custom', 'custom', TRUE, 'manual', NOW())
+		 ON CONFLICT (holiday_date) DO NOTHING`)
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		_, _ = f.env.db.ExecContext(context.Background(),
+			`DELETE FROM supporting.holidays WHERE EXTRACT(YEAR FROM holiday_date) IN (2024, 2025)`)
+		_, _ = f.env.db.ExecContext(context.Background(),
+			`DELETE FROM supporting.holiday_sync_logs WHERE year IN (2024, 2025)`)
+	})
+
+	calUC := caluc.NewCalendarUsecase(calRepo, fakeHolidayFetcher{items: []calentities.HolidayInput{
+		{Date: "2024-08-17", Name: "Libur Nasional Uji"},
+	}}, f.env.ordRepo)
+	log, err := calUC.SyncHolidays(ctx, 2024)
+	require.NoError(t, err)
+	require.Equal(t, "success", log.Status)
+	require.Equal(t, 1, log.TotalRows)
+
+	var holidays []calentities.Holiday
+	holidays, err = calRepo.ListHolidays(ctx, 2024)
+	require.NoError(t, err)
+	names := map[string]string{}
+	for _, h := range holidays {
+		names[h.HolidayDate.Format("2006-01-02")] = h.Type
+	}
+	require.Equal(t, "custom", names["2024-01-01"])
+	require.Equal(t, "libur_nasional", names["2024-08-17"])
+
+	// Sync ulang dengan daftar berbeda: libur nasional lama dihapus, custom tetap.
+	_, err = calRepo.UpsertNationalHolidays(ctx, 2024, []calentities.HolidayInput{
+		{Date: "2024-08-18", Name: "Libur Nasional Pengganti"},
+	}, calentities.SourceAPI, time.Now().UTC())
+	require.NoError(t, err)
+	holidays, err = calRepo.ListHolidays(ctx, 2024)
+	require.NoError(t, err)
+	names = map[string]string{}
+	for _, h := range holidays {
+		names[h.HolidayDate.Format("2006-01-02")] = h.Type
+	}
+	require.Equal(t, "custom", names["2024-01-01"])
+	require.Equal(t, "libur_nasional", names["2024-08-18"])
+	_, stillOld := names["2024-08-17"]
+	require.False(t, stillOld, "libur nasional lama harus dipangkas saat sync ulang")
+
+	// Dua order dengan timeline sama: satu process (aktif), satu completed.
+	makePaidOrder := func(label string) entities.Order {
+		dur := 5
+		req := model.OrderFormRequest{
+			CustomerID:           f.custID.String(),
+			Name:                 fmt.Sprintf("Order Kalender %s %d", label, f.runTag),
+			Description:          "Order uji recalc kalender",
+			PerOrderSurchargeIDs: []string{f.srgID.String()},
+			Items: []model.OrderDetailItemInput{{
+				ProductName:         "Kaos Kalender",
+				Description:         "Kaos uji kalender",
+				PerItemSurchargeIDs: []string{},
+				DurationDays:        &dur,
+				Sizes: []model.OrderSizeRowInput{{
+					Size: "L", Qty: 1, UnitPrice: 50000, PerSizeSurchargeIDs: []string{},
+				}},
+			}},
+		}
+		ord, err := f.env.order.CreateOrder(ctx, req)
+		require.NoError(t, err)
+		t.Cleanup(func() { cleanupOrderData(t, f.env.db, ord.ID) })
+		_, err = f.env.order.ProcessOrder(ctx, ord.ID)
+		require.NoError(t, err)
+		_, err = f.env.order.PayOrder(ctx, ord.ID, workflowPayRequest("cash"))
+		require.NoError(t, err)
+		return ord
+	}
+	active := makePaidOrder("Aktif")
+	completed := makePaidOrder("Selesai")
+
+	start := time.Date(2025, 1, 6, 0, 0, 0, 0, workingdays.Jakarta)    // Senin
+	baseEnd := time.Date(2025, 1, 10, 0, 0, 0, 0, workingdays.Jakarta) // Jumat (5 hari kerja)
+	_, err = f.env.db.ExecContext(ctx,
+		`UPDATE ordering.order_timelines SET start_date = ?, estimated_end_date = ? WHERE order_id IN (?, ?)`,
+		start.Format("2006-01-02"), baseEnd.Format("2006-01-02"), active.ID, completed.ID)
+	require.NoError(t, err)
+	// Completed diberi penanda khusus; recalc tidak boleh menyentuhnya.
+	completedSentinel := time.Date(2025, 2, 20, 0, 0, 0, 0, workingdays.Jakarta)
+	_, err = f.env.db.ExecContext(ctx,
+		`UPDATE ordering.order_timelines SET estimated_end_date = ? WHERE order_id = ?`,
+		completedSentinel.Format("2006-01-02"), completed.ID)
+	require.NoError(t, err)
+	_, err = f.env.db.ExecContext(ctx, `UPDATE ordering.orders SET status = 'completed' WHERE id = ?`, completed.ID)
+	require.NoError(t, err)
+
+	// Tambah libur nasional Rabu 8 Jan 2025 -> order aktif bergeser ke Senin 13.
+	_, err = f.env.db.ExecContext(ctx,
+		`INSERT INTO supporting.holidays (holiday_date, name, type, is_active, source, synced_at)
+		 VALUES ('2025-01-08', 'Libur Uji Recalc', 'libur_nasional', TRUE, 'test', NOW())`)
+	require.NoError(t, err)
+	require.NoError(t, f.env.ordRepo.RecalcActiveTimelines(ctx))
+
+	activeAfter, err := f.env.order.GetOrderDetail(ctx, active.ID)
+	require.NoError(t, err)
+	require.NotNil(t, activeAfter.EstimatedEndDate)
+	require.Equal(t, "2025-01-13", activeAfter.EstimatedEndDate.Format("2006-01-02"))
+
+	completedAfter, err := f.env.order.GetOrderDetail(ctx, completed.ID)
+	require.NoError(t, err)
+	require.NotNil(t, completedAfter.EstimatedEndDate)
+	require.Equal(t, completedSentinel.Format("2006-01-02"), completedAfter.EstimatedEndDate.Format("2006-01-02"))
 }

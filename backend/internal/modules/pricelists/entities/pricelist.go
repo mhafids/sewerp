@@ -45,6 +45,7 @@ type PriceListItem struct {
 	ID           uuid.UUID
 	SKU          string
 	ItemName     string
+	DurationDays int
 	Tiers        []PriceListItemTier
 	Description  string
 	Mockups      []PriceListMockup

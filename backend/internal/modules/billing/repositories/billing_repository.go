@@ -15,6 +15,7 @@ import (
 	"github.com/hikuga/sewerp/backend/internal/modules/billing/entities"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
 	sharedmodel "github.com/hikuga/sewerp/backend/internal/shared/model"
+	"github.com/hikuga/sewerp/backend/internal/shared/workingdays"
 )
 
 type BillingRepository struct {
@@ -1185,8 +1186,15 @@ func recomputeOrderPaymentSummary(ctx context.Context, tx bun.Tx, orderID uuid.U
 	if verifiedSum > 0 && payStatus != "refunded" && (ord.Status == "waiting-payment" || ord.Status == "confirmed") {
 		q = q.Set("status = ?", "process")
 	}
-	_, err := q.Where("id = ?", orderID).Exec(ctx)
-	return err
+	if _, err := q.Where("id = ?", orderID).Exec(ctx); err != nil {
+		return err
+	}
+	if verifiedSum > 0 && payStatus != "refunded" {
+		if err := workingdays.EnsureTimelineStart(ctx, tx, orderID, time.Now().UTC()); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func toPaymentBunModel(p entities.Payment, payDate time.Time) paymentBunModel {

@@ -14,6 +14,7 @@ import (
 	assetctl "github.com/hikuga/sewerp/backend/internal/modules/assets/controller"
 	auditctl "github.com/hikuga/sewerp/backend/internal/modules/auditlogs/controller"
 	bilctl "github.com/hikuga/sewerp/backend/internal/modules/billing/controller"
+	calctl "github.com/hikuga/sewerp/backend/internal/modules/calendar/controller"
 	curctl "github.com/hikuga/sewerp/backend/internal/modules/couriers/controller"
 	custctl "github.com/hikuga/sewerp/backend/internal/modules/customers/controller"
 	custrepo "github.com/hikuga/sewerp/backend/internal/modules/customers/repositories"
@@ -291,6 +292,7 @@ func RegisterOrderRoutes(
 	orders := v1.Group("/ordering/orders")
 	orders.Get("/", orderCtl.List)
 	orders.Get("/available-customers", orderCtl.AvailableCustomers)
+	orders.Get("/calendar", orderCtl.Calendar)
 	orders.Get("/:id", orderCtl.Detail)
 	orders.Post("/", idemp, orderCtl.Create)
 	orders.Put("/:id", idemp, orderCtl.Update)
@@ -301,6 +303,18 @@ func RegisterOrderRoutes(
 	orders.Post("/:id/ship", idemp, orderCtl.Ship)
 	orders.Post("/:id/complete", idemp, orderCtl.Complete)
 	orders.Post("/:id/pay", idemp, orderCtl.Pay)
+	orders.Post("/:id/pause", orderCtl.Pause)
+	orders.Post("/:id/resume", orderCtl.Resume)
+}
+
+// RegisterCalendarRoutes mounts working calendar configuration routes.
+func RegisterCalendarRoutes(app *fiber.App, calendarCtl calctl.CalendarController) {
+	v1 := app.Group("/api/v1")
+	calendar := v1.Group("/calendar")
+	calendar.Get("/holidays", calendarCtl.Holidays)
+	calendar.Post("/holidays/sync", calendarCtl.SyncHolidays)
+	calendar.Get("/weekend-days", calendarCtl.GetWeekendDays)
+	calendar.Put("/weekend-days", calendarCtl.SetWeekendDays)
 }
 
 // RegisterReportingRoutes mounts Dashboard and Reporting (.xlsx export) routes.

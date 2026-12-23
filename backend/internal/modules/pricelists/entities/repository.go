@@ -39,6 +39,7 @@ type PriceListItemRecord struct {
 	SKUEnc         string
 	SKUBlindIndex  string
 	ItemNameEnc    string
+	DurationDays   int
 	MinQtyEnc      string
 	UnitPriceEnc   string
 	DescriptionEnc string

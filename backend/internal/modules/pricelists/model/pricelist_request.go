@@ -26,6 +26,7 @@ type PriceListDetailItemInput struct {
 	ID           string                 `json:"id,omitempty" validate:"omitempty,uuidv7"`
 	SKU          string                 `json:"sku" validate:"required,sku_code"`
 	ItemName     string                 `json:"item_name" validate:"required,min=2,max=120,no_ctrl"`
+	DurationDays int                    `json:"duration_days" validate:"min=0,max=3650"`
 	Tiers        []PriceListTierInput   `json:"tiers" validate:"required,min=1,max=20,dive"`
 	Description  string                 `json:"description" validate:"required,min=2,max=500,no_ctrl"`
 	Mockups      []PriceListMockupInput `json:"mockups" validate:"required,max=20,dive"`

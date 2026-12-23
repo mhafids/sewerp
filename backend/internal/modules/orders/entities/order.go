@@ -76,9 +76,32 @@ type OrderItem struct {
 	Description         string          `json:"description"`
 	Mockups             []OrderMockup   `json:"mockups"`
 	PerItemSurchargeIDs []string        `json:"per_item_surcharge_ids"`
+	BaseDays            int             `json:"base_days"`
+	SurchargeDays       int             `json:"surcharge_days"`
+	EstimatedDays       int             `json:"estimated_days"`
 	Sizes               []OrderItemSize `json:"sizes"`
 	TotalQty            int             `json:"total_qty"`
 	Subtotal            int64           `json:"subtotal"`
+}
+
+type OrderPause struct {
+	ID              uuid.UUID  `json:"id"`
+	OrderID         uuid.UUID  `json:"order_id"`
+	PausedAt        time.Time  `json:"paused_at"`
+	PausedByUserID  *uuid.UUID `json:"paused_by_user_id,omitempty"`
+	Reason          string     `json:"reason"`
+	ResumedAt       *time.Time `json:"resumed_at,omitempty"`
+	ResumedByUserID *uuid.UUID `json:"resumed_by_user_id,omitempty"`
+}
+
+type CalendarOrder struct {
+	ID               uuid.UUID  `json:"id"`
+	Code             string     `json:"code"`
+	Status           string     `json:"status"`
+	EstimatedDays    int        `json:"estimated_days"`
+	StartDate        time.Time  `json:"start_date"`
+	EstimatedEndDate *time.Time `json:"estimated_end_date,omitempty"`
+	PausedAt         *time.Time `json:"paused_at,omitempty"`
 }
 
 type OrderShipment struct {
@@ -151,6 +174,11 @@ type Order struct {
 	SubtotalItems           int64               `json:"subtotal_items"`
 	TotalPerOrderSurcharges int64               `json:"total_per_order_surcharges"`
 	GrandTotal              int64               `json:"grand_total"`
+	EstimatedDays           int                 `json:"estimated_days"`
+	StartDate               *time.Time          `json:"start_date,omitempty"`
+	EstimatedEndDate        *time.Time          `json:"estimated_end_date,omitempty"`
+	PausedAt                *time.Time          `json:"paused_at,omitempty"`
+	Pauses                  []OrderPause        `json:"pauses,omitempty"`
 	PaidAmount              int64               `json:"paid_amount"`
 	Status                  OrderWorkflowStatus `json:"status"`
 	IsArchived              bool                `json:"is_archived"`

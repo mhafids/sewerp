@@ -62,6 +62,11 @@ func ToOrderResponse(o entities.Order) OrderResponse {
 		SubtotalItems:           o.SubtotalItems,
 		TotalPerOrderSurcharges: o.TotalPerOrderSurcharges,
 		GrandTotal:              o.GrandTotal,
+		EstimatedDays:           o.EstimatedDays,
+		StartDate:               formatOptionalDate(o.StartDate),
+		EstimatedEndDate:        formatOptionalDate(o.EstimatedEndDate),
+		PausedAt:                formatOptionalTime(o.PausedAt),
+		Pauses:                  o.Pauses,
 		TotalAmount:             o.GrandTotal,
 		DPTargetAmount:          o.GrandTotal / 2,
 		PaidAmount:              o.PaidAmount,
@@ -79,5 +84,31 @@ func ToOrderResponse(o entities.Order) OrderResponse {
 		Blocks:                  blocks,
 		CreatedAt:               o.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt:               o.UpdatedAt.UTC().Format(time.RFC3339),
+	}
+}
+
+func formatOptionalDate(t *time.Time) string {
+	if t == nil {
+		return ""
+	}
+	return t.Format("2006-01-02")
+}
+
+func formatOptionalTime(t *time.Time) string {
+	if t == nil {
+		return ""
+	}
+	return t.UTC().Format(time.RFC3339)
+}
+
+func ToCalendarOrderResponse(o entities.CalendarOrder) CalendarOrderResponse {
+	return CalendarOrderResponse{
+		ID:               o.ID.String(),
+		Code:             o.Code,
+		Status:           o.Status,
+		EstimatedDays:    o.EstimatedDays,
+		StartDate:        o.StartDate.Format("2006-01-02"),
+		EstimatedEndDate: formatOptionalDate(o.EstimatedEndDate),
+		PausedAt:         formatOptionalTime(o.PausedAt),
 	}
 }

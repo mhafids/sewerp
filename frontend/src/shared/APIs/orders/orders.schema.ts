@@ -91,6 +91,12 @@ export const orderDetailItemSchema = z
       .refine((ids) => new Set(ids).size === ids.length, {
         message: 'Tidak boleh ada surcharge per item duplikat dalam satu item',
       }),
+    duration_days: z
+      .number({ message: 'Durasi harus berupa angka' })
+      .int('Durasi harus bilangan bulat hari')
+      .min(0, 'Durasi tidak boleh negatif')
+      .max(3650, 'Durasi terlalu lama')
+      .optional(),
     sizes: z
       .array(orderSizeRowSchema)
       .min(1, 'Minimal 1 ukuran baju wajib diisi')

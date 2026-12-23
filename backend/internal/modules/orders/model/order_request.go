@@ -40,6 +40,7 @@ type OrderDetailItemInput struct {
 	Description         string              `json:"description" validate:"required,min=2,max=500,no_ctrl"`
 	Mockups             []OrderMockupInput  `json:"mockups" validate:"required,max=20,dive"`
 	PerItemSurchargeIDs []string            `json:"per_item_surcharge_ids" validate:"required,max=50,dive,uuidv7"`
+	DurationDays        *int                `json:"duration_days" validate:"omitempty,min=0,max=3650"`
 	Sizes               []OrderSizeRowInput `json:"sizes" validate:"required,min=1,max=20,dive"`
 }
 
@@ -51,6 +52,10 @@ type OrderFormRequest struct {
 	ShippingFee          int64                  `json:"shipping_fee" validate:"min=0,max=1000000000"`
 	PerOrderSurchargeIDs []string               `json:"per_order_surcharge_ids" validate:"required,max=50,dive,uuidv7"`
 	Items                []OrderDetailItemInput `json:"items" validate:"required,min=1,max=100,dive"`
+}
+
+type OrderPauseRequest struct {
+	Reason string `json:"reason" validate:"required,min=5,max=300,no_ctrl"`
 }
 
 type OrderArchiveRequest struct {

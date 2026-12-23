@@ -95,7 +95,7 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 		return entities.Order{}, err
 	}
 
-	items, subtotalItems, totalPerOrder, grandTotal, err := u.buildAndPriceItems(ctx, orderID, req)
+	items, subtotalItems, totalPerOrder, grandTotal, estimatedDays, err := u.buildAndPriceItems(ctx, orderID, req)
 	if err != nil {
 		return entities.Order{}, err
 	}
@@ -121,6 +121,7 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 		SubtotalItems:           subtotalItems,
 		TotalPerOrderSurcharges: totalPerOrder,
 		GrandTotal:              grandTotal,
+		EstimatedDays:           estimatedDays,
 		PaidAmount:              0,
 		Status:                  entities.StatusDraft,
 		IsArchived:              false,
@@ -176,7 +177,7 @@ func (u OrderUsecase) UpdateOrder(ctx context.Context, id uuid.UUID, req model.O
 		return entities.Order{}, fmt.Errorf("%w: hanya order berstatus Draft yang dapat diedit", sharedentities.ErrValidation)
 	}
 
-	items, subtotalItems, totalPerOrder, grandTotal, err := u.buildAndPriceItems(ctx, id, req)
+	items, subtotalItems, totalPerOrder, grandTotal, estimatedDays, err := u.buildAndPriceItems(ctx, id, req)
 	if err != nil {
 		return entities.Order{}, err
 	}
@@ -190,6 +191,7 @@ func (u OrderUsecase) UpdateOrder(ctx context.Context, id uuid.UUID, req model.O
 	existing.SubtotalItems = subtotalItems
 	existing.TotalPerOrderSurcharges = totalPerOrder
 	existing.GrandTotal = grandTotal
+	existing.EstimatedDays = estimatedDays
 	existing.UpdatedAt = now
 
 	blk := u.nextBlock(existing, "ORDER_UPDATED", string(existing.Status), "Order Updated (Draft)", map[string]any{"grand_total": grandTotal}, now)
@@ -395,6 +397,59 @@ func (u OrderUsecase) PayOrder(ctx context.Context, id uuid.UUID, req model.Orde
 	return u.repo.FindByID(ctx, id)
 }
 
+func (u OrderUsecase) PauseOrder(ctx context.Context, id uuid.UUID, actorID *uuid.UUID, req model.OrderPauseRequest) (entities.Order, error) {
+	existing, err := u.repo.FindByID(ctx, id)
+	if err != nil {
+		return entities.Order{}, err
+	}
+	if existing.Status != entities.StatusProcess {
+		return entities.Order{}, fmt.Errorf("%w: order hanya dapat dijeda pada status Process", sharedentities.ErrValidation)
+	}
+	if existing.PausedAt != nil {
+		return entities.Order{}, fmt.Errorf("%w: order sedang dalam status dijeda", sharedentities.ErrValidation)
+	}
+	pauseID, _ := sharedentities.NewUUIDv7()
+	now := time.Now().UTC().Truncate(time.Microsecond)
+	// Payload audit hanya memuat pause_id; alasan terenkripsi di order_pauses.
+	blk := u.nextBlock(existing, "ORDER_PAUSED", string(existing.Status), "Order Paused", map[string]any{"pause_id": pauseID.String()}, now)
+	if err := u.repo.PauseOrder(ctx, id, pauseID, actorID, req.Reason, blk, now); err != nil {
+		return entities.Order{}, err
+	}
+	return u.repo.FindByID(ctx, id)
+}
+
+func (u OrderUsecase) ResumeOrder(ctx context.Context, id uuid.UUID, actorID *uuid.UUID) (entities.Order, error) {
+	existing, err := u.repo.FindByID(ctx, id)
+	if err != nil {
+		return entities.Order{}, err
+	}
+	if existing.Status != entities.StatusProcess {
+		return entities.Order{}, fmt.Errorf("%w: order hanya dapat dilanjutkan pada status Process", sharedentities.ErrValidation)
+	}
+	if existing.PausedAt == nil {
+		return entities.Order{}, fmt.Errorf("%w: order tidak sedang dijeda", sharedentities.ErrValidation)
+	}
+	openPauseID := ""
+	for _, p := range existing.Pauses {
+		if p.ResumedAt == nil {
+			openPauseID = p.ID.String()
+			break
+		}
+	}
+	now := time.Now().UTC().Truncate(time.Microsecond)
+	blk := u.nextBlock(existing, "ORDER_RESUMED", string(existing.Status), "Order Resumed", map[string]any{"pause_id": openPauseID}, now)
+	if err := u.repo.ResumeOrder(ctx, id, actorID, blk, now); err != nil {
+		return entities.Order{}, err
+	}
+	return u.repo.FindByID(ctx, id)
+}
+
+func (u OrderUsecase) CalendarOrders(ctx context.Context, year, month int) ([]entities.CalendarOrder, error) {
+	start := time.Date(year, time.Month(month), 1, 0, 0, 0, 0, time.UTC)
+	end := start.AddDate(0, 1, 0).AddDate(0, 0, -1)
+	return u.repo.ListCalendarOrders(ctx, start, end)
+}
+
 func (u OrderUsecase) nextBlock(existing entities.Order, eventType, toStatus, actionLabel string, payload any, now time.Time) entities.OrderBlock {
 	blkID, _ := sharedentities.NewUUIDv7()
 	idx := len(existing.Blocks)
@@ -423,12 +478,32 @@ func (u OrderUsecase) nextBlock(existing entities.Order, eventType, toStatus, ac
 	}
 }
 
-func (u OrderUsecase) buildAndPriceItems(ctx context.Context, orderID uuid.UUID, req model.OrderFormRequest) ([]entities.OrderItem, int64, int64, int64, error) {
+func (u OrderUsecase) buildAndPriceItems(ctx context.Context, orderID uuid.UUID, req model.OrderFormRequest) ([]entities.OrderItem, int64, int64, int64, int, error) {
 	srgMap, err := u.loadSurchargeMap(ctx, req)
 	if err != nil {
-		return nil, 0, 0, 0, err
+		return nil, 0, 0, 0, 0, err
 	}
-	return priceOrderForm(orderID, req, srgMap)
+	seen := make(map[uuid.UUID]struct{})
+	ids := make([]uuid.UUID, 0)
+	for _, it := range req.Items {
+		if it.PriceListItemID == "" {
+			continue
+		}
+		pid, err := sharedentities.ParseUUIDv7(it.PriceListItemID)
+		if err != nil {
+			continue
+		}
+		if _, ok := seen[pid]; ok {
+			continue
+		}
+		seen[pid] = struct{}{}
+		ids = append(ids, pid)
+	}
+	durations, err := u.repo.PriceListItemDurations(ctx, ids)
+	if err != nil {
+		return nil, 0, 0, 0, 0, err
+	}
+	return priceOrderForm(orderID, req, srgMap, durations)
 }
 
 // loadSurchargeMap memuat seluruh surcharge yang dirujuk form order (per order,
