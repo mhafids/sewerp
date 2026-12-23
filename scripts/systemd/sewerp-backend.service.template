@@ -1,0 +1,27 @@
+[Unit]
+Description=SewERP Backend API (Go)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<DEPLOY_USER>
+Group=www-data
+WorkingDirectory=/var/www/sewerp/backend
+# ~/.sewerp.env memakai format `export KEY='value'`, sehingga di-source lewat bash
+# lalu `exec` agar PID service langsung menjadi sewerp-app (graceful SIGTERM tetap jalan).
+ExecStart=/bin/bash -c 'set -a && . /home/<DEPLOY_USER>/.sewerp.env && set +a && exec /var/www/sewerp/backend/sewerp-app'
+Environment=GOMEMLIMIT=200MiB
+Restart=always
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=15
+MemoryMax=256M
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sewerp-backend
+
+[Install]
+WantedBy=multi-user.target
