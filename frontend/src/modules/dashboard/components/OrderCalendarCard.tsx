@@ -113,7 +113,8 @@ export function OrderCalendarCard() {
             if (!cell) return <div class="min-h-[86px] rounded-lg bg-slate-50/40" />;
             const holiday = () => holidayMap().get(cell.key);
             const isWeekend = () => weekendSet().has(cell.weekday);
-            const dayOrders = () => ordersByDay().get(cell.key) ?? [];
+            const isOffDay = () => Boolean(holiday()) || isWeekend();
+            const dayOrders = () => (isOffDay() ? [] : ordersByDay().get(cell.key) ?? []);
             const isToday = () => cell.key === todayKey();
             return (
               <div
