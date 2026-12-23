@@ -1,4 +1,4 @@
-export type PrintPaperSize = 'A4' | 'A5' | '58mm' | '80mm' | 'label';
+export type PrintPaperSize = 'A4' | 'A5' | '58mm' | '80mm' | 'label' | '50x80mm';
 
 export type PrintColorMode = 'color' | 'mono';
 
@@ -28,6 +28,7 @@ export const PRINT_PAPER_OPTIONS: PrintPaperOption[] = [
   { value: '58mm', label: 'Thermal 58mm', pageSize: '58mm auto', cssWidth: '58mm', margin: '2mm', thermal: true },
   { value: '80mm', label: 'Thermal 80mm', pageSize: '80mm auto', cssWidth: '80mm', margin: '3mm', thermal: true },
   { value: 'label', label: 'Label 100×150mm', pageSize: '100mm 150mm', cssWidth: '100mm', margin: '2mm', thermal: true },
+  { value: '50x80mm', label: 'Label 50×80mm (2")', pageSize: '50mm 80mm', cssWidth: '50mm', margin: '2mm', thermal: true },
 ];
 
 export const DEFAULT_PRINT_PREFERENCES: PrintPreferences = {

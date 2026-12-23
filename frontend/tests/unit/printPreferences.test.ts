@@ -37,13 +37,14 @@ describe('Print preferences', () => {
     globalThis.localStorage.clear();
   });
 
-  it('exposes A4, A5, 58mm, 80mm and label paper options', () => {
+  it('exposes A4, A5, 58mm, 80mm, label and 50x80mm paper options', () => {
     expect(PRINT_PAPER_OPTIONS.map((opt) => opt.value)).toEqual([
       'A4',
       'A5',
       '58mm',
       '80mm',
       'label',
+      '50x80mm',
     ]);
   });
 
@@ -51,8 +52,10 @@ describe('Print preferences', () => {
     expect(isThermalPaper('58mm')).toBe(true);
     expect(isThermalPaper('80mm')).toBe(true);
     expect(isThermalPaper('label')).toBe(true);
+    expect(isThermalPaper('50x80mm')).toBe(true);
     expect(isThermalPaper('A4')).toBe(false);
     expect(effectiveColorMode('80mm', 'color')).toBe('mono');
+    expect(effectiveColorMode('50x80mm', 'color')).toBe('mono');
     expect(effectiveColorMode('A4', 'color')).toBe('color');
     expect(effectiveColorMode('A4', 'mono')).toBe('mono');
   });
@@ -64,6 +67,9 @@ describe('Print preferences', () => {
     expect(buildPageStyle({ paperSize: '80mm', colorMode: 'mono' })).toContain('80mm auto');
     expect(buildPageStyle({ paperSize: 'label', colorMode: 'mono' })).toContain(
       '100mm 150mm'
+    );
+    expect(buildPageStyle({ paperSize: '50x80mm', colorMode: 'mono' })).toBe(
+      '@page { size: 50mm 80mm; margin: 2mm; }'
     );
     expect(buildPageStyle({ paperSize: 'A4', colorMode: 'color' })).toContain('size: A4');
   });
