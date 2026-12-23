@@ -87,7 +87,7 @@ export function MenuManagementPage() {
           : iamApi.createSection({
               key: data.key, title: data.title, sort_order: data.sort_order, is_active: data.is_active,
             }),
-      data.id ? 'Section diperbarui' : 'Section dibuat'
+      data.id ? 'Bagian diperbarui' : 'Bagian dibuat'
     );
     if (ok) {
       setSectionForm(null);
@@ -128,7 +128,7 @@ export function MenuManagementPage() {
     };
     const ok = await run(
       () => (data.id ? iamApi.updateAction(menu.id, data.id, payload) : iamApi.createAction(menu.id, payload)),
-      data.id ? 'Action diperbarui' : 'Action dibuat'
+      data.id ? 'Aksi diperbarui' : 'Aksi dibuat'
     );
     if (ok) {
       setActionForm(null);
@@ -140,7 +140,7 @@ export function MenuManagementPage() {
 
   const removeSection = async (section: MenuSection) => {
     if (!window.confirm(`Hapus section ${section.title || section.key}?`)) return;
-    if (await run(() => iamApi.deleteSection(section.id), 'Section dihapus')) void refetchSections();
+    if (await run(() => iamApi.deleteSection(section.id), 'Bagian dihapus')) void refetchSections();
   };
 
   const removeMenu = async (menu: Menu) => {
@@ -151,7 +151,7 @@ export function MenuManagementPage() {
   const removeAction = async (action: MenuAction) => {
     const menu = actionMenu();
     if (!menu) return;
-    if (await run(() => iamApi.deleteAction(menu.id, action.id), 'Action dihapus')) {
+    if (await run(() => iamApi.deleteAction(menu.id, action.id), 'Aksi dihapus')) {
       void refetchMenus();
       const refreshed = (await iamApi.listMenus()).find((m) => m.id === menu.id) ?? null;
       setActionMenu(refreshed);
@@ -164,7 +164,7 @@ export function MenuManagementPage() {
   const openCreateMenu = () => {
     const first = sections()?.[0];
     if (!first) {
-      toast.error('Gagal', 'Buat section terlebih dahulu.');
+      toast.error('Gagal', 'Buat bagian terlebih dahulu.');
       return;
     }
     setMenuForm({
@@ -182,24 +182,24 @@ export function MenuManagementPage() {
 
   return (
     <AppShell>
-      <div class="max-w-6xl mx-auto space-y-6">
+      <div class="w-full space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <Heading level={1} class="flex items-center gap-2">
               <ListTree class="w-6 h-6 text-matcha-600" />
-              Manajemen Menu
+              Kelola Menu
             </Heading>
-            <Text variant="muted">Sidebar dan action button dibaca dari database</Text>
+            <Text variant="muted">Atur urutan dan tampilan menu di sidebar.</Text>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" onClick={openCreateSection} leftIcon={<Plus class="w-4 h-4" />}>Section</Button>
+            <Button variant="outline" onClick={openCreateSection} leftIcon={<Plus class="w-4 h-4" />}>Bagian</Button>
             <Button onClick={openCreateMenu} leftIcon={<Plus class="w-4 h-4" />}>Menu</Button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Section</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bagian</p>
             <For each={sections() ?? []}>
               {(section) => (
                 <div class="rounded-xl border border-slate-200 p-2.5 flex items-start justify-between gap-2">
@@ -242,7 +242,7 @@ export function MenuManagementPage() {
                           </Show>
                         </p>
                         <p class="text-[11px] font-mono text-slate-400">{menu.key} → {menu.href}</p>
-                        <p class="text-[10px] text-slate-400">{menu.actions.length} action</p>
+                        <p class="text-[10px] text-slate-400">{menu.actions.length} aksi</p>
                       </div>
                       <div class="flex items-center gap-1.5">
                         <Button size="sm" variant="outline" onClick={() => { setActionMenu(menu); setActionForm(null); }}>
@@ -274,11 +274,11 @@ export function MenuManagementPage() {
       </div>
 
       {/* Section modal */}
-      <AdaptiveSheetModal isOpen={!!sectionForm()} onClose={() => setSectionForm(null)} title="Section" size="sm">
+      <AdaptiveSheetModal isOpen={!!sectionForm()} onClose={() => setSectionForm(null)} title="Bagian" size="sm">
         <Show when={sectionForm()}>
           {(data) => (
             <div class="space-y-3">
-              <Input label="Key" value={data().key} onInput={(e) => setSectionForm({ ...data(), key: e.currentTarget.value })} />
+              <Input label="Kode" value={data().key} onInput={(e) => setSectionForm({ ...data(), key: e.currentTarget.value })} />
               <Input label="Judul" value={data().title} onInput={(e) => setSectionForm({ ...data(), title: e.currentTarget.value })} />
               <Input
                 label="Urutan"
@@ -308,17 +308,17 @@ export function MenuManagementPage() {
           {(data) => (
             <div class="space-y-3">
               <Select
-                label="Section"
+                label="Bagian"
                 options={(sections() ?? []).map((s) => ({ value: s.id, label: s.title || s.key }))}
                 value={data().section_id}
                 onChange={(e) => setMenuForm({ ...data(), section_id: e.currentTarget.value })}
               />
               <div class="grid grid-cols-2 gap-3">
-                <Input label="Key" value={data().key} onInput={(e) => setMenuForm({ ...data(), key: e.currentTarget.value })} />
-                <Input label="Label" value={data().label} onInput={(e) => setMenuForm({ ...data(), label: e.currentTarget.value })} />
-                <Input label="Mobile label" value={data().mobile_label} onInput={(e) => setMenuForm({ ...data(), mobile_label: e.currentTarget.value })} />
-                <Input label="Href" value={data().href} onInput={(e) => setMenuForm({ ...data(), href: e.currentTarget.value })} />
-                <Input label="Icon" value={data().icon} onInput={(e) => setMenuForm({ ...data(), icon: e.currentTarget.value })} />
+                <Input label="Kode" value={data().key} onInput={(e) => setMenuForm({ ...data(), key: e.currentTarget.value })} />
+                <Input label="Nama Tampilan" value={data().label} onInput={(e) => setMenuForm({ ...data(), label: e.currentTarget.value })} />
+                <Input label="Nama di Ponsel" value={data().mobile_label} onInput={(e) => setMenuForm({ ...data(), mobile_label: e.currentTarget.value })} />
+                <Input label="Alamat Halaman" value={data().href} onInput={(e) => setMenuForm({ ...data(), href: e.currentTarget.value })} />
+                <Input label="Ikon" value={data().icon} onInput={(e) => setMenuForm({ ...data(), icon: e.currentTarget.value })} />
                 <Input
                   label="Urutan"
                   type="number"
@@ -327,8 +327,8 @@ export function MenuManagementPage() {
                 />
               </div>
               <Select
-                label="Permission visibility"
-                options={permissionOptions(menuPermissions(), '— semua user login —')}
+                label="Izin Akses"
+                options={permissionOptions(menuPermissions(), '— semua pengguna —')}
                 value={data().permission_id}
                 onChange={(e) => setMenuForm({ ...data(), permission_id: e.currentTarget.value })}
               />
@@ -352,11 +352,11 @@ export function MenuManagementPage() {
       <AdaptiveSheetModal
         isOpen={!!actionMenu()}
         onClose={() => { setActionMenu(null); setActionForm(null); }}
-        title={`Action — ${actionMenu()?.label ?? ''}`}
+        title={`Aksi — ${actionMenu()?.label ?? ''}`}
         size="md"
       >
         <div class="space-y-3">
-          <For each={actionMenu()?.actions ?? []} fallback={<p class="text-sm text-slate-500">Belum ada action.</p>}>
+          <For each={actionMenu()?.actions ?? []} fallback={<p class="text-sm text-slate-500">Belum ada aksi.</p>}>
             {(action) => (
               <div class="rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2">
                 <div>
@@ -388,11 +388,11 @@ export function MenuManagementPage() {
             {(data) => (
               <div class="rounded-xl border border-matcha-200 bg-matcha-50/40 p-3 space-y-2.5">
                 <div class="grid grid-cols-2 gap-2.5">
-                  <Input label="Key" value={data().key} onInput={(e) => setActionForm({ ...data(), key: e.currentTarget.value })} />
-                  <Input label="Label" value={data().label} onInput={(e) => setActionForm({ ...data(), label: e.currentTarget.value })} />
+                  <Input label="Kode" value={data().key} onInput={(e) => setActionForm({ ...data(), key: e.currentTarget.value })} />
+                  <Input label="Nama Tampilan" value={data().label} onInput={(e) => setActionForm({ ...data(), label: e.currentTarget.value })} />
                 </div>
                 <Select
-                  label="Permission"
+                  label="Izin"
                   options={permissionOptions(actionPermissions(), '— pilih —')}
                   value={data().permission_id}
                   onChange={(e) => setActionForm({ ...data(), permission_id: e.currentTarget.value })}
@@ -411,7 +411,7 @@ export function MenuManagementPage() {
             onClick={() => setActionForm({ key: '', label: '', sort_order: 0, permission_id: '' })}
             leftIcon={<Plus class="w-4 h-4" />}
           >
-            Tambah Action
+            Tambah Aksi
           </Button>
         </div>
       </AdaptiveSheetModal>

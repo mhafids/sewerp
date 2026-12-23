@@ -16,7 +16,7 @@ export const INITIAL_COURIERS: readonly Courier[] = [
     services: [
       { id: "019e0000-0000-7000-8000-000000000001", courier_id: "019b0000-0000-7000-8000-000000000001", code: "REG", name: "JNE Reguler", service_type: "regular", sla_label: "2-3 hari", status: "active" },
       { id: "019e0000-0000-7000-8000-000000000002", courier_id: "019b0000-0000-7000-8000-000000000001", code: "OKE", name: "JNE OKE (Ekonomis)", service_type: "economy", sla_label: "3-5 hari", status: "active" },
-      { id: "019e0000-0000-7000-8000-000000000003", courier_id: "019b0000-0000-7000-8000-000000000001", code: "YES", name: "JNE YES (Next Day)", service_type: "next_day", sla_label: "Besok sampai", status: "active" },
+      { id: "019e0000-0000-7000-8000-000000000003", courier_id: "019b0000-0000-7000-8000-000000000001", code: "YES", name: "JNE YES (Besok)", service_type: "next_day", sla_label: "Besok sampai", status: "active" },
       { id: "019e0000-0000-7000-8000-000000000004", courier_id: "019b0000-0000-7000-8000-000000000001", code: "JTR", name: "JNE Trucking (Kargo)", service_type: "cargo", sla_label: "4-7 hari", status: "active" },
     ],
     updated_at: "2026-11-20T09:00:00+07:00",

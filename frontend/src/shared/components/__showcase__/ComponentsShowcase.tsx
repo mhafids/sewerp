@@ -314,7 +314,7 @@ export function ComponentsShowcase() {
         {/* Section 5: Calendar & Time */}
         <AdaptiveCard header={<Heading level={2}>Calendar & Time</Heading>}>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <DatePicker label="Deadline Produksi" value={pickedDate()} minDate={minH3} onChange={setPickedDate} />
+            <DatePicker label="Tenggat Produksi" value={pickedDate()} minDate={minH3} onChange={setPickedDate} />
             <DateRangePicker value={range()} onChange={setRange} />
             <TimePicker label="Jam Shift" value={timeVal()} onChange={setTimeVal} />
             <DateTimePicker date={dtVal().date} time={dtVal().time} onChange={setDtVal} />
@@ -483,10 +483,10 @@ export function ComponentsShowcase() {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <LineChart
               data={{
-                chartTitle: 'Omset Bulanan (Juta Rp)',
+                chartTitle: 'Omzet Bulanan (Juta Rp)',
                 lineChartData: [
                   {
-                    legend: 'Omset',
+                    legend: 'Omzet',
                     data: [
                       { x: 'Jul', y: 85 },
                       { x: 'Agu', y: 98 },
@@ -501,7 +501,7 @@ export function ComponentsShowcase() {
             <DonutChart
               valueInsideDonut="18"
               data={{
-                chartTitle: 'Status Order Aktif',
+                chartTitle: 'Status Pesanan Aktif',
                 chartData: [
                   { legend: 'Produksi', data: 8, color: '#3F6F34' },
                   { legend: 'Menunggu DP', data: 4, color: '#D97706' },
@@ -520,7 +520,7 @@ export function ComponentsShowcase() {
               ]}
             />
             <GaugeChart
-              chartTitle="Kapasitas Lantai Pabrik"
+              chartTitle="Kapasitas Produksi"
               chartValue={78}
               sublabel="%"
               segments={[
@@ -562,7 +562,7 @@ export function ComponentsShowcase() {
                   chartData: [{ legend: 'Terkirim', horizontalBarChartdata: { x: 42, y: 60 } }],
                 },
                 {
-                  chartTitle: 'Lolos QC Pertama',
+                  chartTitle: 'Lolos Cek Pertama',
                   chartData: [{ legend: 'Lolos', horizontalBarChartdata: { x: 88, y: 100 }, color: '#059669' }],
                 },
               ]}
@@ -593,7 +593,7 @@ export function ComponentsShowcase() {
                   xAxisPoint: 'Line A',
                   chartData: [
                     { legend: 'Selesai', data: 50 },
-                    { legend: 'Rework', data: 8, color: '#D9537C' },
+                    { legend: 'Jahit Ulang', data: 8, color: '#D9537C' },
                   ],
                   lineData: { y: 60, legend: 'Target' },
                 },
@@ -601,7 +601,7 @@ export function ComponentsShowcase() {
                   xAxisPoint: 'Line B',
                   chartData: [
                     { legend: 'Selesai', data: 42 },
-                    { legend: 'Rework', data: 5, color: '#D9537C' },
+                    { legend: 'Jahit Ulang', data: 5, color: '#D9537C' },
                   ],
                   lineData: { y: 55, legend: 'Target' },
                 },

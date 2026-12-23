@@ -23,7 +23,7 @@ export function SizeMatrixGrid(props: SizeMatrixGridProps) {
   return (
     <div class="space-y-3">
       <div class="flex items-center justify-between text-xs font-semibold text-slate-700 uppercase tracking-wider">
-        <span>Matriks Ukuran & Kuantiti (Size Breakdown)</span>
+        <span>Ukuran & Jumlah</span>
         <span class="text-indigo-600 font-bold lowercase sm:hidden text-[11px]">
           Total: {totalQty()} Pcs
         </span>
@@ -80,11 +80,11 @@ export function SizeMatrixGrid(props: SizeMatrixGridProps) {
         {/* Mobile Total Row */}
         <div class="p-3 bg-indigo-50/80 border border-indigo-200 rounded-xl flex items-center justify-between text-xs">
           <div>
-            <span class="text-indigo-900 font-medium block">Total Kuantiti:</span>
+            <span class="text-indigo-900 font-medium block">Total Jumlah:</span>
             <span class="text-base font-black text-indigo-950 font-mono">{totalQty()} Pcs</span>
           </div>
           <div class="text-right">
-            <span class="text-indigo-900 font-medium block">Subtotal Item:</span>
+            <span class="text-indigo-900 font-medium block">Subtotal Produk:</span>
             <span class="text-base font-black text-emerald-700 font-mono">{formatRupiah(subtotal())}</span>
           </div>
         </div>
@@ -103,7 +103,7 @@ export function SizeMatrixGrid(props: SizeMatrixGridProps) {
                 )}
               </For>
               <th class="py-2.5 px-4 bg-indigo-50/80 text-indigo-900 border-l border-slate-200">
-                Total Qty
+                Total Jumlah
               </th>
               <th class="py-2.5 px-4 bg-emerald-50/80 text-emerald-900">Subtotal</th>
             </tr>

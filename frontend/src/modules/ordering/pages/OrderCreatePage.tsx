@@ -74,7 +74,7 @@ export function OrderCreatePage() {
           <ArrowLeft class="w-5 h-5" />
         </a>
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Formulir Pesanan Baru (Order Intake)</h1>
+          <h1 class="text-2xl font-bold text-slate-900">Formulir Pesanan Baru</h1>
           <p class="text-sm text-slate-500">Pecah kuantiti per matriks ukuran pakaian dan hitung otomatis biaya</p>
         </div>
       </div>
@@ -111,7 +111,7 @@ export function OrderCreatePage() {
             </div>
 
             <Input
-              label="Target Deadline *"
+              label="Target Tenggat *"
               type="date"
               value={orderFormStore.state.deadline}
               onInput={(e) => orderFormStore.setDeadline(e.currentTarget.value)}
@@ -130,7 +130,7 @@ export function OrderCreatePage() {
         {/* Item-Item Pesanan */}
         <div class="space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-slate-900">Rincian Item Pakaian</h2>
+            <h2 class="text-lg font-bold text-slate-900">Daftar Produk Pakaian</h2>
             <Button variant="secondary" size="sm" type="button" onClick={orderFormStore.addItem}>
               <Plus class="w-4 h-4 mr-1" />
               Tambah Item Lain

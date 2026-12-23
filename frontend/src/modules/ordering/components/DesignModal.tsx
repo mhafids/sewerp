@@ -23,7 +23,7 @@ export function DesignModal(props: DesignModalProps) {
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     if (!designFile()) {
-      toast.error('Gagal', 'File mockup desain wajib dipilih.');
+      toast.error('Gagal', 'File desain wajib dipilih.');
       return;
     }
 
@@ -50,14 +50,14 @@ export function DesignModal(props: DesignModalProps) {
     <Modal
       isOpen={props.isOpen}
       onClose={props.onClose}
-      title="Upload Desain & Bukti ACC WhatsApp"
-      description="Gerbang Rilis: Produksi tidak dapat dimulai sebelum desain disetujui konsumen"
+      title="Unggah Desain & Bukti ACC WhatsApp"
+      description="Produksi baru bisa dimulai setelah desain disetujui pelanggan."
       maxWidth="lg"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
         <div>
           <label class="text-sm font-medium text-slate-700 block mb-1.5">
-            File Mockup Desain Produksi (PDF, PNG, JPG, Vector) *
+            File Desain Produksi (PDF, PNG, JPG, atau vektor) *
           </label>
           <div class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center hover:bg-slate-50 transition cursor-pointer relative">
             <input
@@ -69,7 +69,7 @@ export function DesignModal(props: DesignModalProps) {
             />
             <UploadCloud class="w-8 h-8 text-slate-400 mx-auto mb-2" />
             <div class="text-sm font-semibold text-indigo-600">
-              {designFile() ? designFile()?.name : 'Pilih file mockup desain'}
+              {designFile() ? designFile()?.name : 'Pilih file desain'}
             </div>
             <p class="text-xs text-slate-400 mt-1">Maksimal 25MB (PDF/Gambar/AI/CDR)</p>
           </div>
@@ -99,7 +99,7 @@ export function DesignModal(props: DesignModalProps) {
             Batal
           </Button>
           <Button type="submit" loading={loading()}>
-            Simpan Desain & Buka Gate
+            Simpan Desain & Lanjut Produksi
           </Button>
         </div>
       </form>

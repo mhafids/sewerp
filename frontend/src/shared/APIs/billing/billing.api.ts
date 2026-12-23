@@ -361,7 +361,7 @@ export async function createBelibayarPaymentLink(
 ): Promise<BelibayarPaymentLink> {
   const parsed = belibayarLinkPayloadSchema.safeParse(input);
   if (!parsed.success) {
-    throwValidationError('Validasi Payment Link Gagal', parsed.error.issues, 'payment_link');
+    throwValidationError('Validasi Tautan Pembayaran Gagal', parsed.error.issues, 'payment_link');
   }
   const res = await apiClient<BelibayarPaymentLink>(API_ENDPOINTS.BELIBAYAR_PAYMENT_LINKS, {
     method: 'POST',
@@ -540,7 +540,7 @@ export async function updatePaymentGatewayStatus(
 ): Promise<PaymentGateway> {
   const parsed = updatePaymentGatewayStatusPayloadSchema.safeParse(input);
   if (!parsed.success) {
-    throwValidationError('Validasi Status Payment Gateway Gagal', parsed.error.issues, 'gateway');
+    throwValidationError('Validasi Status Pembayaran Online Gagal', parsed.error.issues, 'gateway');
   }
   const res = await apiClient<PaymentGateway>(API_ENDPOINTS.PAYMENT_GATEWAY_STATUS(id), {
     method: 'PATCH',
@@ -555,7 +555,7 @@ export async function updatePaymentGatewayFee(
 ): Promise<PaymentGateway> {
   const parsed = updatePaymentGatewayFeePayloadSchema.safeParse(input);
   if (!parsed.success) {
-    throwValidationError('Validasi Fee Payment Gateway Gagal', parsed.error.issues, 'fee');
+    throwValidationError('Validasi Fee Pembayaran Online Gagal', parsed.error.issues, 'fee');
   }
   const res = await apiClient<PaymentGateway>(API_ENDPOINTS.PAYMENT_GATEWAY_FEE(id), {
     method: 'PATCH',

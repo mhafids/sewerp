@@ -181,7 +181,7 @@ export function CourierDetailPage() {
   const shipmentColumns: ColumnDef<CourierShipment>[] = [
     {
       key: 'order_number',
-      header: 'No. Order',
+      header: 'No. Pesanan',
       width: '160px',
       cell: (row) => <MonoCode code={row.order_number} />,
     },
@@ -415,7 +415,7 @@ export function CourierDetailPage() {
                     >
                       <div class="text-xs text-[#5F6F62] space-y-1">
                         <Show when={srv.sla_label}>
-                          <div>Estimasi: <span class="font-medium text-[#131B14]">{srv.sla_label}</span></div>
+                          <div>Perkiraan: <span class="font-medium text-[#131B14]">{srv.sla_label}</span></div>
                         </Show>
                         <Show when={srv.description}>
                           <p class="line-clamp-2">{srv.description}</p>
@@ -481,7 +481,7 @@ export function CourierDetailPage() {
                   <EmptyState
                     icon={<Package class="w-6 h-6" />}
                     title="Tidak Ada Pengiriman Berjalan"
-                    description="Semua orderan dengan kurir ini sudah terkirim, atau belum ada orderan yang memakai kurir ini."
+                    description="Semua pesanan dengan kurir ini sudah terkirim, atau belum ada pesanan yang memakai kurir ini."
                   />
                 }
                 pagination={false}
@@ -549,8 +549,8 @@ export function CourierDetailPage() {
               options={[
                 { value: 'regular', label: 'Reguler' },
                 { value: 'economy', label: 'Ekonomis' },
-                { value: 'next_day', label: 'Next Day' },
-                { value: 'same_day', label: 'Same Day' },
+                { value: 'next_day', label: 'Besok' },
+                { value: 'same_day', label: 'Hari yang Sama' },
                 { value: 'cargo', label: 'Kargo' },
                 { value: 'instant', label: 'Instan' },
                 { value: 'rail', label: 'Kereta' },
@@ -565,7 +565,7 @@ export function CourierDetailPage() {
             required
           />
           <TextInput
-            label="Estimasi SLA"
+            label="Lama Pengiriman"
             placeholder="2-3 hari / Besok sampai"
             value={svcSlaLabel()}
             onInput={(e) => setSvcSlaLabel(e.currentTarget.value)}

@@ -35,7 +35,7 @@ export function PendingApprovalPage() {
       void navigate('/403', { replace: true });
       return;
     }
-    setMessage('Status masih menunggu persetujuan owner.');
+    setMessage('Status masih menunggu persetujuan.');
   };
 
   const logout = async () => {
@@ -55,14 +55,14 @@ export function PendingApprovalPage() {
           <Show when={auth.user()?.email}>
             {' '}sebagai <span class="font-semibold">{auth.user()?.email}</span>{' '}
           </Show>
-          dan sedang menunggu owner memberikan role akses. Anda bisa menutup halaman ini dan kembali nanti.
+          dan sedang menunggu persetujuan akses. Anda bisa menutup halaman ini dan kembali nanti.
         </Text>
         <Show when={message()}>
           <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">{message()}</p>
         </Show>
         <div class="flex flex-col gap-2">
           <Button onClick={checkStatus} loading={checking()} leftIcon={<RefreshCw class="w-4 h-4" />}>
-            Cek Status Persetujuan
+            Cek Status
           </Button>
           <Button variant="ghost" onClick={logout} leftIcon={<LogOut class="w-4 h-4" />}>
             Keluar

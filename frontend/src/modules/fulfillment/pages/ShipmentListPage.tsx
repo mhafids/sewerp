@@ -22,6 +22,7 @@ import { formatDateIndo } from '@/shared/utils/date';
 import { Image as ImageIcon, Printer, RefreshCw, RotateCcw, Truck } from 'lucide-solid';
 import { ShipmentDetailModal } from '../components/ShipmentDetailModal';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 
 export function ShipmentListPage() {
   const pagination = useStandardPagination({ storageKey: 'sewerp:shipments:page-size' });
@@ -33,6 +34,7 @@ export function ShipmentListPage() {
   const [serviceTypeFilter, setServiceTypeFilter] = createSignal<CourierServiceType | 'all'>('all');
   const [ongoingOnly, setOngoingOnly] = createSignal(false);
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
+  const [filterOpen, setFilterOpen] = createSignal(false);
   const [selectedShipment, setSelectedShipment] = createSignal<CourierShipment | null>(null);
 
   const hasActiveFilters = () =>
@@ -45,6 +47,27 @@ export function ShipmentListPage() {
         ongoingOnly()
     );
 
+  const filterCount = () =>
+    (dateFrom() ? 1 : 0) + (dateTo() ? 1 : 0) +
+    (courierFilter() !== 'all' ? 1 : 0) +
+    (serviceTypeFilter() !== 'all' ? 1 : 0) +
+    (ongoingOnly() ? 1 : 0);
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (dateFrom() || dateTo()) {
+      chips.push({ label: `${dateFrom() || '...'} s/d ${dateTo() || '...'}`, onRemove: () => { setDateFrom(''); setDateTo(''); setPage(1); } });
+    }
+    if (courierFilter() !== 'all') {
+      chips.push({ label: `Kurir: ${activeCouriersQuery.data?.find((c) => c.id === courierFilter())?.name ?? 'Dipilih'}`, onRemove: () => { setCourierFilter('all'); setPage(1); } });
+    }
+    if (serviceTypeFilter() !== 'all') {
+      chips.push({ label: `Layanan: ${serviceTypeFilter()}`, onRemove: () => { setServiceTypeFilter('all'); setPage(1); } });
+    }
+    if (ongoingOnly()) {
+      chips.push({ label: 'Sedang Dikirim', onRemove: () => { setOngoingOnly(false); setPage(1); } });
+    }
+    return chips;
+  };
   const resetFilters = () => {
     setSearch('');
     setDateFrom('');
@@ -88,7 +111,7 @@ export function ShipmentListPage() {
   const columns: ColumnDef<CourierShipment>[] = [
     {
       key: 'order_number',
-      header: 'Order & Tanggal',
+      header: 'Pesanan & Tanggal',
       sortable: false,
       cell: (s) => (
         <div>
@@ -174,7 +197,7 @@ export function ShipmentListPage() {
           <div class="min-w-0">
             <Heading level={1} class="flex items-center gap-2">
               <Truck class="w-6 h-6 text-matcha-600 shrink-0" />
-              <span>Logistik &amp; Pengiriman (Multi-Paket)</span>
+              <span>Pengiriman</span>
             </Heading>
             <Text variant="caption" class="mt-0.5">
               Riwayat konsinyasi pengiriman barang jadi, layanan kurir, dan rincian koli/paket
@@ -194,23 +217,20 @@ export function ShipmentListPage() {
             setSearch(q);
             setPage(1);
           }}
-          searchPlaceholder="Cari nama penerima, no. order, atau no. resi..."
+          searchPlaceholder="Cari nama penerima, no. pesanan, atau no. resi..."
           columnToggle
           hiddenColumns={hiddenColumns()}
           onHiddenColumnsChange={setHiddenColumns}
           onRowClick={(s) => setSelectedShipment(s)}
           pagination={pagination.tableProps(shipmentsQuery.data?.meta)}
+          mobileToolbar={
+            <div class="space-y-2">
+              <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+              <FilterChipList chips={filterChips()} onClearAll={() => { resetFilters(); }} />
+            </div>
+          }
           toolbar={
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={<RefreshCw class={`w-3.5 h-3.5 ${shipmentsQuery.isFetching ? 'animate-spin' : ''}`} />}
-                disabled={shipmentsQuery.isFetching}
-                onClick={() => void shipmentsQuery.refetch()}
-              >
-                Muat Ulang
-              </Button>
+            <div class="hidden md:flex flex-wrap items-center gap-2">
               <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                 <span>Dari</span>
                 <input
@@ -260,8 +280,8 @@ export function ShipmentListPage() {
                   { value: 'all', label: 'Semua Layanan' },
                   { value: 'regular', label: 'Reguler' },
                   { value: 'economy', label: 'Ekonomis' },
-                  { value: 'next_day', label: 'Next Day' },
-                  { value: 'same_day', label: 'Same Day' },
+                  { value: 'next_day', label: 'Besok' },
+                  { value: 'same_day', label: 'Hari yang Sama' },
                   { value: 'cargo', label: 'Kargo' },
                   { value: 'instant', label: 'Instan' },
                   { value: 'rail', label: 'Kereta' },
@@ -296,11 +316,11 @@ export function ShipmentListPage() {
           empty={
             <EmptyState
               icon={<Truck class="w-6 h-6" />}
-              title={hasActiveFilters() ? 'Tidak Ada Pengiriman Ditemukan' : 'Belum Ada Konsinyasi Pengiriman'}
+              title={hasActiveFilters() ? 'Tidak Ada Pengiriman' : 'Belum Ada Pengiriman'}
               description={
                 hasActiveFilters()
-                  ? 'Coba ubah kata kunci pencarian, rentang tanggal, atau filter layanan.'
-                  : 'Belum ada konsinyasi pengiriman dibuat.'
+                  ? 'Ubah kata kunci, tanggal, atau filter layanan.'
+                  : 'Belum ada pengiriman dibuat.'
               }
             />
           }
@@ -366,6 +386,65 @@ export function ShipmentListPage() {
           void shipmentsQuery.refetch();
         }}
       />
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={() => { resetFilters(); setSearch(''); }}
+      >
+        <FilterSection title="Tanggal Kirim">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-medium text-[#5F6F62]">
+              Dari
+              <input type="date" value={dateFrom()} max={dateTo() || undefined} onInput={(e) => handleDateFromChange(e.currentTarget.value)} class="mt-1 w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+            </label>
+            <label class="text-xs font-medium text-[#5F6F62]">
+              Sampai
+              <input type="date" value={dateTo()} min={dateFrom() || undefined} onInput={(e) => handleDateToChange(e.currentTarget.value)} class="mt-1 w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+            </label>
+          </div>
+        </FilterSection>
+        <FilterSection title="Kurir">
+          <Select
+            aria-label="Filter Kurir"
+            value={courierFilter()}
+            onChange={(e) => { setCourierFilter(e.currentTarget.value); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Kurir' },
+              ...(activeCouriersQuery.data ?? []).map((c) => ({ value: c.id, label: c.name })),
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Layanan">
+          <Select
+            aria-label="Filter Layanan"
+            value={serviceTypeFilter()}
+            onChange={(e) => { setServiceTypeFilter(e.currentTarget.value as CourierServiceType | 'all'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Layanan' },
+              { value: 'regular', label: 'Reguler' },
+              { value: 'economy', label: 'Ekonomis' },
+              { value: 'next_day', label: 'Besok' },
+              { value: 'same_day', label: 'Hari yang Sama' },
+              { value: 'cargo', label: 'Kargo' },
+              { value: 'instant', label: 'Instan' },
+              { value: 'rail', label: 'Kereta' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Status">
+          <Select
+            aria-label="Filter Status"
+            value={ongoingOnly() ? 'ongoing' : 'all'}
+            onChange={(e) => { setOngoingOnly(e.currentTarget.value === 'ongoing'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'ongoing', label: 'Sedang Dikirim' },
+            ]}
+          />
+        </FilterSection>
+      </MobileFilterSheet>
     </AppShell>
   );
 }

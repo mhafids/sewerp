@@ -16,7 +16,7 @@ export function DesktopHeader() {
         class="flex items-center gap-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200/80 rounded-xl text-slate-400 hover:text-slate-600 text-sm transition"
       >
         <Search class="w-4 h-4" />
-        <span class="text-xs font-medium">Cari order, SPK, customer...</span>
+        <span class="text-xs font-medium">Cari pesanan, perintah kerja, pelanggan...</span>
         <kbd class="px-1.5 py-0.5 text-[10px] bg-white border border-slate-300 rounded font-mono font-semibold text-slate-500 shadow-xs">
           Ctrl+K
         </kbd>
@@ -31,7 +31,7 @@ export function DesktopHeader() {
           <div class="hidden sm:block text-left text-xs">
             <div class="font-semibold text-slate-800">{user()?.full_name}</div>
             <div class="text-[10px] text-slate-400 uppercase font-mono">
-              {user()?.roles?.[0]?.name || 'User'}
+              {user()?.roles?.[0]?.name || 'Pengguna'}
             </div>
           </div>
         </a>

@@ -207,7 +207,7 @@ export async function processOrderToPayment(
 export async function submitOrderQc(id: string, input: OrderQcCheckInput): Promise<OrderRecord> {
   const parsed = orderQcCheckSchema.safeParse(input);
   if (!parsed.success) {
-    throwZodValidation('Validasi QC Gagal', parsed.error.issues, 'qc');
+    throwZodValidation('Pemeriksaan Gagal', parsed.error.issues, 'qc');
   }
   const res = await apiClient<OrderRecord>(API_ENDPOINTS.ORDER_QC(id), {
     method: 'PATCH',

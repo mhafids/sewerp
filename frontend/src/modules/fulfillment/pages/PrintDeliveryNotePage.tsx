@@ -61,7 +61,7 @@ export function PrintDeliveryNotePage() {
                 <tr class="bg-slate-200 text-xs font-bold uppercase thermal:text-[8px]">
                   <th class="border border-slate-400 p-2.5 thermal:p-1">No</th>
                   <th class="border border-slate-400 p-2.5 thermal:p-1">Kode Koli &amp; Isi Paket</th>
-                  <th class="border border-slate-400 p-2.5 text-center thermal:p-1">Kuantiti</th>
+                  <th class="border border-slate-400 p-2.5 text-center thermal:p-1">Jumlah</th>
                   <th class="border border-slate-400 p-2.5 thermal:p-1">Berat &amp; Dimensi</th>
                 </tr>
               </thead>

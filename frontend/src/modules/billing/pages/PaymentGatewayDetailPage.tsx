@@ -68,10 +68,10 @@ export function PaymentGatewayDetailPage() {
           fee_bearer: feeBearer(),
         },
       });
-      toast.success('Biaya gateway berhasil diperbarui.');
+      toast.success('Biaya pembayaran berhasil diperbarui.');
       setFeeOpen(false);
     } catch {
-      toast.error('Gagal memperbarui biaya gateway.');
+      toast.error('Gagal memperbarui biaya layanan.');
     }
   };
 
@@ -86,7 +86,7 @@ export function PaymentGatewayDetailPage() {
           : `Payment gateway "${name}" dinonaktifkan.`
       );
     } catch {
-      toast.error('Gagal memperbarui status payment gateway.');
+      toast.error('Gagal memperbarui status pembayaran online.');
     } finally {
       setPendingToggle(false);
     }
@@ -100,7 +100,7 @@ export function PaymentGatewayDetailPage() {
             variant="outline"
             size="sm"
             iconOnlyOnMobile
-            aria-label="Kembali ke daftar payment gateway"
+            aria-label="Kembali ke daftar pembayaran online"
             leftIcon={<ArrowLeft class="w-4 h-4" />}
             onClick={() => navigate('/payment-gateways')}
           >
@@ -124,7 +124,7 @@ export function PaymentGatewayDetailPage() {
                   leftIcon={<Pencil class="w-4 h-4" />}
                   onClick={openFeeModal}
                 >
-                  Atur Fee
+                  Atur Biaya
                 </Button>
                 <Button
                   variant={gw().status === 'active' ? 'outline' : 'primary'}
@@ -132,7 +132,7 @@ export function PaymentGatewayDetailPage() {
                   loading={pendingToggle()}
                   onClick={() => void handleToggleStatus(gw().status, gw().name)}
                 >
-                  {gw().status === 'active' ? 'Nonaktifkan Gateway' : 'Aktifkan Gateway'}
+                  {gw().status === 'active' ? 'Nonaktifkan Layanan' : 'Aktifkan Layanan'}
                 </Button>
               </div>
             )}
@@ -148,8 +148,8 @@ export function PaymentGatewayDetailPage() {
             fallback={
               <EmptyState
                 icon={<CreditCard class="w-6 h-6" />}
-                title="Payment Gateway Tidak Ditemukan"
-                description="Data payment gateway tidak tersedia atau telah dihapus."
+                title="Pembayaran Online Tidak Ditemukan"
+                description="Data layanan tidak tersedia atau sudah dihapus."
                 actionLabel="Kembali ke Daftar"
                 onAction={() => navigate('/payment-gateways')}
               />
@@ -183,7 +183,7 @@ export function PaymentGatewayDetailPage() {
                         <StatusBadge domain="payment_gateway" status={gw().status} />
                       </Heading>
                       <Text variant="caption" class="mt-0.5">
-                        Provider: {gw().provider} &bull; Diperbarui {formatDateTimeIndo(gw().updated_at)}
+                        Penyedia: {gw().provider} &bull; Diperbarui {formatDateTimeIndo(gw().updated_at)}
                       </Text>
                     </div>
                   </div>
@@ -195,11 +195,11 @@ export function PaymentGatewayDetailPage() {
                       <div class="p-4 rounded-2xl border border-amber-300 bg-amber-50/90 flex items-start gap-3 text-sm text-amber-900">
                         <AlertTriangle class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                         <div>
-                          <div class="font-bold">Mode Sandbox Aktif</div>
+                          <div class="font-bold">Mode Uji Aktif</div>
                           <p class="text-xs mt-0.5 text-amber-800">
-                            Kredensial Belibayar saat ini mengarah ke lingkungan sandbox (API key
-                            berawalan <code>byr_test_</code>). Ganti kredensial produksi dan daftarkan
-                            IP server di whitelist sebelum go-live.
+                            Saat ini masih memakai mode uji (kunci
+                            berawalan <code>byr_test_</code>). Isi kunci akses aktif dan minta penyedia mendaftarkan
+                            IP server sebelum dipakai.
                           </p>
                         </div>
                       </div>
@@ -208,9 +208,9 @@ export function PaymentGatewayDetailPage() {
                     <div class="p-4 rounded-2xl border border-emerald-300 bg-emerald-50/90 flex items-start gap-3 text-sm text-emerald-900">
                       <CheckCircle2 class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                       <div>
-                        <div class="font-bold">Production Ready</div>
+                        <div class="font-bold">Siap Dipakai</div>
                         <p class="text-xs mt-0.5 text-emerald-800">
-                          Gateway telah terkonfigurasi menggunakan API Production.
+                          Sudah siap dipakai untuk pembayaran.
                         </p>
                       </div>
                     </div>
@@ -218,24 +218,24 @@ export function PaymentGatewayDetailPage() {
 
                   {/* Info & Fee Grid */}
                   <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <AdaptiveCard title="Informasi Payment Gateway">
+                    <AdaptiveCard title="Informasi Layanan Pembayaran">
                       <div class="grid grid-cols-2 gap-4 text-sm">
                         <div>
-                          <Text variant="caption">Nama Gateway</Text>
+                          <Text variant="caption">Nama Layanan</Text>
                           <div class="mt-1 font-semibold text-[#131B14]">{gw().name}</div>
                         </div>
                         <div>
-                          <Text variant="caption">Provider</Text>
+                          <Text variant="caption">Penyedia</Text>
                           <div class="mt-1 font-semibold text-[#131B14]">{gw().provider}</div>
                         </div>
                         <div>
-                          <Text variant="caption">Tipe Kanal</Text>
+                          <Text variant="caption">Metode</Text>
                           <div class="mt-1">
                             <StatusBadge domain="gateway_channel" status={gw().channel_type} />
                           </div>
                         </div>
                         <div>
-                          <Text variant="caption">Settlement SLA</Text>
+                          <Text variant="caption">Lama Pencairan</Text>
                           <div class="mt-1 font-medium text-[#131B14]">
                             {gw().settlement_sla || '-'}
                           </div>
@@ -261,7 +261,7 @@ export function PaymentGatewayDetailPage() {
                       </Show>
                     </AdaptiveCard>
 
-                    <AdaptiveCard title="Rincian Biaya Transaksi (Fee)">
+                    <AdaptiveCard title="Rincian Biaya Transaksi">
                       <Show
                         when={gw().fee_type !== 'none' && ((gw().fee_flat ?? 0) > 0 || (gw().fee_percent ?? 0) > 0)}
                         fallback={
@@ -279,9 +279,9 @@ export function PaymentGatewayDetailPage() {
                               </div>
                             </div>
                             <div>
-                              <Text variant="caption">Penanggung Biaya</Text>
+                              <Text variant="caption">Yang Menanggung Biaya</Text>
                               <div class="mt-1 font-semibold text-[#131B14]">
-                                {gw().fee_bearer === 'customer' ? 'Pelanggan' : 'Toko (Merchant)'}
+                                {gw().fee_bearer === 'customer' ? 'Pelanggan' : 'Toko'}
                               </div>
                             </div>
                             <Show when={gw().min_amount !== undefined}>
@@ -307,11 +307,11 @@ export function PaymentGatewayDetailPage() {
                               Simulasi Transaksi Rp 50.000:
                             </div>
                             <div class="flex justify-between font-mono">
-                              <span>Biaya Gateway (Fee):</span>
+                              <span>Biaya Pembayaran:</span>
                               <span class="text-amber-700 font-bold">{formatRupiah(sim().fee)}</span>
                             </div>
                             <div class="flex justify-between font-mono">
-                              <span>Dana Bersih Diterima (Net):</span>
+                              <span>Dana Diterima (Bersih):</span>
                               <span class="text-emerald-700 font-bold">
                                 {formatRupiah(sim().netAmount)}
                               </span>
@@ -331,7 +331,7 @@ export function PaymentGatewayDetailPage() {
       <AdaptiveSheetModal
         isOpen={feeOpen()}
         onClose={() => setFeeOpen(false)}
-        title="Atur Biaya Gateway"
+        title="Atur Biaya Layanan"
         size="sm"
       >
         <ModalBody class="p-0 space-y-4">
@@ -340,14 +340,14 @@ export function PaymentGatewayDetailPage() {
             value={feeType()}
             onChange={(e) => setFeeType(e.currentTarget.value as PaymentGatewayFeeType)}
             options={[
-              { value: 'none', label: 'Gratis / Tanpa Fee' },
-              { value: 'flat', label: 'Biaya Flat' },
+              { value: 'none', label: 'Gratis' },
+              { value: 'flat', label: 'Biaya Tetap' },
               { value: 'percentage', label: 'Persentase (%)' },
-              { value: 'mixed', label: 'Campuran (% + Flat)' },
+              { value: 'mixed', label: 'Campuran (% + Tetap)' },
             ]}
           />
           <Show when={feeType() === 'flat' || feeType() === 'mixed'}>
-            <RupiahInput label="Nominal Flat (Rp)" value={feeFlat()} onValueChange={setFeeFlat} />
+            <RupiahInput label="Nominal Tetap (Rp)" value={feeFlat()} onValueChange={setFeeFlat} />
           </Show>
           <Show when={feeType() === 'percentage' || feeType() === 'mixed'}>
             <TextInput
@@ -358,12 +358,12 @@ export function PaymentGatewayDetailPage() {
             />
           </Show>
           <Select
-            label="Penanggung Biaya"
+            label="Yang Menanggung Biaya"
             value={feeBearer()}
             onChange={(e) => setFeeBearer(e.currentTarget.value as PaymentGatewayFeeBearer)}
             options={[
-              { value: 'customer', label: 'Customer (ditambahkan ke total bayar)' },
-              { value: 'merchant', label: 'Merchant (toko)' },
+              { value: 'customer', label: 'Pelanggan (ditambahkan ke total)' },
+              { value: 'merchant', label: 'Toko' },
             ]}
           />
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
@@ -376,7 +376,7 @@ export function PaymentGatewayDetailPage() {
             Batal
           </Button>
           <Button variant="primary" loading={feeMutation.isPending} onClick={() => void handleSaveFee()}>
-            Simpan Fee
+            Simpan Biaya
           </Button>
         </ModalFooter>
       </AdaptiveSheetModal>

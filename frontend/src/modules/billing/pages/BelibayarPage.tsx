@@ -123,7 +123,7 @@ export function BelibayarPage() {
       );
       await statusQuery.refetch();
     } catch (err) {
-      toast.error(errMessage(err, 'Gagal menyinkronkan channel Belibayar.'));
+      toast.error(errMessage(err, 'Gagal memperbarui metode Belibayar.'));
     } finally {
       setBusy(false);
     }
@@ -137,7 +137,7 @@ export function BelibayarPage() {
             <Button
               variant="ghost"
               size="sm"
-              aria-label="Kembali ke payment gateway"
+              aria-label="Kembali ke pembayaran online"
               onClick={() => navigate('/payment-gateways')}
               class="px-2.5"
             >
@@ -146,10 +146,10 @@ export function BelibayarPage() {
             <div class="min-w-0">
               <Heading level={1} class="flex items-center gap-2">
                 <BadgeCheck class="w-6 h-6 text-matcha-600 shrink-0" />
-                <span>Belibayar Direct API</span>
+                <span>Belibayar</span>
               </Heading>
               <Text variant="caption">
-                Operasional pembayaran, payment link, QRIS statis, penarikan saldo, dan log
+                Operasional pembayaran, tautan pembayaran, QRIS statis, penarikan saldo, dan log
                 transaksi Belibayar.
               </Text>
             </div>
@@ -172,7 +172,7 @@ export function BelibayarPage() {
               loading={busy()}
               onClick={() => void handleSync()}
             >
-              Sinkron Channel
+              Perbarui Metode
             </Button>
           </div>
         </div>
@@ -187,7 +187,7 @@ export function BelibayarPage() {
               <div class="p-4 rounded-2xl border border-amber-300 bg-amber-50 text-sm text-amber-900 flex items-start gap-3">
                 <AlertTriangle class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div class="space-y-1">
-                  <div class="font-bold">Kredensial Belibayar belum dikonfigurasi</div>
+                  <div class="font-bold">Kunci akses Belibayar belum diisi</div>
                   <p class="text-xs">
                     Isi <code>BELIBAYAR_API_KEY</code>, <code>BELIBAYAR_SECRET_KEY</code>, dan{' '}
                     <code>BELIBAYAR_WEBHOOK_SECRET</code> pada environment backend. Pastikan juga IP
@@ -219,7 +219,7 @@ export function BelibayarPage() {
               Pembayaran
             </Tab>
             <Tab value="links" icon={<Link2 class="w-3.5 h-3.5" />}>
-              Payment Link
+              Tautan Pembayaran
             </Tab>
             <Tab value="static-qr" icon={<QrCode class="w-3.5 h-3.5" />}>
               QRIS Statis
@@ -228,7 +228,7 @@ export function BelibayarPage() {
               Penarikan
             </Tab>
             <Tab value="logs" icon={<ScanLine class="w-3.5 h-3.5" />}>
-              Log Transaksi
+              Riwayat Transaksi
             </Tab>
           </TabList>
 
@@ -344,7 +344,7 @@ function OverviewTab(props: {
           </Show>
         </AdaptiveCard>
 
-        <AdaptiveCard title="Channel Tersedia">
+        <AdaptiveCard title="Metode Tersedia">
           <Show
             when={!props.channelsLoading}
             fallback={<ShimmerSkeleton variant="text" count={3} />}
@@ -354,8 +354,8 @@ function OverviewTab(props: {
               fallback={
                 <div class="text-xs text-[#5F6F62]">
                   {props.channelsError
-                    ? errMessage(props.channelsError, 'Channel belum tersedia.')
-                    : 'Belum ada channel dari API.'}
+                    ? errMessage(props.channelsError, 'Metode belum tersedia.')
+                    : 'Belum ada metode pembayaran.'}
                   <Button variant="ghost" size="sm" onClick={props.onRetryChannels}>
                     Coba lagi
                   </Button>
@@ -363,7 +363,7 @@ function OverviewTab(props: {
               }
             >
               <div class="text-2xl font-bold text-[#131B14]">{props.channels!.length}</div>
-              <div class="text-xs text-[#5F6F62]">channel pembayaran aktif</div>
+              <div class="text-xs text-[#5F6F62]">metode pembayaran aktif</div>
             </Show>
           </Show>
         </AdaptiveCard>
@@ -380,10 +380,10 @@ function OverviewTab(props: {
         </AdaptiveCard>
       </div>
 
-      <AdaptiveCard title="Daftar Channel Pembayaran">
+      <AdaptiveCard title="Daftar Metode Pembayaran">
         <Show
           when={props.channels && props.channels.length > 0}
-          fallback={<Text variant="caption">Channel belum dimuat.</Text>}
+          fallback={<Text variant="caption">Metode belum dimuat.</Text>}
         >
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             <For each={props.channels}>
@@ -433,14 +433,7 @@ function PaymentsTab(props: {
   return (
     <AdaptiveCard
       title="Pembayaran Belibayar"
-      header={
-        <div class="flex items-center justify-between w-full">
-          <span class="font-semibold text-sm text-[#131B14]">Pembayaran Terbaru</span>
-          <Button variant="ghost" size="sm" onClick={props.onRetry}>
-            Muat Ulang
-          </Button>
-        </div>
-      }
+      header={<span class="font-semibold text-sm text-[#131B14]">Pembayaran Terbaru</span>}
     >
       <Show when={!props.loading} fallback={<ShimmerSkeleton variant="text" count={4} />}>
         <Show
@@ -449,7 +442,7 @@ function PaymentsTab(props: {
             <EmptyState
               icon={<CreditCard class="w-6 h-6" />}
               title="Belum Ada Pembayaran"
-              description="Pembayaran Belibayar dibuat dari halaman Pembayaran Order."
+              description="Pembayaran Belibayar dibuat dari halaman Pembayaran Pesanan."
             />
           }
         >
@@ -517,7 +510,7 @@ function PaymentsTab(props: {
   );
 }
 
-// ---- Payment Links ----------------------------------------------------------
+// ---- Tautan Pembayarans ----------------------------------------------------------
 
 function LinksTab(props: {
   channels: Array<{ code: string; name: string }>;
@@ -538,7 +531,7 @@ function LinksTab(props: {
       const res = await fetchBelibayarPaymentLinks({ page: 1, per_page: 50 });
       setLinks(res.data);
     } catch (err) {
-      toast.error(errMessage(err, 'Gagal memuat payment link.'));
+      toast.error(errMessage(err, 'Gagal memuat tautan pembayaran.'));
     } finally {
       setLoading(false);
     }
@@ -564,13 +557,13 @@ function LinksTab(props: {
         expiry_minutes: expiry(),
         channels_allowed: channelsAllowed().length > 0 ? channelsAllowed() : undefined,
       });
-      toast.success('Payment link berhasil dibuat.');
+      toast.success('Tautan pembayaran berhasil dibuat.');
       setCreateOpen(false);
       setDescription('');
       setChannelsAllowed([]);
       await load();
     } catch (err) {
-      toast.error(errMessage(err, 'Gagal membuat payment link.'));
+      toast.error(errMessage(err, 'Gagal membuat tautan pembayaran.'));
     }
   };
 
@@ -580,7 +573,7 @@ function LinksTab(props: {
       await refreshBelibayarPaymentLink(link.id);
       await load();
     } catch (err) {
-      toast.error(errMessage(err, 'Gagal memuat status payment link.'));
+      toast.error(errMessage(err, 'Gagal memuat status tautan pembayaran.'));
     } finally {
       setBusyId(null);
     }
@@ -590,10 +583,10 @@ function LinksTab(props: {
     setBusyId(link.id);
     try {
       await cancelBelibayarPaymentLink(link.id, 'Dibatalkan dari halaman Belibayar');
-      toast.success('Payment link dibatalkan.');
+      toast.success('Tautan pembayaran dibatalkan.');
       await load();
     } catch (err) {
-      toast.error(errMessage(err, 'Gagal membatalkan payment link.'));
+      toast.error(errMessage(err, 'Gagal membatalkan tautan pembayaran.'));
     } finally {
       setBusyId(null);
     }
@@ -602,9 +595,9 @@ function LinksTab(props: {
   const copy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success('Link disalin.');
+      toast.success('Tautan disalin.');
     } catch {
-      toast.error('Gagal menyalin link.');
+      toast.error('Gagal menyalin tautan.');
     }
   };
 
@@ -612,19 +605,19 @@ function LinksTab(props: {
     <div class="space-y-4">
       <div class="flex justify-end">
         <Button variant="primary" onClick={() => setCreateOpen(true)}>
-          Buat Payment Link
+          Buat Tautan Pembayaran
         </Button>
       </div>
 
-      <AdaptiveCard title="Daftar Payment Link">
+      <AdaptiveCard title="Daftar Tautan Pembayaran">
         <Show when={!loading()} fallback={<ShimmerSkeleton variant="text" count={4} />}>
           <Show
             when={links().length > 0}
             fallback={
               <EmptyState
                 icon={<Link2 class="w-6 h-6" />}
-                title="Belum Ada Payment Link"
-                description="Buat payment link untuk mengirim tagihan via Belibayar."
+                title="Belum Ada Tautan Pembayaran"
+                description="Buat tautan pembayaran untuk mengirim tagihan via Belibayar."
               />
             }
           >
@@ -695,7 +688,7 @@ function LinksTab(props: {
       <AdaptiveSheetModal
         isOpen={createOpen()}
         onClose={() => setCreateOpen(false)}
-        title="Buat Payment Link"
+        title="Buat Tautan Pembayaran"
         size="md"
       >
         <ModalBody class="p-0 space-y-4">
@@ -719,7 +712,7 @@ function LinksTab(props: {
           </div>
           <div>
             <div class="text-sm font-medium text-[#435246] mb-1">
-              Channel Diizinkan (kosong = semua)
+              Metode Diizinkan (kosong = semua)
             </div>
             <div class="flex flex-wrap gap-2">
               <For each={props.channels}>
@@ -740,7 +733,7 @@ function LinksTab(props: {
             </div>
             <Show when={channelsAllowed().length === 1}>
               <div class="mt-2 text-[11px] text-amber-700">
-                Link single-channel: biaya channel akan diteruskan ke customer.
+                Tautan satu metode: biaya metode akan diteruskan ke pelanggan.
               </div>
             </Show>
           </div>
@@ -943,7 +936,7 @@ function StaticQRTab(props: { sandbox: boolean }) {
                     <div class="font-semibold">{statusLabel(d().status)}</div>
                   </div>
                   <div class="col-span-2">
-                    <Text variant="caption">Reference</Text>
+                    <Text variant="caption">Referensi</Text>
                     <MonoCode code={d().reference} />
                   </div>
                 </div>
@@ -954,7 +947,7 @@ function StaticQRTab(props: { sandbox: boolean }) {
                 </Show>
                 <Show when={props.sandbox}>
                   <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-                    <div class="text-xs font-semibold text-amber-800">Simulasi Pembayaran (Sandbox)</div>
+                    <div class="text-xs font-semibold text-amber-800">Simulasi Pembayaran (Mode Uji)</div>
                     <RupiahInput value={simAmount()} onValueChange={setSimAmount} />
                     <Button size="sm" variant="outline" onClick={() => void handleSimulate(d())}>
                       Kirim Simulasi
@@ -1043,7 +1036,7 @@ function WithdrawTab(props: {
 
   const handleInquiry = async () => {
     if (!bankCode()) {
-      toast.error('Pilih bank/e-wallet tujuan.');
+      toast.error('Pilih bank atau dompet digital tujuan.');
       return;
     }
     if (!accountNo().trim()) {
@@ -1065,7 +1058,7 @@ function WithdrawTab(props: {
       setInquiry(res);
       toast.success(`Rekening valid: ${res.account_name}`);
     } catch (err) {
-      toast.error(errMessage(err, 'Gagal melakukan inquiry penarikan.'));
+      toast.error(errMessage(err, 'Gagal melakukan pemeriksaan rekening.'));
     } finally {
       setBusy(false);
     }
@@ -1111,7 +1104,7 @@ function WithdrawTab(props: {
         <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2">
           <AlertTriangle class="w-5 h-5 shrink-0 mt-0.5" />
           <span>
-            Penarikan hanya tersedia pada mode <strong>live</strong>. Lingkungan sandbox tidak
+            Penarikan saldo hanya bisa di mode aktif. Di mode uji belum bisa
             mendukung inquiry maupun penarikan dana.
           </span>
         </div>
@@ -1139,11 +1132,11 @@ function WithdrawTab(props: {
             }}
             options={[
               { value: 'bank', label: 'Bank' },
-              { value: 'ewallet', label: 'E-Wallet' },
+              { value: 'ewallet', label: 'Dompet Digital' },
             ]}
           />
           <Select
-            label="Bank / E-Wallet Tujuan"
+            label="Bank / Dompet Digital Tujuan"
             value={bankCode()}
             onChange={(e) => {
               setBankCode(e.currentTarget.value);
@@ -1152,7 +1145,7 @@ function WithdrawTab(props: {
             options={bankOptions()}
           />
           <TextInput
-            label="Nomor Rekening / Akun"
+            label="Nomor Rekening"
             value={accountNo()}
             onInput={(e) => {
               setAccountNo(e.currentTarget.value);
@@ -1161,7 +1154,7 @@ function WithdrawTab(props: {
           />
           <RupiahInput label="Nominal Penarikan" value={amount()} onValueChange={setAmount} />
           <Button variant="primary" loading={busy()} onClick={() => void handleInquiry()}>
-            Cek Rekening (Inquiry)
+            Cek Rekening
           </Button>
           <Show when={inquiry()}>
             {(inq) => (
@@ -1171,10 +1164,10 @@ function WithdrawTab(props: {
                 </div>
                 <div>Nominal: {formatRupiah(inq().amount)}</div>
                 <div>
-                  Inquiry ID: <span class="font-mono">{inq().inquiry_id}</span>
+                  Nomor Pengecekan: <span class="font-mono">{inq().inquiry_id}</span>
                 </div>
                 <div class="text-[11px] text-[#5F6F62]">
-                  Inquiry berlaku 24 jam dan hanya dapat dipakai sekali.
+                  Hasil pengecekan berlaku 24 jam dan hanya bisa dipakai sekali.
                 </div>
               </div>
             )}
@@ -1187,7 +1180,7 @@ function WithdrawTab(props: {
           when={inquiry()}
           fallback={
             <Text variant="caption">
-              Lakukan inquiry rekening terlebih dahulu sebelum mengirim penarikan.
+              Cek rekening terlebih dahulu sebelum mengirim penarikan.
             </Text>
           }
         >
@@ -1207,11 +1200,11 @@ function WithdrawTab(props: {
                     <span class="font-mono">{formatRupiah(res().amount)}</span>
                   </div>
                   <div class="flex items-center justify-between">
-                    <span>Net Diterima</span>
+                    <span>Diterima Bersih</span>
                     <span class="font-mono">{formatRupiah(res().net_received)}</span>
                   </div>
                   <div class="flex items-center justify-between">
-                    <span>Reference</span>
+                    <span>Referensi</span>
                     <span class="font-mono">{res().reference}</span>
                   </div>
                   <Button size="sm" variant="outline" loading={busy()} onClick={() => void handleCheckStatus()}>
@@ -1237,15 +1230,8 @@ function LogsTab(props: {
 }) {
   return (
     <AdaptiveCard
-      title="Log Transaksi"
-      header={
-        <div class="flex items-center justify-between w-full">
-          <span class="font-semibold text-sm text-[#131B14]">Seluruh Transaksi Belibayar</span>
-          <Button variant="ghost" size="sm" onClick={props.onRetry}>
-            Muat Ulang
-          </Button>
-        </div>
-      }
+      title="Riwayat Transaksi"
+      header={<span class="font-semibold text-sm text-[#131B14]">Semua Transaksi Belibayar</span>}
     >
       <Show when={!props.loading} fallback={<ShimmerSkeleton variant="text" count={6} />}>
         <Show
@@ -1253,8 +1239,8 @@ function LogsTab(props: {
           fallback={
             <EmptyState
               icon={<ScanLine class="w-6 h-6" />}
-              title="Belum Ada Log"
-              description="Log transaksi akan muncul setelah ada aktivitas Belibayar."
+              title="Belum Ada Transaksi"
+              description="Riwayat transaksi akan muncul setelah ada aktivitas Belibayar."
             />
           }
         >
@@ -1265,9 +1251,9 @@ function LogsTab(props: {
                   <th class="py-2 pr-3">Waktu</th>
                   <th class="py-2 pr-3">Jenis</th>
                   <th class="py-2 pr-3">Referensi</th>
-                  <th class="py-2 pr-3">Channel</th>
+                  <th class="py-2 pr-3">Metode</th>
                   <th class="py-2 pr-3 text-right">Nominal</th>
-                  <th class="py-2 pr-3 text-right">Fee</th>
+                  <th class="py-2 pr-3 text-right">Biaya</th>
                   <th class="py-2">Status</th>
                 </tr>
               </thead>

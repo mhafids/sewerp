@@ -34,7 +34,7 @@ export function AuthCallbackPage() {
       <div class="w-full max-w-md space-y-3 text-center">
         <ShimmerSkeleton class="h-6 w-1/3 mx-auto" />
         <ShimmerSkeleton class="h-24 w-full" />
-        <p class="text-sm text-slate-500">Menyelesaikan proses login…</p>
+        <p class="text-sm text-slate-500">Sedang masuk…</p>
       </div>
     </div>
   );

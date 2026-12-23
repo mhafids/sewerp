@@ -43,7 +43,7 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
       const uploaded = await billingService.uploadPaymentProof(file);
       setProofPhotos([uploaded]);
     } catch (err: any) {
-      toast.error('Upload Gagal', err?.problem?.detail || 'Gagal mengunggah foto bukti.');
+      toast.error('Gagal Mengunggah', err?.problem?.detail || 'Gagal mengunggah foto bukti.');
     } finally {
       setUploadingProof(false);
     }
@@ -60,7 +60,7 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
       return;
     }
     if (isManualTransfer() && proofPhotos().length !== 1) {
-      toast.error('Bukti Wajib', 'Metode Manual Transfer wajib menyertakan 1 foto bukti pembayaran.');
+      toast.error('Bukti Wajib', 'Transfer Manual wajib menyertakan 1 foto bukti pembayaran.');
       return;
     }
 
@@ -96,7 +96,7 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
       isOpen={props.isOpen}
       onClose={props.onClose}
       title={`Catat Pembayaran #${props.orderNumber}`}
-      description="Gerbang Finansial: Pembayaran DP 50% membuka rilis produksi, Pelunasan membuka pengiriman"
+      description="DP membuka produksi, pelunasan membuka pengiriman."
       maxWidth="md"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
@@ -159,7 +159,7 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
               onChange={(e) => setMethod(e.currentTarget.value as PaymentMethod)}
             >
               <option value="manual_transfer">Manual Transfer (BCA / Mandiri)</option>
-              <option value="cash">Tunai (Cash di Bengkel)</option>
+              <option value="cash">Tunai</option>
               <option value="qris">QRIS</option>
             </select>
           </div>

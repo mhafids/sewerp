@@ -52,17 +52,17 @@ export function CalendarSettingsCard() {
     try {
       const saved = await updateWeekend.mutateAsync(selected());
       setSelected([...saved]);
-      toast.success('Hari akhir pekan berhasil disimpan. Estimasi order aktif dihitung ulang.');
+      toast.success('Hari akhir pekan disimpan. Perkiraan pesanan aktif dihitung ulang.');
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
-      else toast.error('Gagal menyimpan konfigurasi akhir pekan.');
+      else toast.error('Gagal menyimpan pengaturan akhir pekan.');
     }
   };
 
   const runSync = async () => {
     const year = syncYear();
     if (!Number.isInteger(year) || year < 2020 || year > 2100) {
-      toast.error('Tahun sinkronisasi tidak valid.');
+      toast.error('Tahun tidak valid.');
       return;
     }
     try {
@@ -70,7 +70,7 @@ export function CalendarSettingsCard() {
       toast.success(log.message || `Sinkronisasi libur ${year} berhasil.`);
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
-      else toast.error('Gagal sinkronisasi libur nasional.');
+      else toast.error('Gagal memperbarui libur nasional.');
     }
   };
 
@@ -83,7 +83,7 @@ export function CalendarSettingsCard() {
             Kalender Kerja &amp; Libur Nasional
           </h2>
           <p class="text-xs text-slate-500 mt-1">
-            Akhir pekan dan libur nasional dilewati saat menghitung estimasi pengerjaan order. Cuti bersama tidak dihitung.
+            Akhir pekan dan libur nasional tidak dihitung dalam perkiraan pengerjaan pesanan. Cuti bersama tidak dihitung.
           </p>
         </div>
       </div>
@@ -145,7 +145,7 @@ export function CalendarSettingsCard() {
               loading={syncMutation.isPending}
               onClick={() => void runSync()}
             >
-              Sinkron Libur Nasional
+              Perbarui Libur Nasional
             </Button>
           </Show>
         </div>
@@ -161,7 +161,7 @@ export function CalendarSettingsCard() {
                   <span class="font-mono text-slate-600">{h.date}</span>
                   <span class="flex-1 text-slate-800">{h.name}</span>
                   <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                    {h.type === 'custom' ? 'Custom' : 'Libur Nasional'}
+                    {h.type === 'custom' ? 'Khusus' : 'Libur Nasional'}
                   </span>
                 </div>
               )}

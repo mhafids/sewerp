@@ -147,7 +147,7 @@ export function PaymentCreatePage() {
     }
     if (isManualTransfer() && proofPhotos().length !== 1) {
       setProofError(
-        'Bukti transfer wajib diunggah minimal 1 foto (maksimal 1 foto) untuk Manual Transfer.'
+        'Bukti transfer wajib diunggah minimal 1 foto (maksimal 1 foto) untuk Transfer Manual.'
       );
       toast.error('Unggah 1 foto bukti transfer terlebih dahulu.');
       return;
@@ -213,7 +213,7 @@ export function PaymentCreatePage() {
                 value={selectedOrderId()}
                 options={orderOptions()}
                 placeholder="Pilih pesanan yang akan dibayar..."
-                searchPlaceholder="Cari no. order atau nama pelanggan..."
+                searchPlaceholder="Cari no. pesanan atau nama pelanggan..."
                 loading={unpaidOrdersQuery.isPending}
                 onChange={(val) => setSelectedOrderId(val)}
               />
@@ -258,9 +258,9 @@ export function PaymentCreatePage() {
                       setProofError('');
                     }}
                     options={[
-                      { value: 'manual_transfer', label: 'Manual Transfer (Wajib 1 Foto)' },
+                      { value: 'manual_transfer', label: 'Transfer Manual (Wajib 1 Foto)' },
                       { value: 'bank_transfer', label: 'Transfer Bank (Wajib 1 Foto)' },
-                      { value: 'cash', label: 'Tunai (Cash)' },
+                      { value: 'cash', label: 'Tunai' },
                     ]}
                   />
                 </div>
@@ -393,7 +393,7 @@ export function PaymentCreatePage() {
                       </span>
                     </div>
                     <div class="flex justify-between text-xs pt-2 border-t border-matcha-200/70">
-                      <span class="text-[#5F6F62]">Estimasi Sisa Setelah Bayar</span>
+                      <span class="text-[#5F6F62]">Perkiraan Sisa Setelah Bayar</span>
                       <span class="font-mono font-bold text-[#131B14]">
                         {formatRupiah(Math.max(0, remaining() - amount()))}
                       </span>
@@ -407,7 +407,7 @@ export function PaymentCreatePage() {
               <div class="flex items-start gap-2 text-xs text-[#5F6F62]">
                 <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
                 <span>
-                  Pembayaran manual berstatus <strong>recorded</strong> sampai diverifikasi. Bukti
+                  Pembayaran manual berstatus <strong>tercatat</strong> sampai diverifikasi. Bukti
                   transfer wajib diunggah untuk metode transfer.
                 </span>
               </div>

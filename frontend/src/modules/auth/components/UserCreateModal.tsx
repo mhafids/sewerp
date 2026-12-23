@@ -25,7 +25,7 @@ export function UserCreateModal(props: UserCreateModalProps) {
   const availableRoles: { id: UserRole; label: string }[] = [
     { id: 'admin', label: 'Admin Operasional' },
     { id: 'production_staff', label: 'Operator Produksi' },
-    { id: 'qc_staff', label: 'Inspektur QC' },
+    { id: 'qc_staff', label: 'Pemeriksa Kualitas' },
   ];
 
   const toggleRole = (role: UserRole) => {
@@ -41,7 +41,7 @@ export function UserCreateModal(props: UserCreateModalProps) {
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     if (!username() || !password() || !fullName() || !email()) {
-      toast.error('Gagal', 'Mohon lengkapi seluruh field wajib.');
+      toast.error('Gagal', 'Lengkapi semua kolom wajib.');
       return;
     }
 
@@ -55,11 +55,11 @@ export function UserCreateModal(props: UserCreateModalProps) {
         phone: phone() || undefined,
         role_ids: selectedRoles(),
       });
-      toast.success('Berhasil', 'Akun staf baru berhasil dibuat.');
+      toast.success('Berhasil', 'Akun baru berhasil dibuat.');
       props.onSuccess();
       props.onClose();
     } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal membuat user.');
+      toast.error('Gagal', err.problem?.detail || 'Gagal membuat akun.');
     } finally {
       setLoading(false);
     }
@@ -69,8 +69,8 @@ export function UserCreateModal(props: UserCreateModalProps) {
     <Modal
       isOpen={props.isOpen}
       onClose={props.onClose}
-      title="Tambah Akun Staf Baru"
-      description="Buat akun login untuk staf admin, operator lantai, atau QC"
+      title="Tambah Akun Baru"
+      description="Buat akun untuk admin, operator, atau pemeriksa kualitas."
       maxWidth="md"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
@@ -84,14 +84,14 @@ export function UserCreateModal(props: UserCreateModalProps) {
 
         <div class="grid grid-cols-2 gap-3">
           <Input
-            label="Username *"
+            label="Nama Pengguna *"
             placeholder="budi_jahit"
             value={username()}
             onInput={(e) => setUsername(e.currentTarget.value)}
             required
           />
           <Input
-            label="Password Awal *"
+            label="Kata Sandi Awal *"
             type="password"
             placeholder="Min 8 karakter"
             value={password()}
@@ -119,7 +119,7 @@ export function UserCreateModal(props: UserCreateModalProps) {
 
         <div>
           <label class="text-xs font-semibold text-slate-700 block mb-1.5">
-            Peran Pengguna (Multi-Role Support) *
+            Peran Pengguna *
           </label>
           <div class="space-y-2">
             <For each={availableRoles}>

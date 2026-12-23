@@ -13,6 +13,9 @@ export function DataTableToolbar<T>(props: DataTableProps<T> & { state: DataTabl
   return (
     <Show when={state.showToolbar()}>
       <div class={cn('flex flex-wrap items-center justify-between gap-2.5 min-w-0', props.classNames?.toolbar)}>
+        <Show when={props.mobileToolbar}>
+          <div class="w-full md:hidden space-y-2">{props.mobileToolbar}</div>
+        </Show>
         <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
           <Show when={props.searchable}>
             <SearchInput
@@ -37,7 +40,7 @@ export function DataTableToolbar<T>(props: DataTableProps<T> & { state: DataTabl
             <Dropdown>
               <DropdownTrigger
                 aria-label="Atur kolom tabel"
-                class="h-10 px-3 rounded-xl border border-matcha-200 bg-white/90 text-xs font-semibold text-[#435246] hover:bg-matcha-50 gap-1.5 transition-colors"
+                class="hidden md:inline-flex h-10 px-3 rounded-xl border border-matcha-200 bg-white/90 text-xs font-semibold text-[#435246] hover:bg-matcha-50 gap-1.5 transition-colors"
               >
                 <Columns3 class="w-4 h-4" />
                 <span class="hidden sm:inline">Kolom</span>

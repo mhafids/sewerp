@@ -112,6 +112,7 @@ export interface DataTableProps<T> {
   onHiddenColumnsChange?: (keys: string[]) => void;
   toolbar?: JSX.Element;
   toolbarActions?: JSX.Element;
+  mobileToolbar?: JSX.Element;
   bulkActions?: (selectedRows: T[], clearSelection: () => void) => JSX.Element;
 
   // Selection & Expansion

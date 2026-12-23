@@ -160,7 +160,7 @@ export function SurchargeFormPage() {
             <AdaptiveCard
               header={
                 <div>
-                  <Heading level={2}>Informasi Biaya tambahan</Heading>
+                  <Heading level={2}>Data Biaya Tambahan</Heading>
                   <Text variant="muted">Semua field bertanda * wajib diisi.</Text>
                 </div>
               }
@@ -181,9 +181,9 @@ export function SurchargeFormPage() {
                   onChange={(e) => setScope(e.currentTarget.value as SurchargeScope)}
                   error={fieldErrors()['scope']}
                   options={[
-                    { value: 'per_size', label: 'Per Size (Ukuran)' },
-                    { value: 'per_order', label: 'Per Order' },
-                    { value: 'per_item', label: 'Per Item' },
+                    { value: 'per_size', label: 'Per Ukuran (Ukuran)' },
+                    { value: 'per_order', label: 'Per Pesanan' },
+                    { value: 'per_item', label: 'Per Produk' },
                   ]}
                 />
 
@@ -212,7 +212,7 @@ export function SurchargeFormPage() {
                   min={0}
                   max={3650}
                   placeholder="Kosongkan jika tidak menambah waktu pengerjaan"
-                  hint="Dihitung sekali per surcharge terpilih (tidak dikalikan qty)."
+                  hint="Dihitung sekali per biaya tambahan yang dipilih (tidak dikalikan jumlah)."
                   value={durationDays()}
                   onInput={(e) => setDurationDays(e.currentTarget.value)}
                   error={fieldErrors()['duration_days']}

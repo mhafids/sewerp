@@ -48,7 +48,7 @@ export function PrintInvoicePage() {
               <thead>
                 <tr class="bg-slate-200 text-xs font-bold uppercase thermal:text-[8px]">
                   <th class="border border-slate-400 p-2.5 thermal:p-1">Deskripsi Produk</th>
-                  <th class="border border-slate-400 p-2.5 text-center thermal:p-1">Qty</th>
+                  <th class="border border-slate-400 p-2.5 text-center thermal:p-1">Jumlah</th>
                   <th class="border border-slate-400 p-2.5 text-right thermal:p-1">Subtotal</th>
                 </tr>
               </thead>
@@ -75,7 +75,7 @@ export function PrintInvoicePage() {
               <tfoot>
                 <tr>
                   <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
-                    Subtotal Item
+                    Subtotal Produk
                   </td>
                   <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
                     {formatRupiah(ord().subtotal_items)}
@@ -83,8 +83,8 @@ export function PrintInvoicePage() {
                 </tr>
                 <tr>
                   <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
-                    <span class="thermal:hidden">Surcharge Per Order</span>
-                    <span class="hidden thermal:inline">Surcharge</span>
+                    <span class="thermal:hidden">Biaya Tambahan per Pesanan</span>
+                    <span class="hidden thermal:inline">Biaya Tambahan</span>
                   </td>
                   <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
                     {formatRupiah(ord().total_per_order_surcharges)}
@@ -100,8 +100,8 @@ export function PrintInvoicePage() {
                 </tr>
                 <tr>
                   <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
-                    <span class="thermal:hidden">Biaya Gateway (ditanggung customer)</span>
-                    <span class="hidden thermal:inline">Biaya Gateway</span>
+                    <span class="thermal:hidden">Biaya Pembayaran (ditanggung pelanggan)</span>
+                    <span class="hidden thermal:inline">Biaya Pembayaran</span>
                   </td>
                   <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
                     {formatRupiah(gatewayFees())}
@@ -109,7 +109,7 @@ export function PrintInvoicePage() {
                 </tr>
                 <tr class="bg-slate-100">
                   <td colspan="2" class="border border-slate-400 p-2.5 text-right font-bold thermal:p-1">
-                    Grand Total
+                    Total
                   </td>
                   <td class="border border-slate-400 p-2.5 text-right font-mono font-bold thermal:p-1">
                     {formatRupiah(ord().grand_total)}
@@ -145,7 +145,7 @@ export function PrintInvoicePage() {
             <div class="grid grid-cols-2 gap-6 pt-4 thermal:grid-cols-1 thermal:gap-3 thermal:pt-2">
               <Show when={site.activeBankAccounts().length > 0}>
                 <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1.5 thermal:rounded-none thermal:p-2">
-                  <strong class="block text-slate-800 mb-1">Rekening Pembayaran Resmi</strong>
+                  <strong class="block text-slate-800 mb-1">Rekening Pembayaran</strong>
                   <For each={site.activeBankAccounts()}>
                     {(acc) => (
                       <div class="space-y-0.5">

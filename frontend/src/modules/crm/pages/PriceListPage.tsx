@@ -21,6 +21,7 @@ import {
 } from '@/shared/APIs';
 import { ProblemDetailsException } from '@/shared/APIs/types';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 import {
   AdaptiveCard,
   AdaptiveSheetModal,
@@ -54,6 +55,7 @@ export function PriceListPage() {
   const [statusFilter, setStatusFilter] = createSignal<PriceListStatus | 'all'>('all');
   const [upchargeFilter, setUpchargeFilter] = createSignal<'all' | 'yes' | 'no'>('all');
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
+  const [filterOpen, setFilterOpen] = createSignal(false);
 
   const [archiveTarget, setArchiveTarget] = createSignal<PriceList | null>(null);
   const [deleteTarget, setDeleteTarget] = createSignal<PriceList | null>(null);
@@ -90,6 +92,25 @@ export function PriceListPage() {
         statusFilter() !== 'all' ||
         upchargeFilter() !== 'all'
     );
+
+  const filterCount = () =>
+    (selectedCustomerIds().length > 0 ? 1 : 0) +
+    (statusFilter() !== 'all' ? 1 : 0) +
+    (upchargeFilter() !== 'all' ? 1 : 0);
+
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (selectedCustomerIds().length > 0) {
+      chips.push({ label: `Pelanggan (${selectedCustomerIds().length})`, onRemove: () => { setSelectedCustomerIds([]); setPage(1); } });
+    }
+    if (statusFilter() !== 'all') {
+      chips.push({ label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Diarsipkan'}`, onRemove: () => { setStatusFilter('all'); setPage(1); } });
+    }
+    if (upchargeFilter() !== 'all') {
+      chips.push({ label: upchargeFilter() === 'yes' ? 'Ada Biaya Tambahan' : 'Tanpa Biaya Tambahan', onRemove: () => { setUpchargeFilter('all'); setPage(1); } });
+    }
+    return chips;
+  };
 
   const resetFilters = () => {
     setSearch('');
@@ -171,7 +192,7 @@ export function PriceListPage() {
     },
     {
       key: 'itemCount',
-      header: 'Jml Item',
+      header: 'Jml Produk',
       align: 'center',
       numeric: true,
       accessorFn: (row) => row.items.length,
@@ -323,36 +344,27 @@ export function PriceListPage() {
           pagination={pagination.tableProps(priceListsQuery.data?.meta)}
           onRowClick={(row) => navigate(`/price-lists/${row.id}`)}
           ariaLabel="Daftar Harga"
+          mobileToolbar={
+            <div class="space-y-2">
+              <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+              <FilterChipList chips={filterChips()} onClearAll={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setUpchargeFilter('all'); setPage(1); }} />
+            </div>
+          }
           toolbar={
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={<RefreshCw class={`w-3.5 h-3.5 ${priceListsQuery.isFetching ? 'animate-spin' : ''}`} />}
-                disabled={priceListsQuery.isFetching}
-                onClick={() => void priceListsQuery.refetch()}
-              >
-                Muat Ulang
-              </Button>
+            <div class="hidden md:flex flex-wrap items-center gap-2">
               <SearchableMultiSelect
                 ariaLabel="Filter Pelanggan"
                 placeholder="Semua Pelanggan"
                 searchPlaceholder="Cari pelanggan tersedia..."
                 values={selectedCustomerIds()}
                 options={customerFilterOptions()}
-                onChange={(vals) => {
-                  setSelectedCustomerIds(vals);
-                  setPage(1);
-                }}
+                onChange={(vals) => { setSelectedCustomerIds(vals); setPage(1); }}
                 class="w-48"
               />
               <Select
                 aria-label="Filter Status"
                 value={statusFilter()}
-                onChange={(e) => {
-                  setStatusFilter(e.currentTarget.value as PriceListStatus | 'all');
-                  setPage(1);
-                }}
+                onChange={(e) => { setStatusFilter(e.currentTarget.value as PriceListStatus | 'all'); setPage(1); }}
                 options={[
                   { value: 'all', label: 'Semua Status' },
                   { value: 'active', label: 'Aktif' },
@@ -363,10 +375,7 @@ export function PriceListPage() {
               <Select
                 aria-label="Filter Biaya Tambahan"
                 value={upchargeFilter()}
-                onChange={(e) => {
-                  setUpchargeFilter(e.currentTarget.value as 'all' | 'yes' | 'no');
-                  setPage(1);
-                }}
+                onChange={(e) => { setUpchargeFilter(e.currentTarget.value as 'all' | 'yes' | 'no'); setPage(1); }}
                 options={[
                   { value: 'all', label: 'Semua Biaya Tambahan' },
                   { value: 'yes', label: 'Ada Biaya Tambahan' },
@@ -374,15 +383,8 @@ export function PriceListPage() {
                 ]}
                 class="w-44"
               />
-              <Show when={hasActiveFilters()}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
-                  onClick={resetFilters}
-                >
-                  Reset
-                </Button>
+              <Show when={filterCount() > 0}>
+                <Button variant="ghost" size="sm" leftIcon={<RotateCcw class="w-3.5 h-3.5" />} onClick={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setUpchargeFilter('all'); setPage(1); }}>Reset</Button>
               </Show>
             </div>
           }
@@ -569,6 +571,49 @@ export function PriceListPage() {
           </Button>
         </ModalFooter>
       </AdaptiveSheetModal>
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setUpchargeFilter('all'); setPage(1); }}
+      >
+        <FilterSection title="Pelanggan">
+          <SearchableMultiSelect
+            ariaLabel="Filter Pelanggan"
+            placeholder="Semua Pelanggan"
+            searchPlaceholder="Cari pelanggan..."
+            values={selectedCustomerIds()}
+            options={customerFilterOptions()}
+            onChange={(vals) => { setSelectedCustomerIds(vals); setPage(1); }}
+            class="w-full"
+          />
+        </FilterSection>
+        <FilterSection title="Status">
+          <Select
+            aria-label="Filter Status"
+            value={statusFilter()}
+            onChange={(e) => { setStatusFilter(e.currentTarget.value as PriceListStatus | 'all'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'active', label: 'Aktif' },
+              { value: 'archived', label: 'Diarsipkan' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Biaya Tambahan">
+          <Select
+            aria-label="Filter Biaya Tambahan"
+            value={upchargeFilter()}
+            onChange={(e) => { setUpchargeFilter(e.currentTarget.value as 'all' | 'yes' | 'no'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Biaya Tambahan' },
+              { value: 'yes', label: 'Ada Biaya Tambahan' },
+              { value: 'no', label: 'Tanpa Biaya Tambahan' },
+            ]}
+          />
+        </FilterSection>
+      </MobileFilterSheet>
     </AppShell>
   );
 }

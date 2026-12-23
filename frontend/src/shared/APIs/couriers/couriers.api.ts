@@ -306,7 +306,7 @@ export async function updateShipmentReceipt(
     throw new ProblemDetailsException({
       title: 'Validasi Bukti Resi Gagal',
       status: 422,
-      detail: parsed.error.issues[0]?.message ?? 'Data AWB atau foto bukti resi tidak valid.',
+      detail: parsed.error.issues[0]?.message ?? 'Data resi atau foto bukti tidak valid.',
       invalid_params: parsed.error.issues.map((issue) => ({
         name: issue.path.join('.') || 'receipt',
         reason: issue.message,

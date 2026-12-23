@@ -365,7 +365,7 @@ export function CustomerFormPage() {
                   options={[
                     { value: 'active', label: 'Aktif' },
                     { value: 'archived', label: 'Diarsipkan' },
-                    { value: 'blacklisted', label: 'Blacklist' },
+                    { value: 'blacklisted', label: 'Daftar Hitam' },
                   ]}
                 />
 

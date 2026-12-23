@@ -6,6 +6,7 @@ import { createCouriersQuery, createCourierOngoingCountsQuery, createUpdateCouri
 import { AdaptiveCard, AppShell, Button, DataTable, EmptyState, Heading, Select, StatusBadge, Text, toast, type ColumnDef } from "@/shared/components";
 import { formatDateTimeIndo } from "@/shared/utils/date";
 import { useStandardPagination } from "@/shared/hooks/useStandardPagination";
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from "@/shared/components/ui/filter";
 
 function courierInitials(name: string): string {
   const parts = name.replace(/[&.]/g, " ").trim().split(/\s+/);
@@ -37,6 +38,7 @@ export function CourierListPage() {
   const [typeFilter, setTypeFilter] = createSignal<CourierServiceType | "all">("all");
   const [statusFilter, setStatusFilter] = createSignal<CourierStatus | "all">("all");
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
+  const [filterOpen, setFilterOpen] = createSignal(false);
   const [pendingStatusId, setPendingStatusId] = createSignal<string | null>(null);
   const [isRefreshing, setIsRefreshing] = createSignal(false);
 
@@ -86,6 +88,14 @@ export function CourierListPage() {
   };
 
   const hasActiveFilters = () => Boolean(search().trim() || typeFilter() !== "all" || statusFilter() !== "all");
+  const resetFilters = () => { setSearch(""); setTypeFilter("all"); setStatusFilter("all"); setPage(1); };
+  const filterCount = () => (typeFilter() !== "all" ? 1 : 0) + (statusFilter() !== "all" ? 1 : 0);
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (typeFilter() !== "all") chips.push({ label: `Layanan: ${typeFilter()}`, onRemove: () => { setTypeFilter("all"); setPage(1); } });
+    if (statusFilter() !== "all") chips.push({ label: `Status: ${statusFilter() === "active" ? "Aktif" : "Nonaktif"}`, onRemove: () => { setStatusFilter("all"); setPage(1); } });
+    return chips;
+  };
 
   const columns: ColumnDef<Courier>[] = [
     {
@@ -193,7 +203,7 @@ export function CourierListPage() {
           <div class="min-w-0">
             <Heading level={1} class="flex items-center gap-2">
               <Truck class="w-6 h-6 text-matcha-600 shrink-0" />
-              <span>Manajemen Kurir</span>
+              <span>Kelola Kurir</span>
             </Heading>
             <Text variant="caption" class="mt-0.5">
               Kelola layanan kurir yang tersedia untuk pengiriman pesanan.
@@ -232,17 +242,14 @@ export function CourierListPage() {
           onHiddenColumnsChange={setHiddenColumns}
           onRowClick={(row) => navigate(`/couriers/${row.id}`)}
           pagination={pagination.tableProps(couriersQuery.data?.meta)}
+          mobileToolbar={
+            <div class="space-y-2">
+              <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+              <FilterChipList chips={filterChips()} onClearAll={() => { resetFilters(); }} />
+            </div>
+          }
           toolbar={
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={<RefreshCw class={`w-3.5 h-3.5 ${isRefreshing() ? "animate-spin" : ""}`} />}
-                disabled={isRefreshing()}
-                onClick={() => void refreshLists()}
-              >
-                Muat Ulang
-              </Button>
+            <div class="hidden md:flex flex-wrap items-center gap-2">
               <Select
                 aria-label="Filter Tipe Layanan Kurir"
                 value={typeFilter()}
@@ -254,8 +261,8 @@ export function CourierListPage() {
                   { value: "all", label: "Semua Layanan" },
                   { value: "regular", label: "Reguler" },
                   { value: "economy", label: "Ekonomis" },
-                  { value: "next_day", label: "Next Day" },
-                  { value: "same_day", label: "Same Day" },
+                  { value: "next_day", label: "Besok" },
+                  { value: "same_day", label: "Hari yang Sama" },
                   { value: "cargo", label: "Kargo" },
                   { value: "instant", label: "Instan" },
                   { value: "rail", label: "Kereta" },
@@ -351,6 +358,43 @@ export function CourierListPage() {
           )}
         />
       </div>
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={() => { setSearch(""); setTypeFilter("all"); setStatusFilter("all"); setPage(1); }}
+      >
+        <FilterSection title="Layanan">
+          <Select
+            aria-label="Filter Tipe Layanan Kurir"
+            value={typeFilter()}
+            onChange={(e) => { setTypeFilter(e.currentTarget.value as CourierServiceType | "all"); setPage(1); }}
+            options={[
+              { value: "all", label: "Semua Layanan" },
+              { value: "regular", label: "Reguler" },
+              { value: "economy", label: "Ekonomis" },
+              { value: "next_day", label: "Besok" },
+              { value: "same_day", label: "Hari yang Sama" },
+              { value: "cargo", label: "Kargo" },
+              { value: "instant", label: "Instan" },
+              { value: "rail", label: "Kereta" },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Status">
+          <Select
+            aria-label="Filter Status"
+            value={statusFilter()}
+            onChange={(e) => { setStatusFilter(e.currentTarget.value as CourierStatus | "all"); setPage(1); }}
+            options={[
+              { value: "all", label: "Semua Status" },
+              { value: "active", label: "Aktif" },
+              { value: "inactive", label: "Nonaktif" },
+            ]}
+          />
+        </FilterSection>
+      </MobileFilterSheet>
     </AppShell>
   );
 }

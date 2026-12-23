@@ -8,7 +8,7 @@ export const priceListStatusSchema = z.enum(['active', 'archived'], {
 export const priceListMockupSchema = z
   .object({
     asset_id: z.string().min(1).optional(),
-    file_name: z.string().trim().min(1, 'Nama file mockup wajib diisi').max(200),
+    file_name: z.string().trim().min(1, 'Nama file desain wajib diisi').max(200),
     mime_type: z.enum(['image/webp', 'application/pdf'], {
       message: 'Mockup harus berformat WEBP atau PDF',
     }),
@@ -64,7 +64,7 @@ export const priceListDetailItemSchema = z
       .max(500, 'Deskripsi item maksimal 500 karakter'),
     mockups: z
       .array(priceListMockupSchema)
-      .max(20, 'Maksimal 20 mockup per item'),
+      .max(20, 'Maksimal 20 desain per produk'),
     surcharge_ids: z
       .array(z.string().min(1, 'ID biaya tambahan tidak valid'))
       .refine((ids) => new Set(ids).size === ids.length, {

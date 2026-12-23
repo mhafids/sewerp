@@ -113,8 +113,8 @@ export const DEFAULT_SIDEBAR_ITEMS: SidebarNavItemConfig[] = [
   },
   {
     id: 'payment-gateways',
-    label: 'Payment Gateway',
-    mobileLabel: 'Payment Gateway',
+    label: 'Pembayaran Online',
+    mobileLabel: 'Pembayaran Online',
     href: '/payment-gateways',
     icon: 'credit-card',
   },

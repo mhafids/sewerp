@@ -84,7 +84,7 @@ export const recordPaymentPayloadSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['proof_photos'],
-        message: 'Bukti transfer wajib diunggah minimal 1 foto untuk Manual Transfer.',
+        message: 'Bukti transfer wajib diunggah minimal 1 foto untuk Transfer Manual.',
       });
     } else if (photoCount > 1) {
       ctx.addIssue({
@@ -104,7 +104,7 @@ export const voidPaymentPayloadSchema = z
 export const updatePaymentGatewayStatusPayloadSchema = z
   .object({
     status: z.enum(['active', 'inactive'], {
-      message: 'Status payment gateway harus active atau inactive',
+      message: 'Status pembayaran online harus active atau inactive',
     }),
   })
   .strict();

@@ -92,7 +92,7 @@ export const createShipmentItemPayloadSchema = z
         ctx.addIssue({
           code: 'custom',
           path: ['tracking_number'],
-          message: 'Nomor resi / AWB wajib diisi (minimal 4 karakter) untuk ekspedisi logistik',
+          message: 'Nomor resi wajib diisi (minimal 4 karakter) untuk ekspedisi',
         });
       }
       if (!item.receipt_photos || item.receipt_photos.length < 1) {
@@ -107,7 +107,7 @@ export const createShipmentItemPayloadSchema = z
 
 export const updateShipmentReceiptPayloadSchema = z
   .object({
-    tracking_number: z.string().trim().min(4, 'Nomor AWB minimal 4 karakter').max(40).optional(),
+    tracking_number: z.string().trim().min(4, 'Nomor resi minimal 4 karakter').max(40).optional(),
     receipt_photos: z
       .array(shipmentReceiptPhotoSchema)
       .max(5, 'Maksimal 5 foto bukti resi per pengiriman'),

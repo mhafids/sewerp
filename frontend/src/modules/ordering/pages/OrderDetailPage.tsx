@@ -73,11 +73,11 @@ import { formatRupiah } from '@/shared/utils/currency';
 import { formatDateTimeIndo } from '@/shared/utils/date';
 
 const WORKFLOW_STEPS: Array<{ key: OrderWorkflowStatus; label: string }> = [
-  { key: 'draft', label: 'Draft' },
-  { key: 'waiting-payment', label: 'Waiting Payment' },
-  { key: 'process', label: 'Process' },
-  { key: 'shipment', label: 'Shipment' },
-  { key: 'completed', label: 'Completed' },
+  { key: 'draft', label: 'Draf' },
+  { key: 'waiting-payment', label: 'Menunggu Pembayaran' },
+  { key: 'process', label: 'Diproses' },
+  { key: 'shipment', label: 'Pengiriman' },
+  { key: 'completed', label: 'Selesai' },
 ];
 
 export function OrderDetailPage() {
@@ -180,7 +180,7 @@ export function OrderDetailPage() {
       await pauseMutation.mutateAsync({ id: ord.id, reason });
       setPauseModalOpen(false);
       setPauseReason('');
-      toast.success('Order berhasil dijeda. Estimasi selesai akan diperpanjang saat dilanjutkan.');
+      toast.success('Order berhasil dijeda. Perkiraan selesai akan diperpanjang saat dilanjutkan.');
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
       else toast.error('Gagal menjeda order.');
@@ -208,7 +208,7 @@ export function OrderDetailPage() {
         idempotencyKey: generateIdempotencyKey(),
       });
       setConfirmProcessOpen(false);
-      toast.success('Order diproses ke tahap Waiting Payment.');
+      toast.success('Order diproses ke tahap Menunggu Pembayaran.');
       navigate(`/orders/${ord.id}/payment`);
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
@@ -256,13 +256,13 @@ export function OrderDetailPage() {
       });
       setQcModalOpen(false);
       if (qcReady) {
-        toast.success('QC Passed — Barang siap dikirim. Tombol Kirim kini aktif.');
+        toast.success('Lolos Cek — Barang siap dikirim. Tombol Kirim kini aktif.');
       } else {
-        toast.warning('QC dicatat: Barang belum siap dikirim.');
+        toast.warning('Cek kualitas dicatat: Barang belum siap dikirim.');
       }
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
-      else toast.error('Gagal menyimpan status QC.');
+      else toast.error('Gagal menyimpan status cek kualitas.');
     }
   };
 
@@ -322,7 +322,7 @@ export function OrderDetailPage() {
         idempotencyKey: generateIdempotencyKey(),
       });
       setShipModalOpen(false);
-      toast.success('Pengiriman berhasil dicatat. Status order berubah menjadi Shipment.');
+      toast.success('Pengiriman berhasil dicatat. Status order berubah menjadi Pengiriman.');
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
       else toast.error('Gagal mengirim pesanan.');
@@ -338,7 +338,7 @@ export function OrderDetailPage() {
         idempotencyKey: generateIdempotencyKey(),
       });
       setCompleteModalOpen(false);
-      toast.success('Order selesai (Completed).');
+      toast.success('Order selesai (Selesai).');
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
       else toast.error('Gagal menyelesaikan order.');
@@ -354,7 +354,7 @@ export function OrderDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              aria-label="Kembali ke daftar order"
+              aria-label="Kembali ke daftar pesanan"
               onClick={() => navigate('/orders')}
               class="px-2.5"
             >
@@ -363,30 +363,15 @@ export function OrderDetailPage() {
             <div class="min-w-0">
               <Heading level={1} class="flex items-center gap-2">
                 <Package class="w-6 h-6 text-matcha-600 shrink-0" />
-                <span class="truncate">Detail Order</span>
+                <span class="truncate">Detail Pesanan</span>
               </Heading>
-              <Text variant="caption">Rincian item, pembayaran, pengiriman, dan log status lengkap</Text>
+              <Text variant="caption">Rincian produk, pembayaran, pengiriman, dan riwayat status.</Text>
             </div>
           </div>
 
           <Show when={detailQuery.data}>
             {(ord) => (
               <div class="flex flex-wrap items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconOnlyOnMobile
-                  aria-label="Muat ulang detail order"
-                  leftIcon={
-                    <RefreshCw
-                      class={`w-4 h-4 ${detailQuery.isFetching ? 'animate-spin' : ''}`}
-                    />
-                  }
-                  disabled={detailQuery.isFetching}
-                  onClick={() => void detailQuery.refetch()}
-                >
-                  Muat Ulang
-                </Button>
                 {/* Nota — tersedia di semua status */}
                 <Button
                   variant="outline"
@@ -578,7 +563,7 @@ export function OrderDetailPage() {
             fallback={
               <EmptyState
                 icon={<Package class="w-6 h-6" />}
-                title="Order Tidak Ditemukan"
+                title="Pesanan Tidak Ditemukan"
                 description="Data order tidak tersedia atau telah dihapus."
                 actionLabel="Kembali ke Daftar"
                 onAction={() => navigate('/orders')}
@@ -668,7 +653,7 @@ export function OrderDetailPage() {
                           <div class="p-3 rounded-xl bg-matcha-50/70 border border-matcha-200 space-y-1">
                             <div class="flex items-center gap-1.5 text-xs text-[#5F6F62]">
                               <Users class="w-3.5 h-3.5 text-matcha-600" />
-                              <span>Customer</span>
+                              <span>Pelanggan</span>
                             </div>
                             <div class="font-semibold text-sm text-[#131B14]">
                               {ord().customer_name}
@@ -707,7 +692,7 @@ export function OrderDetailPage() {
                       <AdaptiveCard
                         header={
                           <div class="flex items-center justify-between w-full">
-                            <Heading level={2}>Estimasi Pengerjaan</Heading>
+                            <Heading level={2}>Perkiraan Pengerjaan</Heading>
                             <Show when={ord().paused_at}>
                               <StatusBadge domain="order" status="paused" />
                             </Show>
@@ -716,7 +701,7 @@ export function OrderDetailPage() {
                       >
                         <div class="space-y-2 text-sm">
                           <div class="flex justify-between text-[#5F6F62]">
-                            <span>Total Estimasi</span>
+                            <span>Total Perkiraan</span>
                             <span class="font-semibold text-[#131B14]">
                               {ord().estimated_days ?? 0} hari kerja
                             </span>
@@ -726,7 +711,7 @@ export function OrderDetailPage() {
                             <span class="font-mono">{ord().start_date || '-'}</span>
                           </div>
                           <div class="flex justify-between text-[#5F6F62]">
-                            <span>Estimasi Selesai</span>
+                            <span>Perkiraan Selesai</span>
                             <span class="font-mono">{ord().estimated_end_date || '-'}</span>
                           </div>
                           <Show when={ord().paused_at}>
@@ -767,7 +752,7 @@ export function OrderDetailPage() {
                       >
                         <div class="space-y-2 text-sm">
                           <div class="flex justify-between text-[#5F6F62]">
-                            <span>Subtotal Item</span>
+                            <span>Subtotal Produk</span>
                             <span class="font-mono">{formatRupiah(ord().subtotal_items)}</span>
                           </div>
                           <Show when={hasItemSurcharges()}>
@@ -776,7 +761,7 @@ export function OrderDetailPage() {
                             </p>
                           </Show>
                           <div class="flex justify-between text-[#5F6F62]">
-                            <span>Surcharges Per Order</span>
+                            <span>Biaya Tambahan per Pesanan</span>
                             <span class="font-mono">
                               +{formatRupiah(ord().total_per_order_surcharges)}
                             </span>
@@ -786,7 +771,7 @@ export function OrderDetailPage() {
                             <span class="font-mono">+{formatRupiah(ord().shipping_fee)}</span>
                           </div>
                           <div class="flex justify-between pt-2 border-t border-matcha-200 font-bold text-[#131B14]">
-                            <span>Grand Total</span>
+                            <span>Total</span>
                             <span class="font-mono">{formatRupiah(ord().grand_total)}</span>
                           </div>
                           <div class="flex justify-between text-emerald-700 font-semibold">
@@ -1063,13 +1048,13 @@ export function OrderDetailPage() {
       <AdaptiveSheetModal
         isOpen={confirmProcessOpen()}
         onClose={() => setConfirmProcessOpen(false)}
-        title="Proses Order ke Pembayaran"
+        title="Proses Pesanan ke Pembayaran"
         size="sm"
       >
         <ModalBody class="p-0">
           <Text variant="body">
             Peringatan: Order <strong>{detailQuery.data?.name}</strong> akan diproses ke tahap{' '}
-            <strong>Waiting Payment</strong> dan tidak dapat diedit kembali. Lanjutkan?
+            <strong>Menunggu Pembayaran</strong> dan tidak dapat diedit kembali. Lanjutkan?
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
@@ -1095,7 +1080,7 @@ export function OrderDetailPage() {
       <AdaptiveSheetModal
         isOpen={qcModalOpen()}
         onClose={() => setQcModalOpen(false)}
-        title="Konfirmasi Quality Control (QC)"
+        title="Konfirmasi Pemeriksaan Kualitas"
         size="sm"
       >
         <ModalBody class="p-0">
@@ -1287,7 +1272,7 @@ export function OrderDetailPage() {
       <AdaptiveSheetModal
         isOpen={pauseModalOpen()}
         onClose={() => setPauseModalOpen(false)}
-        title="Jeda Order"
+        title="Jeda Pesanan"
         size="sm"
       >
         <div class="space-y-3">
@@ -1301,7 +1286,7 @@ export function OrderDetailPage() {
             onInput={(e) => setPauseReason(e.currentTarget.value)}
           />
           <Text variant="caption" class="text-[#5F6F62]">
-            Alasan disimpan terenkripsi dan tidak ditampilkan di log audit.
+            Alasan tidak ditampilkan di riwayat perubahan.
           </Text>
         </div>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
@@ -1327,13 +1312,13 @@ export function OrderDetailPage() {
       <AdaptiveSheetModal
         isOpen={completeModalOpen()}
         onClose={() => setCompleteModalOpen(false)}
-        title="Selesaikan Order"
+        title="Selesaikan Pesanan"
         size="sm"
       >
         <ModalBody class="p-0">
           <Text variant="body">
             Tandai order <strong>{detailQuery.data?.name}</strong> sebagai{' '}
-            <strong>Completed</strong>?
+            <strong>Selesai</strong>?
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
@@ -1359,7 +1344,7 @@ export function OrderDetailPage() {
       <AdaptiveSheetModal
         isOpen={confirmArchiveOpen()}
         onClose={() => setConfirmArchiveOpen(false)}
-        title={detailQuery.data?.is_archived ? 'Pulihkan Order' : 'Arsipkan Order'}
+        title={detailQuery.data?.is_archived ? 'Pulihkan Pesanan' : 'Arsipkan Pesanan'}
         size="sm"
       >
         <ModalBody class="p-0">
@@ -1398,7 +1383,7 @@ export function OrderDetailPage() {
       <AdaptiveSheetModal
         isOpen={confirmDeleteOpen()}
         onClose={() => setConfirmDeleteOpen(false)}
-        title="Hapus Order"
+        title="Hapus Pesanan"
         size="sm"
       >
         <ModalBody class="p-0">

@@ -12,6 +12,7 @@ import {
   AppShell,
   Button,
   DataTable,
+  EmptyState,
   Heading,
   Select,
   Tab,
@@ -23,6 +24,7 @@ import {
 } from '@/shared/components';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
 import { formatRupiah } from '@/shared/utils/currency';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 
 const REPORT_TYPES: { value: ReportType; label: string }[] = [
   { value: 'finance', label: 'Keuangan & Laba' },
@@ -42,6 +44,7 @@ export function ReportingPage() {
   const [search, setSearch] = createSignal('');
   const [marginPercent, setMarginPercent] = createSignal(30);
   const [downloading, setDownloading] = createSignal(false);
+  const [filterOpen, setFilterOpen] = createSignal(false);
 
   const pagination = useStandardPagination({ storageKey: 'sewerp:reporting:page-size' });
 
@@ -93,6 +96,22 @@ export function ReportingPage() {
     setMethodFilter('all');
     setSearch('');
     pagination.resetPage();
+  };
+
+  const filterCount = () =>
+    (dateFrom() ? 1 : 0) + (dateTo() ? 1 : 0) +
+    (statusFilter() !== 'all' ? 1 : 0) +
+    (paymentStatusFilter() !== 'all' ? 1 : 0) +
+    (methodFilter() !== 'all' ? 1 : 0) +
+    (reportType() === 'finance' ? 1 : 0);
+
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (dateFrom() || dateTo()) chips.push({ label: `${dateFrom() || '...'} s/d ${dateTo() || '...'}`, onRemove: () => { setDateFrom(''); setDateTo(''); pagination.resetPage(); } });
+    if (paymentStatusFilter() !== 'all' && (reportType() === 'orders' || reportType() === 'finance')) chips.push({ label: `Bayar: ${paymentStatusFilter()}`, onRemove: () => { setPaymentStatusFilter('all'); pagination.resetPage(); } });
+    if (statusFilter() !== 'all') chips.push({ label: statusFilter(), onRemove: () => { setStatusFilter('all'); pagination.resetPage(); } });
+    if (methodFilter() !== 'all' && reportType() === 'payments') chips.push({ label: `Metode: ${methodFilter()}`, onRemove: () => { setMethodFilter('all'); pagination.resetPage(); } });
+    return chips;
   };
 
   const handleDownloadXlsx = async () => {
@@ -159,10 +178,10 @@ export function ReportingPage() {
           <div class="min-w-0">
             <Heading level={1} class="flex items-center gap-2">
               <FileSpreadsheet class="w-6 h-6 text-matcha-600 shrink-0" />
-              <span>Reporting &amp; Export XLSX</span>
+              <span>Laporan &amp; Unduh XLSX</span>
             </Heading>
             <Text variant="caption" class="mt-0.5">
-              Buat laporan lengkap keuangan, pesanan, pembayaran, pelanggan, dan pengiriman dengan filter lalu unduh format .xlsx.
+              Buat laporan keuangan, pesanan, pembayaran, pelanggan, dan pengiriman, lalu unduh sebagai .xlsx.
             </Text>
           </div>
           <Can permission="reporting.export">
@@ -173,7 +192,7 @@ export function ReportingPage() {
               disabled={downloading()}
               onClick={() => void handleDownloadXlsx()}
             >
-              {downloading() ? 'Menyiapkan XLSX...' : 'Download XLSX'}
+              {downloading() ? 'Menyiapkan XLSX...' : 'Unduh XLSX'}
             </Button>
           </Can>
         </div>
@@ -197,7 +216,14 @@ export function ReportingPage() {
           </TabList>
         </Tabs>
 
-        {/* Filter Card */}
+        {/* Mobile Filter Bar */}
+        <div class="md:hidden space-y-2">
+          <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+          <FilterChipList chips={filterChips()} onClearAll={resetFilters} />
+        </div>
+
+        {/* Filter Card (Desktop) */}
+        <div class="hidden md:block">
         <AdaptiveCard>
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -262,7 +288,7 @@ export function ReportingPage() {
                     }}
                     options={[
                       { value: 'all', label: 'Semua' },
-                      { value: 'paid', label: 'Lunas (Paid)' },
+                      { value: 'paid', label: 'Lunas' },
                       { value: 'partial', label: 'Sebagian (DP)' },
                       { value: 'unpaid', label: 'Belum Bayar' },
                     ]}
@@ -272,7 +298,7 @@ export function ReportingPage() {
 
               <Show when={reportType() === 'orders'}>
                 <div>
-                  <label class="block text-xs text-[#5F6F62] mb-1">Status Order</label>
+                  <label class="block text-xs text-[#5F6F62] mb-1">Status Pesanan</label>
                   <Select
                     value={statusFilter()}
                     onChange={(e) => {
@@ -281,7 +307,7 @@ export function ReportingPage() {
                     }}
                     options={[
                       { value: 'all', label: 'Semua' },
-                      { value: 'draft', label: 'Draft' },
+                      { value: 'draft', label: 'Draf' },
                       { value: 'waiting-payment', label: 'Menunggu Bayar' },
                       { value: 'process', label: 'Proses' },
                       { value: 'shipment', label: 'Pengiriman' },
@@ -302,8 +328,8 @@ export function ReportingPage() {
                     }}
                     options={[
                       { value: 'all', label: 'Semua Metode' },
-                      { value: 'cash', label: 'Tunai (Cash)' },
-                      { value: 'manual_transfer', label: 'Manual Transfer' },
+                      { value: 'cash', label: 'Tunai' },
+                      { value: 'manual_transfer', label: 'Transfer Manual' },
                       { value: 'bank_transfer', label: 'Transfer Bank' },
                       { value: 'qris', label: 'QRIS' },
                     ]}
@@ -320,7 +346,7 @@ export function ReportingPage() {
                     options={[
                       { value: 'all', label: 'Semua' },
                       { value: 'verified', label: 'Terverifikasi' },
-                      { value: 'recorded', label: 'Pending' },
+                      { value: 'recorded', label: 'Menunggu' },
                       { value: 'voided', label: 'Dibatalkan' },
                     ]}
                   />
@@ -329,7 +355,7 @@ export function ReportingPage() {
 
               <Show when={reportType() === 'finance'}>
                 <div>
-                  <label class="block text-xs text-[#5F6F62] mb-1">Estimasi Margin (%)</label>
+                  <label class="block text-xs text-[#5F6F62] mb-1">Perkiraan Margin (%)</label>
                   <input
                     type="number"
                     min={5}
@@ -355,10 +381,10 @@ export function ReportingPage() {
                     }}
                     options={[
                       { value: 'all', label: 'Semua' },
-                      { value: 'pending_pickup', label: 'Pending Pickup' },
-                      { value: 'in_transit', label: 'In Transit' },
-                      { value: 'out_for_delivery', label: 'Out for Delivery' },
-                      { value: 'delivered', label: 'Delivered' },
+                      { value: 'pending_pickup', label: 'Menunggu Dijemput' },
+                      { value: 'in_transit', label: 'Dalam Perjalanan' },
+                      { value: 'out_for_delivery', label: 'Sedang Diantar' },
+                      { value: 'delivered', label: 'Terkirim' },
                     ]}
                   />
                 </div>
@@ -373,22 +399,11 @@ export function ReportingPage() {
                 >
                   Reset
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leftIcon={
-                    <RefreshCw
-                      class={`w-3.5 h-3.5 ${previewQuery.isFetching ? 'animate-spin' : ''}`}
-                    />
-                  }
-                  onClick={() => void previewQuery.refetch()}
-                >
-                  Muat
-                </Button>
               </div>
             </div>
           </div>
         </AdaptiveCard>
+        </div>
 
         {/* Summary Strip */}
         <Show when={summaryEntries().length > 0}>
@@ -421,10 +436,143 @@ export function ReportingPage() {
           }}
           searchPlaceholder="Cari data laporan..."
           pagination={pagination.tableProps(previewQuery.data?.meta)}
-          emptyTitle="Tidak ada data laporan"
-          emptyDescription="Ubah filter tanggal atau kata kunci untuk melihat data laporan."
+          empty={
+            <EmptyState
+              title="Tidak Ada Data Laporan"
+              description="Ubah filter tanggal atau kata kunci untuk melihat data laporan."
+            />
+          }
+          renderMobileCard={(row) => (
+            <AdaptiveCard>
+              <div class="space-y-1.5">
+                <For each={tableColumns().slice(0, 6)}>
+                  {(col) => (
+                    <div class="flex items-start justify-between gap-3 text-xs">
+                      <span class="text-[#5F6F62] shrink-0">
+                        {typeof col.header === 'string' ? col.header : col.key}
+                      </span>
+                      <span class="font-medium text-right text-[#131B14] min-w-0 break-words">
+                        {col.cell ? col.cell(row, 0) : String(row[col.key] ?? '-')}
+                      </span>
+                    </div>
+                  )}
+                </For>
+              </div>
+            </AdaptiveCard>
+          )}
         />
       </div>
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={resetFilters}
+      >
+        <FilterSection title="Rentang Tanggal">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-medium text-[#5F6F62]">
+              Dari
+              <input type="date" value={dateFrom()} onInput={(e) => { setDateFrom(e.currentTarget.value); pagination.resetPage(); }} class="mt-1 w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+            </label>
+            <label class="text-xs font-medium text-[#5F6F62]">
+              Sampai
+              <input type="date" value={dateTo()} onInput={(e) => { setDateTo(e.currentTarget.value); pagination.resetPage(); }} class="mt-1 w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <Button variant="outline" size="sm" onClick={() => applyPreset('today')}>Hari Ini</Button>
+            <Button variant="outline" size="sm" onClick={() => applyPreset('week')}>7 Hari</Button>
+            <Button variant="outline" size="sm" onClick={() => applyPreset('month')}>Bulan Ini</Button>
+            <Button variant="outline" size="sm" onClick={() => applyPreset('year')}>Tahun Ini</Button>
+            <Button variant="outline" size="sm" onClick={() => applyPreset('all')}>Semua</Button>
+          </div>
+        </FilterSection>
+        <Show when={reportType() === 'orders' || reportType() === 'finance'}>
+          <FilterSection title="Status Pembayaran">
+            <Select
+              value={paymentStatusFilter()}
+              onChange={(e) => { setPaymentStatusFilter(e.currentTarget.value); pagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua' },
+                { value: 'paid', label: 'Lunas' },
+                { value: 'partial', label: 'Sebagian (DP)' },
+                { value: 'unpaid', label: 'Belum Bayar' },
+              ]}
+            />
+          </FilterSection>
+        </Show>
+        <Show when={reportType() === 'orders'}>
+          <FilterSection title="Status Pesanan">
+            <Select
+              value={statusFilter()}
+              onChange={(e) => { setStatusFilter(e.currentTarget.value); pagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua' },
+                { value: 'draft', label: 'Draf' },
+                { value: 'waiting-payment', label: 'Menunggu Bayar' },
+                { value: 'process', label: 'Proses' },
+                { value: 'shipment', label: 'Pengiriman' },
+                { value: 'completed', label: 'Selesai' },
+              ]}
+            />
+          </FilterSection>
+        </Show>
+        <Show when={reportType() === 'payments'}>
+          <FilterSection title="Metode">
+            <Select
+              value={methodFilter()}
+              onChange={(e) => { setMethodFilter(e.currentTarget.value); pagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua Metode' },
+                { value: 'cash', label: 'Tunai' },
+                { value: 'manual_transfer', label: 'Transfer Manual' },
+                { value: 'bank_transfer', label: 'Transfer Bank' },
+                { value: 'qris', label: 'QRIS' },
+              ]}
+            />
+          </FilterSection>
+          <FilterSection title="Status Verifikasi">
+            <Select
+              value={statusFilter()}
+              onChange={(e) => { setStatusFilter(e.currentTarget.value); pagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua' },
+                { value: 'verified', label: 'Terverifikasi' },
+                { value: 'recorded', label: 'Menunggu' },
+                { value: 'voided', label: 'Dibatalkan' },
+              ]}
+            />
+          </FilterSection>
+        </Show>
+        <Show when={reportType() === 'finance'}>
+          <FilterSection title="Perkiraan Margin (%)">
+            <input
+              type="number"
+              min={5}
+              max={80}
+              value={marginPercent()}
+              onInput={(e) => { const v = Number(e.currentTarget.value); if (v >= 5 && v <= 80) setMarginPercent(v); }}
+              class="w-full h-10 px-3 text-sm font-mono rounded-xl border border-slate-200 bg-white"
+            />
+          </FilterSection>
+        </Show>
+        <Show when={reportType() === 'shipments'}>
+          <FilterSection title="Status Pengiriman">
+            <Select
+              value={statusFilter()}
+              onChange={(e) => { setStatusFilter(e.currentTarget.value); pagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua' },
+                { value: 'pending_pickup', label: 'Menunggu Dijemput' },
+                { value: 'in_transit', label: 'Dalam Perjalanan' },
+                { value: 'out_for_delivery', label: 'Sedang Diantar' },
+                { value: 'delivered', label: 'Terkirim' },
+              ]}
+            />
+          </FilterSection>
+        </Show>
+      </MobileFilterSheet>
     </AppShell>
   );
 }

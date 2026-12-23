@@ -10,10 +10,10 @@ export function PrintSpkPage() {
   const orderQuery = createOrderDetailQuery(() => params.id);
 
   return (
-    <PrintLayout title={`SPK ${(orderQuery.data?.code ?? '').toUpperCase()}`}>
+    <PrintLayout title={`Perintah Kerja ${(orderQuery.data?.code ?? '').toUpperCase()}`}>
       <Show
         when={orderQuery.data}
-        fallback={<div class="p-6 text-sm text-slate-500">Memuat SPK...</div>}
+        fallback={<div class="p-6 text-sm text-slate-500">Memuat Perintah Kerja...</div>}
       >
         {(ord) => (
           <div class="space-y-5 thermal:space-y-2">
@@ -26,7 +26,7 @@ export function PrintSpkPage() {
               </div>
               <div>
                 <span class="text-xs text-slate-500 block thermal:text-[9px]">
-                  Target Selesai (Deadline)
+                  Target Selesai
                 </span>
                 <strong class="text-base text-rose-700 thermal:text-sm">
                   {formatDateIndo(ord().deadline)}
@@ -34,7 +34,7 @@ export function PrintSpkPage() {
               </div>
               <div class="col-span-2 thermal:col-span-1">
                 <span class="text-xs text-slate-500 block thermal:text-[9px]">
-                  Catatan Produksi Khusus
+                  Catatan Produksi
                 </span>
                 <p class="italic">{ord().description || 'Tidak ada catatan khusus.'}</p>
               </div>
@@ -96,7 +96,7 @@ export function PrintSpkPage() {
                 <div class="border-t border-slate-400 pt-1">( .................... )</div>
               </div>
               <div>
-                <p class="font-semibold mb-14 thermal:mb-6">Inspeksi Mutu (QC)</p>
+                <p class="font-semibold mb-14 thermal:mb-6">Pemeriksaan Kualitas</p>
                 <div class="border-t border-slate-400 pt-1">( .................... )</div>
               </div>
             </div>

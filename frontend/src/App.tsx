@@ -292,7 +292,7 @@ export function App() {
             path="/_showcase/role-owner"
             component={() => (
               <RoleGuard allowedRoles={['owner']} userRoles={['production_staff']}>
-                <div>Owner Only</div>
+                <div>Khusus Pemilik</div>
               </RoleGuard>
             )}
           />

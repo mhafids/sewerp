@@ -28,6 +28,7 @@ import {
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 
 export function SurchargeListPage() {
   const navigate = useNavigate();
@@ -40,6 +41,7 @@ export function SurchargeListPage() {
   const [scopeFilter, setScopeFilter] = createSignal<SurchargeScope | 'all'>('all');
   const [statusFilter, setStatusFilter] = createSignal<SurchargeStatus | 'all'>('all');
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
+  const [filterOpen, setFilterOpen] = createSignal(false);
   const [deleteTarget, setDeleteTarget] = createSignal<Surcharge | null>(null);
 
   const queryParams = createMemo(() => ({
@@ -84,6 +86,19 @@ export function SurchargeListPage() {
 
   const hasActiveFilters = () =>
     Boolean(search().trim() || scopeFilter() !== 'all' || statusFilter() !== 'all');
+
+  const filterCount = () => (scopeFilter() !== 'all' ? 1 : 0) + (statusFilter() !== 'all' ? 1 : 0);
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (scopeFilter() !== 'all') {
+      const label = { per_size: 'Per Ukuran', per_order: 'Per Pesanan', per_item: 'Per Produk' }[scopeFilter() as string] ?? scopeFilter();
+      chips.push({ label: `Cakupan: ${label}`, onRemove: () => { setScopeFilter('all'); setPage(1); } });
+    }
+    if (statusFilter() !== 'all') {
+      chips.push({ label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Diarsipkan'}`, onRemove: () => { setStatusFilter('all'); setPage(1); } });
+    }
+    return chips;
+  };
 
   const columns: ColumnDef<Surcharge>[] = [
     {
@@ -236,39 +251,30 @@ export function SurchargeListPage() {
           onHiddenColumnsChange={setHiddenColumns}
           onRowClick={(row) => navigate(`/surcharges/${row.id}`)}
           pagination={pagination.tableProps(surchargesQuery.data?.meta)}
+          mobileToolbar={
+            <div class="space-y-2">
+              <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+              <FilterChipList chips={filterChips()} onClearAll={() => { setScopeFilter('all'); setStatusFilter('all'); setPage(1); }} />
+            </div>
+          }
           toolbar={
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={<RefreshCw class={`w-3.5 h-3.5 ${surchargesQuery.isFetching ? 'animate-spin' : ''}`} />}
-                disabled={surchargesQuery.isFetching}
-                onClick={() => void surchargesQuery.refetch()}
-              >
-                Muat Ulang
-              </Button>
+            <div class="hidden md:flex flex-wrap items-center gap-2">
               <Select
-                aria-label="Filter Scope"
+                aria-label="Filter Cakupan"
                 value={scopeFilter()}
-                onChange={(e) => {
-                  setScopeFilter(e.currentTarget.value as SurchargeScope | 'all');
-                  setPage(1);
-                }}
+                onChange={(e) => { setScopeFilter(e.currentTarget.value as SurchargeScope | 'all'); setPage(1); }}
                 options={[
-                  { value: 'all', label: 'Semua Scope' },
-                  { value: 'per_size', label: 'Per Size' },
-                  { value: 'per_order', label: 'Per Order' },
-                  { value: 'per_item', label: 'Per Item' },
+                  { value: 'all', label: 'Semua Cakupan' },
+                  { value: 'per_size', label: 'Per Ukuran' },
+                  { value: 'per_order', label: 'Per Pesanan' },
+                  { value: 'per_item', label: 'Per Produk' },
                 ]}
                 class="w-36"
               />
               <Select
                 aria-label="Filter Status"
                 value={statusFilter()}
-                onChange={(e) => {
-                  setStatusFilter(e.currentTarget.value as SurchargeStatus | 'all');
-                  setPage(1);
-                }}
+                onChange={(e) => { setStatusFilter(e.currentTarget.value as SurchargeStatus | 'all'); setPage(1); }}
                 options={[
                   { value: 'all', label: 'Semua Status' },
                   { value: 'active', label: 'Aktif' },
@@ -276,20 +282,8 @@ export function SurchargeListPage() {
                 ]}
                 class="w-36"
               />
-              <Show when={hasActiveFilters()}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
-                  onClick={() => {
-                    setSearch('');
-                    setScopeFilter('all');
-                    setStatusFilter('all');
-                    setPage(1);
-                  }}
-                >
-                  Reset
-                </Button>
+              <Show when={filterCount() > 0}>
+                <Button variant="ghost" size="sm" leftIcon={<RotateCcw class="w-3.5 h-3.5" />} onClick={() => { setScopeFilter('all'); setStatusFilter('all'); setPage(1); }}>Reset</Button>
               </Show>
             </div>
           }
@@ -389,6 +383,39 @@ export function SurchargeListPage() {
           </Button>
         </ModalFooter>
       </AdaptiveSheetModal>
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={() => { setScopeFilter('all'); setStatusFilter('all'); setPage(1); }}
+      >
+        <FilterSection title="Cakupan">
+          <Select
+            aria-label="Filter Cakupan"
+            value={scopeFilter()}
+            onChange={(e) => { setScopeFilter(e.currentTarget.value as SurchargeScope | 'all'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Cakupan' },
+              { value: 'per_size', label: 'Per Ukuran' },
+              { value: 'per_order', label: 'Per Pesanan' },
+              { value: 'per_item', label: 'Per Produk' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Status">
+          <Select
+            aria-label="Filter Status"
+            value={statusFilter()}
+            onChange={(e) => { setStatusFilter(e.currentTarget.value as SurchargeStatus | 'all'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'active', label: 'Aktif' },
+              { value: 'archived', label: 'Diarsipkan' },
+            ]}
+          />
+        </FilterSection>
+      </MobileFilterSheet>
     </AppShell>
   );
 }

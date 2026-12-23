@@ -30,9 +30,9 @@ import { formatRupiah } from '@/shared/utils/currency';
 import { formatDateIndo, formatDateTimeIndo } from '@/shared/utils/date';
 
 const METHOD_LABELS: Record<string, string> = {
-  manual_transfer: 'Manual Transfer',
+  manual_transfer: 'Transfer Manual',
   bank_transfer: 'Transfer Bank',
-  cash: 'Tunai (Cash)',
+  cash: 'Tunai',
   qris: 'QRIS',
 };
 
@@ -106,7 +106,7 @@ export function OrderBillingDetailPage() {
     },
     {
       key: 'actions',
-      header: 'Detail Log',
+      header: 'Detail Transaksi',
       align: 'right',
       cell: (row) => (
         <div class="inline-flex justify-end" onClick={(e) => e.stopPropagation()}>
@@ -161,7 +161,7 @@ export function OrderBillingDetailPage() {
                   leftIcon={<ExternalLink class="w-3.5 h-3.5" />}
                   onClick={() => navigate(`/orders/${order().id}`)}
                 >
-                  Lihat Order
+                  Lihat Pesanan
                 </Button>
                 <Button
                   variant="outline"
@@ -200,8 +200,8 @@ export function OrderBillingDetailPage() {
             when={orderQuery.data}
             fallback={
               <EmptyState
-                title="Order tidak ditemukan"
-                description="Data tagihan order tidak tersedia atau sudah dihapus."
+                title="Pesanan Tidak Ditemukan"
+                description="Data tagihan pesanan tidak tersedia atau sudah dihapus."
                 actionLabel="Kembali ke Keuangan"
                 onAction={() => navigate('/payments')}
               />
@@ -245,7 +245,7 @@ export function OrderBillingDetailPage() {
                   </AdaptiveCard>
 
                   <AdaptiveCard>
-                    <Text variant="caption">Tanggal Order</Text>
+                    <Text variant="caption">Tanggal Pesanan</Text>
                     <div class="text-lg font-bold text-[#131B14] mt-1">
                       {formatDateIndo(order().created_at)}
                     </div>
@@ -259,20 +259,8 @@ export function OrderBillingDetailPage() {
                   <div class="flex items-center justify-between">
                     <Heading level={2} class="flex items-center gap-2">
                       <Receipt class="w-5 h-5 text-matcha-600" />
-                      <span>Log Pembayaran Order</span>
+                      <span>Riwayat Pembayaran Pesanan</span>
                     </Heading>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      leftIcon={
-                        <RefreshCw
-                          class={`w-3.5 h-3.5 ${paymentsQuery.isFetching ? 'animate-spin' : ''}`}
-                        />
-                      }
-                      onClick={() => void paymentsQuery.refetch()}
-                    >
-                      Muat Ulang
-                    </Button>
                   </div>
 
                   <DataTable<PaymentRecord>
@@ -283,7 +271,7 @@ export function OrderBillingDetailPage() {
                     onRetry={() => void paymentsQuery.refetch()}
                     onRowClick={(row) => navigate(`/payments/${row.id}`)}
                     emptyTitle="Belum ada log pembayaran"
-                    emptyDescription="Belum ada transaksi pembayaran yang tercatat untuk order ini."
+                    emptyDescription="Belum ada transaksi pembayaran yang tercatat untuk pesanan ini."
                   />
                 </div>
               </>

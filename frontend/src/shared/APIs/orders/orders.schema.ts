@@ -61,9 +61,9 @@ export const orderSizeRowSchema = z
       .min(0, 'Harga satuan tidak boleh negatif')
       .max(1000000000, 'Harga satuan terlalu besar'),
     per_size_surcharge_ids: z
-      .array(z.string().min(1, 'ID surcharge tidak valid'))
+      .array(z.string().min(1, 'ID biaya tambahan tidak valid'))
       .refine((ids) => new Set(ids).size === ids.length, {
-        message: 'Tidak boleh ada surcharge per size duplikat dalam satu ukuran',
+        message: 'Tidak boleh ada biaya tambahan per ukuran yang sama',
       }),
   })
   .strict();
@@ -85,11 +85,11 @@ export const orderDetailItemSchema = z
       .max(500, 'Deskripsi produk maksimal 500 karakter'),
     mockups: z
       .array(priceListMockupSchema)
-      .max(20, 'Maksimal 20 mockup per item'),
+      .max(20, 'Maksimal 20 desain per produk'),
     per_item_surcharge_ids: z
-      .array(z.string().min(1, 'ID surcharge tidak valid'))
+      .array(z.string().min(1, 'ID biaya tambahan tidak valid'))
       .refine((ids) => new Set(ids).size === ids.length, {
-        message: 'Tidak boleh ada surcharge per item duplikat dalam satu item',
+        message: 'Tidak boleh ada biaya tambahan per produk yang sama',
       }),
     duration_days: z
       .number({ message: 'Durasi harus berupa angka' })
@@ -138,9 +138,9 @@ export const orderFormSchema = z
       .min(0, 'Ongkos kirim tidak boleh negatif')
       .max(1000000000, 'Ongkos kirim terlalu besar'),
     per_order_surcharge_ids: z
-      .array(z.string().min(1, 'ID surcharge tidak valid'))
+      .array(z.string().min(1, 'ID biaya tambahan tidak valid'))
       .refine((ids) => new Set(ids).size === ids.length, {
-        message: 'Tidak boleh ada surcharge per order yang duplikat',
+        message: 'Tidak boleh ada biaya tambahan per pesanan yang duplikat',
       }),
     items: z
       .array(orderDetailItemSchema)
@@ -179,8 +179,8 @@ export const orderShipSchema = z
     tracking_number: z
       .string()
       .trim()
-      .min(4, 'Nomor AWB / Resi minimal 4 karakter')
-      .max(60, 'Nomor AWB / Resi maksimal 60 karakter'),
+      .min(4, 'Nomor resi minimal 4 karakter')
+      .max(60, 'Nomor resi maksimal 60 karakter'),
     receipt_photos: z
       .array(orderReceiptPhotoSchema)
       .min(1, 'Minimal 1 foto bukti resi / paket wajib diunggah')
@@ -199,7 +199,7 @@ export const orderPaymentSchema = z
       .min(1, 'Persentase DP minimal 1%')
       .max(99, 'Persentase DP maksimal 99%')
       .optional(),
-    payment_gateway_id: z.string().min(1, 'Payment gateway wajib dipilih'),
+    payment_gateway_id: z.string().min(1, 'Pembayaran online wajib dipilih'),
     reference_no: z.string().trim().max(100).optional(),
     gateway_reference: z.string().trim().max(120).optional(),
   })

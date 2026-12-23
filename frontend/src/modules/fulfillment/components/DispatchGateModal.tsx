@@ -234,15 +234,15 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
       isOpen={props.isOpen}
       onClose={props.onClose}
       title="Penerbitan Pengiriman Multi-Paket & Surat Jalan"
-      description="Gerbang Logistik: Memeriksa kelulusan QC 100% dan Pelunasan Tagihan 100%"
+      description="Syarat pengiriman: semua produk lolos pemeriksaan dan tagihan lunas."
       maxWidth="2xl"
     >
       <form onSubmit={handleSubmit} class="space-y-4 max-h-[75vh] overflow-y-auto pr-1">
         {/* Release Gate Checklist Box */}
         <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-xs">
-          <div class="font-bold text-slate-800">Verifikasi Syarat Pengiriman (Dual-Gate):</div>
+          <div class="font-bold text-slate-800">Syarat Pengiriman:</div>
           <div class="flex items-center gap-2 text-emerald-700 font-semibold">
-            <Check class="w-4 h-4" /> 100% Item Selesai Produksi & Lolos QC
+            <Check class="w-4 h-4" /> Semua produk selesai diproduksi dan lolos pemeriksaan
           </div>
           <div class={`flex items-center gap-2 font-semibold ${isPaid() ? 'text-emerald-700' : 'text-rose-600'}`}>
             {isPaid() ? <Check class="w-4 h-4" /> : <Lock class="w-4 h-4" />}
@@ -287,7 +287,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
                       updateShipmentField(sIdx(), 'delivery_method', e.currentTarget.value as DeliveryMethod)
                     }
                   >
-                    <option value="third_party_courier">Ekspedisi Logistik</option>
+                    <option value="third_party_courier">Ekspedisi</option>
                     <option value="workshop_driver">Kurir Internal Bengkel</option>
                     <option value="self_pickup">Diambil Sendiri</option>
                   </select>
@@ -421,7 +421,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
                       </div>
                       <div class="sm:col-span-2">
                         <Input
-                          label="Qty (Pcs) *"
+                          label="Jumlah (Pcs) *"
                           type="number"
                           min="1"
                           value={pkg.quantity}
