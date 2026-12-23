@@ -28,6 +28,7 @@ const LARGE_DETAIL_ITEMS: PriceListDetailItem[] = Array.from({ length: 14 }, (_,
         : idx === 1
         ? 'Polo Lacoste CVC 24s'
         : `Seragam Kerja Custom Batch #${idx + 1}`,
+    duration_days: 0,
     tiers: [
       { min_qty: 1, unit_price: basePrice },
       { min_qty: 12, unit_price: basePrice - 3000 },
@@ -103,6 +104,7 @@ const BASE_PRICE_LISTS: PriceList[] = [
         id: 'pli-201',
         sku: 'KLN-DRY-01',
         item_name: 'Jersey Running Dry-Fit Milano',
+        duration_days: 0,
         tiers: [
           { min_qty: 1, unit_price: 95000 },
           { min_qty: 50, unit_price: 90000 },
@@ -126,6 +128,7 @@ const BASE_PRICE_LISTS: PriceList[] = [
         id: 'pli-202',
         sku: 'KLN-DRY-02',
         item_name: 'Singlet Marathon Pro',
+        duration_days: 0,
         tiers: [
           { min_qty: 1, unit_price: 82000 },
           { min_qty: 30, unit_price: 78000 },
@@ -158,6 +161,7 @@ const GENERATED_PRICE_LISTS: PriceList[] = Array.from({ length: 23 }, (_, idx) =
         id: `pli-gen-${num}-1`,
         sku: `GEN-${num}-01`,
         item_name: `Kaos Custom Seri ${num}`,
+        duration_days: 0,
         tiers: [
           { min_qty: 1, unit_price: 68000 + (idx % 5) * 7500 },
           { min_qty: 20, unit_price: 68000 + (idx % 5) * 7500 - 2500 },

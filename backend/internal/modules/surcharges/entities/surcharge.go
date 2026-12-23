@@ -22,12 +22,13 @@ const (
 )
 
 type Surcharge struct {
-	ID          uuid.UUID
-	Name        string
-	Scope       SurchargeScope
-	Amount      int64
-	Description string
-	Status      SurchargeStatus
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	ID           uuid.UUID
+	Name         string
+	Scope        SurchargeScope
+	Amount       int64
+	DurationDays *int
+	Description  string
+	Status       SurchargeStatus
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }

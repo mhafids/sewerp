@@ -11,6 +11,7 @@ import (
 	assetrepo "github.com/hikuga/sewerp/backend/internal/modules/assets/repositories"
 	auditctl "github.com/hikuga/sewerp/backend/internal/modules/auditlogs/controller"
 	bilctl "github.com/hikuga/sewerp/backend/internal/modules/billing/controller"
+	calctl "github.com/hikuga/sewerp/backend/internal/modules/calendar/controller"
 	couriersctl "github.com/hikuga/sewerp/backend/internal/modules/couriers/controller"
 	couriersuc "github.com/hikuga/sewerp/backend/internal/modules/couriers/usecases"
 	"github.com/hikuga/sewerp/backend/internal/modules/customers/controller"
@@ -55,6 +56,7 @@ type dependencies struct {
 	assets        assetctl.AssetController
 	couriers      couriersctl.CourierController
 	orders        ordctl.OrderController
+	calendar      calctl.CalendarController
 	billing       bilctl.BillingController
 	auditLogs     auditctl.AuditLogController
 	notifications notifctl.NotificationController

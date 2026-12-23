@@ -226,6 +226,7 @@ func (u SurchargeUsecase) encryptSurcharge(s entities.Surcharge, existingDEK []b
 		Scope:          s.Scope,
 		Status:         s.Status,
 		AmountEnc:      amountEnc,
+		DurationDays:   s.DurationDays,
 		DescriptionEnc: descEnc,
 		EncryptedDEK:   wrappedDEK,
 		KEKVersion:     kekVer,
@@ -260,13 +261,14 @@ func (u SurchargeUsecase) decryptRecord(rec entities.SurchargeRecord) (entities.
 	}
 
 	return entities.Surcharge{
-		ID:          rec.ID,
-		Name:        rec.Name,
-		Scope:       rec.Scope,
-		Amount:      amount,
-		Description: desc,
-		Status:      rec.Status,
-		CreatedAt:   rec.CreatedAt,
-		UpdatedAt:   rec.UpdatedAt,
+		ID:           rec.ID,
+		Name:         rec.Name,
+		Scope:        rec.Scope,
+		Amount:       amount,
+		DurationDays: rec.DurationDays,
+		Description:  desc,
+		Status:       rec.Status,
+		CreatedAt:    rec.CreatedAt,
+		UpdatedAt:    rec.UpdatedAt,
 	}, nil
 }

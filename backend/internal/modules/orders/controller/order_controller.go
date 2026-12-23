@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
+	"github.com/hikuga/sewerp/backend/internal/infrastructure/http/middleware"
 	"github.com/hikuga/sewerp/backend/internal/modules/orders/entities"
 	"github.com/hikuga/sewerp/backend/internal/modules/orders/model"
 	"github.com/hikuga/sewerp/backend/internal/modules/orders/usecases"
@@ -248,6 +250,80 @@ func (ctl OrderController) Pay(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(sharedmodel.APIResponse[model.OrderResponse]{
 		Data: model.ToOrderResponse(item),
 	})
+}
+
+func (ctl OrderController) Pause(c *fiber.Ctx) error {
+	id, err := sharedentities.ParseUUIDv7(c.Params("id"))
+	if err != nil {
+		return invalidOrderID(c)
+	}
+	var req model.OrderPauseRequest
+	if prob, bad := ctl.validator.DecodeStrictJSON(c, &req); bad {
+		return sharedmodel.SendProblem(c, prob)
+	}
+	if prob, bad := ctl.validator.ValidateStruct(&req); bad {
+		return sharedmodel.SendProblem(c, prob)
+	}
+	item, err := ctl.uc.PauseOrder(c.UserContext(), id, orderActorID(c), req)
+	if err != nil {
+		return handleOrderError(c, err)
+	}
+	return c.Status(fiber.StatusOK).JSON(sharedmodel.APIResponse[model.OrderResponse]{
+		Data: model.ToOrderResponse(item),
+	})
+}
+
+func (ctl OrderController) Resume(c *fiber.Ctx) error {
+	id, err := sharedentities.ParseUUIDv7(c.Params("id"))
+	if err != nil {
+		return invalidOrderID(c)
+	}
+	item, err := ctl.uc.ResumeOrder(c.UserContext(), id, orderActorID(c))
+	if err != nil {
+		return handleOrderError(c, err)
+	}
+	return c.Status(fiber.StatusOK).JSON(sharedmodel.APIResponse[model.OrderResponse]{
+		Data: model.ToOrderResponse(item),
+	})
+}
+
+func (ctl OrderController) Calendar(c *fiber.Ctx) error {
+	var q struct {
+		Year  int `query:"year" validate:"required,min=2020,max=2100"`
+		Month int `query:"month" validate:"required,min=1,max=12"`
+	}
+	if err := c.QueryParser(&q); err != nil {
+		return sharedmodel.SendProblem(c, sharedmodel.ProblemDetails{
+			Type: "https://sewerp.app/errors/validation_failed", Title: "Invalid Query",
+			Status: fiber.StatusUnprocessableEntity, Detail: "Parameter query tidak valid.", Code: "INVALID_QUERY",
+		})
+	}
+	if prob, bad := ctl.validator.ValidateStruct(&q); bad {
+		return sharedmodel.SendProblem(c, prob)
+	}
+	items, err := ctl.uc.CalendarOrders(c.UserContext(), q.Year, q.Month)
+	if err != nil {
+		return handleOrderError(c, err)
+	}
+	resp := make([]model.CalendarOrderResponse, 0, len(items))
+	for _, it := range items {
+		resp = append(resp, model.ToCalendarOrderResponse(it))
+	}
+	return c.Status(fiber.StatusOK).JSON(sharedmodel.APIResponse[model.CalendarResponse]{
+		Data: model.CalendarResponse{Year: q.Year, Month: q.Month, Orders: resp},
+	})
+}
+
+func orderActorID(c *fiber.Ctx) *uuid.UUID {
+	if id, ok := c.Locals(middleware.AuthUserIDKey).(uuid.UUID); ok {
+		return &id
+	}
+	if raw, ok := c.Locals(middleware.AuthUserIDKey).(string); ok {
+		if id, err := uuid.Parse(raw); err == nil {
+			return &id
+		}
+	}
+	return nil
 }
 
 func invalidOrderID(c *fiber.Ctx) error {

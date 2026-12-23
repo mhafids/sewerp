@@ -26,6 +26,7 @@ func registerRoutes(app *fiber.App, d *dependencies) {
 		Assets:        d.assets,
 		Couriers:      d.couriers,
 		Orders:        d.orders,
+		Calendar:      d.calendar,
 		Billing:       d.billing,
 		AuditLogs:     d.auditLogs,
 		Notifications: d.notifications,

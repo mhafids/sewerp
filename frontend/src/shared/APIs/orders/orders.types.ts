@@ -66,6 +66,9 @@ export interface OrderDetailItem {
   description: string;
   mockups: PriceListMockup[];
   per_item_surcharge_ids: string[];
+  base_days?: number;
+  surcharge_days?: number;
+  estimated_days?: number;
   sizes: OrderItemSizeRow[];
   total_qty: number;
   subtotal: number;
@@ -79,6 +82,7 @@ export interface OrderDetailItemInput {
   description: string;
   mockups: PriceListMockup[];
   per_item_surcharge_ids: string[];
+  duration_days?: number;
   sizes: OrderItemSizeRowInput[];
 }
 
@@ -130,6 +134,16 @@ export interface OrderStatusLog {
   created_at: string;
 }
 
+export interface OrderPause {
+  id: string;
+  order_id: string;
+  paused_at: string;
+  paused_by_user_id?: string;
+  reason: string;
+  resumed_at?: string;
+  resumed_by_user_id?: string;
+}
+
 export interface OrderRecord {
   id: string;
   code: string; // TR + base32(yyyymmdd + 1digit seq + 5digit random)
@@ -146,6 +160,11 @@ export interface OrderRecord {
   subtotal_items: number;
   total_per_order_surcharges: number;
   grand_total: number;
+  estimated_days?: number;
+  start_date?: string;
+  estimated_end_date?: string;
+  paused_at?: string;
+  pauses?: OrderPause[];
   paid_amount: number;
   deadline?: string;
   status: OrderWorkflowStatus;
@@ -203,6 +222,22 @@ export interface OrderPaymentInput {
   payment_gateway_id: string;
   reference_no?: string;
   gateway_reference?: string;
+}
+
+export interface OrderCalendarItem {
+  id: string;
+  code: string;
+  status: OrderWorkflowStatus;
+  estimated_days: number;
+  start_date: string;
+  estimated_end_date?: string;
+  paused_at?: string;
+}
+
+export interface OrderCalendarResponse {
+  year: number;
+  month: number;
+  orders: OrderCalendarItem[];
 }
 
 export interface AvailableOrderCustomer {

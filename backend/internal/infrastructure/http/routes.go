@@ -6,6 +6,7 @@ import (
 	assetctl "github.com/hikuga/sewerp/backend/internal/modules/assets/controller"
 	auditctl "github.com/hikuga/sewerp/backend/internal/modules/auditlogs/controller"
 	bilctl "github.com/hikuga/sewerp/backend/internal/modules/billing/controller"
+	calctl "github.com/hikuga/sewerp/backend/internal/modules/calendar/controller"
 	curctl "github.com/hikuga/sewerp/backend/internal/modules/couriers/controller"
 	custctl "github.com/hikuga/sewerp/backend/internal/modules/customers/controller"
 	custrepo "github.com/hikuga/sewerp/backend/internal/modules/customers/repositories"
@@ -36,6 +37,7 @@ type Routes struct {
 	Assets        assetctl.AssetController
 	Couriers      curctl.CourierController
 	Orders        ordctl.OrderController
+	Calendar      calctl.CalendarController
 	Billing       bilctl.BillingController
 	AuditLogs     auditctl.AuditLogController
 	Notifications notifctl.NotificationController
@@ -55,6 +57,7 @@ func RegisterRoutes(app *fiber.App, r Routes) {
 	RegisterAssetRoutes(app, r.Assets, r.Idempotency)
 	RegisterCourierRoutes(app, r.Couriers, r.Idempotency)
 	RegisterOrderRoutes(app, r.Orders, r.Idempotency)
+	RegisterCalendarRoutes(app, r.Calendar)
 	RegisterBillingRoutes(app, r.Billing, r.Idempotency)
 	RegisterAuditLogRoutes(app, r.AuditLogs)
 	RegisterNotificationRoutes(app, r.Notifications)

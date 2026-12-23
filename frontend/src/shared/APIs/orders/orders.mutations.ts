@@ -7,8 +7,10 @@ import {
   completeOrder,
   createOrder,
   deleteOrder,
+  pauseOrder,
   payOrder,
   processOrderToPayment,
+  resumeOrder,
   shipOrder,
   submitOrderQc,
   updateOrder,
@@ -168,6 +170,33 @@ export function createPayOrderMutation(customClient?: QueryClient) {
         input: OrderPaymentInput;
         idempotencyKey?: string;
       }) => payOrder(id, input, idempotencyKey),
+      onSuccess: (updated) => {
+        client.setQueryData(ORDERS_QUERY_KEYS.detail(updated.id), updated);
+        invalidateOrderRelations(client);
+      },
+    }),
+    () => client
+  );
+}
+export function createPauseOrderMutation(customClient?: QueryClient) {
+  const client = resolveQueryClient(customClient);
+  return createMutation(
+    () => ({
+      mutationFn: ({ id, reason }: { id: string; reason: string }) => pauseOrder(id, reason),
+      onSuccess: (updated) => {
+        client.setQueryData(ORDERS_QUERY_KEYS.detail(updated.id), updated);
+        invalidateOrderRelations(client);
+      },
+    }),
+    () => client
+  );
+}
+
+export function createResumeOrderMutation(customClient?: QueryClient) {
+  const client = resolveQueryClient(customClient);
+  return createMutation(
+    () => ({
+      mutationFn: (id: string) => resumeOrder(id),
       onSuccess: (updated) => {
         client.setQueryData(ORDERS_QUERY_KEYS.detail(updated.id), updated);
         invalidateOrderRelations(client);

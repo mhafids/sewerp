@@ -17,6 +17,8 @@ import {
   Image as ImageIcon,
   Layers,
   Package,
+  Pause,
+  Play,
   Printer,
   RefreshCw,
   RotateCcw,
@@ -36,7 +38,9 @@ import {
   createOrderDetailQuery,
   createOrderQcMutation,
   createOrderSurchargeLookupQuery,
+  createPauseOrderMutation,
   createProcessOrderMutation,
+  createResumeOrderMutation,
   createShipOrderMutation,
   orderShipSchema,
   uploadOrderReceiptPhoto,
@@ -88,6 +92,8 @@ export function OrderDetailPage() {
 
   const archiveMutation = createArchiveOrderMutation();
   const deleteMutation = createDeleteOrderMutation();
+  const pauseMutation = createPauseOrderMutation();
+  const resumeMutation = createResumeOrderMutation();
   const processMutation = createProcessOrderMutation();
   const qcMutation = createOrderQcMutation();
   const shipMutation = createShipOrderMutation();
@@ -100,6 +106,8 @@ export function OrderDetailPage() {
   const [qcModalOpen, setQcModalOpen] = createSignal(false);
   const [shipModalOpen, setShipModalOpen] = createSignal(false);
   const [completeModalOpen, setCompleteModalOpen] = createSignal(false);
+  const [pauseModalOpen, setPauseModalOpen] = createSignal(false);
+  const [pauseReason, setPauseReason] = createSignal('');
 
   // Ship popup state
   const [courierId, setCourierId] = createSignal('');
@@ -159,6 +167,37 @@ export function OrderDetailPage() {
     if (ord.paid_amount < ord.grand_total) return 'dp';
     return 'paid';
   });
+
+  const handlePauseOrder = async () => {
+    const ord = detailQuery.data;
+    if (!ord) return;
+    const reason = pauseReason().trim();
+    if (reason.length < 5) {
+      toast.error('Alasan jeda minimal 5 karakter.');
+      return;
+    }
+    try {
+      await pauseMutation.mutateAsync({ id: ord.id, reason });
+      setPauseModalOpen(false);
+      setPauseReason('');
+      toast.success('Order berhasil dijeda. Estimasi selesai akan diperpanjang saat dilanjutkan.');
+    } catch (err) {
+      if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
+      else toast.error('Gagal menjeda order.');
+    }
+  };
+
+  const handleResumeOrder = async () => {
+    const ord = detailQuery.data;
+    if (!ord) return;
+    try {
+      await resumeMutation.mutateAsync(ord.id);
+      toast.success('Order dilanjutkan. Sisa hari kerja dihitung dari tanggal lanjut.');
+    } catch (err) {
+      if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
+      else toast.error('Gagal melanjutkan order.');
+    }
+  };
 
   const handleConfirmProcess = async () => {
     const ord = detailQuery.data;
@@ -408,6 +447,33 @@ export function OrderDetailPage() {
 
                 {/* Tombol khusus status process */}
                 <Show when={ord().status === 'process'}>
+                  <Show
+                    when={!ord().paused_at}
+                    fallback={
+                      <Can permission="ordering.order.update">
+                        <Button
+                          variant="success"
+                          size="sm"
+                          leftIcon={<Play class="w-4 h-4" />}
+                          loading={resumeMutation.isPending}
+                          onClick={() => void handleResumeOrder()}
+                        >
+                          Lanjutkan
+                        </Button>
+                      </Can>
+                    }
+                  >
+                    <Can permission="ordering.order.update">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        leftIcon={<Pause class="w-4 h-4" />}
+                        onClick={() => setPauseModalOpen(true)}
+                      >
+                        Jeda
+                      </Button>
+                    </Can>
+                  </Show>
                   <Button
                     variant="outline"
                     size="sm"
@@ -641,6 +707,59 @@ export function OrderDetailPage() {
                       <AdaptiveCard
                         header={
                           <div class="flex items-center justify-between w-full">
+                            <Heading level={2}>Estimasi Pengerjaan</Heading>
+                            <Show when={ord().paused_at}>
+                              <StatusBadge domain="order" status="paused" />
+                            </Show>
+                          </div>
+                        }
+                      >
+                        <div class="space-y-2 text-sm">
+                          <div class="flex justify-between text-[#5F6F62]">
+                            <span>Total Estimasi</span>
+                            <span class="font-semibold text-[#131B14]">
+                              {ord().estimated_days ?? 0} hari kerja
+                            </span>
+                          </div>
+                          <div class="flex justify-between text-[#5F6F62]">
+                            <span>Mulai</span>
+                            <span class="font-mono">{ord().start_date || '-'}</span>
+                          </div>
+                          <div class="flex justify-between text-[#5F6F62]">
+                            <span>Estimasi Selesai</span>
+                            <span class="font-mono">{ord().estimated_end_date || '-'}</span>
+                          </div>
+                          <Show when={ord().paused_at}>
+                            <div class="rounded-lg bg-amber-50 border border-amber-200 p-2 text-xs text-amber-800">
+                              Order sedang dijeda sejak {formatDateTimeIndo(ord().paused_at!)}.
+                            </div>
+                          </Show>
+                          <Show when={(ord().pauses ?? []).length > 0}>
+                            <div class="pt-2 border-t border-matcha-100 space-y-1.5">
+                              <div class="text-xs font-semibold text-[#435246]">Riwayat Jeda</div>
+                              <For each={ord().pauses ?? []}>
+                                {(p) => (
+                                  <div class="rounded-lg border border-matcha-200 p-2 text-xs space-y-0.5">
+                                    <div class="flex justify-between gap-2">
+                                      <span class="text-[#5F6F62]">
+                                        {formatDateTimeIndo(p.paused_at)}
+                                      </span>
+                                      <span class="font-semibold">
+                                        {p.resumed_at ? 'Dilanjutkan' : 'Sedang Jeda'}
+                                      </span>
+                                    </div>
+                                    <div class="text-[#435246]">{p.reason}</div>
+                                  </div>
+                                )}
+                              </For>
+                            </div>
+                          </Show>
+                        </div>
+                      </AdaptiveCard>
+
+                      <AdaptiveCard
+                        header={
+                          <div class="flex items-center justify-between w-full">
                             <Heading level={2}>Ringkasan Biaya</Heading>
                             <StatusBadge domain="order_payment" status={paymentBadgeStatus()} />
                           </div>
@@ -716,7 +835,9 @@ export function OrderDetailPage() {
                                     <div class="font-mono font-bold text-matcha-800">
                                       {formatRupiah(item.subtotal)}
                                     </div>
-                                    <div class="text-xs text-[#5F6F62]">{item.total_qty} pcs</div>
+                                    <div class="text-xs text-[#5F6F62]">
+                                      {item.total_qty} pcs • {item.estimated_days ?? 0} hari kerja
+                                    </div>
                                   </div>
                                 </div>
 
@@ -1160,6 +1281,46 @@ export function OrderDetailPage() {
             </Button>
           </ModalFooter>
         </form>
+      </AdaptiveSheetModal>
+
+      {/* Popup Pause */}
+      <AdaptiveSheetModal
+        isOpen={pauseModalOpen()}
+        onClose={() => setPauseModalOpen(false)}
+        title="Jeda Order"
+        size="sm"
+      >
+        <div class="space-y-3">
+          <Text variant="body">
+            Order akan dijeda. Sisa hari kerja dilanjutkan dari tanggal order dilanjutkan.
+          </Text>
+          <TextInput
+            label="Alasan Jeda *"
+            placeholder="Contoh: menunggu konfirmasi bahan dari customer"
+            value={pauseReason()}
+            onInput={(e) => setPauseReason(e.currentTarget.value)}
+          />
+          <Text variant="caption" class="text-[#5F6F62]">
+            Alasan disimpan terenkripsi dan tidak ditampilkan di log audit.
+          </Text>
+        </div>
+        <ModalFooter class="px-0 pb-0 pt-3 mt-4">
+          <Button
+            variant="ghost"
+            leftIcon={<RotateCcw class="w-4 h-4" />}
+            onClick={() => setPauseModalOpen(false)}
+          >
+            Batal
+          </Button>
+          <Button
+            variant="primary"
+            leftIcon={<Pause class="w-4 h-4" />}
+            loading={pauseMutation.isPending}
+            onClick={() => void handlePauseOrder()}
+          >
+            Jeda Order
+          </Button>
+        </ModalFooter>
       </AdaptiveSheetModal>
 
       {/* Popup Complete */}

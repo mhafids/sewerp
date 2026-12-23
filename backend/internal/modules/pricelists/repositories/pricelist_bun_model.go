@@ -37,6 +37,7 @@ type priceListItemBunModel struct {
 	SKUEnc         string                           `bun:"sku_enc,notnull"`
 	SKUBlindIndex  string                           `bun:"sku_blind_index,notnull"`
 	ItemNameEnc    string                           `bun:"item_name_enc,notnull"`
+	DurationDays   int                              `bun:"duration_days,notnull,default:0"`
 	MinQtyEnc      string                           `bun:"min_qty_enc,notnull"`
 	UnitPriceEnc   string                           `bun:"unit_price_enc,notnull"`
 	DescriptionEnc string                           `bun:"description_enc,notnull"`

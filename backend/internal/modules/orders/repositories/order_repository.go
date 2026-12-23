@@ -15,6 +15,7 @@ import (
 	infracrypto "github.com/hikuga/sewerp/backend/internal/infrastructure/crypto"
 	"github.com/hikuga/sewerp/backend/internal/modules/orders/entities"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
+	"github.com/hikuga/sewerp/backend/internal/shared/workingdays"
 )
 
 type OrderRepository struct {
@@ -225,6 +226,9 @@ func (r OrderRepository) Create(ctx context.Context, order entities.Order, genes
 		if err := r.insertItems(ctx, tx, order.ID, order.Items); err != nil {
 			return err
 		}
+		if err := r.upsertTimeline(ctx, tx, order.ID, order.EstimatedDays); err != nil {
+			return err
+		}
 		return r.insertBlock(ctx, tx, genesisBlock)
 	})
 }
@@ -247,6 +251,9 @@ func (r OrderRepository) UpdateDraft(ctx context.Context, order entities.Order, 
 			return err
 		}
 		if err := r.insertItems(ctx, tx, order.ID, order.Items); err != nil {
+			return err
+		}
+		if err := r.upsertTimeline(ctx, tx, order.ID, order.EstimatedDays); err != nil {
 			return err
 		}
 		return r.insertBlock(ctx, tx, block)
@@ -371,6 +378,9 @@ func (r OrderRepository) AppendBlockAndUpdateStatus(
 		}
 		if payAmount != nil && *payAmount > 0 {
 			if err := r.insertOrderPaymentRecord(ctx, tx, id, *payAmount, block); err != nil {
+				return err
+			}
+			if err := workingdays.EnsureTimelineStart(ctx, tx, id, block.CreatedAt); err != nil {
 				return err
 			}
 		}
@@ -538,6 +548,12 @@ func (r OrderRepository) insertItems(ctx context.Context, tx bun.Tx, orderID uui
 		if _, err := tx.NewInsert().Model(&itemModel).Exec(ctx); err != nil {
 			return err
 		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO ordering.order_item_estimates (order_item_id, base_days, surcharge_days, total_days, updated_at)
+			 VALUES (?, ?, ?, ?, NOW())`,
+			it.ID, it.BaseDays, it.SurchargeDays, it.EstimatedDays); err != nil {
+			return err
+		}
 		for _, sz := range it.Sizes {
 			szModel := OrderItemSizeBunModel{
 				ID:                  sz.ID,
@@ -628,6 +644,7 @@ func (r OrderRepository) assembleItems(ctx context.Context, itemRows []OrderItem
 	}
 
 	sizeByItem := make(map[uuid.UUID][]entities.OrderItemSize, len(itemIDs))
+	estimateByItem := make(map[uuid.UUID]orderItemEstimateRow, len(itemIDs))
 	if len(itemIDs) > 0 {
 		var szRows []OrderItemSizeBunModel
 		_ = r.db.NewSelect().Model(&szRows).Where("ois.order_item_id IN (?)", bun.In(itemIDs)).Scan(ctx)
@@ -641,6 +658,13 @@ func (r OrderRepository) assembleItems(ctx context.Context, itemRows []OrderItem
 				PerSizeSurchargeIDs: sr.PerSizeSurchargeIDs,
 				Subtotal:            sr.Subtotal,
 			})
+		}
+		var estRows []orderItemEstimateRow
+		_ = r.db.NewSelect().TableExpr("ordering.order_item_estimates").
+			Column("order_item_id", "base_days", "surcharge_days", "total_days").
+			Where("order_item_id IN (?)", bun.In(itemIDs)).Scan(ctx, &estRows)
+		for _, er := range estRows {
+			estimateByItem[er.OrderItemID] = er
 		}
 	}
 
@@ -662,6 +686,7 @@ func (r OrderRepository) assembleItems(ctx context.Context, itemRows []OrderItem
 				infracrypto.ZeroBytes(dek)
 			}
 		}
+		est := estimateByItem[ir.ID]
 		itemsByOrder[ir.OrderID] = append(itemsByOrder[ir.OrderID], entities.OrderItem{
 			ID:                  ir.ID,
 			OrderID:             ir.OrderID,
@@ -671,6 +696,9 @@ func (r OrderRepository) assembleItems(ctx context.Context, itemRows []OrderItem
 			Description:         pDesc,
 			Mockups:             mockups,
 			PerItemSurchargeIDs: ir.PerItemSurchargeIDs,
+			BaseDays:            est.BaseDays,
+			SurchargeDays:       est.SurchargeDays,
+			EstimatedDays:       est.TotalDays,
 			Sizes:               sizeByItem[ir.ID],
 			TotalQty:            ir.TotalQty,
 			Subtotal:            ir.Subtotal,
@@ -698,6 +726,7 @@ func (r OrderRepository) hydrateOrders(ctx context.Context, rows []OrderBunModel
 	}
 	itemsByOrder := r.assembleItems(ctx, itemRows)
 	logsByOrder := r.loadPaymentLogsByOrders(ctx, orderIDs)
+	timelines := r.loadTimelinesByOrders(ctx, orderIDs)
 
 	for i := range rows {
 		row := &rows[i]
@@ -724,7 +753,7 @@ func (r OrderRepository) hydrateOrders(ctx context.Context, rows []OrderBunModel
 			paymentLogs = make([]entities.OrderPaymentLog, 0)
 		}
 
-		out = append(out, entities.Order{
+		ord := entities.Order{
 			ID:                      row.ID,
 			Code:                    code,
 			Name:                    name,
@@ -751,7 +780,11 @@ func (r OrderRepository) hydrateOrders(ctx context.Context, rows []OrderBunModel
 			Blocks:                  nil,
 			CreatedAt:               row.CreatedAt,
 			UpdatedAt:               row.UpdatedAt,
-		})
+		}
+		if tl, ok := timelines[row.ID]; ok {
+			applyTimelineToOrder(&ord, tl)
+		}
+		out = append(out, ord)
 	}
 	return out, nil
 }
@@ -887,6 +920,16 @@ func (r OrderRepository) hydrateOrder(ctx context.Context, row OrderBunModel, in
 		Blocks:                  blocks,
 		CreatedAt:               row.CreatedAt,
 		UpdatedAt:               row.UpdatedAt,
+	}
+	if tl, ok, err := r.loadTimeline(ctx, row.ID); err != nil {
+		return entities.Order{}, err
+	} else if ok {
+		applyTimelineToOrder(&ord, tl)
+	}
+	if pauses, err := r.loadPauses(ctx, row.ID); err != nil {
+		return entities.Order{}, err
+	} else {
+		ord.Pauses = pauses
 	}
 	if hasShipment {
 		ord.Shipment = &shipment

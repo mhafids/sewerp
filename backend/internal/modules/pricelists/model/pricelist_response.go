@@ -28,6 +28,7 @@ type PriceListDetailItemResponse struct {
 	ID           string                            `json:"id"`
 	SKU          string                            `json:"sku"`
 	ItemName     string                            `json:"item_name"`
+	DurationDays int                               `json:"duration_days"`
 	Tiers        []PriceListDetailItemTierResponse `json:"tiers"`
 	MinQty       int                               `json:"min_qty"`
 	UnitPrice    int64                             `json:"unit_price"`

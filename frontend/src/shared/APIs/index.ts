@@ -12,3 +12,4 @@ export * from './billing';
 export * from './orders';
 export * from './reporting';
 export * from './site-settings';
+export * from './calendar';

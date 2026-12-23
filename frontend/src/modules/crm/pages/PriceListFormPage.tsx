@@ -58,6 +58,7 @@ function createEmptyDetailItem(index = 1): PriceListDetailItemInput {
   return {
     sku: `ITEM-${String(index).padStart(3, '0')}`,
     item_name: '',
+    duration_days: 0,
     tiers: [{ min_qty: 1, unit_price: 0 }],
     description: '',
     mockups: [],
@@ -146,6 +147,7 @@ export function PriceListFormPage() {
                 id: it.id,
                 sku: it.sku,
                 item_name: it.item_name,
+                duration_days: it.duration_days ?? 0,
                 tiers: normalizeItemTiers(it),
                 description: it.description,
                 mockups: it.mockups.map((m) => ({ ...m })),
@@ -775,6 +777,21 @@ export function PriceListFormPage() {
                               }
                               onBlur={() => validateSinglePath(`items.${idx()}.item_name`)}
                               error={fieldErrors()[`items.${idx()}.item_name`]}
+                            />
+
+                            <TextInput
+                              label="Durasi Pengerjaan (Hari)"
+                              type="number"
+                              min={0}
+                              max={3650}
+                              placeholder="0"
+                              hint="Estimasi hari kerja dasar untuk item ini."
+                              value={item.duration_days ?? 0}
+                              onInput={(e) =>
+                                updateItemField(idx(), 'duration_days', Number(e.currentTarget.value) || 0)
+                              }
+                              onBlur={() => validateSinglePath(`items.${idx()}.duration_days`)}
+                              error={fieldErrors()[`items.${idx()}.duration_days`]}
                             />
 
                             <div class="md:col-span-2 rounded-xl border border-matcha-200/70 bg-matcha-50/20 p-3 space-y-3">

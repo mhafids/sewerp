@@ -33,6 +33,11 @@ type OrderResponse struct {
 	SubtotalItems           int64                      `json:"subtotal_items"`
 	TotalPerOrderSurcharges int64                      `json:"total_per_order_surcharges"`
 	GrandTotal              int64                      `json:"grand_total"`
+	EstimatedDays           int                        `json:"estimated_days"`
+	StartDate               string                     `json:"start_date,omitempty"`
+	EstimatedEndDate        string                     `json:"estimated_end_date,omitempty"`
+	PausedAt                string                     `json:"paused_at,omitempty"`
+	Pauses                  []entities.OrderPause      `json:"pauses,omitempty"`
 	TotalAmount             int64                      `json:"total_amount"`
 	DPTargetAmount          int64                      `json:"dp_target_amount"`
 	PaidAmount              int64                      `json:"paid_amount"`
@@ -53,3 +58,19 @@ type OrderResponse struct {
 }
 
 type OrderListResponse = sharedmodel.APIResponse[[]OrderResponse]
+
+type CalendarOrderResponse struct {
+	ID               string `json:"id"`
+	Code             string `json:"code"`
+	Status           string `json:"status"`
+	EstimatedDays    int    `json:"estimated_days"`
+	StartDate        string `json:"start_date"`
+	EstimatedEndDate string `json:"estimated_end_date,omitempty"`
+	PausedAt         string `json:"paused_at,omitempty"`
+}
+
+type CalendarResponse struct {
+	Year   int                     `json:"year"`
+	Month  int                     `json:"month"`
+	Orders []CalendarOrderResponse `json:"orders"`
+}

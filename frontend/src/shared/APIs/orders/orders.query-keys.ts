@@ -14,4 +14,6 @@ export const ORDERS_QUERY_KEYS = {
   couriers: () => ['ordering', 'orders', 'couriers'] as const,
   paymentGateways: () => ['ordering', 'orders', 'payment-gateways'] as const,
   detail: (id: string) => ['ordering', 'orders', 'detail', id] as const,
+  calendar: (year: number, month: number) =>
+    ['ordering', 'orders', 'calendar', year, month] as const,
 };

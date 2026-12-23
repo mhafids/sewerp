@@ -15,6 +15,7 @@ type surchargeBunModel struct {
 	Scope          string     `bun:"scope,notnull"`
 	Status         string     `bun:"status,notnull"`
 	AmountEnc      string     `bun:"amount_enc,notnull"`
+	DurationDays   *int       `bun:"duration_days"`
 	DescriptionEnc *string    `bun:"description_enc"`
 	EncryptedDEK   string     `bun:"encrypted_dek,notnull"`
 	KEKVersion     int16      `bun:"kek_version,notnull"`

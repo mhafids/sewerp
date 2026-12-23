@@ -7,11 +7,12 @@ import (
 )
 
 type SurchargeFormRequest struct {
-	Name        string `json:"name" validate:"required,min=2,max=100,no_ctrl"`
-	Scope       string `json:"scope" validate:"required,enum=surcharges.scope"`
-	Amount      *int64 `json:"amount" validate:"required,min=0,max=100000000"`
-	Description string `json:"description" validate:"omitempty,max=300,no_ctrl"`
-	Status      string `json:"status" validate:"required,enum=surcharges.status"`
+	Name         string `json:"name" validate:"required,min=2,max=100,no_ctrl"`
+	Scope        string `json:"scope" validate:"required,enum=surcharges.scope"`
+	Amount       *int64 `json:"amount" validate:"required,min=0,max=100000000"`
+	DurationDays *int   `json:"duration_days" validate:"omitempty,min=0,max=3650"`
+	Description  string `json:"description" validate:"omitempty,max=300,no_ctrl"`
+	Status       string `json:"status" validate:"required,enum=surcharges.status"`
 }
 
 func (r SurchargeFormRequest) Trim() SurchargeFormRequest {

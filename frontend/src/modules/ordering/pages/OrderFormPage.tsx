@@ -151,6 +151,9 @@ export function OrderFormPage() {
                 sku: it.sku,
                 product_name: it.product_name,
                 description: it.description,
+                duration_days: it.estimated_days != null
+                  ? Math.max(0, (it.base_days ?? 0))
+                  : undefined,
                 mockups: it.mockups.map((m) => ({ ...m })),
                 per_item_surcharge_ids: [...it.per_item_surcharge_ids],
                 sizes: it.sizes.map((s) => ({
@@ -284,6 +287,7 @@ export function OrderFormPage() {
         draft.sku = plItem.sku;
         draft.product_name = plItem.item_name;
         draft.description = plItem.description;
+        draft.duration_days = plItem.duration_days ?? 0;
         draft.mockups = plItem.mockups.map((m) => ({ ...m }));
         draft.per_item_surcharge_ids = [...plPerItemIds];
         for (const row of draft.sizes) {
@@ -410,6 +414,36 @@ export function OrderFormPage() {
   const grandTotal = createMemo(
     () => subtotalItems() + totalPerOrderSurcharges() + shippingFee()
   );
+
+  const calcItemEstimatedDays = (item: OrderDetailItemInput): number => {
+    const map = surchargeMap();
+    const plItem = getPriceListItem(item.price_list_item_id);
+    const baseDays = item.duration_days ?? plItem?.duration_days ?? 0;
+    const perItemDays = item.per_item_surcharge_ids.reduce(
+      (sum, sid) => sum + (map.get(sid)?.duration_days ?? 0),
+      0
+    );
+    const perSizeDays = item.sizes.reduce(
+      (sum, row) =>
+        sum +
+        row.per_size_surcharge_ids.reduce(
+          (s2, sid) => s2 + (map.get(sid)?.duration_days ?? 0),
+          0
+        ),
+      0
+    );
+    return baseDays + perItemDays + perSizeDays;
+  };
+
+  const estimatedDays = createMemo(() => {
+    const map = surchargeMap();
+    const itemDays = items.reduce((sum, item) => sum + calcItemEstimatedDays(item), 0);
+    const perOrderDays = perOrderSurchargeIds().reduce(
+      (sum, sid) => sum + (map.get(sid)?.duration_days ?? 0),
+      0
+    );
+    return itemDays + perOrderDays;
+  });
 
   const isSubmitting = () => createMutation.isPending || updateMutation.isPending;
 
@@ -696,6 +730,10 @@ export function OrderFormPage() {
                         {formatRupiah(grandTotal())}
                       </span>
                     </div>
+                    <div class="flex justify-between pt-2 border-t border-matcha-100 text-[#435246]">
+                      <span>Estimasi Pengerjaan</span>
+                      <span class="font-semibold">{estimatedDays()} hari kerja</span>
+                    </div>
                   </div>
                 </AdaptiveCard>
               </div>
@@ -826,6 +864,29 @@ export function OrderFormPage() {
                                 error={fieldErrors()[`items.${idx()}.description`]}
                               />
                             </div>
+
+                            <TextInput
+                              label="Estimasi Pengerjaan Item (Hari Kerja)"
+                              type="number"
+                              min={0}
+                              max={3650}
+                              placeholder="0"
+                              hint={
+                                linkedPlItem()
+                                  ? `Default dari price list: ${linkedPlItem()!.duration_days ?? 0} hari. Bisa diubah untuk order ini.`
+                                  : 'Durasi dasar item dalam hari kerja.'
+                              }
+                              value={item.duration_days ?? linkedPlItem()?.duration_days ?? 0}
+                              disabled={isEditLocked()}
+                              onInput={(e) =>
+                                setItems(
+                                  idx(),
+                                  'duration_days',
+                                  Math.max(0, Number(e.currentTarget.value) || 0)
+                                )
+                              }
+                              error={fieldErrors()[`items.${idx()}.duration_days`]}
+                            />
 
                             {/* Mockups (always editable even when Price List item selected) */}
                             <div class="border-t border-dashed border-matcha-200 pt-3 space-y-2">
