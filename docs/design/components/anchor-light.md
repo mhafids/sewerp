@@ -1,0 +1,931 @@
+# Anchor > Hyperlink for navigation and external references
+
+## 🎯 Purpose & Usage
+
+Anchor (link) provides navigation to other pages, sections, or external resources. In SewERP, anchors navigate to order details, customer profiles, external design files, WhatsApp chats, tracking URLs, and documentation.
+
+**Core use cases:**
+- Order number link: Navigate from list to order detail view
+- Customer name link: Open customer detail from order view
+- WhatsApp link: Open WhatsApp chat with customer (pre-filled message)
+- Tracking number link: Open courier tracking page (external)
+- Design file link: Open design mockup PDF or image in new tab
+
+**When to use:**
+- Content organization requires anchor pattern
+- User needs to navigate to related content
+- Links provide navigation or reference to resources
+
+**When not to use:**
+- Navigation is to external unrelated content
+- Action is destructive without confirmation
+
+---
+
+## 🎨 Visual Properties
+
+### Variants
+
+**Inline Link**
+- Description of Inline Link variant
+- Use case for this variant
+
+**Standalone Link**
+- Description of Standalone Link variant
+- Use case for this variant
+
+**Link with Icon**
+- Description of Link with Icon variant
+- Use case for this variant
+
+**External Link (with icon)**
+- Description of External Link (with icon) variant
+- Use case for this variant
+
+**Disabled Link**
+- Description of Disabled Link variant
+- Use case for this variant
+
+
+### Sizes
+
+**Desktop:**
+- Height: 40px
+- Padding: 16px horizontal, 12px vertical
+- Icon size: ExternalLink (for external URLs)
+- Min touch target: 32px
+
+**Mobile:**
+- Height: 56px
+- Padding: 16px horizontal, 16px vertical
+- Icon size: 24px
+- Min touch target: 48px (factory floor standard)
+
+### Design Tokens (Light Mode)
+
+**Background:**
+- `--color-bg-canvas`: Ash mist `#F3F3F3` — Canvas background
+- `--color-bg-surface`: Pearl white `#FFFFFF` — Surface background
+- `--color-bg-subtle`: Ash whisper `#F9F9F9` — Subtle background variant
+- `--color-bg-hover`: Ghost whisper `rgba(0, 0, 0, 0.037)` — Hover overlay
+- `--color-bg-pressed`: Ghost touch `rgba(0, 0, 0, 0.07)` — Pressed overlay
+
+**Text:**
+- `--color-text-primary`: Obsidian `#1A1A1A` — Primary text
+- `--color-text-secondary`: Charcoal medium `#5C5C5C` — Secondary text
+- `--color-text-tertiary`: Charcoal soft `#6B6B6B` — Tertiary text
+- `--color-text-disabled`: Ash soft `#BDBDBD` — Disabled text
+
+**Stroke:**
+- `--color-stroke-subtle`: Sakura mist `#E5E5E5` — Subtle border
+- `--color-stroke-default`: Ash stone `#D1D1D1` — Default border
+- `--color-stroke-strong`: Ash deep `#BDBDBD` — Strong border
+
+**Accent:**
+- `--color-accent-base`: Matcha vibrant `#3F7D58` — Primary accent
+- `--color-accent-hover`: Matcha deep `#356B4B` — Accent hover
+- `--color-accent-pressed`: Matcha shadow `#2B583D` — Accent pressed
+- `--color-accent-text`: Matcha deep `#356B4B` — Accent text color
+- `--color-accent-on`: Pearl white `#FFFFFF` — Text on accent background
+
+**Focus:**
+- `--color-focus-ring`: Matcha vibrant `#3F7D58` — Focus ring color
+
+**Typography:**
+- `--font-family-ui`: Plus Jakarta Sans fallback chain
+- Font size: 14px (Body 1)
+- Font weight: 600 (SemiBold for active/selected), 400 (Regular for default)
+- Line height: 20px
+
+**Spacing:**
+- `--spacing-8`: 8px
+- `--spacing-12`: 12px
+- `--spacing-16`: 16px
+
+**Border radius:**
+- `--radius-4`: 4px — Small elements
+- `--radius-8`: 8px — Cards and panels
+
+---
+
+## 🔄 States & Behaviors
+
+### 1. Default (Rest)
+**Visual description:**
+Anchor in its default resting state. Obsidian `#1A1A1A` text on Pearl white `#FFFFFF` background. Clear visual hierarchy with Ash stone `#D1D1D1` borders.
+
+**Token mapping:**
+Background: `--color-bg-surface`, Text: `--color-text-primary`, Border: `--stroke-default`
+
+**Interaction:** Default non-interactive appearance
+
+---
+
+### 2. Hover
+**Visual description:**
+Cursor over interactive element. Ghost whisper `rgba(0, 0, 0, 0.037)` overlay appears, providing subtle feedback. Text and borders remain same, only background changes.
+
+**Token mapping:**
+Overlay: `--color-bg-hover` layered over base background
+
+**Interaction:** Hover triggers visual feedback
+
+---
+
+### 3. Pressed / Active
+**Visual description:**
+User clicks or taps element. Ghost touch `rgba(0, 0, 0, 0.07)` overlay (stronger than hover). Brief scale transform (0.98) for tactile feedback. Active state uses Matcha vibrant `#3F7D58` accent.
+
+**Token mapping:**
+Overlay: `--color-bg-pressed`, Active accent: `--color-accent-base`
+
+**Interaction:** Click/tap provides tactile response
+
+---
+
+### 4. Focus (Keyboard)
+**Visual description:**
+Element receives keyboard focus via Tab navigation. Matcha vibrant `#3F7D58` focus ring (2px) with 2px offset. Ring follows element shape (radius matches component).
+
+**Token mapping:**
+Focus ring: `--color-focus-ring`, Width: 2px, Offset: 2px
+
+**Interaction:** Keyboard focus indicates current element
+
+---
+
+### 5. Selected / Active
+**Visual description:**
+Element is currently selected or active state. Matcha vibrant `#3F7D58` background with Pearl white `#FFFFFF` text. Clear differentiation from non-selected siblings.
+
+**Token mapping:**
+Background: `--color-accent-base`, Text: `--color-accent-on`
+
+**Interaction:** Selected state shows active choice
+
+---
+
+### 6. Disabled
+**Visual description:**
+Element is non-interactive. Text color changes to Ash soft `#BDBDBD`, cursor becomes not-allowed. Opacity 0.6 reduces visual prominence.
+
+**Token mapping:**
+Text: `--color-text-disabled`, Cursor: not-allowed, Opacity: 0.6
+
+**Interaction:** Disabled prevents interaction
+
+---
+
+### 7. Loading
+**Visual description:**
+Content is being fetched or processed. Skeleton placeholders in Ash whisper `#F9F9F9` with shimmer animation. Maintains layout to prevent shift.
+
+**Token mapping:**
+Skeleton: `--skeleton-bg`, Shimmer: `--skeleton-shimmer`
+
+**Interaction:** Loading shows async operation
+
+---
+
+### 8. Error
+**Visual description:**
+Validation error or failed action. Red warning border and text. Error icon and message below element.
+
+**Token mapping:**
+Border: `--color-feedback-danger`, Text: `--color-feedback-danger`
+
+**Interaction:** Error indicates validation failure
+
+---
+
+
+
+### 9. Anchor - With Icon
+**Visual description:**
+- Icon positioned to left or right of main content
+- Icon size: 20px (desktop), 24px (mobile)
+- 8px gap between icon and text/label
+- Icon color inherits from text color in each state
+- Icon provides visual reinforcement of action or category
+
+**Token mapping:**
+- Icon color: Inherits `--color-text-primary` or state-specific color
+- Gap: `--spacing-8`
+
+**Use case:** Domain identification, action type indication, visual hierarchy
+
+---
+
+### 10. Anchor - With Badge/Counter
+**Visual description:**
+- Small badge indicator showing count or status
+- Badge: 20px height, 6px padding, sakura accent background
+- Badge positioned top-right or inline after label
+- Badge text: 12px SemiBold, white color
+
+**Token mapping:**
+- Badge background: `--color-accent-base`
+- Badge text: `--color-accent-on`
+- Badge radius: `--radius-round` (pill shape)
+
+**Use case:** Notification counts, unread indicators, item counts
+
+---
+
+### 11. Anchor - Compact Variant
+**Visual description:**
+- Reduced padding: 8px vertical instead of 12px
+- Smaller font size: 12px instead of 14px
+- Height: 32px (desktop) instead of 40-44px
+- Used in dense layouts, toolbars, or space-constrained contexts
+
+**Token mapping:**
+- Padding: `--spacing-8`
+- Font: Caption 1 (12px/16px)
+
+**Use case:** Toolbars, dense tables, secondary navigation
+
+---
+
+### 12. Anchor - Full-Width (Mobile)
+**Visual description:**
+- Spans full container width (100%)
+- Height: 56px for adequate touch target
+- Centered text/content alignment
+- Full-width provides easier tapping on mobile devices
+
+**Token mapping:**
+- Width: 100%
+- Height: 56px minimum
+- Padding: `--spacing-16` horizontal
+
+**Use case:** Mobile forms, mobile action buttons, mobile navigation
+
+---
+
+### 13. Anchor - Over Canvas Background
+**Visual description:**
+- Rendered over ash mist canvas background
+- May need stronger border for sufficient contrast
+- Maintains same states but with adjusted visual weight
+
+**Token mapping:**
+- Background context: `--color-bg-canvas`
+- Border: May use `--color-stroke-strong` for visibility
+
+---
+
+### 14. Anchor - Over Acrylic Material
+**Visual description:**
+- Rendered over Acrylic navigation chrome (topbar, sidebar, bottom sheet)
+- Requires stronger borders due to Acrylic blur reducing contrast
+- Subtle colors ensure visibility over dynamic blurred backgrounds
+
+**Token mapping:**
+- Border: `--color-stroke-strong` required
+- Background: May layer subtle overlay for separation
+
+**Use case:** Navigation items in Acrylic sidebar, actions in Acrylic bottom sheets
+
+---
+
+## 📐 Layout & Spacing
+
+### Container Behavior
+- Anchor container adapts to parent width
+- Maintains consistent internal spacing
+- Respects grid and flex layouts
+
+### Spacing Rules
+
+**Internal padding:**
+- Desktop: 12-16px depending on element density
+- Mobile: 16px for adequate touch spacing
+
+**Gaps between elements:**
+- Adjacent items: 8px
+- Grouped sections: 16px
+- Major sections: 24px
+
+### Alignment
+- Text: Left-aligned by default
+- Icons: Vertically centered with text
+- Interactive elements: Full-width on mobile, auto-width on desktop
+
+---
+
+
+### Detailed Spacing Measurements
+
+**Desktop (1440px viewport):**
+- Container padding: 16px (standard), 24px (spacious), 12px (compact)
+- Item gap: 8px (adjacent items), 16px (grouped sections)
+- Icon-to-text gap: 8px (consistent across all icon placements)
+- Border width: 1px (default), 2px (focus ring)
+- Minimum interactive area: 32px × 32px
+
+**Mobile (390px viewport):**
+- Container padding: 16px (consistent)
+- Item gap: 12px (larger for thumb-friendly spacing)
+- Icon-to-text gap: 8px (maintained)
+- Border width: 1px (default), 2px (focus ring)
+- Minimum interactive area: 48px × 48px (factory floor requirement)
+
+### Visual Rhythm & Alignment
+
+**Horizontal alignment:**
+- Text: Left-aligned in LTR languages
+- Icons: Vertically centered with text baseline
+- Badges: Top-right or inline-end position
+
+**Vertical alignment:**
+- Single-line content: Vertically centered within container
+- Multi-line content: Top-aligned with consistent line-height
+
+**Grid integration:**
+- Respects parent grid columns and gaps
+- Can span multiple columns if needed
+- Maintains alignment with sibling components
+
+### Responsive Breakpoints
+
+**Breakpoint transitions:**
+- <768px: Mobile layout and sizing
+- 768px-1024px: Tablet layout (mobile sizing with desktop spacing)
+- ≥1024px: Desktop layout and sizing
+
+**Layout changes at breakpoints:**
+- Mobile: Vertical stacking, full-width elements
+- Tablet: Mixed layout, some horizontal arrangements
+- Desktop: Horizontal arrangements, multi-column layouts
+
+---
+
+## ♿ Accessibility Requirements
+
+### ARIA Attributes
+
+**Required ARIA:**
+- Appropriate role attributes
+- `aria-label` or `aria-labelledby` for screen readers
+- `aria-disabled` for disabled states
+- `aria-expanded` for expandable elements
+
+### Semantic HTML
+- Use semantic HTML5 elements where appropriate
+- Proper heading hierarchy
+- Native form controls when possible
+
+### Keyboard Navigation
+- Tab: Navigate between interactive elements
+- Enter/Space: Activate selected element
+- Arrow keys: Navigate within component (if applicable)
+- Esc: Cancel or close (if applicable)
+
+### Screen Reader Behavior
+- Announces element role and state
+- Provides meaningful labels
+- Conveys changes in state
+
+### Contrast Requirements
+- Text contrast: WCAG AA minimum (4.5:1)
+- Interactive elements: WCAG AA (3:1)
+- Focus indicators: Clearly visible
+
+---
+
+
+### Additional ARIA Patterns
+
+**Landmark roles:**
+- Use appropriate landmark roles for major sections
+- Avoid overuse of landmarks (keep to major regions)
+
+**Live regions:**
+- Use `aria-live="polite"` for status updates
+- Use `aria-live="assertive"` only for critical alerts
+- Ensure live region content is concise and meaningful
+
+**Hidden content:**
+- Use `aria-hidden="true"` for decorative elements
+- Never hide interactive or meaningful content from screen readers
+- Use `hidden` attribute for truly hidden content
+
+### Advanced Keyboard Patterns
+
+**Roving tabindex:**
+- For component groups, only one item is in tab order
+- Arrow keys move focus within group
+- Tab/Shift+Tab moves between groups
+
+**Keyboard shortcuts:**
+- Document any keyboard shortcuts clearly
+- Avoid conflicts with browser/OS shortcuts
+- Provide alternative methods for shortcut actions
+
+**Focus management:**
+- Focus moves logically through interface
+- Modal dialogs trap focus within dialog
+- Focus returns to trigger element when closing overlays
+
+### Screen Reader Testing Checklist
+
+**Testing scenarios:**
+- [ ] Navigate entire component with screen reader only
+- [ ] Verify all interactive elements are announced
+- [ ] Check state changes are announced appropriately
+- [ ] Confirm instructions and labels are clear
+- [ ] Test with NVDA (Windows), JAWS (Windows), VoiceOver (macOS/iOS)
+
+**Common issues to avoid:**
+- Missing labels on form controls
+- Incorrect heading hierarchy
+- Unlabeled icons or buttons
+- Unclear focus indicator
+- State changes not announced
+
+---
+
+## 🎯 Usage Rules
+
+### Mandatory Rules
+
+1. **Accessibility compliance:** Must meet WCAG AA standards
+2. **Keyboard navigation:** All functionality accessible via keyboard
+3. **Focus indicators:** Visible focus ring on all interactive elements
+4. **Touch targets:** Minimum 48px on mobile (factory floor)
+5. **Semantic HTML:** Use appropriate semantic elements
+6. **ARIA attributes:** Required attributes present and correct
+7. **Responsive:** Adapts to mobile and desktop viewports
+8. **Design tokens:** Use only design token values, no hardcoded colors
+
+### Best Practices
+
+- Keep anchor simple and focused
+- Provide clear visual feedback for all interactions
+- Maintain consistent spacing and alignment
+- Use appropriate variants for context
+- Test with keyboard and screen readers
+- Verify contrast ratios meet standards
+
+### Decision Matrix
+
+**Question:** When should I use Anchor?
+
+| Scenario | Use Anchor? | Rationale |
+|----------|-------------------------|------------|
+| Order #1ZTI8TUUYR (link to detail), Customer name (link to profile) | ✅ Yes | anchor pattern fits this use case |
+| SPK-001 (link to work instructions), Order #123 (link to order) | ✅ Yes | Appropriate for this context |
+| Related Order link, Operator name link, Defect photo link | ✅ Yes | Matches intended usage |
+
+---
+
+
+### Extended Best Practices
+
+**Content guidelines:**
+- Keep labels concise (1-3 words ideal)
+- Use sentence case for labels (not Title Case)
+- Avoid redundant words in sequential labels
+- Provide helpful placeholder text when appropriate
+- Write error messages that explain how to fix the issue
+
+**Visual hierarchy:**
+- Primary action uses accent color
+- Secondary actions use outline or subtle variant
+- Tertiary actions use text-only style
+- Destructive actions use danger color (but require confirmation)
+
+**Performance considerations:**
+- Minimize reflows during state changes
+- Use CSS transforms for animations (GPU-accelerated)
+- Debounce rapid user interactions (search, scroll)
+- Lazy load content below fold when appropriate
+
+**Loading states:**
+- Show skeleton placeholders for predictable layouts
+- Use spinners only when layout is unknown
+- Maintain layout stability (no shift) during load
+- Timeout loading states after 10 seconds (show error)
+
+**Error handling:**
+- Validate on blur, not on every keystroke
+- Show errors after user completes interaction
+- Provide specific, actionable error messages
+- Use inline errors (not just toast notifications)
+- Highlight error fields with danger color
+
+### Anti-Pattern Examples
+
+**❌ Don't:**
+- Use placeholder text as label (disappears when typing)
+- Disable submit button until form is valid (frustrating)
+- Use vague error messages ("Invalid input")
+- Hide important actions behind too many menus
+- Make touch targets smaller than 48px on mobile
+- Use red/green as only distinguisher (colorblind issue)
+- Remove focus indicators for "aesthetic" reasons
+- Auto-advance focus (users lose control)
+
+**✅ Do:**
+- Keep labels visible at all times
+- Allow submission and show specific errors
+- Write helpful messages ("Email must include @")
+- Prioritize frequently-used actions
+- Use 48px+ touch targets on mobile
+- Use color + icon + text for status
+- Always show visible focus indicators
+- Let users control navigation pace
+
+---
+
+## 📱 Platform-Specific Considerations
+
+### Desktop (1440px)
+
+**Interaction:**
+- Hover states visible and responsive
+- Adequate spacing for mouse precision
+- Keyboard shortcuts available
+
+**Use cases:**
+- Order #1ZTI8TUUYR (link to detail), Customer name (link to profile)
+- SPK-001 (link to work instructions), Order #123 (link to order)
+
+### Mobile (390px, Factory Floor & QC Portal)
+
+**Touch targets:**
+- Minimum 48px height for all interactive elements
+- 8px minimum spacing between targets
+- Full-width layouts for easy tapping
+
+**Use cases:**
+- Related Order link, Operator name link, Defect photo link
+- Factory floor operations with gloved hands
+
+### Responsive Behavior
+- <1024px: Mobile sizing and layouts
+- ≥1024px: Desktop sizing and layouts
+- Breakpoint adjustments maintain usability
+
+---
+
+
+### Desktop Interaction Patterns
+
+**Mouse interactions:**
+- Single click activates primary action
+- Right-click opens context menu (if applicable)
+- Hover shows tooltips after 500ms delay
+- Drag-and-drop for reordering (if applicable)
+
+**Keyboard shortcuts:**
+- Ctrl+K: Global search / command palette
+- Ctrl+S: Save (in forms)
+- Ctrl+P: Print (in printable views)
+- Esc: Cancel/close current operation
+- F2: Edit selected item
+
+**Multi-monitor considerations:**
+- Modals center on current screen (not across monitors)
+- Tooltips don't extend beyond screen bounds
+- Full-screen modes respect monitor boundaries
+
+### Mobile Touch Patterns
+
+**Touch gestures:**
+- Tap: Primary action
+- Long-press: Show context menu (if applicable)
+- Swipe: Navigate between tabs/pages (if applicable)
+- Pull-to-refresh: Reload content (in lists)
+
+**Touch target sizing:**
+- Minimum: 48px × 48px (factory floor standard)
+- Comfortable: 56px × 56px (preferred for primary actions)
+- Spacing: 8px minimum between targets (prevents mis-taps)
+
+**Glove-friendly design:**
+- Larger touch targets (56px height)
+- High contrast colors (visible through safety glasses)
+- No hover-dependent interactions
+- Adequate spacing prevents accidental taps
+- Clear visual feedback on tap (pressed state)
+
+### Progressive Web App (PWA) Considerations
+
+**Offline functionality:**
+- Cache static assets for offline use
+- Show offline indicator when disconnected
+- Queue mutations for sync when reconnected
+- Provide offline-capable features where possible
+
+**Install prompts:**
+- Show install prompt after user engagement
+- Explain benefits of installing (offline, faster)
+- Don't block interface with install prompt
+
+**Push notifications:**
+- Request permission at appropriate time (not on first load)
+- Allow users to customize notification preferences
+- Provide clear notification content and actions
+
+---
+
+## 🏭 ERP-Specific Guidelines
+
+### Domain Context
+
+**Ordering:**
+Order #1ZTI8TUUYR (link to detail), Customer name (link to profile)
+
+**Production:**
+SPK-001 (link to work instructions), Order #123 (link to order)
+
+**QC (Quality Control):**
+Related Order link, Operator name link, Defect photo link
+
+**Customers:**
+Customer management workflows
+
+### Factory Floor Considerations (Mobile)
+
+**Visibility:**
+- High contrast for factory lighting
+- Large touch targets for gloved hands
+- Clear visual states
+
+**Task urgency:**
+- Critical actions prominently displayed
+- Quick access to common operations
+
+---
+
+
+### Detailed Domain Workflows
+
+**CRM / Customer Management:**
+- Customer search and selection with blind-indexed PII
+- Customer detail view with order history and payment summary
+- Contact information with WhatsApp quick-action link
+- Customer notes and tags for segmentation
+
+**Ordering / Sales:**
+- Order creation wizard with step-by-step validation
+- Size matrix input for garment quantities (S, M, L, XL, XXL)
+- Design file upload and approval workflow
+- Pricing calculation with discount and tax
+- Payment milestone tracking (DP 50%, Pelunasan 50%)
+
+**Production / Manufacturing:**
+- SPK (Surat Perintah Kerja) generation and printing
+- Production stage tracking (Cutting → Sewing → QC → Packing)
+- Operator assignment and workload balancing
+- Real-time progress logging with quantity completed
+- Issue reporting (machine breakdown, material shortage)
+
+**QC / Quality Control:**
+- Checklist-based inspection by production stage
+- Pass/Fail/Rework decision with counts
+- Defect logging with photo evidence and severity
+- Rework tracking and re-inspection
+- Final approval gate before shipment
+
+**Billing / Financial:**
+- Invoice generation with line items and calculations
+- Payment recording with proof upload (transfer receipt)
+- Payment method tracking (Cash, Transfer, Credit)
+- Outstanding balance and payment history
+- Automated reminders for overdue payments
+
+**Fulfillment / Logistics:**
+- Shipment preparation with packing checklist
+- Courier selection and tracking number entry
+- Surat Jalan (Delivery Note) printing (3 copies)
+- Delivery confirmation with proof of delivery
+- Returns and exchanges handling
+
+### Factory Floor Specific Scenarios
+
+**Operator Task Management:**
+- Mobile taskboard showing assigned work orders
+- Quick progress logging with numeric steppers (+10, +50)
+- Photo capture for completed batches
+- Issue reporting with predefined categories
+- Next task preview and queue visibility
+
+**QC Inspector Workflow:**
+- Checklist inspection with pass/fail toggles
+- Quick defect logging with camera integration
+- Severity selection (Minor, Major, Critical)
+- Batch acceptance or rejection decision
+- Rework instructions for failed batches
+
+**Supervisor Dashboard:**
+- Real-time production status overview
+- Bottleneck identification and alerts
+- Operator performance metrics
+- Quality metrics and defect trends
+- Priority order highlighting
+
+### Owner/Admin Hub Features
+
+**Dashboard KPIs:**
+- Revenue metrics (daily, weekly, monthly)
+- Order pipeline visualization (funnel chart)
+- Production throughput and efficiency
+- Quality metrics and defect rates
+- Payment collection status
+
+**Order Management:**
+- Master order list with advanced filters
+- Bulk actions (export, print, status change)
+- Order detail with full timeline and audit trail
+- Payment milestone tracking with reminders
+- Design approval workflow
+
+**Analytics & Reporting:**
+- Revenue trends and forecasting
+- Production capacity utilization
+- Quality trends and improvement tracking
+- Customer lifetime value and segmentation
+- Operator productivity reports
+
+---
+
+## 🔗 Related Components
+
+- **Related Component 1:** Comparison and when to use each
+- **Related Component 2:** How they work together
+- **Related Component 3:** Alternative patterns
+
+---
+
+
+### Detailed Component Relationships
+
+**Component A:**
+- **Similarity:** Both provide [shared functionality]
+- **Difference:** Component A is [specific use case], Anchor is [other use case]
+- **When to use:** Use Component A when [criteria], Anchor when [criteria]
+- **Can they coexist:** Yes/No, with [specific guidelines]
+
+**Component B:**
+- **Similarity:** Shared [visual pattern or interaction]
+- **Difference:** Component B focuses on [aspect], Anchor emphasizes [aspect]
+- **Integration:** Component B can [contain/trigger] Anchor
+- **Example:** [Specific ERP scenario showing both components]
+
+**Component C:**
+- **Similarity:** Both are [category of component]
+- **Difference:** Component C is [scope], Anchor is [scope]
+- **Alternative:** Use Component C instead of Anchor when [criteria]
+- **Complementary:** Use together when [scenario]
+
+### Component Composition Patterns
+
+**Pattern 1: Master-Detail**
+- Anchor in master list
+- Detail view opened in modal/panel
+- Maintains context with breadcrumb
+
+**Pattern 2: Filter + Results**
+- Anchor provides filtering options
+- Results update in real-time below
+- Clear filters action resets state
+
+**Pattern 3: Wizard Flow**
+- Anchor as navigation between steps
+- Progress indicator shows current position
+- Previous step accessible for editing
+
+---
+
+## 📊 Implementation Checklist
+
+### Design Review
+- [ ] Uses design tokens (no hardcoded values)
+- [ ] Correct component variant selected
+- [ ] Appropriate sizing for platform
+- [ ] Consistent spacing and alignment
+- [ ] All states designed and specified
+
+### Accessibility Review
+- [ ] ARIA attributes correct and complete
+- [ ] Semantic HTML structure
+- [ ] Keyboard navigation functional
+- [ ] Focus indicators visible
+- [ ] Screen reader announcements tested
+- [ ] Contrast ratios meet WCAG AA
+
+### Responsive Review
+- [ ] Desktop: Correct sizing and spacing
+- [ ] Mobile: Touch targets ≥48px
+- [ ] Layouts adapt to viewport
+- [ ] Content readable at all sizes
+
+### Content Review
+- [ ] Labels clear and concise
+- [ ] Instructions provided where needed
+- [ ] Error messages helpful
+- [ ] Empty states handled
+
+### Code Review
+- [ ] Design tokens used throughout
+- [ ] No inline styles or hardcoded values
+- [ ] Responsive CSS implemented
+- [ ] Accessibility attributes present
+- [ ] Cross-browser tested
+
+### Factory Floor Review (Mobile)
+- [ ] Touch targets ≥48px for gloved hands
+- [ ] High contrast for visibility
+- [ ] Text size ≥16px minimum
+- [ ] Adequate spacing prevents mis-taps
+
+### Cross-Browser Testing
+- [ ] Chrome: Renders correctly
+- [ ] Firefox: Renders correctly
+- [ ] Safari: Renders correctly
+- [ ] Edge: Renders correctly
+- [ ] Mobile browsers tested
+
+---
+
+
+### Extended Implementation Checklist
+
+#### Design System Integration
+- [ ] Component follows SewERP design token system
+- [ ] All colors reference design tokens (no hardcoded hex)
+- [ ] Typography uses defined scales and weights
+- [ ] Spacing uses 4px/8px/12px/16px/24px increments
+- [ ] Border radius uses 4px/8px/12px values
+- [ ] Shadows use defined elevation levels
+
+#### Visual Polish
+- [ ] Transitions smooth and consistent (150-200ms)
+- [ ] Hover states clearly visible
+- [ ] Active/pressed states provide tactile feedback
+- [ ] Loading states prevent layout shift (CLS = 0)
+- [ ] Empty states are helpful and actionable
+- [ ] Error states are specific and constructive
+
+#### Responsive Design
+- [ ] Mobile layout tested at 390px width
+- [ ] Tablet layout tested at 768px width
+- [ ] Desktop layout tested at 1440px width
+- [ ] Touch targets ≥48px on mobile
+- [ ] Text remains readable at all sizes (≥16px mobile)
+- [ ] No horizontal scroll at any breakpoint
+
+#### Accessibility Deep Dive
+- [ ] Component operable with keyboard alone
+- [ ] All interactive elements have visible focus
+- [ ] Focus order is logical and predictable
+- [ ] Screen reader announces all state changes
+- [ ] ARIA roles and attributes correct
+- [ ] Color is not the only visual differentiator
+- [ ] Animations respect prefers-reduced-motion
+- [ ] Tested with NVDA, JAWS, or VoiceOver
+
+#### Content & Microcopy
+- [ ] Labels are concise and clear
+- [ ] Instructions provided where needed
+- [ ] Error messages are specific and helpful
+- [ ] Success messages confirm action taken
+- [ ] Loading messages indicate what's happening
+- [ ] Empty state messages suggest next action
+
+#### Performance
+- [ ] Component loads quickly (<100ms first paint)
+- [ ] Interactions respond immediately (<50ms)
+- [ ] Animations run at 60fps
+- [ ] No memory leaks from event listeners
+- [ ] Images optimized and lazy-loaded
+- [ ] Minimal bundle size impact
+
+#### Factory Floor Validation (Mobile)
+- [ ] Visible under bright factory lighting
+- [ ] Operable with work gloves
+- [ ] No accidental taps (adequate spacing)
+- [ ] Critical actions require confirmation
+- [ ] Offline capability for essential features
+- [ ] Minimal data usage (factory WiFi may be slow)
+
+#### Cross-Platform Testing
+- [ ] Chrome (Windows, macOS, Android)
+- [ ] Firefox (Windows, macOS)
+- [ ] Safari (macOS, iOS)
+- [ ] Edge (Windows)
+- [ ] Mobile browsers (Chrome, Safari on actual devices)
+
+#### Documentation
+- [ ] Usage examples documented
+- [ ] Props/attributes documented
+- [ ] States and variants documented
+- [ ] Accessibility notes included
+- [ ] ERP-specific examples provided
+
+---
+
+*Theme: Matcha Primary 🍵 Light Mode | Framework-Agnostic Specification | Aligned with SewERP Design System v2.0 (Fluent Acrylic) | Last updated: December 2026*
