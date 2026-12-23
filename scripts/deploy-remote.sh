@@ -275,7 +275,7 @@ verify_deploy() {
             rollback_backend
             die "Health check backend gagal (${HEALTHZ_URL})"
         fi
-        sudo -n systemctl is-active --quiet "$SERVICE_NAME" || {
+        sudo -n systemctl is-active "$SERVICE_NAME" >/dev/null || {
             rollback_backend
             die "Service ${SERVICE_NAME} tidak aktif"
         }
