@@ -1,128 +1,166 @@
-import { createResource, Show, For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
-import { orderService } from '@/modules/ordering/services/order.service';
-import { fetchPayments } from '@/shared/APIs';
+import { createOrderDetailQuery } from '@/shared/APIs';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
+import { COMPANY_PROFILE } from '@/shared/constants/company';
 import { formatRupiah } from '@/shared/utils/currency';
 import { formatDateIndo } from '@/shared/utils/date';
 
 export function PrintInvoicePage() {
-  const params = useParams();
-  const [order] = createResource(() => params.id, orderService.getOrder);
-  const [payments] = createResource(() => params.id, (id) =>
-    fetchPayments({ order_id: id, per_page: 100 })
-  );
+  const params = useParams<{ id: string }>();
+  const orderQuery = createOrderDetailQuery(() => params.id);
 
-  const remaining = () => Math.max(0, (order()?.total_amount || 0) - (order()?.paid_amount || 0));
   const gatewayFees = () =>
-    (payments()?.data ?? []).reduce((sum: number, log) => sum + (log.gateway_fee ?? 0), 0);
+    (orderQuery.data?.payment_logs ?? []).reduce((sum, log) => sum + (log.gateway_fee ?? 0), 0);
+  const remaining = () =>
+    Math.max(0, (orderQuery.data?.grand_total ?? 0) - (orderQuery.data?.paid_amount ?? 0));
 
   return (
-    <Show when={!order.loading} fallback={<div class="p-8 text-center font-sans">Memuat Kwitansi...</div>}>
-      <PrintLayout
-        title={`FAKTUR & KWITANSI #${order()?.order_number}`}
-        documentNumber={order()?.order_number || ''}
-        date={order()?.created_at || ''}
+    <PrintLayout title={`FAKTUR & KWITANSI ${(orderQuery.data?.code ?? '').toUpperCase()}`}>
+      <Show
+        when={orderQuery.data}
+        fallback={<div class="p-6 text-sm text-slate-500">Memuat faktur &amp; kwitansi...</div>}
       >
-        <div class="space-y-6 text-sm">
-          {/* Header Billed To */}
-          <div class="flex justify-between p-4 border border-slate-300 rounded-lg">
-            <div>
-              <span class="text-xs text-slate-500 block">Ditagihkan Kepada:</span>
-              <strong class="text-base text-slate-900">{order()?.customer_name_snapshot}</strong>
-              <p class="text-xs text-slate-500 mt-1">Konveksi Garment Order</p>
+        {(ord) => (
+          <div class="space-y-5 thermal:space-y-2">
+            <div class="flex justify-between items-start gap-4 p-4 border border-slate-300 rounded-lg thermal:block thermal:rounded-none thermal:p-2">
+              <div>
+                <div class="text-xs text-slate-500 thermal:text-[9px]">Ditagihkan Kepada</div>
+                <div class="font-bold text-base thermal:text-sm">{ord().customer_name}</div>
+                <div class="text-xs font-mono text-slate-600">{ord().customer_code}</div>
+                <div class="text-xs text-slate-500 mt-1">{COMPANY_PROFILE.name}</div>
+              </div>
+              <div class="text-right thermal:text-left thermal:mt-1">
+                <div class="text-xs text-slate-500 thermal:text-[9px]">Jatuh Tempo</div>
+                <div class="font-bold text-base text-rose-700 thermal:text-sm">
+                  {formatDateIndo(ord().deadline)}
+                </div>
+                <div class="text-xs text-slate-500 mt-1 thermal:mt-0">
+                  Tanggal: {formatDateIndo(ord().created_at)}
+                </div>
+              </div>
             </div>
-            <div class="text-right">
-              <span class="text-xs text-slate-500 block">Tanggal Jatuh Tempo:</span>
-              <strong class="text-base text-rose-700">{formatDateIndo(order()?.deadline)}</strong>
+
+            <table class="w-full text-left border-collapse border border-slate-400 thermal:text-[8px] thermal:leading-tight">
+              <thead>
+                <tr class="bg-slate-200 text-xs font-bold uppercase thermal:text-[8px]">
+                  <th class="border border-slate-400 p-2.5 thermal:p-1">Deskripsi Produk</th>
+                  <th class="border border-slate-400 p-2.5 text-center thermal:p-1">Qty</th>
+                  <th class="border border-slate-400 p-2.5 text-right thermal:p-1">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <For each={ord().items}>
+                  {(item) => (
+                    <tr>
+                      <td class="border border-slate-400 p-2.5 thermal:p-1">
+                        <div class="font-bold">{item.product_name}</div>
+                        <div class="text-xs text-slate-500 thermal:text-[8px]">
+                          {item.sizes.map((s) => `${s.size} (${s.qty})`).join(', ')}
+                        </div>
+                      </td>
+                      <td class="border border-slate-400 p-2.5 text-center font-bold thermal:p-1">
+                        {item.total_qty}
+                      </td>
+                      <td class="border border-slate-400 p-2.5 text-right font-mono font-bold thermal:p-1">
+                        {formatRupiah(item.subtotal)}
+                      </td>
+                    </tr>
+                  )}
+                </For>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
+                    Subtotal Item
+                  </td>
+                  <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
+                    {formatRupiah(ord().subtotal_items)}
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
+                    <span class="thermal:hidden">Surcharge Per Order</span>
+                    <span class="hidden thermal:inline">Surcharge</span>
+                  </td>
+                  <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
+                    {formatRupiah(ord().total_per_order_surcharges)}
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
+                    Ongkos Kirim
+                  </td>
+                  <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
+                    {formatRupiah(ord().shipping_fee)}
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
+                    <span class="thermal:hidden">Biaya Gateway (ditanggung customer)</span>
+                    <span class="hidden thermal:inline">Biaya Gateway</span>
+                  </td>
+                  <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
+                    {formatRupiah(gatewayFees())}
+                  </td>
+                </tr>
+                <tr class="bg-slate-100">
+                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-bold thermal:p-1">
+                    Grand Total
+                  </td>
+                  <td class="border border-slate-400 p-2.5 text-right font-mono font-bold thermal:p-1">
+                    {formatRupiah(ord().grand_total)}
+                  </td>
+                </tr>
+                <tr class="bg-emerald-50">
+                  <td
+                    colspan="2"
+                    class="border border-slate-400 p-2.5 text-right font-bold text-emerald-800 thermal:p-1"
+                  >
+                    <span class="thermal:hidden">Total Pembayaran Terverifikasi</span>
+                    <span class="hidden thermal:inline">Sudah Dibayar</span>
+                  </td>
+                  <td class="border border-slate-400 p-2.5 text-right font-mono font-bold text-emerald-800 thermal:p-1">
+                    {formatRupiah(ord().paid_amount)}
+                  </td>
+                </tr>
+                <tr class="bg-slate-100">
+                  <td
+                    colspan="2"
+                    class="border border-slate-400 p-2.5 text-right font-black text-rose-800 thermal:p-1"
+                  >
+                    <span class="thermal:hidden">Sisa Tagihan (Pelunasan)</span>
+                    <span class="hidden thermal:inline">Sisa Tagihan</span>
+                  </td>
+                  <td class="border border-slate-400 p-2.5 text-right font-mono font-black text-rose-800 text-base thermal:text-[9px] thermal:p-1">
+                    {formatRupiah(remaining())}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <div class="grid grid-cols-2 gap-6 pt-4 thermal:grid-cols-1 thermal:gap-3 thermal:pt-2">
+              <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1 thermal:rounded-none thermal:p-2">
+                <strong class="block text-slate-800 mb-1">Rekening Pembayaran Resmi</strong>
+                <div>Bank: BCA Cabang Bandung</div>
+                <div>
+                  No. Rekening: <strong>123-456-7890</strong>
+                </div>
+                <div>
+                  Atas Nama: <strong>{COMPANY_PROFILE.name}</strong>
+                </div>
+              </div>
+
+              <div class="text-center text-xs">
+                <p class="font-semibold mb-14 thermal:mb-6">Bagian Keuangan / Kasir</p>
+                <div class="border-t border-slate-400 pt-1 w-48 mx-auto thermal:w-full">
+                  ( .................... )
+                </div>
+              </div>
             </div>
           </div>
-
-          {/* Table Items */}
-          <table class="w-full text-left border-collapse border border-slate-400 mt-4">
-            <thead>
-              <tr class="bg-slate-200 text-xs font-bold uppercase">
-                <th class="border border-slate-400 p-2.5">Deskripsi Produk</th>
-                <th class="border border-slate-400 p-2.5 text-center">Qty</th>
-                <th class="border border-slate-400 p-2.5 text-right">Harga Satuan</th>
-                <th class="border border-slate-400 p-2.5 text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={order()?.items}>
-                {(it) => (
-                  <tr>
-                    <td class="border border-slate-400 p-2.5">
-                      <div class="font-bold">{it.product_type}</div>
-                      <div class="text-xs text-slate-500">
-                        {it.fabric_type} &bull; {it.fabric_color} &bull; {it.embellishment_type}
-                      </div>
-                    </td>
-                    <td class="border border-slate-400 p-2.5 text-center font-bold">
-                      {it.total_quantity} Pcs
-                    </td>
-                    <td class="border border-slate-400 p-2.5 text-right font-mono">
-                      {formatRupiah(it.unit_price)}
-                    </td>
-                    <td class="border border-slate-400 p-2.5 text-right font-mono font-bold">
-                      {formatRupiah(it.subtotal)}
-                    </td>
-                  </tr>
-                )}
-              </For>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colspan="3" class="border border-slate-400 p-2.5 text-right font-bold">
-                  Total Nilai Pesanan:
-                </td>
-                <td class="border border-slate-400 p-2.5 text-right font-mono font-bold">
-                  {formatRupiah(order()?.total_amount || 0)}
-                </td>
-              </tr>
-              <tr>
-                <td colspan="3" class="border border-slate-400 p-2.5 text-right font-semibold">
-                  Biaya Gateway (ditanggung customer):
-                </td>
-                <td class="border border-slate-400 p-2.5 text-right font-mono font-semibold">
-                  {formatRupiah(gatewayFees())}
-                </td>
-              </tr>
-              <tr class="bg-emerald-50">
-                <td colspan="3" class="border border-slate-400 p-2.5 text-right font-bold text-emerald-800">
-                  Total Pembayaran Terverifikasi:
-                </td>
-                <td class="border border-slate-400 p-2.5 text-right font-mono font-bold text-emerald-800">
-                  {formatRupiah(order()?.paid_amount || 0)}
-                </td>
-              </tr>
-              <tr class="bg-slate-100">
-                <td colspan="3" class="border border-slate-400 p-2.5 text-right font-black text-rose-800">
-                  Sisa Tagihan (Pelunasan):
-                </td>
-                <td class="border border-slate-400 p-2.5 text-right font-mono font-black text-rose-800 text-base">
-                  {formatRupiah(remaining())}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-
-          {/* Bank Account Info & Signatures */}
-          <div class="grid grid-cols-2 gap-6 pt-6">
-            <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1">
-              <strong class="block text-slate-800 mb-1">Rekening Pembayaran Resmi:</strong>
-              <div>Bank: BCA Cabang Bandung</div>
-              <div>No. Rekening: <strong>123-456-7890</strong></div>
-              <div>Atas Nama: <strong>SewERP Konveksi Indonesia</strong></div>
-            </div>
-
-            <div class="text-center text-xs">
-              <p class="font-semibold mb-14">Bagian Keuangan / Kasir</p>
-              <div class="border-t border-slate-400 pt-1 w-48 mx-auto">( Budi Santoso )</div>
-            </div>
-          </div>
-        </div>
-      </PrintLayout>
-    </Show>
+        )}
+      </Show>
+    </PrintLayout>
   );
 }

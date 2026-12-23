@@ -127,6 +127,9 @@ const OrderPaymentPage = lazy(() =>
 const PrintOrderNotaPage = lazy(() =>
   import('@/modules/ordering/pages/PrintOrderNotaPage').then((m) => ({ default: m.PrintOrderNotaPage })),
 );
+const PrintSpkPage = lazy(() =>
+  import('@/modules/ordering/pages/PrintSpkPage').then((m) => ({ default: m.PrintSpkPage })),
+);
 const PrintCourierLabelPage = lazy(() =>
   import('@/modules/ordering/pages/PrintCourierLabelPage').then((m) => ({ default: m.PrintCourierLabelPage })),
 );
@@ -258,6 +261,7 @@ export function App() {
           <Route path="/orders/:id/edit" component={OrderFormPage} />
           <Route path="/orders/:id/payment" component={OrderPaymentPage} />
           <Route path="/orders/:id/print/nota" component={PrintOrderNotaPage} />
+          <Route path="/orders/:id/print/spk" component={PrintSpkPage} />
           <Route path="/orders/:id/print/label" component={PrintCourierLabelPage} />
           <Route path="/orders/:id/print/delivery-note" component={PrintOrderDeliveryNotePage} />
           <Route path="/orders/:id/print/invoice" component={PrintInvoicePage} />

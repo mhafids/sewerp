@@ -357,6 +357,14 @@ export function OrderDetailPage() {
                 >
                   Nota
                 </Button>
+                <Button
+                  variant="outline"
+                  size="md"
+                  leftIcon={<FileText class="w-4 h-4" />}
+                  onClick={() => window.open(`/orders/${ord().id}/print/spk`, '_blank')}
+                >
+                  SPK
+                </Button>
 
                 {/* Edit — hanya draft */}
                 <Show when={ord().status === 'draft'}>
