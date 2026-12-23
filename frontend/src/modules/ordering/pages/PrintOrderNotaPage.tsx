@@ -16,51 +16,51 @@ export function PrintOrderNotaPage() {
         fallback={<div class="p-6 text-sm text-slate-500">Memuat nota order...</div>}
       >
         {(ord) => (
-          <div class="space-y-5 text-sm">
-            <div class="flex justify-between items-start border-b border-slate-300 pb-4">
+          <div class="space-y-5 thermal:space-y-2">
+            <div class="flex justify-between items-start gap-4 border-b border-slate-300 pb-4 thermal:block thermal:pb-2">
               <div>
-                <div class="text-xs text-slate-500">Customer</div>
-                <div class="font-bold text-base">{ord().customer_name}</div>
+                <div class="text-xs text-slate-500 thermal:text-[9px]">Customer</div>
+                <div class="font-bold text-base thermal:text-sm">{ord().customer_name}</div>
                 <div class="text-xs font-mono text-slate-600">{ord().customer_code}</div>
               </div>
-              <div class="text-right">
-                <div class="text-xs text-slate-500">Kode Order</div>
-                <div class="font-mono font-bold text-base uppercase">{ord().code}</div>
-                <div class="text-xs text-slate-500 mt-1">
+              <div class="text-right thermal:text-left thermal:mt-1">
+                <div class="text-xs text-slate-500 thermal:text-[9px]">Kode Order</div>
+                <div class="font-mono font-bold text-base uppercase thermal:text-sm">{ord().code}</div>
+                <div class="text-xs text-slate-500 mt-1 thermal:mt-0">
                   Tanggal: {formatDateIndo(ord().created_at)}
                 </div>
               </div>
             </div>
 
             <div>
-              <div class="font-bold text-base mb-1">{ord().name}</div>
+              <div class="font-bold text-base thermal:text-sm">{ord().name}</div>
               <Show when={ord().description}>
-                <p class="text-xs text-slate-600">{ord().description}</p>
+                <p class="text-xs text-slate-600 thermal:text-[9px]">{ord().description}</p>
               </Show>
             </div>
 
-            <table class="w-full text-left border-collapse border border-slate-400">
+            <table class="nota-table w-full text-left border-collapse border border-slate-400 thermal:text-[8px] thermal:leading-tight">
               <thead>
-                <tr class="bg-slate-100 text-xs font-bold uppercase">
-                  <th class="border border-slate-400 p-2">Produk &amp; Ukuran</th>
-                  <th class="border border-slate-400 p-2 text-center">Qty</th>
-                  <th class="border border-slate-400 p-2 text-right">Subtotal</th>
+                <tr class="bg-slate-100 text-xs font-bold uppercase thermal:text-[8px]">
+                  <th class="border border-slate-400 p-2 thermal:p-1">Produk &amp; Ukuran</th>
+                  <th class="border border-slate-400 p-2 text-center thermal:p-1">Qty</th>
+                  <th class="border border-slate-400 p-2 text-right thermal:p-1">Subtotal</th>
                 </tr>
               </thead>
               <tbody>
                 <For each={ord().items}>
                   {(item) => (
                     <tr>
-                      <td class="border border-slate-400 p-2">
+                      <td class="border border-slate-400 p-2 thermal:p-1">
                         <div class="font-bold">{item.product_name}</div>
-                        <div class="text-xs text-slate-600">
+                        <div class="text-xs text-slate-600 thermal:text-[8px]">
                           {item.sizes.map((s) => `${s.size} (${s.qty})`).join(', ')}
                         </div>
                       </td>
-                      <td class="border border-slate-400 p-2 text-center font-bold">
-                        {item.total_qty} pcs
+                      <td class="border border-slate-400 p-2 text-center font-bold thermal:p-1">
+                        {item.total_qty}
                       </td>
-                      <td class="border border-slate-400 p-2 text-right font-mono font-bold">
+                      <td class="border border-slate-400 p-2 text-right font-mono font-bold thermal:p-1">
                         {formatRupiah(item.subtotal)}
                       </td>
                     </tr>
@@ -69,26 +69,37 @@ export function PrintOrderNotaPage() {
               </tbody>
               <tfoot>
                 <tr>
-                  <td colspan="2" class="border border-slate-400 p-2 text-right font-semibold">
-                    Surcharges Per Order
+                  <td
+                    colspan="2"
+                    class="border border-slate-400 p-2 text-right font-semibold thermal:p-1"
+                  >
+                    <span class="thermal:hidden">Surcharges Per Order</span>
+                    <span class="hidden thermal:inline">Surcharge</span>
                   </td>
-                  <td class="border border-slate-400 p-2 text-right font-mono">
+                  <td class="border border-slate-400 p-2 text-right font-mono thermal:p-1">
                     {formatRupiah(ord().total_per_order_surcharges)}
                   </td>
                 </tr>
                 <tr>
-                  <td colspan="2" class="border border-slate-400 p-2 text-right font-semibold">
+                  <td
+                    colspan="2"
+                    class="border border-slate-400 p-2 text-right font-semibold thermal:p-1"
+                  >
                     Ongkos Kirim
                   </td>
-                  <td class="border border-slate-400 p-2 text-right font-mono">
+                  <td class="border border-slate-400 p-2 text-right font-mono thermal:p-1">
                     {formatRupiah(ord().shipping_fee)}
                   </td>
                 </tr>
                 <tr>
-                  <td colspan="2" class="border border-slate-400 p-2 text-right font-semibold">
-                    Biaya Gateway (ditanggung customer)
+                  <td
+                    colspan="2"
+                    class="border border-slate-400 p-2 text-right font-semibold thermal:p-1"
+                  >
+                    <span class="thermal:hidden">Biaya Gateway (ditanggung customer)</span>
+                    <span class="hidden thermal:inline">Biaya Gateway</span>
                   </td>
-                  <td class="border border-slate-400 p-2 text-right font-mono">
+                  <td class="border border-slate-400 p-2 text-right font-mono thermal:p-1">
                     {formatRupiah(
                       (ord().payment_logs ?? []).reduce(
                         (sum, log) => sum + (log.gateway_fee ?? 0),
@@ -98,31 +109,44 @@ export function PrintOrderNotaPage() {
                   </td>
                 </tr>
                 <tr class="bg-slate-100">
-                  <td colspan="2" class="border border-slate-400 p-2 text-right font-bold">
+                  <td
+                    colspan="2"
+                    class="border border-slate-400 p-2 text-right font-bold thermal:p-1"
+                  >
                     Grand Total
                   </td>
-                  <td class="border border-slate-400 p-2 text-right font-mono font-bold">
+                  <td class="border border-slate-400 p-2 text-right font-mono font-bold thermal:p-1">
                     {formatRupiah(ord().grand_total)}
                   </td>
                 </tr>
                 <tr>
-                  <td colspan="2" class="border border-slate-400 p-2 text-right font-semibold">
+                  <td
+                    colspan="2"
+                    class="border border-slate-400 p-2 text-right font-semibold thermal:p-1"
+                  >
                     Sudah Dibayar
                   </td>
-                  <td class="border border-slate-400 p-2 text-right font-mono text-emerald-700 font-bold">
+                  <td class="border border-slate-400 p-2 text-right font-mono text-emerald-700 font-bold thermal:p-1">
                     {formatRupiah(ord().paid_amount)}
                   </td>
                 </tr>
                 <tr>
-                  <td colspan="2" class="border border-slate-400 p-2 text-right font-bold">
+                  <td
+                    colspan="2"
+                    class="border border-slate-400 p-2 text-right font-bold thermal:p-1"
+                  >
                     Sisa Tagihan
                   </td>
-                  <td class="border border-slate-400 p-2 text-right font-mono text-rose-700 font-bold">
+                  <td class="border border-slate-400 p-2 text-right font-mono text-rose-700 font-bold thermal:p-1">
                     {formatRupiah(Math.max(0, ord().grand_total - ord().paid_amount))}
                   </td>
                 </tr>
               </tfoot>
             </table>
+
+            <div class="text-[10px] text-slate-500 thermal:text-[8px]">
+              Dicetak {formatDateIndo(new Date().toISOString())} — {ord().customer_name}
+            </div>
           </div>
         )}
       </Show>

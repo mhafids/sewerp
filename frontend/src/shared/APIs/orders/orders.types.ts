@@ -147,6 +147,7 @@ export interface OrderRecord {
   total_per_order_surcharges: number;
   grand_total: number;
   paid_amount: number;
+  deadline?: string;
   status: OrderWorkflowStatus;
   is_archived: boolean;
   qc_ready: boolean;

@@ -58,5 +58,12 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Varian untuk dokumen cetak: `thermal:` aktif saat kertas thermal/label
+    // dipilih (58mm, 80mm, label), `mono:` saat mode hitam-putih.
+    function ({ addVariant }) {
+      addVariant('thermal', '.print-thermal &');
+      addVariant('mono', '.print-mono &');
+    },
+  ],
 };

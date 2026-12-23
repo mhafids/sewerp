@@ -1,11 +1,25 @@
-import { mergeProps, Show, type JSX } from 'solid-js';
+import { createEffect, createSignal, mergeProps, Show, type JSX } from 'solid-js';
 import { Printer } from 'lucide-solid';
 import { Button } from '@/shared/components/ui/Button';
 import { cn } from '@/shared/utils/cn';
+import {
+  buildPageStyle,
+  effectiveColorMode,
+  isThermalPaper,
+  PRINT_PAPER_OPTIONS,
+  printPaperOption,
+  resolveInitialPrintPreferences,
+  writePrintPreferences,
+  type PrintColorMode,
+  type PrintPaperSize,
+} from './printPreferences';
 
 export interface PrintLayoutProps {
   title: string;
-  paperSize?: 'A4' | 'A5';
+  /** @deprecated Gunakan defaultPaperSize. Dipertahankan agar halaman lama tetap jalan. */
+  paperSize?: PrintPaperSize;
+  defaultPaperSize?: PrintPaperSize;
+  colorMode?: PrintColorMode;
   header?: JSX.Element;
   footer?: JSX.Element;
   actions?: JSX.Element;
@@ -15,34 +29,91 @@ export interface PrintLayoutProps {
 }
 
 export function PrintLayout(rawProps: PrintLayoutProps) {
-  const props = mergeProps({ paperSize: 'A4' as const }, rawProps);
+  const props = mergeProps({ defaultPaperSize: 'A4' as PrintPaperSize }, rawProps);
+  const defaults = resolveInitialPrintPreferences(props.paperSize ?? props.defaultPaperSize);
+
+  const [paperSize, setPaperSize] = createSignal<PrintPaperSize>(defaults.paperSize);
+  const [colorMode, setColorMode] = createSignal<PrintColorMode>(defaults.colorMode);
+
+  const paper = () => printPaperOption(paperSize());
+  const thermal = () => isThermalPaper(paperSize());
+  const effectiveColor = () => effectiveColorMode(paperSize(), colorMode());
+
+  createEffect(() => {
+    writePrintPreferences({ paperSize: paperSize(), colorMode: colorMode() });
+  });
+
+  const pageStyle = () => buildPageStyle({ paperSize: paperSize(), colorMode: effectiveColor() });
 
   return (
-    <div class="min-h-screen bg-slate-100 p-4 print:bg-white print:p-0">
-      <div class="no-print max-w-4xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-lg font-bold text-[#131B14] min-w-0 truncate">{props.title}</h1>
-        <div class="flex items-center gap-2 shrink-0">
-          {props.actions}
-          <Button
-            variant="primary"
-            leftIcon={<Printer class="w-4 h-4" />}
-            onClick={() => (props.onPrint ? props.onPrint() : window.print())}
-          >
-            Cetak
-          </Button>
+    <>
+      <style>{pageStyle()}</style>
+      <div class="min-h-screen bg-slate-100 p-4 print:bg-white print:p-0">
+        <div class="no-print max-w-4xl mx-auto mb-4 flex flex-wrap items-start justify-between gap-2">
+          <h1 class="text-lg font-bold text-[#131B14] min-w-0 truncate">{props.title}</h1>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            {props.actions}
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+              <span>Kertas</span>
+              <select
+                class="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-matcha-400"
+                value={paperSize()}
+                onChange={(e) => {
+                  const next = e.currentTarget.value as PrintPaperSize;
+                  setPaperSize(next);
+                  if (isThermalPaper(next)) setColorMode('mono');
+                }}
+              >
+                {PRINT_PAPER_OPTIONS.map((opt) => (
+                  <option value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+              <span>Warna</span>
+              <select
+                class="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-matcha-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                value={effectiveColor()}
+                disabled={thermal()}
+                title={thermal() ? 'Printer thermal hanya mendukung hitam-putih' : undefined}
+                onChange={(e) => setColorMode(e.currentTarget.value as PrintColorMode)}
+              >
+                <option value="color">Warna</option>
+                <option value="mono">Hitam-putih</option>
+              </select>
+            </label>
+            <Button
+              variant="primary"
+              leftIcon={<Printer class="w-4 h-4" />}
+              onClick={() => (props.onPrint ? props.onPrint() : window.print())}
+            >
+              Cetak
+            </Button>
+          </div>
         </div>
+        <div class="no-print max-w-4xl mx-auto mb-3">
+          <p class="text-[11px] text-slate-500">
+            {thermal()
+              ? 'Mode thermal/label: hitam-putih, layout ringkas. Pilih printer thermal di dialog cetak.'
+              : 'Pilih ukuran kertas dan mode warna sebelum mencetak. Preferensi tersimpan di perangkat ini.'}
+          </p>
+        </div>
+        <main
+          data-print-paper={paperSize()}
+          class={cn(
+            'print-page mx-auto bg-white text-black shadow-sm print:shadow-none',
+            thermal() ? 'print-thermal rounded-sm px-2 py-3' : 'print-sheet rounded-sm p-6 print:p-0',
+            !thermal() && effectiveColor() === 'mono' && 'print-mono',
+            !thermal() && effectiveColor() === 'color' && 'print-color',
+            props.class
+          )}
+          style={{ width: '100%', 'max-width': paper().cssWidth }}
+        >
+          <Show when={props.header}>{props.header}</Show>
+          {props.children}
+          <Show when={props.footer}>{props.footer}</Show>
+        </main>
       </div>
-      <main
-        class={cn(
-          'mx-auto bg-white text-black p-6 shadow-sm print:shadow-none print:p-0',
-          props.paperSize === 'A5' ? 'max-w-[148mm]' : 'max-w-[210mm]',
-          props.class
-        )}
-      >
-        <Show when={props.header}>{props.header}</Show>
-        {props.children}
-        <Show when={props.footer}>{props.footer}</Show>
-      </main>
-    </div>
+    </>
   );
 }
