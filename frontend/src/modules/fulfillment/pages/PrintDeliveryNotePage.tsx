@@ -2,6 +2,7 @@ import { For, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
 import { createShipmentDetailQuery } from '@/shared/APIs';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
+import { PrintFooterNote, PrintLetterhead } from '@/shared/components/print/PrintLetterhead';
 import { formatDateIndo } from '@/shared/utils/date';
 
 export function PrintDeliveryNotePage() {
@@ -16,6 +17,7 @@ export function PrintDeliveryNotePage() {
       >
         {(ship) => (
           <div class="space-y-6 thermal:space-y-2">
+            <PrintLetterhead />
             <div class="flex justify-between items-start gap-4 border-b border-slate-300 pb-3 thermal:block thermal:pb-2">
               <div>
                 <div class="font-bold text-base thermal:text-sm">SURAT JALAN PENGIRIMAN</div>
@@ -120,6 +122,7 @@ export function PrintDeliveryNotePage() {
             <div class="text-[10px] text-slate-500 italic pt-4 border-t border-slate-200 text-center thermal:text-[8px] thermal:pt-2">
               Lembar 1: Asli untuk Pelanggan • Lembar 2: Arsip Bengkel • Lembar 3: Ekspedisi / Kurir
             </div>
+            <PrintFooterNote class="mt-2 text-[10px] text-slate-500 text-center thermal:text-[8px]" />
           </div>
         )}
       </Show>

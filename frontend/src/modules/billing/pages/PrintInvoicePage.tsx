@@ -1,13 +1,16 @@
 import { For, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
 import { createOrderDetailQuery } from '@/shared/APIs';
+import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
-import { COMPANY_PROFILE } from '@/shared/constants/company';
+import { PrintFooterNote, PrintLetterhead } from '@/shared/components/print/PrintLetterhead';
 import { formatRupiah } from '@/shared/utils/currency';
 import { formatDateIndo } from '@/shared/utils/date';
 
 export function PrintInvoicePage() {
   const params = useParams<{ id: string }>();
+  const site = useSiteSettings();
+  const settings = () => site.settings();
   const orderQuery = createOrderDetailQuery(() => params.id);
 
   const gatewayFees = () =>
@@ -23,12 +26,12 @@ export function PrintInvoicePage() {
       >
         {(ord) => (
           <div class="space-y-5 thermal:space-y-2">
+            <PrintLetterhead />
             <div class="flex justify-between items-start gap-4 p-4 border border-slate-300 rounded-lg thermal:block thermal:rounded-none thermal:p-2">
               <div>
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Ditagihkan Kepada</div>
                 <div class="font-bold text-base thermal:text-sm">{ord().customer_name}</div>
                 <div class="text-xs font-mono text-slate-600">{ord().customer_code}</div>
-                <div class="text-xs text-slate-500 mt-1">{COMPANY_PROFILE.name}</div>
               </div>
               <div class="text-right thermal:text-left thermal:mt-1">
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Jatuh Tempo</div>
@@ -140,24 +143,39 @@ export function PrintInvoicePage() {
             </table>
 
             <div class="grid grid-cols-2 gap-6 pt-4 thermal:grid-cols-1 thermal:gap-3 thermal:pt-2">
-              <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1 thermal:rounded-none thermal:p-2">
-                <strong class="block text-slate-800 mb-1">Rekening Pembayaran Resmi</strong>
-                <div>Bank: BCA Cabang Bandung</div>
-                <div>
-                  No. Rekening: <strong>123-456-7890</strong>
+              <Show when={site.activeBankAccounts().length > 0}>
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1.5 thermal:rounded-none thermal:p-2">
+                  <strong class="block text-slate-800 mb-1">Rekening Pembayaran Resmi</strong>
+                  <For each={site.activeBankAccounts()}>
+                    {(acc) => (
+                      <div class="space-y-0.5">
+                        <div>
+                          Bank: <strong>{acc.bank_name}</strong>
+                        </div>
+                        <div>
+                          No. Rekening: <strong>{acc.account_number}</strong>
+                        </div>
+                        <div>
+                          Atas Nama: <strong>{acc.account_holder}</strong>
+                        </div>
+                      </div>
+                    )}
+                  </For>
                 </div>
-                <div>
-                  Atas Nama: <strong>{COMPANY_PROFILE.name}</strong>
-                </div>
-              </div>
+              </Show>
 
               <div class="text-center text-xs">
-                <p class="font-semibold mb-14 thermal:mb-6">Bagian Keuangan / Kasir</p>
+                <p class="font-semibold mb-14 thermal:mb-6">
+                  {settings().signer_title.trim() || 'Bagian Keuangan / Kasir'}
+                </p>
                 <div class="border-t border-slate-400 pt-1 w-48 mx-auto thermal:w-full">
-                  ( .................... )
+                  <Show when={settings().signer_name.trim()} fallback="( .................... )">
+                    {settings().signer_name.trim()}
+                  </Show>
                 </div>
               </div>
             </div>
+            <PrintFooterNote />
           </div>
         )}
       </Show>

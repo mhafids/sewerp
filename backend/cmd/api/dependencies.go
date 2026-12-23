@@ -21,6 +21,7 @@ import (
 	ordctl "github.com/hikuga/sewerp/backend/internal/modules/orders/controller"
 	plctl "github.com/hikuga/sewerp/backend/internal/modules/pricelists/controller"
 	repctl "github.com/hikuga/sewerp/backend/internal/modules/reporting/controller"
+	sitesettingsctl "github.com/hikuga/sewerp/backend/internal/modules/sitesettings/controller"
 	srgctl "github.com/hikuga/sewerp/backend/internal/modules/surcharges/controller"
 	srguc "github.com/hikuga/sewerp/backend/internal/modules/surcharges/usecases"
 	sharedmodel "github.com/hikuga/sewerp/backend/internal/shared/model"
@@ -58,6 +59,7 @@ type dependencies struct {
 	auditLogs     auditctl.AuditLogController
 	notifications notifctl.NotificationController
 	reporting     repctl.ReportingController
+	siteSettings  sitesettingsctl.SiteSettingsController
 
 	auth       iamctl.AuthController
 	users      iamctl.UserController

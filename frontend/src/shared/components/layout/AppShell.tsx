@@ -11,6 +11,7 @@ import {
 import { useAuth } from '@/shared/hooks/useAuth';
 import { ShimmerSkeleton } from '@/shared/components/feedback/ShimmerSkeleton';
 import { cn } from '@/shared/utils/cn';
+import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
 import { MobileHeader } from './MobileHeader';
 import { MobileDrawer } from './MobileDrawer';
 import {
@@ -39,6 +40,7 @@ export interface AppShellProps {
 
 export function AppShell(props: AppShellProps) {
   const auth = useAuth();
+  const site = useSiteSettings();
   const [drawerOpen, setDrawerOpen] = createSignal(false);
   const [notifOpen, setNotifOpen] = createSignal(false);
   const [cmdOpen, setCmdOpen] = createSignal(false);
@@ -123,6 +125,7 @@ export function AppShell(props: AppShellProps) {
     <div class="min-h-screen overflow-x-hidden acrylic-canvas flex flex-col md:flex-row">
       <DesktopSidebar
         config={effectiveSidebarConfig()}
+        brandTitle={site.companyName()}
         userRoles={props.userRoles}
         collapsed={isSidebarCollapsed()}
         collapseMode={sidebarCollapseMode()}
@@ -174,6 +177,7 @@ export function AppShell(props: AppShellProps) {
         isOpen={drawerOpen()}
         onClose={() => setDrawerOpen(false)}
         config={effectiveSidebarConfig()}
+        brandTitle={site.companyName()}
         userRoles={props.userRoles}
       />
       <NotificationDrawer

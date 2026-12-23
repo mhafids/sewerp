@@ -21,6 +21,7 @@ import (
 	ordctl "github.com/hikuga/sewerp/backend/internal/modules/orders/controller"
 	plctl "github.com/hikuga/sewerp/backend/internal/modules/pricelists/controller"
 	repctl "github.com/hikuga/sewerp/backend/internal/modules/reporting/controller"
+	ssctl "github.com/hikuga/sewerp/backend/internal/modules/sitesettings/controller"
 	srgctl "github.com/hikuga/sewerp/backend/internal/modules/surcharges/controller"
 	sharedmodel "github.com/hikuga/sewerp/backend/internal/shared/model"
 )
@@ -309,4 +310,17 @@ func RegisterReportingRoutes(app *fiber.App, reportingCtl repctl.ReportingContro
 	reporting.Get("/dashboard", reportingCtl.Dashboard)
 	reporting.Get("/preview", reportingCtl.Preview)
 	reporting.Get("/export", reportingCtl.Export)
+}
+
+// RegisterSiteSettingsRoutes mounts website settings and public branding routes.
+func RegisterSiteSettingsRoutes(app *fiber.App, siteSettingsCtl ssctl.SiteSettingsController) {
+	v1 := app.Group("/api/v1")
+	supporting := v1.Group("/supporting")
+	settings := supporting.Group("/site-settings")
+	settings.Get("/public", siteSettingsCtl.PublicSettings)
+	settings.Get("/logo/:variant", siteSettingsCtl.PublicLogo)
+	settings.Get("/", siteSettingsCtl.GetAdmin)
+	settings.Put("/", siteSettingsCtl.Update)
+	settings.Post("/logo/:variant", siteSettingsCtl.UploadLogo)
+	settings.Delete("/logo/:variant", siteSettingsCtl.DeleteLogo)
 }

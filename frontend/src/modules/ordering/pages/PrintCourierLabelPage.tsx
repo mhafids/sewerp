@@ -1,12 +1,22 @@
 import { Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
 import { createCustomerDetailQuery, createOrderDetailQuery } from '@/shared/APIs';
+import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
 import { QrCodeSvg } from '@/shared/components/print/QrCodeSvg';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
-import { COMPANY_PROFILE } from '@/shared/constants/company';
+import { PrintFooterNote } from '@/shared/components/print/PrintLetterhead';
 
 export function PrintCourierLabelPage() {
   const params = useParams<{ id: string }>();
+  const site = useSiteSettings();
+  const settings = () => site.settings();
+  const senderAddress = () => {
+    const s = settings();
+    return [s.address_street, s.address_city, s.address_province, s.address_postal_code]
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join(', ');
+  };
   const orderQuery = createOrderDetailQuery(() => params.id);
   // Data pelanggan untuk alamat lengkap penerima
   const customerQuery = createCustomerDetailQuery(() => orderQuery.data?.customer_id);
@@ -33,14 +43,28 @@ export function PrintCourierLabelPage() {
             <div class="flex items-start justify-between gap-3 border-b border-slate-300 pb-3 thermal:block thermal:pb-1">
               <div class="min-w-0">
                 <div class="text-xs text-slate-500 thermal:text-[8px]">Pengirim</div>
-                <div class="font-bold thermal:text-xs">{COMPANY_PROFILE.name}</div>
-                <div class="text-xs text-slate-600 thermal:text-[8px]">
-                  {COMPANY_PROFILE.street}, {COMPANY_PROFILE.city}, {COMPANY_PROFILE.province}{' '}
-                  {COMPANY_PROFILE.postal_code}
+                <div class="flex items-center gap-2">
+                  <Show when={site.squareLogoUrl()}>
+                    {(url) => (
+                      <img
+                        src={url()}
+                        alt=""
+                        class="print-logo-square object-contain shrink-0 thermal:max-h-7"
+                      />
+                    )}
+                  </Show>
+                  <div class="font-bold thermal:text-xs">{site.companyName()}</div>
                 </div>
-                <div class="text-xs text-slate-600 thermal:text-[8px]">
-                  Telp: {COMPANY_PROFILE.phone}
-                </div>
+                <Show when={senderAddress()}>
+                  <div class="text-xs text-slate-600 thermal:text-[8px]">{senderAddress()}</div>
+                </Show>
+                <Show when={settings().phone.trim() || settings().whatsapp.trim()}>
+                  <div class="text-xs text-slate-600 thermal:text-[8px]">
+                    {settings().phone.trim() ? `Telp: ${settings().phone.trim()}` : ''}
+                    {settings().phone.trim() && settings().whatsapp.trim() ? ' • ' : ''}
+                    {settings().whatsapp.trim() ? `WA: ${settings().whatsapp.trim()}` : ''}
+                  </div>
+                </Show>
               </div>
               <div class="shrink-0 thermal:mt-1">
                 <QrCodeSvg value={ord().code.toUpperCase()} size={88} class="print-qr" />
@@ -69,6 +93,7 @@ export function PrintCourierLabelPage() {
             <div class="text-center font-mono text-xs thermal:text-[8px]">
               {ord().code.toUpperCase()} • {ord().items.length} item • {ord().items.reduce((n, it) => n + it.total_qty, 0)} pcs
             </div>
+            <PrintFooterNote class="text-[9px] text-slate-500 thermal:text-[7px] text-center" />
           </div>
         )}
       </Show>

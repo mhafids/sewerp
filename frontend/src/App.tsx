@@ -2,6 +2,7 @@ import { lazy, onMount, onCleanup, Suspense } from 'solid-js';
 import { Router, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { sharedQueryClient } from '@/shared/APIs';
+import { SiteSettingsProvider } from '@/shared/contexts/SiteSettingsContext';
 import { ToastContainer } from '@/shared/components/feedback/toast/ToastContainer';
 import { ShimmerSkeleton } from '@/shared/components/feedback/ShimmerSkeleton';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
@@ -40,6 +41,9 @@ const RoleManagementPage = lazy(() =>
 );
 const MenuManagementPage = lazy(() =>
   import('@/modules/auth/pages/MenuManagementPage').then((m) => ({ default: m.MenuManagementPage })),
+);
+const SettingsWebsitePage = lazy(() =>
+  import('@/modules/auth/pages/SettingsWebsitePage').then((m) => ({ default: m.SettingsWebsitePage })),
 );
 
 const CustomerListPage = lazy(() =>
@@ -197,6 +201,7 @@ export function App() {
 
   return (
     <QueryClientProvider client={sharedQueryClient}>
+      <SiteSettingsProvider>
       <Suspense fallback={<RouteFallback />}>
         <Router>
           <Route path="/login" component={LoginPage} />
@@ -227,6 +232,14 @@ export function App() {
             component={() => (
               <PermissionGuard permission="menu.admin_menus">
                 <MenuManagementPage />
+              </PermissionGuard>
+            )}
+          />
+          <Route
+            path="/settings/website"
+            component={() => (
+              <PermissionGuard permission="menu.settings_website">
+                <SettingsWebsitePage />
               </PermissionGuard>
             )}
           />
@@ -286,6 +299,7 @@ export function App() {
           <Route path="*" component={OwnerDashboardPage} />
         </Router>
       </Suspense>
+      </SiteSettingsProvider>
       <ToastContainer />
     </QueryClientProvider>
   );

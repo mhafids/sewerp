@@ -30,5 +30,6 @@ func registerRoutes(app *fiber.App, d *dependencies) {
 		AuditLogs:     d.auditLogs,
 		Notifications: d.notifications,
 		Reporting:     d.reporting,
+		SiteSettings:  d.siteSettings,
 	})
 }
