@@ -176,6 +176,23 @@ body {
     max-width: 100% !important;
     height: auto !important;
   }
+  .print-thermal img,
+  .print-mono img {
+    filter: grayscale(1) contrast(1.1);
+  }
+  .print-logo-wide {
+    max-height: 56px;
+    max-width: 220px;
+  }
+  .print-logo-square {
+    max-height: 36px;
+    max-width: 36px;
+  }
+  .thermal .print-logo-square,
+  .print-thermal .print-logo-square {
+    max-height: 28px !important;
+    max-width: 28px !important;
+  }
   .print-thermal tr,
   .print-thermal td,
   .print-thermal th {

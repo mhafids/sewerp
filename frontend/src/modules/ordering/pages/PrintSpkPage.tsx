@@ -2,6 +2,7 @@ import { For, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
 import { createOrderDetailQuery } from '@/shared/APIs';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
+import { PrintFooterNote, PrintLetterhead } from '@/shared/components/print/PrintLetterhead';
 import { formatDateIndo } from '@/shared/utils/date';
 
 export function PrintSpkPage() {
@@ -16,6 +17,7 @@ export function PrintSpkPage() {
       >
         {(ord) => (
           <div class="space-y-5 thermal:space-y-2">
+            <PrintLetterhead />
             <div class="grid grid-cols-2 gap-4 p-4 border border-slate-300 rounded-lg thermal:grid-cols-1 thermal:gap-2 thermal:rounded-none thermal:p-2">
               <div>
                 <span class="text-xs text-slate-500 block thermal:text-[9px]">Pelanggan</span>
@@ -98,6 +100,7 @@ export function PrintSpkPage() {
                 <div class="border-t border-slate-400 pt-1">( .................... )</div>
               </div>
             </div>
+            <PrintFooterNote />
           </div>
         )}
       </Show>

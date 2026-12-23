@@ -135,6 +135,10 @@ export const API_ENDPOINTS = {
   NOTIFICATIONS_READ_ALL: '/api/v1/supporting/notifications/read-all',
   NOTIFICATION_READ: (id: string) => `/api/v1/supporting/notifications/${id}/read`,
   AUDIT_LOGS: '/api/v1/supporting/audit-logs',
+  SITE_SETTINGS_PUBLIC: '/api/v1/supporting/site-settings/public',
+  SITE_SETTINGS: '/api/v1/supporting/site-settings/',
+  SITE_SETTINGS_LOGO: (variant: string) =>
+    `/api/v1/supporting/site-settings/logo/${variant}`,
 
   // Reporting & Dashboard
   REPORTING_DASHBOARD: '/api/v1/reporting/dashboard',

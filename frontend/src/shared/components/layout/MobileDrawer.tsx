@@ -2,6 +2,7 @@ import { For, Show, createEffect, createMemo, createSignal, onCleanup } from 'so
 import { A } from '@solidjs/router';
 import { cn } from '@/shared/utils/cn';
 import { resolveSidebarConfig, type SidebarNavInput } from '@/shared/constants';
+import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
 import { SidebarIcon } from './SidebarIcon';
 
 export interface MobileDrawerProps {
@@ -23,6 +24,7 @@ export interface MobileDrawerProps {
 }
 
 export function MobileDrawer(props: MobileDrawerProps) {
+  const site = useSiteSettings();
   const resolved = createMemo(() =>
     resolveSidebarConfig(props.config, {
       target: 'mobile',
@@ -79,8 +81,21 @@ export function MobileDrawer(props: MobileDrawerProps) {
             props.classNames?.dialog
           )}
         >
-          <div class={cn('font-bold text-lg text-matcha-900 pb-3 border-b border-matcha-100', props.classNames?.brand)}>
-            {props.brandTitle ?? resolved().mobileBrandTitle}
+          <div class={cn('pb-3 border-b border-matcha-100 flex items-center gap-2', props.classNames?.brand)}>
+            <Show when={site.wideLogoUrl()}>
+              {(url) => (
+                <img
+                  src={url()}
+                  alt={props.brandTitle ?? resolved().mobileBrandTitle}
+                  class="max-w-[180px] max-h-12 object-contain"
+                />
+              )}
+            </Show>
+            <Show when={!site.wideLogoUrl()}>
+              <span class="font-bold text-lg text-matcha-900">
+                {props.brandTitle ?? resolved().mobileBrandTitle}
+              </span>
+            </Show>
           </div>
           <For each={resolved().sections}>
             {(section) => (

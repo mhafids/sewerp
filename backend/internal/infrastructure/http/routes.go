@@ -14,6 +14,7 @@ import (
 	ordctl "github.com/hikuga/sewerp/backend/internal/modules/orders/controller"
 	plctl "github.com/hikuga/sewerp/backend/internal/modules/pricelists/controller"
 	repctl "github.com/hikuga/sewerp/backend/internal/modules/reporting/controller"
+	ssctl "github.com/hikuga/sewerp/backend/internal/modules/sitesettings/controller"
 	srgctl "github.com/hikuga/sewerp/backend/internal/modules/surcharges/controller"
 )
 
@@ -39,6 +40,7 @@ type Routes struct {
 	AuditLogs     auditctl.AuditLogController
 	Notifications notifctl.NotificationController
 	Reporting     repctl.ReportingController
+	SiteSettings  ssctl.SiteSettingsController
 }
 
 // RegisterRoutes mounts every module route. The caller is responsible for
@@ -57,4 +59,5 @@ func RegisterRoutes(app *fiber.App, r Routes) {
 	RegisterAuditLogRoutes(app, r.AuditLogs)
 	RegisterNotificationRoutes(app, r.Notifications)
 	RegisterReportingRoutes(app, r.Reporting)
+	RegisterSiteSettingsRoutes(app, r.SiteSettings)
 }

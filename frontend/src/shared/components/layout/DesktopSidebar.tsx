@@ -3,6 +3,7 @@ import { A } from '@solidjs/router';
 import { Menu } from 'lucide-solid';
 import { cn } from '@/shared/utils/cn';
 import { resolveSidebarConfig, type SidebarNavInput } from '@/shared/constants';
+import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
 import { SidebarIcon } from './SidebarIcon';
 
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = 'sewerp-sidebar-collapsed';
@@ -57,6 +58,7 @@ export interface DesktopSidebarProps {
 }
 
 export function DesktopSidebar(props: DesktopSidebarProps) {
+  const site = useSiteSettings();
   const storageKey = () => props.storageKey ?? SIDEBAR_COLLAPSED_STORAGE_KEY;
   const [internalCollapsed, setInternalCollapsed] = createSignal(
     readStoredSidebarCollapsed(storageKey(), props.defaultCollapsed ?? false)
@@ -110,16 +112,31 @@ export function DesktopSidebar(props: DesktopSidebarProps) {
           props.classNames?.header
         )}
       >
-        <span
-          aria-hidden={isRailCollapsed() ? 'true' : undefined}
-          class={cn(
-            'font-bold text-lg text-matcha-900 truncate whitespace-nowrap overflow-hidden transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-            isRailCollapsed() ? 'max-w-0 opacity-0 -translate-x-2 pointer-events-none' : 'max-w-[160px] opacity-100 translate-x-0',
-            props.classNames?.brand
+        <Show when={isRailCollapsed() ? site.squareLogoUrl() : site.wideLogoUrl()}>
+          {(url) => (
+            <img
+              src={url()}
+              alt={props.brandTitle ?? resolved().brandTitle}
+              class={
+                isRailCollapsed()
+                  ? 'w-9 h-9 object-contain shrink-0'
+                  : 'max-w-[150px] max-h-10 object-contain shrink-0'
+              }
+            />
           )}
-        >
-          {props.brandTitle ?? resolved().brandTitle}
-        </span>
+        </Show>
+        <Show when={!(isRailCollapsed() ? site.squareLogoUrl() : site.wideLogoUrl())}>
+          <span
+            aria-hidden={isRailCollapsed() ? 'true' : undefined}
+            class={cn(
+              'font-bold text-lg text-matcha-900 truncate whitespace-nowrap overflow-hidden transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+              isRailCollapsed() ? 'max-w-0 opacity-0 -translate-x-2 pointer-events-none' : 'max-w-[160px] opacity-100 translate-x-0',
+              props.classNames?.brand
+            )}
+          >
+            {props.brandTitle ?? resolved().brandTitle}
+          </span>
+        </Show>
         <button
           type="button"
           aria-label={isCollapsed() ? 'Tampilkan Sidebar' : 'Sembunyikan Sidebar'}

@@ -5,10 +5,16 @@ import (
 	assetmodel "github.com/hikuga/sewerp/backend/internal/modules/assets/model"
 	assetrepo "github.com/hikuga/sewerp/backend/internal/modules/assets/repositories"
 	assetuc "github.com/hikuga/sewerp/backend/internal/modules/assets/usecases"
+	auditrepo "github.com/hikuga/sewerp/backend/internal/modules/auditlogs/repositories"
+	audituc "github.com/hikuga/sewerp/backend/internal/modules/auditlogs/usecases"
 	couriersctl "github.com/hikuga/sewerp/backend/internal/modules/couriers/controller"
 	couriersmodel "github.com/hikuga/sewerp/backend/internal/modules/couriers/model"
 	couriersrepo "github.com/hikuga/sewerp/backend/internal/modules/couriers/repositories"
 	couriersuc "github.com/hikuga/sewerp/backend/internal/modules/couriers/usecases"
+	sitesettingsctl "github.com/hikuga/sewerp/backend/internal/modules/sitesettings/controller"
+	sitesettingsmodel "github.com/hikuga/sewerp/backend/internal/modules/sitesettings/model"
+	sitesettingsrepo "github.com/hikuga/sewerp/backend/internal/modules/sitesettings/repositories"
+	sitesettingsuc "github.com/hikuga/sewerp/backend/internal/modules/sitesettings/usecases"
 )
 
 // buildSupporting wires the supporting module: encrypted assets and courier
@@ -27,4 +33,9 @@ func (d *dependencies) buildSupporting() {
 	curRepo := couriersrepo.NewCourierRepository(d.db)
 	d.courierUC = couriersuc.NewCourierUsecase(curRepo, d.envelope, d.cfg.BlindIndexKey)
 	d.couriers = couriersctl.NewCourierController(d.courierUC, couriersmodel.NewCourierModelConnector(), d.validator)
+
+	ssRepo := sitesettingsrepo.NewSiteSettingsRepository(d.db)
+	ssAuditUC := audituc.NewAuditLogUsecase(auditrepo.NewAuditLogRepository(d.db), d.envelope)
+	ssUC := sitesettingsuc.NewSiteSettingsUsecase(ssRepo, d.storage, d.envelope, &ssAuditUC)
+	d.siteSettings = sitesettingsctl.NewSiteSettingsController(ssUC, sitesettingsmodel.NewSiteSettingsModelConnector(), d.validator)
 }

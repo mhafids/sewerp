@@ -2,6 +2,7 @@ import { For, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
 import { createOrderDetailQuery } from '@/shared/APIs';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
+import { PrintFooterNote, PrintLetterhead } from '@/shared/components/print/PrintLetterhead';
 import { formatRupiah } from '@/shared/utils/currency';
 import { formatDateIndo } from '@/shared/utils/date';
 
@@ -17,6 +18,7 @@ export function PrintOrderNotaPage() {
       >
         {(ord) => (
           <div class="space-y-5 thermal:space-y-2">
+            <PrintLetterhead />
             <div class="flex justify-between items-start gap-4 border-b border-slate-300 pb-4 thermal:block thermal:pb-2">
               <div>
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Customer</div>
@@ -147,6 +149,7 @@ export function PrintOrderNotaPage() {
             <div class="text-[10px] text-slate-500 thermal:text-[8px]">
               Dicetak {formatDateIndo(new Date().toISOString())} — {ord().customer_name}
             </div>
+            <PrintFooterNote />
           </div>
         )}
       </Show>

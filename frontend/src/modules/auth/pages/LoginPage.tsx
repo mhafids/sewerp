@@ -2,6 +2,7 @@ import { createSignal, onMount, Show } from 'solid-js';
 import { useNavigate, useSearchParams } from '@solidjs/router';
 import { LoginForm } from '../components/LoginForm';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
 
 const ERROR_MESSAGES: Record<string, string> = {
   pending: 'Akun Anda masih menunggu persetujuan owner.',
@@ -15,6 +16,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export function LoginPage() {
   const auth = useAuth();
+  const site = useSiteSettings();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [ready, setReady] = createSignal(false);
@@ -35,10 +37,23 @@ export function LoginPage() {
     <div class="min-h-screen flex items-center justify-center p-4 bg-slate-50">
       <div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200/90 p-8 sm:p-10">
         <div class="text-center mb-8">
-          <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white font-black text-xl shadow-md mb-3">
-            S
-          </div>
-          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">SewERP</h1>
+          <Show
+            when={site.wideLogoUrl()}
+            fallback={
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white font-black text-xl shadow-md mb-3">
+                {site.companyName().charAt(0).toUpperCase()}
+              </div>
+            }
+          >
+            {(url) => (
+              <img
+                src={url()}
+                alt={site.companyName()}
+                class="mx-auto mb-3 max-w-[220px] max-h-20 object-contain"
+              />
+            )}
+          </Show>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{site.companyName()}</h1>
           <p class="text-sm text-slate-500 mt-1">Sistem Operasional Pabrik Konveksi</p>
         </div>
 
