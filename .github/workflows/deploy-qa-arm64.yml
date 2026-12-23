@@ -295,6 +295,10 @@ jobs:
             echo "SEWERP_ENV_FILE kosong; menggunakan ~/.sewerp.env yang sudah ada di server"
             exit 0
           fi
+          if printf '%s\n' "${SEWERP_ENV_FILE}" | grep -qE '^(export[[:space:]]+)?(APP_KEK_V[0-9]+|APP_BLIND_INDEX_SECRET)=(MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=|ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=)[[:space:]]*$'; then
+            echo "::warning::SEWERP_ENV_FILE berisi placeholder kripto; mempertahankan ~/.sewerp.env yang ada di server"
+            exit 0
+          fi
           printf '%s\n' "${SEWERP_ENV_FILE}" | ssh sewerp-qa "umask 077 && cat > ~/.sewerp.env.tmp && chmod 600 ~/.sewerp.env.tmp && mv -f ~/.sewerp.env.tmp ~/.sewerp.env"
           echo "~/.sewerp.env diperbarui dari GitHub Environment Secret (mode 600)"
 
