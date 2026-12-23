@@ -303,7 +303,7 @@ export function PriceListFormPage() {
   const handleAddTier = (itemIndex: number) => {
     const tiers = items[itemIndex]?.tiers ?? [];
     if (tiers.length >= 20) {
-      toast.error('Maksimal 20 tier harga per item.');
+      toast.error('Maksimal 20 tingkat harga per produk.');
       return;
     }
     const maxMinQty = tiers.reduce((max, tier) => Math.max(max, tier.min_qty), 0);
@@ -432,8 +432,8 @@ export function PriceListFormPage() {
     if (!available) {
       toast.error(
         scope === 'per_size'
-          ? 'Semua opsi biaya per size sudah dipilih pada item ini.'
-          : 'Semua opsi biaya per item sudah dipilih pada item ini.'
+          ? 'Semua biaya per ukuran sudah dipilih untuk produk ini.'
+          : 'Semua biaya per produk sudah dipilih.'
       );
       return;
     }
@@ -621,7 +621,7 @@ export function PriceListFormPage() {
               <span>{isEditMode() ? 'Edit Daftar Harga' : 'Buat Daftar Harga Baru'}</span>
             </Heading>
             <Text variant="caption" class="mt-0.5">
-              Lengkapi informasi utama dan rincian item harga beserta mockup & biaya per size/item.
+              Isi data utama dan daftar harga, termasuk desain dan biaya tambahan.
             </Text>
           </div>
         </div>
@@ -647,14 +647,14 @@ export function PriceListFormPage() {
                 <AdaptiveCard
                   header={
                     <div>
-                      <Heading level={2}>Main Information</Heading>
-                      <Text variant="muted">Informasi dasar daftar harga & pelanggan.</Text>
+                      <Heading level={2}>Data Utama</Heading>
+                      <Text variant="muted">Data dasar daftar harga dan pelanggan.</Text>
                     </div>
                   }
                 >
                   <div class="space-y-4">
                       <SearchableSelect
-                      label="Customer *"
+                      label="Pelanggan *"
                       placeholder="Pilih pelanggan (maks 20)..."
                       searchPlaceholder="Cari nama pelanggan..."
                       value={customerId()}
@@ -717,9 +717,9 @@ export function PriceListFormPage() {
                   header={
                     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
                       <div>
-                        <Heading level={2}>Detail Information ({items.length} Item)</Heading>
+                        <Heading level={2}>Daftar Produk ({items.length})</Heading>
                         <Text variant="muted">
-                          Rincian item, harga satuan Rupiah, mockup (WEBP/PDF), serta biaya per size & per item.
+                          Rincian produk, harga satuan, desain (WEBP/PDF), dan biaya tambahan.
                         </Text>
                       </div>
                       <Button
@@ -729,7 +729,7 @@ export function PriceListFormPage() {
                         leftIcon={<Plus class="w-3.5 h-3.5" />}
                         onClick={handleAddItem}
                       >
-                        Tambah Item
+                        Tambah Produk
                       </Button>
                     </div>
                   }
@@ -769,7 +769,7 @@ export function PriceListFormPage() {
                             />
 
                             <TextInput
-                              label="Nama Item *"
+                              label="Nama Produk *"
                               placeholder="Contoh: Kaos Combed 30s Custom"
                               value={item.item_name}
                               onInput={(e) =>
@@ -785,7 +785,7 @@ export function PriceListFormPage() {
                               min={0}
                               max={3650}
                               placeholder="0"
-                              hint="Estimasi hari kerja dasar untuk item ini."
+                              hint="Perkiraan hari kerja dasar untuk produk ini."
                               value={item.duration_days ?? 0}
                               onInput={(e) =>
                                 updateItemField(idx(), 'duration_days', Number(e.currentTarget.value) || 0)
@@ -801,7 +801,7 @@ export function PriceListFormPage() {
                                     Harga Bertingkat *
                                   </div>
                                   <div class="text-[11px] text-[#5F6F62]">
-                                    Min. qty tidak boleh sama. Wajib ada tier min. qty 1 sebagai harga dasar.
+                                    Jumlah minimum tidak boleh sama. Wajib ada tingkat jumlah minimum 1 sebagai harga dasar.
                                   </div>
                                 </div>
                                 <Button
@@ -844,7 +844,7 @@ export function PriceListFormPage() {
                                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         <div class="space-y-1.5">
                                           <label class="block text-xs font-medium text-[#435246]">
-                                            Min. Qty
+                                            Min. Jumlah
                                           </label>
                                           <NumberStepper
                                             value={tier.min_qty}
@@ -898,7 +898,7 @@ export function PriceListFormPage() {
                             </div>
 
                             <Textarea
-                              label="Deskripsi Item *"
+                              label="Deskripsi Produk *"
                               placeholder="Spesifikasi bahan, sablon, jahitan, finishing..."
                               value={item.description}
                               onInput={(e) =>
@@ -914,14 +914,14 @@ export function PriceListFormPage() {
                           <div class="border-t border-dashed border-matcha-200 pt-3 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                               <span class="text-xs font-semibold text-[#435246]">
-                                Mockup Desain (hanya gambar / pdf)
+                                Desain (gambar / PDF)
                               </span>
                               <label class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-matcha-200 bg-white text-xs font-semibold text-matcha-800 hover:bg-matcha-50 cursor-pointer">
                                 <Upload class="w-3.5 h-3.5" />
                                 <span>
                                   {uploadingIndex() === idx()
                                     ? 'Memproses...'
-                                    : 'Upload Mockup'}
+                                    : 'Unggah Desain'}
                                 </span>
                                 <input
                                   type="file"
@@ -960,7 +960,7 @@ export function PriceListFormPage() {
                                           leftIcon={<Eye class="w-3.5 h-3.5" />}
                                           onClick={() => setPreviewMockup(m)}
                                         >
-                                          Lihat Mockup
+                                          Lihat Desain
                                         </Button>
                                         <Button
                                           type="button"
@@ -990,15 +990,15 @@ export function PriceListFormPage() {
                                 item,
                                 idx(),
                                 'per_size',
-                                'Biaya per Size',
+                                'Biaya per Ukuran',
                                 'Tambahan harga untuk ukuran tertentu, mis. XXL.'
                               )}
                               {renderSurchargeGroup(
                                 item,
                                 idx(),
                                 'per_item',
-                                'Biaya per Item',
-                                'Tambahan harga yang berlaku untuk item ini, mis. lengan panjang.'
+                                'Biaya per Produk',
+                                'Tambahan harga untuk produk ini, misalnya lengan panjang.'
                               )}
                             </div>
 

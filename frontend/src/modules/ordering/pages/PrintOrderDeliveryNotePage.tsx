@@ -25,7 +25,7 @@ export function PrintOrderDeliveryNotePage() {
                 <div class="text-xs font-mono text-slate-600">{ord().customer_code}</div>
               </div>
               <div class="text-right thermal:text-left">
-                <div class="text-xs text-slate-500 thermal:text-[9px]">Kode Order / Surat Jalan</div>
+                <div class="text-xs text-slate-500 thermal:text-[9px]">Kode Pesanan / Surat Jalan</div>
                 <div class="font-mono font-bold text-base uppercase thermal:text-sm">{ord().code}</div>
                 <div class="text-xs text-slate-500 mt-1 thermal:mt-0">
                   Tanggal: {formatDateIndo(ord().updated_at)}
@@ -39,7 +39,7 @@ export function PrintOrderDeliveryNotePage() {
                   <th class="border border-slate-400 p-2 thermal:p-1">No</th>
                   <th class="border border-slate-400 p-2 thermal:p-1">Nama Produk</th>
                   <th class="border border-slate-400 p-2 thermal:p-1">Rincian Ukuran</th>
-                  <th class="border border-slate-400 p-2 text-center thermal:p-1">Qty</th>
+                  <th class="border border-slate-400 p-2 text-center thermal:p-1">Jumlah</th>
                 </tr>
               </thead>
               <tbody>

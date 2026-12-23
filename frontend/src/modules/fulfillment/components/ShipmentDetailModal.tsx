@@ -27,9 +27,9 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
   const handleCopyAwb = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
-      toast.success('Nomor AWB disalin.');
+      toast.success('Nomor resi disalin.');
     } catch {
-      toast.error('Gagal menyalin nomor AWB.');
+      toast.error('Gagal menyalin nomor resi.');
     }
   };
 

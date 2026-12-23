@@ -53,7 +53,7 @@ export function QuickStepperModal(props: QuickStepperModalProps) {
 
       toast.success(
         'Progres Disimpan',
-        `+${addedQty()} pcs berhasil dicatat untuk SPK #${props.job.spk_number}`
+        `+${addedQty()} pcs berhasil dicatat untuk Perintah Kerja #${props.job.spk_number}`
       );
       props.onSuccess();
       props.onClose();
@@ -68,13 +68,13 @@ export function QuickStepperModal(props: QuickStepperModalProps) {
     <Modal
       isOpen={props.isOpen}
       onClose={props.onClose}
-      title="Catat Jumlah Selesai (Floor Stepper)"
-      description={`SPK #${props.job?.spk_number} &bull; Sisa Pekerjaan: ${remainingQty()} Pcs`}
+      title="Catat Jumlah Selesai"
+      description={`Perintah Kerja #${props.job?.spk_number} &bull; Sisa Pekerjaan: ${remainingQty()} Pcs`}
       maxWidth="md"
     >
       <form onSubmit={handleSubmit} class="space-y-5">
         <div class="text-center p-4 bg-slate-50 rounded-2xl border border-slate-200">
-          <span class="text-xs text-slate-500 font-medium">Kuantiti yang Selesai Sekarang:</span>
+          <span class="text-xs text-slate-500 font-medium">Jumlah Selesai:</span>
           <div class="text-4xl font-extrabold font-mono text-indigo-600 mt-1">
             {addedQty()} <span class="text-base text-slate-400">Pcs</span>
           </div>

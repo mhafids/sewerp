@@ -24,13 +24,13 @@ export function LoginForm() {
     try {
       const user = await auth.devLogin(email());
       if (user.status === 'active') {
-        toast.success('Login dev berhasil', `Selamat datang, ${user.full_name}.`);
+        toast.success('Masuk pengembangan berhasil', `Selamat datang, ${user.full_name}.`);
         void navigate('/');
       } else {
         void navigate('/pending');
       }
     } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Login dev gagal.');
+      toast.error('Gagal', err?.problem?.detail || 'Masuk pengembangan gagal.');
     } finally {
       setLoading(false);
     }
@@ -54,13 +54,13 @@ export function LoginForm() {
 
       <p class="text-center text-xs text-slate-500 flex items-center justify-center gap-1.5">
         <ShieldCheck class="w-3.5 h-3.5" />
-        Hanya akun Google yang disetujui owner yang dapat mengakses sistem.
+        Masuk dengan akun Google yang sudah disetujui.
       </p>
 
       <Show when={devEnabled}>
         <div class="pt-5 border-t border-slate-100 space-y-3">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Development login
+            Masuk Pengembangan
           </p>
           <form onSubmit={handleDevLogin} class="space-y-2">
             <Input
@@ -71,7 +71,7 @@ export function LoginForm() {
               onInput={(e) => setEmail(e.currentTarget.value)}
             />
             <Button type="submit" variant="outline" class="w-full" size="sm" loading={loading()} leftIcon={<LogIn class="w-4 h-4" />}>
-              Login tanpa Google (dev)
+              Masuk tanpa Google (khusus pengembang)
             </Button>
           </form>
         </div>

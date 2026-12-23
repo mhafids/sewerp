@@ -52,7 +52,7 @@ export function MockupPreviewModal(props: MockupPreviewModalProps) {
     <AdaptiveSheetModal
       isOpen={Boolean(props.mockup)}
       onClose={props.onClose}
-      title={props.mockup ? `Preview Mockup — ${props.mockup.file_name}` : 'Preview Mockup'}
+      title={props.mockup ? `Pratinjau Desain — ${props.mockup.file_name}` : 'Pratinjau Desain'}
       size="xl"
     >
       <Show when={props.mockup}>

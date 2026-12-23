@@ -70,9 +70,9 @@ export async function uploadPriceListMockup(
   const entry = formData.get('file');
   if (!(entry instanceof File)) {
     throw new ProblemDetailsException({
-      title: 'Upload Mockup Gagal',
+      title: 'Unggah Desain Gagal',
       status: 422,
-      detail: 'File mockup tidak ditemukan pada multipart form data.',
+      detail: 'File desain tidak ditemukan.',
     });
   }
 

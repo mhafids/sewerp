@@ -285,7 +285,7 @@ export function PriceListDetailPage() {
                         items={visibleItems()}
                         hasMore={hasMoreItems()}
                         showManualTrigger
-                        loadMoreLabel="Muat Item Lainnya"
+                        loadMoreLabel="Muat Produk Lainnya"
                         onLoadMore={() => {
                           setVisibleCount((c) => c + DETAIL_BATCH_SIZE);
                         }}
@@ -329,7 +329,7 @@ export function PriceListDetailPage() {
 
                             <div class="rounded-lg border border-matcha-200 bg-matcha-50/40 p-2.5 space-y-1">
                               <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#5F6F62]">
-                                <span>Berlaku Qty</span>
+                                <span>Berlaku untuk</span>
                                 <span>Harga Satuan</span>
                               </div>
                               <For each={sortedTiers}>
@@ -453,13 +453,13 @@ export function PriceListDetailPage() {
                                     </span>
                                   </div>
                                   <div class="flex items-center justify-between text-[#5F6F62]">
-                                    <span>Total biaya per item</span>
+                                    <span>Total biaya per produk</span>
                                     <span class="font-mono tabular-nums">
                                       +{formatRupiah(totalPerItem)}
                                     </span>
                                   </div>
                                   <div class="flex items-center justify-between text-[#5F6F62]">
-                                    <span>Total biaya per size</span>
+                                    <span>Total biaya per ukuran</span>
                                     <span class="font-mono tabular-nums">
                                       +{formatRupiah(totalPerSize)}
                                     </span>

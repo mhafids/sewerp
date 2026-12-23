@@ -21,18 +21,18 @@ export function GateOverrideModal(props: GateOverrideModalProps) {
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     if (!reason() || reason().length < 10) {
-      toast.error('Gagal', 'Alasan diskresi wajib diisi minimal 10 karakter.');
+      toast.error('Gagal', 'Alasan wajib diisi minimal 10 karakter.');
       return;
     }
 
     setLoading(true);
     try {
       await orderService.overrideGate(props.orderId, reason());
-      toast.success('Gerbang Dibuka', `Diskresi Owner berhasil dicatat untuk pesanan #${props.orderNumber}.`);
+      toast.success('Akses Dibuka', `Pembukaan paksa berhasil dicatat untuk pesanan #${props.orderNumber}.`);
       props.onSuccess();
       props.onClose();
     } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal melakukan override gerbang.');
+      toast.error('Gagal', err.problem?.detail || 'Gagal membuka paksa.');
     } finally {
       setLoading(false);
     }
@@ -42,25 +42,25 @@ export function GateOverrideModal(props: GateOverrideModalProps) {
     <Modal
       isOpen={props.isOpen}
       onClose={props.onClose}
-      title="Diskresi Darurat Pemilik (Owner Gate Override)"
-      description="Membuka gerbang produksi atau pengiriman secara manual tanpa pemenuhan syarat DP/Lunas"
+      title="Buka Paksa oleh Pemilik"
+      description="Buka produksi atau pengiriman tanpa syarat DP/lunas."
       maxWidth="md"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
         <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 flex items-start gap-3">
           <ShieldAlert class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <div class="text-xs text-amber-900 leading-relaxed">
-            <strong>PERINGATAN:</strong> Tindakan ini merupakan diskresi komersial khusus Owner (misal: pesanan BUMN / tender termin NET 30). Tindakan ini akan dicatat secara permanen di audit log sistem.
+            <strong>Peringatan:</strong> Tindakan ini hanya untuk Pemilik, misalnya pesanan korporat dengan termin 30 hari. Tindakan ini dicatat di riwayat sistem.
           </div>
         </div>
 
         <div>
           <label class="text-sm font-semibold text-slate-800 block mb-1.5">
-            Alasan Resmi Diskresi Bisnis *
+            Alasan *
           </label>
           <textarea
             class="w-full h-24 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-600 transition"
-            placeholder="Contoh: Klien corporate PT Sinar Abadi garansi PO resmi, DP ditangguhkan ke termin NET 30."
+            placeholder="Contoh: Pelanggan korporat PT Sinar Abadi memberi jaminan PO, DP dibayar dalam 30 hari."
             value={reason()}
             onInput={(e) => setReason(e.currentTarget.value)}
             required
@@ -72,7 +72,7 @@ export function GateOverrideModal(props: GateOverrideModalProps) {
             Batal
           </Button>
           <Button type="submit" variant="danger" loading={loading()}>
-            Buka Gerbang Sekarang
+            Buka Sekarang
           </Button>
         </div>
       </form>

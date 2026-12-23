@@ -59,16 +59,8 @@ export function FloorQueuePage() {
             fallback={
               <EmptyState
                 title="Tidak Ada Tugas Aktif"
-                description="Semua SPK yang ditugaskan kepada Anda telah selesai. Istirahat sejenak atau tanyakan antrean baru ke Supervisor."
+                description="Semua tugas produksi Anda sudah selesai. Istirahat sejenak atau tanyakan antrean baru ke supervisor."
                 icon={<HardHat class="w-8 h-8 text-amber-500" />}
-                action={
-                  <button
-                    onClick={() => refetch()}
-                    class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 p-2"
-                  >
-                    <RefreshCw class="w-3.5 h-3.5" /> Muat Ulang Antrean
-                  </button>
-                }
               />
             }
           >

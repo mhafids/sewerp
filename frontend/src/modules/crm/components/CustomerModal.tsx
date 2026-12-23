@@ -58,7 +58,6 @@ export function CustomerModal(props: CustomerModalProps) {
       isOpen={props.isOpen}
       onClose={props.onClose}
       title="Tambah Pelanggan Baru"
-      description="Data nomor telepon dan alamat dilindungi enkripsi AES-256 (UU PDP)"
       maxWidth="lg"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
@@ -90,7 +89,7 @@ export function CustomerModal(props: CustomerModalProps) {
 
         <div>
           <label class="text-sm font-medium text-slate-700 block mb-1.5">
-            Alamat Pengiriman Lengkap
+            Alamat Pengiriman
           </label>
           <textarea
             class="w-full h-20 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 transition"

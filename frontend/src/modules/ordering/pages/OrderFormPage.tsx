@@ -456,7 +456,7 @@ export function OrderFormPage() {
     const parsed = orderFormSchema.safeParse(payload);
     if (!parsed.success) {
       setFieldErrors(zodIssuesToFieldErrors(parsed.error.issues));
-      toast.error('Periksa kembali isian formulir order yang belum valid.');
+      toast.error('Periksa lagi isian formulir yang belum benar.');
       return;
     }
 
@@ -482,7 +482,7 @@ export function OrderFormPage() {
       }
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
-      else toast.error('Gagal menyimpan order.');
+      else toast.error('Gagal menyimpan pesanan.');
     }
   };
 
@@ -503,10 +503,10 @@ export function OrderFormPage() {
           <div class="min-w-0">
             <Heading level={1} class="flex items-center gap-2">
               <Package class="w-6 h-6 text-matcha-600 shrink-0" />
-              <span>{isEditMode() ? 'Edit Order (Draft)' : 'Buat Order Baru'}</span>
+              <span>{isEditMode() ? 'Ubah Pesanan (Draf)' : 'Buat Pesanan Baru'}</span>
             </Heading>
             <Text variant="caption" class="mt-0.5">
-              Lengkapi Main Information dan Detail Information (multi-item & ukuran). Kode transaksi TR dibuat otomatis.
+              Isi data utama dan daftar produk. Nomor pesanan dibuat otomatis.
             </Text>
           </div>
         </div>
@@ -515,7 +515,7 @@ export function OrderFormPage() {
           <div class="acrylic-tint-sakura rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-sm font-medium text-sakura-800">
               <Lock class="w-4 h-4 shrink-0" />
-              <span>Order ini berstatus <strong>{detailQuery.data?.status}</strong> dan tidak dapat diedit (hanya status Draft yang boleh diedit).</span>
+              <span>Pesanan ini berstatus <strong>{detailQuery.data?.status}</strong> dan tidak dapat diedit (hanya status Draft yang boleh diedit).</span>
             </div>
             <Button
               variant="outline"
@@ -523,7 +523,7 @@ export function OrderFormPage() {
               leftIcon={<ArrowLeft class="w-3.5 h-3.5" />}
               onClick={() => navigate(`/orders/${params.id}`)}
             >
-              Ke Detail Order
+              Ke Detail Pesanan
             </Button>
           </div>
         </Show>
@@ -539,16 +539,16 @@ export function OrderFormPage() {
                 <AdaptiveCard
                   header={
                     <div>
-                      <Heading level={2}>Main Information</Heading>
-                      <Text variant="muted">Customer, nama order, ongkir, & biaya per order.</Text>
+                      <Heading level={2}>Data Utama</Heading>
+                      <Text variant="muted">Pelanggan, nama pesanan, ongkir, dan biaya per pesanan.</Text>
                     </div>
                   }
                 >
                   <div class="space-y-4">
                     <SearchableSelect
-                      label="Customer *"
-                      placeholder="Pilih customer (maks 20)..."
-                      searchPlaceholder="Cari nama customer..."
+                      label="Pelanggan *"
+                      placeholder="Pilih pelanggan (maks 20)..."
+                      searchPlaceholder="Cari nama pelanggan..."
                       value={customerId()}
                       options={customerOptions()}
                       loading={customerSearchQuery.isPending}
@@ -560,7 +560,7 @@ export function OrderFormPage() {
                     />
 
                     <TextInput
-                      label="Nama Order *"
+                      label="Nama Pesanan *"
                       placeholder="Contoh: Seragam Kantor Q4 Batch 1"
                       value={name()}
                       disabled={isEditLocked()}
@@ -574,9 +574,9 @@ export function OrderFormPage() {
 
                     <Show when={hasCustomerPriceLists()}>
                       <SearchableSelect
-                        label="Daftar Harga (Price List)"
-                        placeholder="Pilih price list customer (opsional)..."
-                        searchPlaceholder="Cari price list..."
+                        label="Daftar Harga"
+                        placeholder="Pilih daftar harga pelanggan (opsional)..."
+                        searchPlaceholder="Cari daftar harga..."
                         clearable
                         disabled={isEditLocked()}
                         value={priceListId()}
@@ -618,10 +618,10 @@ export function OrderFormPage() {
                       <div class="flex items-center justify-between gap-2">
                         <div>
                           <div class="text-xs font-semibold text-[#435246]">
-                            Surcharges Per Order (Opsional)
+                            Biaya Tambahan per Pesanan (Opsional)
                           </div>
                           <div class="text-[11px] text-[#5F6F62]">
-                            Biaya tambahan yang berlaku sekali per order.
+                            Biaya tambahan yang berlaku sekali per pesanan.
                           </div>
                         </div>
                         <Button
@@ -635,7 +635,7 @@ export function OrderFormPage() {
                               (s) => !perOrderSurchargeIds().includes(s.id)
                             );
                             if (!available) {
-                              toast.error('Semua opsi surcharge per order sudah dipilih.');
+                              toast.error('Semua opsi biaya tambahan per pesanan sudah dipilih.');
                               return;
                             }
                             setPerOrderSurchargeIds((prev) => [...prev, available.id]);
@@ -647,7 +647,7 @@ export function OrderFormPage() {
 
                       <Show
                         when={perOrderSurchargeIds().length > 0}
-                        fallback={<p class="text-xs text-[#5F6F62]">Tidak ada surcharge per order.</p>}
+                        fallback={<p class="text-xs text-[#5F6F62]">Tidak ada biaya tambahan per pesanan.</p>}
                       >
                         <div class="space-y-2">
                           <For each={perOrderSurchargeIds()}>
@@ -685,7 +685,7 @@ export function OrderFormPage() {
                                     variant="ghost"
                                     size="sm"
                                     disabled={isEditLocked()}
-                                    aria-label="Hapus surcharge per order"
+                                    aria-label="Hapus biaya tambahan per pesanan"
                                     leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
                                     onClick={() =>
                                       setPerOrderSurchargeIds((prev) =>
@@ -711,11 +711,11 @@ export function OrderFormPage() {
                 >
                   <div class="space-y-2 text-sm">
                     <div class="flex justify-between text-[#5F6F62]">
-                      <span>Subtotal Item ({items.length} item)</span>
+                      <span>Subtotal Produk ({items.length} item)</span>
                       <span class="font-mono tabular-nums">{formatRupiah(subtotalItems())}</span>
                     </div>
                     <div class="flex justify-between text-[#5F6F62]">
-                      <span>Surcharges Per Order</span>
+                      <span>Biaya Tambahan per Pesanan</span>
                       <span class="font-mono tabular-nums">
                         +{formatRupiah(totalPerOrderSurcharges())}
                       </span>
@@ -731,7 +731,7 @@ export function OrderFormPage() {
                       </span>
                     </div>
                     <div class="flex justify-between pt-2 border-t border-matcha-100 text-[#435246]">
-                      <span>Estimasi Pengerjaan</span>
+                      <span>Perkiraan Pengerjaan</span>
                       <span class="font-semibold">{estimatedDays()} hari kerja</span>
                     </div>
                   </div>
@@ -744,9 +744,9 @@ export function OrderFormPage() {
                   header={
                     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
                       <div>
-                        <Heading level={2}>Detail Information ({items.length} Item)</Heading>
+                        <Heading level={2}>Daftar Produk ({items.length})</Heading>
                         <Text variant="muted">
-                          Rincian produk, mockup (WEBP/PDF), surcharge per item, & detail ukuran baju.
+                          Rincian produk, mockup (WEBP/PDF), biaya tambahan per produk, & detail ukuran baju.
                         </Text>
                       </div>
                       <Button
@@ -763,7 +763,7 @@ export function OrderFormPage() {
                           )
                         }
                       >
-                        Tambah Item
+                        Tambah Produk
                       </Button>
                     </div>
                   }
@@ -817,7 +817,7 @@ export function OrderFormPage() {
                                   )
                                 }
                               >
-                                Hapus Item
+                                Hapus Produk
                               </Button>
                             </div>
 
@@ -826,7 +826,7 @@ export function OrderFormPage() {
                                 <SearchableSelect
                                   label="Pilih Produk dari Price List (Opsional)"
                                   placeholder="Pilih produk price list atau isi manual..."
-                                  searchPlaceholder="Cari SKU atau nama item..."
+                                  searchPlaceholder="Cari kode atau nama produk..."
                                   clearable
                                   disabled={isEditLocked()}
                                   value={item.price_list_item_id ?? ''}
@@ -866,7 +866,7 @@ export function OrderFormPage() {
                             </div>
 
                             <TextInput
-                              label="Estimasi Pengerjaan Item (Hari Kerja)"
+                              label="Perkiraan Pengerjaan Item (Hari Kerja)"
                               type="number"
                               min={0}
                               max={3650}
@@ -874,7 +874,7 @@ export function OrderFormPage() {
                               hint={
                                 linkedPlItem()
                                   ? `Default dari price list: ${linkedPlItem()!.duration_days ?? 0} hari. Bisa diubah untuk order ini.`
-                                  : 'Durasi dasar item dalam hari kerja.'
+                                  : 'Lama pengerjaan dasar dalam hari kerja.'
                               }
                               value={item.duration_days ?? linkedPlItem()?.duration_days ?? 0}
                               disabled={isEditLocked()}
@@ -897,7 +897,7 @@ export function OrderFormPage() {
                                 <label class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-matcha-200 bg-white text-xs font-semibold text-matcha-800 hover:bg-matcha-50 cursor-pointer">
                                   <Upload class="w-3.5 h-3.5" />
                                   <span>
-                                    {uploadingIndex() === idx() ? 'Memproses...' : 'Upload Mockup'}
+                                    {uploadingIndex() === idx() ? 'Memproses...' : 'Unggah Desain'}
                                   </span>
                                   <input
                                     type="file"
@@ -957,14 +957,14 @@ export function OrderFormPage() {
                               </Show>
                             </div>
 
-                            {/* Surcharges Per Item */}
+                            {/* Surcharges Per Produk */}
                             <div class="rounded-xl border border-matcha-200/70 bg-matcha-50/20 p-3 space-y-2">
                               <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-1.5 text-xs font-semibold text-[#435246]">
                                   <Layers class="w-3.5 h-3.5 text-matcha-600" />
                                   <span>
                                     Surcharges Per Item
-                                    {isLockedByPriceList() ? ' (Berdasarkan Price List Detail)' : ''}
+                                    {isLockedByPriceList() ? ' (dari Daftar Harga)' : ''}
                                   </span>
                                 </div>
                                 <Button
@@ -978,7 +978,7 @@ export function OrderFormPage() {
                                       (s) => !item.per_item_surcharge_ids.includes(s.id)
                                     );
                                     if (!next) {
-                                      toast.error('Semua surcharge per item yang tersedia sudah dipilih.');
+                                      toast.error('Semua biaya tambahan per produk sudah dipilih.');
                                       return;
                                     }
                                     setItems(
@@ -995,7 +995,7 @@ export function OrderFormPage() {
                               </div>
                               <Show
                                 when={item.per_item_surcharge_ids.length > 0}
-                                fallback={<p class="text-xs text-[#5F6F62]">Tidak ada surcharge per item.</p>}
+                                fallback={<p class="text-xs text-[#5F6F62]">Tidak ada biaya tambahan per produk.</p>}
                               >
                                 <div class="space-y-2">
                                   <For each={item.per_item_surcharge_ids}>
@@ -1191,7 +1191,7 @@ export function OrderFormPage() {
                                                         )
                                                       }
                                                       class="text-rose-600 hover:text-rose-800"
-                                                      aria-label="Hapus surcharge per size"
+                                                      aria-label="Hapus biaya tambahan per ukuran"
                                                     >
                                                       <X class="w-3 h-3" />
                                                     </button>
@@ -1202,7 +1202,7 @@ export function OrderFormPage() {
                                           </For>
                                           <Show when={availablePerSizeSurcharges().length > 0 && !isEditLocked()}>
                                             <select
-                                              aria-label={`Tambah surcharge per size baris ${rIdx() + 1}`}
+                                              aria-label={`Tambah biaya tambahan per ukuran baris ${rIdx() + 1}`}
                                               value=""
                                               onChange={(e) => {
                                                 const val = e.currentTarget.value;
@@ -1247,7 +1247,7 @@ export function OrderFormPage() {
                               </div>
 
                               <div class="flex justify-end pt-2 border-t border-matcha-200 text-sm font-bold text-matcha-800 font-mono">
-                                Total Item #{idx() + 1}: {formatRupiah(calcItemTotal(item))}
+                                Total Produk #{idx() + 1}: {formatRupiah(calcItemTotal(item))}
                               </div>
                             </div>
                           </div>

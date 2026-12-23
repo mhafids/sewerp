@@ -26,11 +26,11 @@ export function CommandPalette() {
 
   const commands = [
     { label: 'Buat Pesanan Baru', path: '/orders/new', icon: Package, category: 'Pesanan' },
-    { label: 'Katalog Semua Pesanan', path: '/orders', icon: Package, category: 'Pesanan' },
+    { label: 'Semua Pesanan', path: '/orders', icon: Package, category: 'Pesanan' },
     { label: 'Daftar Pelanggan CRM', path: '/customers', icon: Users, category: 'CRM' },
     { label: 'Buku Kas & Pembayaran', path: '/payments', icon: DollarSign, category: 'Keuangan' },
-    { label: 'Lantai Pabrik (Tugas Saya)', path: '/production/my', icon: HardHat, category: 'Produksi' },
-    { label: 'Antrean Pemeriksaan QC', path: '/qc', icon: ShieldCheck, category: 'Kualitas' },
+    { label: 'Tugas Produksi Saya', path: '/production/my', icon: HardHat, category: 'Produksi' },
+    { label: 'Antrean Pemeriksaan Kualitas', path: '/qc', icon: ShieldCheck, category: 'Kualitas' },
   ];
 
   const filteredCommands = () => {
@@ -53,7 +53,7 @@ export function CommandPalette() {
             <Search class="w-5 h-5 text-slate-400 mr-3" />
             <input
               type="text"
-              placeholder="Cari menu, nomor order Base-36, customer... (Ctrl+K)"
+              placeholder="Cari menu, nomor pesanan, pelanggan... (Ctrl+K)"
               value={query()}
               onInput={(e) => setQuery(e.currentTarget.value)}
               class="w-full text-sm bg-transparent outline-none placeholder:text-slate-400"

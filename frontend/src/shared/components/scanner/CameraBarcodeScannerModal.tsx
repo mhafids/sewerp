@@ -49,7 +49,7 @@ export function CameraBarcodeScannerModal(props: CameraBarcodeScannerModalProps)
   const submitCode = () => {
     const clean = manualCode().trim().toUpperCase();
     if (!/^[0-9A-Z]{10}$/.test(clean)) {
-      setError('Kode SPK harus 10 karakter (0-9, A-Z)');
+      setError('Kode Perintah Kerja harus 10 karakter (0-9, A-Z)');
       return;
     }
     setError(null);
@@ -64,7 +64,7 @@ export function CameraBarcodeScannerModal(props: CameraBarcodeScannerModalProps)
         stopCamera();
         props.onClose();
       }}
-      title={props.title ?? 'Scan Barcode SPK'}
+      title={props.title ?? 'Scan Barcode Perintah Kerja'}
     >
       <div class="space-y-4">
         <div class="relative aspect-video rounded-xl bg-slate-900 flex items-center justify-center text-white text-xs overflow-hidden">
@@ -83,7 +83,7 @@ export function CameraBarcodeScannerModal(props: CameraBarcodeScannerModalProps)
           <p class="text-xs font-medium text-rose-600">{error()}</p>
         </Show>
         <Button variant="primary" size="floor" fullWidth onClick={submitCode}>
-          Cari SPK
+          Cari Perintah Kerja
         </Button>
       </div>
     </AdaptiveSheetModal>

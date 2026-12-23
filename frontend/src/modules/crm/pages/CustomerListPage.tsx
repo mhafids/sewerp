@@ -41,11 +41,12 @@ import {
 } from '@/shared/components';
 import { ProblemDetailsException } from '@/shared/APIs/types';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 
 const CATEGORY_LABELS: Record<CustomerCategory, string> = {
   b2b: 'B2B',
   community: 'Komunitas',
-  retail: 'Retail',
+  retail: 'Ritel',
 };
 
 function getDefaultAddress(customer: Customer) {
@@ -64,6 +65,7 @@ export function CustomerListPage() {
   const [categoryFilter, setCategoryFilter] = createSignal<CustomerCategory | 'all'>('all');
   const [addressFilter, setAddressFilter] = createSignal<CustomerAddressFilter>('all');
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
+  const [filterOpen, setFilterOpen] = createSignal(false);
 
   const [deleteTarget, setDeleteTarget] = createSignal<Customer | null>(null);
   const [archiveTarget, setArchiveTarget] = createSignal<Customer | null>(null);
@@ -98,6 +100,31 @@ export function CustomerListPage() {
     setStatusFilter('all');
     setCategoryFilter('all');
     setAddressFilter('all');
+    setPage(1);
+  };
+
+  const filterCount = () =>
+    (statusFilter() !== 'all' ? 1 : 0) +
+    (categoryFilter() !== 'all' ? 1 : 0) +
+    (addressFilter() !== 'all' ? 1 : 0);
+
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (statusFilter() !== 'all') {
+      const label = { active: 'Aktif', archived: 'Diarsipkan', blacklisted: 'Daftar Hitam' }[statusFilter() as string] ?? statusFilter();
+      chips.push({ label: `Status: ${label}`, onRemove: () => { setStatusFilter('all'); setPage(1); } });
+    }
+    if (categoryFilter() !== 'all') {
+      const label = { b2b: 'B2B', community: 'Komunitas', retail: 'Ritel' }[categoryFilter() as string] ?? categoryFilter();
+      chips.push({ label: `Kategori: ${label}`, onRemove: () => { setCategoryFilter('all'); setPage(1); } });
+    }
+    if (addressFilter() !== 'all') {
+      chips.push({
+        label: addressFilter() === 'multi' ? 'Multi Alamat' : 'Alamat Tunggal',
+        onRemove: () => { setAddressFilter('all'); setPage(1); },
+      });
+    }
+    return chips;
   };
 
   const handleConfirmArchive = async () => {
@@ -354,54 +381,42 @@ export function CustomerListPage() {
           pagination={pagination.tableProps(customersQuery.data?.meta)}
           onRowClick={(row) => navigate(`/customers/${row.id}`)}
           ariaLabel="Daftar Pelanggan"
+          mobileToolbar={
+            <div class="space-y-2">
+              <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+              <FilterChipList chips={filterChips()} onClearAll={() => { setStatusFilter('all'); setCategoryFilter('all'); setAddressFilter('all'); setPage(1); }} />
+            </div>
+          }
           toolbar={
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={<RefreshCw class={`w-3.5 h-3.5 ${customersQuery.isFetching ? 'animate-spin' : ''}`} />}
-                disabled={customersQuery.isFetching}
-                onClick={() => void customersQuery.refetch()}
-              >
-                Muat Ulang
-              </Button>
+            <div class="hidden md:flex flex-wrap items-center gap-2">
               <Select
                 aria-label="Filter Status"
                 value={statusFilter()}
-                onChange={(e) => {
-                  setStatusFilter(e.currentTarget.value as CustomerStatus | 'all');
-                  setPage(1);
-                }}
+                onChange={(e) => { setStatusFilter(e.currentTarget.value as CustomerStatus | 'all'); setPage(1); }}
                 options={[
                   { value: 'all', label: 'Semua Status' },
                   { value: 'active', label: 'Aktif' },
                   { value: 'archived', label: 'Diarsipkan' },
-                  { value: 'blacklisted', label: 'Blacklist' },
+                  { value: 'blacklisted', label: 'Daftar Hitam' },
                 ]}
                 class="w-36"
               />
               <Select
                 aria-label="Filter Kategori"
                 value={categoryFilter()}
-                onChange={(e) => {
-                  setCategoryFilter(e.currentTarget.value as CustomerCategory | 'all');
-                  setPage(1);
-                }}
+                onChange={(e) => { setCategoryFilter(e.currentTarget.value as CustomerCategory | 'all'); setPage(1); }}
                 options={[
                   { value: 'all', label: 'Semua Kategori' },
                   { value: 'b2b', label: 'B2B' },
                   { value: 'community', label: 'Komunitas' },
-                  { value: 'retail', label: 'Retail' },
+                  { value: 'retail', label: 'Ritel' },
                 ]}
                 class="w-40"
               />
               <Select
                 aria-label="Filter Alamat"
                 value={addressFilter()}
-                onChange={(e) => {
-                  setAddressFilter(e.currentTarget.value as CustomerAddressFilter);
-                  setPage(1);
-                }}
+                onChange={(e) => { setAddressFilter(e.currentTarget.value as CustomerAddressFilter); setPage(1); }}
                 options={[
                   { value: 'all', label: 'Semua Alamat' },
                   { value: 'multi', label: 'Multi Alamat (>1)' },
@@ -409,13 +424,8 @@ export function CustomerListPage() {
                 ]}
                 class="w-40"
               />
-              <Show when={hasActiveFilters()}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
-                  onClick={resetFilters}
-                >
+              <Show when={filterCount() > 0}>
+                <Button variant="ghost" size="sm" leftIcon={<RotateCcw class="w-3.5 h-3.5" />} onClick={() => { setStatusFilter('all'); setCategoryFilter('all'); setAddressFilter('all'); setPage(1); }}>
                   Reset
                 </Button>
               </Show>
@@ -621,6 +631,52 @@ export function CustomerListPage() {
           </Button>
         </ModalFooter>
       </AdaptiveSheetModal>
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={() => { setStatusFilter('all'); setCategoryFilter('all'); setAddressFilter('all'); setPage(1); }}
+      >
+        <FilterSection title="Status">
+          <Select
+            aria-label="Filter Status"
+            value={statusFilter()}
+            onChange={(e) => { setStatusFilter(e.currentTarget.value as CustomerStatus | 'all'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'active', label: 'Aktif' },
+              { value: 'archived', label: 'Diarsipkan' },
+              { value: 'blacklisted', label: 'Daftar Hitam' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Kategori">
+          <Select
+            aria-label="Filter Kategori"
+            value={categoryFilter()}
+            onChange={(e) => { setCategoryFilter(e.currentTarget.value as CustomerCategory | 'all'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Kategori' },
+              { value: 'b2b', label: 'B2B' },
+              { value: 'community', label: 'Komunitas' },
+              { value: 'retail', label: 'Ritel' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Alamat">
+          <Select
+            aria-label="Filter Alamat"
+            value={addressFilter()}
+            onChange={(e) => { setAddressFilter(e.currentTarget.value as CustomerAddressFilter); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Alamat' },
+              { value: 'multi', label: 'Multi Alamat (>1)' },
+              { value: 'single', label: 'Alamat Tunggal' },
+            ]}
+          />
+        </FilterSection>
+      </MobileFilterSheet>
     </AppShell>
   );
 }

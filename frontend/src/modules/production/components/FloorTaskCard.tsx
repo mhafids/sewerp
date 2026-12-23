@@ -32,7 +32,7 @@ export function FloorTaskCard(props: FloorTaskCardProps) {
         <div>
           <div class="flex items-center gap-2">
             <span class="font-mono text-sm font-black text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
-              SPK #{props.job.spk_number}
+              Perintah Kerja #{props.job.spk_number}
             </span>
             <span class="text-xs text-slate-400 font-mono">#{props.job.order_number_snapshot}</span>
           </div>

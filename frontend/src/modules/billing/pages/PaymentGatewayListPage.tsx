@@ -26,6 +26,7 @@ import {
   type ColumnDef,
 } from '@/shared/components';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 import { formatDateTimeIndo } from '@/shared/utils/date';
 
 function gatewayInitials(name: string): string {
@@ -46,6 +47,7 @@ export function PaymentGatewayListPage() {
   const [sortBy, setSortBy] = createSignal<'name' | 'channel_type' | 'status' | 'updated_at'>('name');
   const [sortDir, setSortDir] = createSignal<'asc' | 'desc'>('asc');
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
+  const [filterOpen, setFilterOpen] = createSignal(false);
   const [pendingStatusId, setPendingStatusId] = createSignal<string | null>(null);
 
   const queryParams = createMemo(() => ({
@@ -72,6 +74,17 @@ export function PaymentGatewayListPage() {
         statusFilter() !== 'all'
     );
 
+  const filterCount = () =>
+    (channelFilter() !== 'all' ? 1 : 0) + (feeTypeFilter() !== 'all' ? 1 : 0) +
+    (envFilter() !== 'all' ? 1 : 0) + (statusFilter() !== 'all' ? 1 : 0);
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (channelFilter() !== 'all') chips.push({ label: `Metode: ${channelFilter()}`, onRemove: () => { setChannelFilter('all'); pagination.resetPage(); } });
+    if (feeTypeFilter() !== 'all') chips.push({ label: `Biaya: ${feeTypeFilter()}`, onRemove: () => { setFeeTypeFilter('all'); pagination.resetPage(); } });
+    if (envFilter() !== 'all') chips.push({ label: envFilter() === 'sandbox' ? 'Mode Uji' : 'Siap Dipakai', onRemove: () => { setEnvFilter('all'); pagination.resetPage(); } });
+    if (statusFilter() !== 'all') chips.push({ label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Nonaktif'}`, onRemove: () => { setStatusFilter('all'); pagination.resetPage(); } });
+    return chips;
+  };
   const resetFilters = () => {
     setSearch('');
     setChannelFilter('all');
@@ -93,7 +106,7 @@ export function PaymentGatewayListPage() {
           : `Payment gateway "${gw.name}" dinonaktifkan.`
       );
     } catch {
-      toast.error('Gagal memperbarui status payment gateway.');
+      toast.error('Gagal memperbarui status pembayaran online.');
     } finally {
       setPendingStatusId(null);
     }
@@ -102,7 +115,7 @@ export function PaymentGatewayListPage() {
   const columns: ColumnDef<PaymentGateway>[] = [
     {
       key: 'name',
-      header: 'Payment Gateway',
+      header: 'Pembayaran Online',
       sortable: true,
       cell: (row) => (
         <div class="flex items-center gap-3 min-w-0">
@@ -128,7 +141,7 @@ export function PaymentGatewayListPage() {
     },
     {
       key: 'channel_type',
-      header: 'Tipe Kanal',
+      header: 'Metode',
       sortable: true,
       cell: (row) => <StatusBadge domain="gateway_channel" status={row.channel_type} />,
     },
@@ -201,7 +214,7 @@ export function PaymentGatewayListPage() {
           <div>
             <Heading level={1} class="flex items-center gap-2">
               <CreditCard class="w-6 h-6 text-matcha-600 shrink-0" />
-              <span>Payment Gateway</span>
+              <span>Pembayaran Online</span>
             </Heading>
             <Text variant="caption" class="mt-0.5">
               Kelola kanal payment gateway, biaya transaksi, kesiapan API Sandbox/Production, dan status aktif.
@@ -228,7 +241,7 @@ export function PaymentGatewayListPage() {
             setSearch(q);
             pagination.resetPage();
           }}
-          searchPlaceholder="Cari nama payment gateway..."
+          searchPlaceholder="Cari nama pembayaran online..."
           sortBy={sortBy()}
           sortDir={sortDir()}
           onSort={(key) => {
@@ -249,23 +262,16 @@ export function PaymentGatewayListPage() {
           onHiddenColumnsChange={setHiddenColumns}
           onRowClick={(row) => navigate(`/payment-gateways/${row.id}`)}
           pagination={pagination.tableProps(gatewaysQuery.data?.meta)}
+          mobileToolbar={
+            <div class="space-y-2">
+              <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+              <FilterChipList chips={filterChips()} onClearAll={() => { resetFilters(); }} />
+            </div>
+          }
           toolbar={
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={
-                  <RefreshCw
-                    class={`w-3.5 h-3.5 ${gatewaysQuery.isFetching ? 'animate-spin' : ''}`}
-                  />
-                }
-                disabled={gatewaysQuery.isFetching}
-                onClick={() => void gatewaysQuery.refetch()}
-              >
-                Muat Ulang
-              </Button>
+            <div class="hidden md:flex flex-wrap items-center gap-2">
               <Select
-                aria-label="Filter Tipe Kanal"
+                aria-label="Filter Metode"
                 value={channelFilter()}
                 onChange={(e) => {
                   setChannelFilter(e.currentTarget.value as PaymentGatewayChannel | 'all');
@@ -274,12 +280,12 @@ export function PaymentGatewayListPage() {
                 options={[
                   { value: 'all', label: 'Semua Kanal' },
                   { value: 'qris', label: 'QRIS' },
-                  { value: 'virtual_account', label: 'Virtual Account' },
-                  { value: 'ewallet', label: 'E-Wallet' },
+                  { value: 'virtual_account', label: 'Rekening Virtual' },
+                  { value: 'ewallet', label: 'Dompet Digital' },
                   { value: 'bank_transfer', label: 'Transfer Bank' },
-                  { value: 'retail_outlet', label: 'Gerai Retail' },
+                  { value: 'retail_outlet', label: 'Gerai Ritel' },
                   { value: 'credit_card', label: 'Kartu Kredit' },
-                  { value: 'cash', label: 'Tunai (Cash)' },
+                  { value: 'cash', label: 'Tunai' },
                 ]}
                 class="w-40"
               />
@@ -293,9 +299,9 @@ export function PaymentGatewayListPage() {
                 options={[
                   { value: 'all', label: 'Semua Biaya' },
                   { value: 'none', label: 'Gratis / Tanpa Fee' },
-                  { value: 'flat', label: 'Biaya Flat' },
+                  { value: 'flat', label: 'Biaya Tetap' },
                   { value: 'percentage', label: 'Persentase (%)' },
-                  { value: 'mixed', label: 'Campuran (% + Flat)' },
+                  { value: 'mixed', label: 'Campuran (% + Tetap)' },
                 ]}
                 class="w-44"
               />
@@ -308,8 +314,8 @@ export function PaymentGatewayListPage() {
                 }}
                 options={[
                   { value: 'all', label: 'Semua Mode API' },
-                  { value: 'sandbox', label: 'Sandbox' },
-                  { value: 'production', label: 'Prod Ready' },
+                  { value: 'sandbox', label: 'Mode Uji' },
+                  { value: 'production', label: 'Siap Dipakai' },
                 ]}
                 class="w-36"
               />
@@ -342,8 +348,8 @@ export function PaymentGatewayListPage() {
           empty={
             <EmptyState
               icon={<CreditCard class="w-6 h-6" />}
-              title="Tidak Ada Payment Gateway"
-              description="Coba ubah kata kunci pencarian atau filter payment gateway."
+              title="Tidak Ada Layanan Pembayaran"
+              description="Ubah kata kunci atau filter untuk menemukan layanan lain."
             />
           }
           renderMobileCard={(row) => (
@@ -399,6 +405,69 @@ export function PaymentGatewayListPage() {
           )}
         />
       </div>
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={() => resetFilters()}
+      >
+        <FilterSection title="Metode">
+          <Select
+            aria-label="Filter Metode"
+            value={channelFilter()}
+            onChange={(e) => { setChannelFilter(e.currentTarget.value as PaymentGatewayChannel | 'all'); pagination.resetPage(); }}
+            options={[
+              { value: 'all', label: 'Semua Metode' },
+              { value: 'qris', label: 'QRIS' },
+              { value: 'virtual_account', label: 'Rekening Virtual' },
+              { value: 'ewallet', label: 'Dompet Digital' },
+              { value: 'bank_transfer', label: 'Transfer Bank' },
+              { value: 'retail_outlet', label: 'Gerai Ritel' },
+              { value: 'credit_card', label: 'Kartu Kredit' },
+              { value: 'cash', label: 'Tunai' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Biaya">
+          <Select
+            aria-label="Filter Tipe Biaya"
+            value={feeTypeFilter()}
+            onChange={(e) => { setFeeTypeFilter(e.currentTarget.value as PaymentGatewayFeeType | 'all'); pagination.resetPage(); }}
+            options={[
+              { value: 'all', label: 'Semua Biaya' },
+              { value: 'none', label: 'Gratis' },
+              { value: 'flat', label: 'Biaya Tetap' },
+              { value: 'percentage', label: 'Persentase (%)' },
+              { value: 'mixed', label: 'Campuran (% + Tetap)' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Mode">
+          <Select
+            aria-label="Filter Mode"
+            value={envFilter()}
+            onChange={(e) => { setEnvFilter(e.currentTarget.value as PaymentGatewayEnvironment | 'all'); pagination.resetPage(); }}
+            options={[
+              { value: 'all', label: 'Semua Mode' },
+              { value: 'sandbox', label: 'Mode Uji' },
+              { value: 'production', label: 'Siap Dipakai' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Status">
+          <Select
+            aria-label="Filter Status"
+            value={statusFilter()}
+            onChange={(e) => { setStatusFilter(e.currentTarget.value as PaymentGatewayStatus | 'all'); pagination.resetPage(); }}
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'active', label: 'Aktif' },
+              { value: 'inactive', label: 'Nonaktif' },
+            ]}
+          />
+        </FilterSection>
+      </MobileFilterSheet>
     </AppShell>
   );
 }

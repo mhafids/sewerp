@@ -5,13 +5,13 @@ import { useAuth } from '@/shared/hooks/useAuth';
 import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
 
 const ERROR_MESSAGES: Record<string, string> = {
-  pending: 'Akun Anda masih menunggu persetujuan owner.',
-  rejected: 'Pendaftaran akun Anda ditolak oleh owner.',
+  pending: 'Akun Anda masih menunggu persetujuan.',
+  rejected: 'Pendaftaran akun Anda ditolak.',
   suspended: 'Akun Anda sedang ditangguhkan.',
   email_not_allowed: 'Akun Google ini tidak diizinkan untuk masuk.',
-  invalid_state: 'Sesi login kedaluwarsa. Silakan coba lagi.',
-  invalid_callback: 'Respons login tidak valid. Silakan coba lagi.',
-  login_failed: 'Login gagal. Silakan coba lagi.',
+  invalid_state: 'Sesi masuk sudah habis. Silakan coba lagi.',
+  invalid_callback: 'Gagal masuk. Silakan coba lagi.',
+  login_failed: 'Gagal masuk. Silakan coba lagi.',
 };
 
 export function LoginPage() {
@@ -54,7 +54,7 @@ export function LoginPage() {
             )}
           </Show>
           <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{site.companyName()}</h1>
-          <p class="text-sm text-slate-500 mt-1">Sistem Operasional Pabrik Konveksi</p>
+          <p class="text-sm text-slate-500 mt-1">Sistem Produksi Konveksi</p>
         </div>
 
         <Show when={errorMessage()}>
@@ -67,11 +67,6 @@ export function LoginPage() {
           <LoginForm />
         </Show>
 
-        <div class="mt-8 pt-6 border-t border-slate-100 text-center">
-          <p class="text-xs text-slate-400">
-            Sesi aman terenkripsi &bull; UU PDP No. 27/2022 Compliant
-          </p>
-        </div>
       </div>
     </div>
   );

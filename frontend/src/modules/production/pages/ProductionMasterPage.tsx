@@ -13,10 +13,10 @@ export function ProductionMasterPage() {
       <div>
         <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
           <HardHat class="w-6 h-6 text-amber-600" />
-          Antrean Kerja Pabrik (Production Master)
+          Antrean Produksi
         </h1>
         <p class="text-sm text-slate-500">
-          Pantau seluruh lembar kerja SPK aktif dan deteksi bottleneck workshop
+          Pantau semua perintah kerja aktif dan temukan hambatan produksi.
         </p>
       </div>
 
@@ -26,7 +26,7 @@ export function ProductionMasterPage() {
             <table class="w-full text-left text-sm">
               <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                 <tr>
-                  <th class="px-6 py-3.5">No. SPK & Order</th>
+                  <th class="px-6 py-3.5">No. Perintah Kerja & Pesanan</th>
                   <th class="px-6 py-3.5">Tahapan Saat Ini</th>
                   <th class="px-6 py-3.5">Progres Selesai</th>
                   <th class="px-6 py-3.5">Status</th>
@@ -37,15 +37,15 @@ export function ProductionMasterPage() {
                 <For each={jobs()} fallback={
                   <tr>
                     <td colspan="5" class="p-8 text-center text-slate-500">
-                      Belum ada SPK aktif di lantai produksi.
+                      Belum ada perintah kerja aktif di produksi.
                     </td>
                   </tr>
                 }>
                   {(j: ProductionJob) => (
                     <tr class="hover:bg-slate-50/80 transition-colors">
                       <td class="px-6 py-4">
-                        <div class="font-mono font-bold text-indigo-700">SPK #{j.spk_number}</div>
-                        <div class="text-xs text-slate-400 font-mono">Order #{j.order_number_snapshot}</div>
+                        <div class="font-mono font-bold text-indigo-700">Perintah Kerja #{j.spk_number}</div>
+                        <div class="text-xs text-slate-400 font-mono">Pesanan #{j.order_number_snapshot}</div>
                       </td>
                       <td class="px-6 py-4 font-semibold text-slate-800 uppercase">
                         {j.current_stage}

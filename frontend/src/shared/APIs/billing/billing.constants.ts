@@ -52,9 +52,9 @@ export function calculateCustomerTotal(
 export const BELIBAYAR_PROVIDER = 'Belibayar';
 
 export const BELIBAYAR_CHANNEL_GROUP_LABEL: Record<string, string> = {
-  virtual_account: 'Virtual Account',
-  retail_outlet: 'Gerai Retail',
-  ewallet: 'E-Wallet',
+  virtual_account: 'Rekening Virtual',
+  retail_outlet: 'Gerai Ritel',
+  ewallet: 'Dompet Digital',
   qris: 'QRIS',
   credit_card: 'Kartu Kredit/Debit',
   bank_transfer: 'Transfer Bank',

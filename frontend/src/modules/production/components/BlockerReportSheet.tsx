@@ -33,7 +33,7 @@ export function BlockerReportSheet(props: BlockerReportSheetProps) {
     setLoading(true);
     try {
       await productionService.reportIssue(props.job.id, category(), notes());
-      toast.warning('Kendala Dilaporkan', `SPK #${props.job.spk_number} kini berstatus Tertahan (Blocked).`);
+      toast.warning('Kendala Dilaporkan', `Perintah Kerja #${props.job.spk_number} kini ditahan.`);
       props.onSuccess();
       props.onClose();
       setNotes('');
@@ -48,8 +48,8 @@ export function BlockerReportSheet(props: BlockerReportSheetProps) {
     <Modal
       isOpen={props.isOpen}
       onClose={props.onClose}
-      title="Lapor Kendala Produksi (Blocker Alert)"
-      description="SPK akan ditandai berstatus TERTAHAN dan memunculkan peringatan di dashboard pimpinan"
+      title="Lapor Kendala Produksi"
+      description="Perintah Kerja akan ditandai tertahan dan muncul peringatan di dasbor pimpinan"
       maxWidth="md"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
@@ -76,7 +76,7 @@ export function BlockerReportSheet(props: BlockerReportSheetProps) {
 
         <div>
           <label class="text-xs font-semibold text-slate-700 block mb-1.5">
-            Rincian Masalah Lapangan *
+            Rincian Kendala *
           </label>
           <textarea
             class="w-full h-24 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-600 transition"

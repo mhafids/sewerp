@@ -42,9 +42,9 @@ import { formatDateIndo, formatDateTimeIndo } from '@/shared/utils/date';
 import { maskSensitiveValue } from '@/shared/utils/crypto';
 
 const METHOD_LABELS: Record<string, string> = {
-  manual_transfer: 'Manual Transfer',
+  manual_transfer: 'Transfer Manual',
   bank_transfer: 'Transfer Bank',
-  cash: 'Tunai (Cash)',
+  cash: 'Tunai',
   qris: 'QRIS',
 };
 
@@ -102,7 +102,7 @@ export function PaymentDetailPage() {
     setVoidError('');
     try {
       await voidMutation.mutateAsync({ paymentId: p.id, input: { reason } });
-      toast.success('Pembayaran berhasil dibatalkan (Void).');
+      toast.success('Pembayaran berhasil dibatalkan.');
       setVoidOpen(false);
       setVoidReason('');
     } catch (err) {
@@ -137,7 +137,7 @@ export function PaymentDetailPage() {
                 <Wallet class="w-6 h-6 text-matcha-600 shrink-0" />
                 <span class="truncate">Detail Transaksi Pembayaran</span>
               </Heading>
-              <Text variant="caption">Rincian mutasi pembayaran, bukti transfer, dan saldo pesanan</Text>
+              <Text variant="caption">Rincian pembayaran, bukti transfer, dan sisa tagihan.</Text>
             </div>
           </div>
 
@@ -148,7 +148,7 @@ export function PaymentDetailPage() {
                   variant="outline"
                   size="md"
                   iconOnlyOnMobile
-                  aria-label="Lihat order terkait"
+                  aria-label="Lihat pesanan terkait"
                   leftIcon={<ExternalLink class="w-4 h-4" />}
                   onClick={() => navigate(`/orders/${p().order_id}`)}
                 >
@@ -190,11 +190,11 @@ export function PaymentDetailPage() {
                     variant="danger"
                     size="md"
                     iconOnlyOnMobile
-                    aria-label="Batalkan pembayaran (void)"
+                    aria-label="Batalkan pembayaran"
                     leftIcon={<XCircle class="w-4 h-4" />}
                     onClick={() => setVoidOpen(true)}
                   >
-                    Batalkan (Void)
+                    Batalkan
                   </Button>
                 </Show>
               </div>
@@ -264,13 +264,13 @@ export function PaymentDetailPage() {
                       </div>
                       <Show when={(p().gateway_fee ?? 0) > 0}>
                         <div>
-                          <Text variant="caption">Biaya Gateway (Fee)</Text>
+                          <Text variant="caption">Biaya Pembayaran</Text>
                           <div class="mt-1 text-sm font-mono text-amber-700">
                             {formatRupiah(p().gateway_fee!)}
                           </div>
                         </div>
                         <div>
-                          <Text variant="caption">Dana Bersih (Net)</Text>
+                          <Text variant="caption">Dana Diterima (Bersih)</Text>
                           <div class="mt-1 text-sm font-mono font-bold text-[#131B14]">
                             {formatRupiah(p().net_amount ?? p().amount - p().gateway_fee!)}
                           </div>
@@ -280,7 +280,7 @@ export function PaymentDetailPage() {
 
                     <Show when={p().void_reason}>
                       <div class="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                        <strong>Alasan Pembatalan (Void):</strong> {p().void_reason}
+                        <strong>Alasan Pembatalan:</strong> {p().void_reason}
                       </div>
                     </Show>
                   </AdaptiveCard>
@@ -319,7 +319,7 @@ export function PaymentDetailPage() {
                       {(ord) => (
                         <div class="space-y-2.5 text-sm">
                           <div class="flex justify-between">
-                            <span class="text-[#5F6F62]">No. Order</span>
+                            <span class="text-[#5F6F62]">No. Pesanan</span>
                             <strong class="font-mono">#{ord().order_number}</strong>
                           </div>
                           <div class="flex justify-between">
@@ -347,7 +347,7 @@ export function PaymentDetailPage() {
                     </Show>
                   </AdaptiveCard>
 
-                  <AdaptiveCard title="Riwayat Pembayaran Order Ini">
+                  <AdaptiveCard title="Riwayat Pembayaran Pesanan Ini">
                     <div class="space-y-2">
                       <For
                         each={siblingPaymentsQuery.data?.data ?? []}
@@ -414,13 +414,13 @@ export function PaymentDetailPage() {
       <AdaptiveSheetModal
         isOpen={voidOpen()}
         onClose={() => setVoidOpen(false)}
-        title="Batalkan Pembayaran (Void)"
+        title="Batalkan Pembayaran"
         size="sm"
       >
         <ModalBody class="space-y-3">
           <div class="flex items-start gap-2 p-3 rounded-xl bg-rose-50 text-rose-800 text-xs">
             <ShieldAlert class="w-4 h-4 shrink-0 mt-0.5" />
-            <span>Tindakan ini akan membatalkan pencatatan transaksi dan menyesuaikan saldo order.</span>
+            <span>Tindakan ini membatalkan transaksi dan menyesuaikan saldo pesanan.</span>
           </div>
           <Textarea
             label="Alasan Pembatalan *"

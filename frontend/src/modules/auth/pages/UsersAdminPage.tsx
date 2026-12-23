@@ -11,6 +11,7 @@ import { Text } from '@/shared/components/typography/Text';
 import { useToast } from '@/shared/hooks/useToast';
 import { iamApi } from '@/modules/auth/services/iam.api';
 import type { Role, UserProfile } from '@/modules/auth/types';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 
 export function UsersAdminPage() {
   const toast = useToast();
@@ -20,6 +21,7 @@ export function UsersAdminPage() {
   const [selectedRoles, setSelectedRoles] = createSignal<string[]>([]);
   const [reason, setReason] = createSignal('');
   const [saving, setSaving] = createSignal(false);
+  const [filterOpen, setFilterOpen] = createSignal(false);
 
   const [users, { refetch }] = createResource(
     () => ({ status: status(), search: search() }),
@@ -60,29 +62,29 @@ export function UsersAdminPage() {
     const user = selected();
     if (!user) return;
     if (selectedRoles().length === 0) {
-      toast.error('Gagal', 'Pilih minimal satu role.');
+      toast.error('Gagal', 'Pilih minimal satu peran.');
       return;
     }
-    void run(() => iamApi.approveUser(user.id, selectedRoles()), 'User disetujui');
+    void run(() => iamApi.approveUser(user.id, selectedRoles()), 'Pengguna disetujui');
   };
 
   const saveRoles = () => {
     const user = selected();
     if (!user) return;
-    void run(() => iamApi.assignRoles(user.id, selectedRoles()), 'Role diperbarui');
+    void run(() => iamApi.assignRoles(user.id, selectedRoles()), 'Peran diperbarui');
   };
 
   const reject = () => {
     const user = selected();
     if (!user) return;
-    void run(() => iamApi.rejectUser(user.id, reason()), 'User ditolak');
+    void run(() => iamApi.rejectUser(user.id, reason()), 'Pengguna ditolak');
   };
 
   const toggleStatus = () => {
     const user = selected();
     if (!user) return;
     const next = user.status === 'active' ? 'suspended' : 'active';
-    void run(() => iamApi.updateUserStatus(user.id, next), next === 'active' ? 'User diaktifkan' : 'User disuspend');
+    void run(() => iamApi.updateUserStatus(user.id, next), next === 'active' ? 'Pengguna diaktifkan' : 'Pengguna ditangguhkan');
   };
 
   const statusOptions = [
@@ -95,14 +97,14 @@ export function UsersAdminPage() {
 
   return (
     <AppShell>
-      <div class="max-w-6xl mx-auto space-y-6">
+      <div class="w-full space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <Heading level={1} class="flex items-center gap-2">
               <Shield class="w-6 h-6 text-matcha-600" />
-              Manajemen User
+              Kelola Pengguna
             </Heading>
-            <Text variant="muted">Setujui pendaftar SSO dan atur role akses</Text>
+            <Text variant="muted">Setujui pendaftar dan atur peran akses.</Text>
           </div>
           <div class="flex items-center gap-2">
             <Input
@@ -118,16 +120,25 @@ export function UsersAdminPage() {
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center gap-2">
-            <Select
-              options={statusOptions}
-              value={status()}
-              onChange={(e) => setStatus(e.currentTarget.value)}
-              class="w-52"
+          <div class="p-4 border-b border-slate-100 space-y-2">
+            <div class="md:hidden">
+              <MobileFilterButton count={status() !== 'all' ? 1 : 0} onClick={() => setFilterOpen(true)} />
+            </div>
+            <FilterChipList
+              chips={status() !== 'all' ? [{ label: `Status: ${statusOptions.find((o) => o.value === status())?.label ?? status()}`, onRemove: () => setStatus('all') }] : []}
+              onClearAll={() => setStatus('all')}
             />
-            <span class="text-xs text-slate-500">
-              {users()?.meta.total ?? 0} user
-            </span>
+            <div class="hidden md:flex flex-wrap items-center gap-2">
+              <Select
+                options={statusOptions}
+                value={status()}
+                onChange={(e) => setStatus(e.currentTarget.value)}
+                class="w-52"
+              />
+              <span class="text-xs text-slate-500">
+                {users()?.meta.total ?? 0} pengguna
+              </span>
+            </div>
           </div>
 
           <Show when={!users.loading} fallback={<div class="h-40 animate-pulse bg-slate-50" />}>
@@ -136,14 +147,14 @@ export function UsersAdminPage() {
                 <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                   <tr>
                     <th class="px-5 py-3.5">Nama & Email</th>
-                    <th class="px-5 py-3.5">Role</th>
+                    <th class="px-5 py-3.5">Peran</th>
                     <th class="px-5 py-3.5">Status</th>
                     <th class="px-5 py-3.5 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   <For each={users()?.data ?? []} fallback={
-                    <tr><td colspan="4" class="px-5 py-8 text-center text-slate-500">Belum ada user.</td></tr>
+                    <tr><td colspan="4" class="px-5 py-8 text-center text-slate-500">Belum ada pengguna.</td></tr>
                   }>
                     {(user) => (
                       <tr class="hover:bg-slate-50/80 transition-colors">
@@ -170,7 +181,7 @@ export function UsersAdminPage() {
                         <td class="px-5 py-4">
                           <StatusBadge
                             status={user.status === 'active' ? 'active' : user.status === 'pending' ? 'pending' : 'cancelled'}
-                            label={user.status}
+                            label={({pending:'Menunggu',active:'Aktif',rejected:'Ditolak',suspended:'Ditangguhkan'} as Record<string,string>)[user.status] ?? user.status}
                           />
                         </td>
                         <td class="px-5 py-4 text-right">
@@ -188,10 +199,25 @@ export function UsersAdminPage() {
         </div>
       </div>
 
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={status() !== 'all' ? 1 : 0}
+        onReset={() => setStatus('all')}
+      >
+        <FilterSection title="Status">
+          <Select
+            options={statusOptions}
+            value={status()}
+            onChange={(e) => setStatus(e.currentTarget.value)}
+          />
+        </FilterSection>
+      </MobileFilterSheet>
+
       <AdaptiveSheetModal
         isOpen={!!selected()}
         onClose={close}
-        title={selected()?.status === 'pending' ? 'Tinjau Pendaftar' : 'Kelola User'}
+        title={selected()?.status === 'pending' ? 'Tinjau Pendaftar' : 'Kelola Pengguna'}
         size="md"
       >
         <Show when={selected()}>
@@ -200,11 +226,11 @@ export function UsersAdminPage() {
               <div class="rounded-xl bg-slate-50 p-3">
                 <p class="font-semibold text-slate-900">{user().full_name || '-'}</p>
                 <p class="text-sm text-slate-500">{user().email}</p>
-                <p class="mt-1 text-xs text-slate-400">Status: {user().status}</p>
+                <p class="mt-1 text-xs text-slate-400">Status: {['pending','active','rejected','suspended'].includes(user().status) ? ({pending:'Menunggu',active:'Aktif',rejected:'Ditolak',suspended:'Ditangguhkan'} as Record<string,string>)[user().status] : user().status}</p>
               </div>
 
               <div>
-                <p class="text-sm font-semibold text-slate-700 mb-2">Role</p>
+                <p class="text-sm font-semibold text-slate-700 mb-2">Peran</p>
                 <div class="space-y-2 max-h-64 overflow-y-auto">
                   <For each={roles() ?? []}>
                     {(role) => (
@@ -218,7 +244,7 @@ export function UsersAdminPage() {
                         />
                         <span class="text-sm font-medium text-slate-700">{role.name}</span>
                         <Show when={role.is_owner}>
-                          <span class="text-[10px] text-amber-600 bg-amber-50 rounded px-1.5 py-0.5">owner</span>
+                          <span class="text-[10px] text-amber-600 bg-amber-50 rounded px-1.5 py-0.5">pemilik</span>
                         </Show>
                       </label>
                     )}
@@ -247,10 +273,10 @@ export function UsersAdminPage() {
                     Tolak
                   </Button>
                   <Button variant="outline" size="sm" onClick={toggleStatus} loading={saving()}>
-                    {user().status === 'active' ? 'Suspend' : 'Aktifkan'}
+                    {user().status === 'active' ? 'Tangguhkan' : 'Aktifkan'}
                   </Button>
                   <Button size="sm" onClick={saveRoles} loading={saving()} leftIcon={<UserPlus class="w-4 h-4" />}>
-                    Simpan Role
+                    Simpan Peran
                   </Button>
                 </Show>
               </div>

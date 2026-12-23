@@ -13,8 +13,8 @@ import type { Permission, Role } from '@/modules/auth/types';
 
 const KIND_LABEL: Record<string, string> = {
   menu: 'Menu',
-  action: 'Action',
-  api: 'API',
+  action: 'Aksi',
+  api: 'Sistem',
 };
 
 interface RoleForm {
@@ -56,15 +56,15 @@ export function RoleManagementPage() {
     try {
       if (data.id) {
         await iamApi.updateRole(data.id, { name: data.name, description: data.description });
-        toast.success('Role diperbarui', '');
+        toast.success('Peran diperbarui', '');
       } else {
         await iamApi.createRole({ slug: data.slug, name: data.name, description: data.description });
-        toast.success('Role dibuat', '');
+        toast.success('Peran dibuat', '');
       }
       setForm(null);
       void refetch();
     } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Gagal menyimpan role.');
+      toast.error('Gagal', err?.problem?.detail || 'Gagal menyimpan peran.');
     } finally {
       setSaving(false);
     }
@@ -76,24 +76,24 @@ export function RoleManagementPage() {
     setSaving(true);
     try {
       await iamApi.setRolePermissions(role.id, checked());
-      toast.success('Permission role diperbarui', '');
+      toast.success('Izin peran diperbarui', '');
       setPermissionRole(null);
       void refetch();
     } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Gagal menyimpan permission.');
+      toast.error('Gagal', err?.problem?.detail || 'Gagal menyimpan izin.');
     } finally {
       setSaving(false);
     }
   };
 
   const removeRole = async (role: Role) => {
-    if (!window.confirm(`Hapus role ${role.name}?`)) return;
+    if (!window.confirm(`Hapus peran ${role.name}?`)) return;
     try {
       await iamApi.deleteRole(role.id);
-      toast.success('Role dihapus', '');
+      toast.success('Peran dihapus', '');
       void refetch();
     } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Role tidak bisa dihapus.');
+      toast.error('Gagal', err?.problem?.detail || 'Peran tidak bisa dihapus.');
     }
   };
 
@@ -107,16 +107,16 @@ export function RoleManagementPage() {
 
   return (
     <AppShell>
-      <div class="max-w-6xl mx-auto space-y-6">
+      <div class="w-full space-y-6">
         <div class="flex items-center justify-between gap-4">
           <div>
             <Heading level={1} class="flex items-center gap-2">
               <Shield class="w-6 h-6 text-matcha-600" />
-              Manajemen Role
+              Kelola Peran
             </Heading>
-            <Text variant="muted">Role dan permission disimpan di database, bukan di kode</Text>
+            <Text variant="muted">Peran dan izin bisa diatur langsung dari sini.</Text>
           </div>
-          <Button onClick={openCreate} leftIcon={<Plus class="w-4 h-4" />}>Role Baru</Button>
+          <Button onClick={openCreate} leftIcon={<Plus class="w-4 h-4" />}>Peran Baru</Button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -125,9 +125,9 @@ export function RoleManagementPage() {
               <table class="w-full text-left text-sm">
                 <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                   <tr>
-                    <th class="px-5 py-3.5">Role</th>
-                    <th class="px-5 py-3.5">Slug</th>
-                    <th class="px-5 py-3.5">Permission</th>
+                    <th class="px-5 py-3.5">Peran</th>
+                    <th class="px-5 py-3.5">Kode</th>
+                    <th class="px-5 py-3.5">Izin</th>
                     <th class="px-5 py-3.5 text-right">Aksi</th>
                   </tr>
                 </thead>
@@ -139,10 +139,10 @@ export function RoleManagementPage() {
                           <div class="font-semibold text-slate-900 flex items-center gap-2">
                             {role.name}
                             <Show when={role.is_owner}>
-                              <StatusBadge status="active" label="owner" class="text-[10px]" />
+                              <StatusBadge status="active" label="Pemilik" class="text-[10px]" />
                             </Show>
                             <Show when={role.is_system && !role.is_owner}>
-                              <StatusBadge status="archived" label="system" class="text-[10px]" />
+                              <StatusBadge status="archived" label="Bawaan" class="text-[10px]" />
                             </Show>
                           </div>
                           <div class="text-xs text-slate-500">{role.description || '—'}</div>
@@ -150,7 +150,7 @@ export function RoleManagementPage() {
                         <td class="px-5 py-4 font-mono text-xs text-slate-600">{role.slug}</td>
                         <td class="px-5 py-4">
                           <span class="text-xs text-slate-600">
-                            {role.is_owner ? 'Semua (wildcard)' : `${role.permissions.length} permission`}
+                            {role.is_owner ? 'Semua' : `${role.permissions.length} izin`}
                           </span>
                         </td>
                         <td class="px-5 py-4">
@@ -163,7 +163,7 @@ export function RoleManagementPage() {
                               onClick={() => openPermissions(role)}
                               leftIcon={<KeyRound class="w-3.5 h-3.5" />}
                             >
-                              Permission
+                              Izin
                             </Button>
                             <Button
                               size="sm"
@@ -189,7 +189,7 @@ export function RoleManagementPage() {
       <AdaptiveSheetModal
         isOpen={!!form()}
         onClose={() => setForm(null)}
-        title={form()?.id ? 'Ubah Role' : 'Role Baru'}
+        title={form()?.id ? 'Ubah Peran' : 'Peran Baru'}
         size="sm"
       >
         <Show when={form()}>
@@ -224,7 +224,7 @@ export function RoleManagementPage() {
       <AdaptiveSheetModal
         isOpen={!!permissionRole()}
         onClose={() => setPermissionRole(null)}
-        title={`Permission — ${permissionRole()?.name ?? ''}`}
+        title={`Izin — ${permissionRole()?.name ?? ''}`}
         size="lg"
       >
         <div class="space-y-4">
@@ -257,7 +257,7 @@ export function RoleManagementPage() {
           </For>
           <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button variant="outline" onClick={() => setPermissionRole(null)}>Batal</Button>
-            <Button onClick={savePermissions} loading={saving()}>Simpan Permission</Button>
+            <Button onClick={savePermissions} loading={saving()}>Simpan Izin</Button>
           </div>
         </div>
       </AdaptiveSheetModal>

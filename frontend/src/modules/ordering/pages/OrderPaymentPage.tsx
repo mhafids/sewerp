@@ -60,7 +60,7 @@ function isBelibayar(gw: OrderPaymentGatewayOption): boolean {
 }
 
 function groupLabel(gw: OrderPaymentGatewayOption): string {
-  return isBelibayar(gw) ? 'Belibayar Direct API' : gw.provider;
+  return isBelibayar(gw) ? 'Belibayar' : gw.provider;
 }
 
 export function OrderPaymentPage() {
@@ -199,7 +199,7 @@ export function OrderPaymentPage() {
     const ord = orderQuery.data;
     const gw = selectedGateway();
     if (!ord || !gw) {
-      toast.error('Pilih payment gateway terlebih dahulu.');
+      toast.error('Pilih pembayaran online terlebih dahulu.');
       return;
     }
     setGatewayLoading(true);
@@ -220,7 +220,7 @@ export function OrderPaymentPage() {
     const ord = orderQuery.data;
     const gw = selectedGateway();
     if (!ord || !gw) {
-      toast.error('Pilih payment gateway terlebih dahulu.');
+      toast.error('Pilih pembayaran online terlebih dahulu.');
       return;
     }
     if (payAmount() <= 0) {
@@ -361,7 +361,7 @@ export function OrderPaymentPage() {
           <Button
             variant="ghost"
             size="sm"
-            aria-label="Kembali ke detail order"
+            aria-label="Kembali ke detail pesanan"
             onClick={() => navigate(`/orders/${params.id}`)}
             class="px-2.5"
           >
@@ -370,7 +370,7 @@ export function OrderPaymentPage() {
           <div>
             <Heading level={1} class="flex items-center gap-2">
               <CreditCard class="w-6 h-6 text-matcha-600 shrink-0" />
-              <span>Pembayaran Order</span>
+              <span>Pembayaran Pesanan</span>
             </Heading>
             <Text variant="caption">
               Pilih metode pembayaran dan channel gateway. Biaya gateway ditampilkan sebelum
@@ -387,9 +387,9 @@ export function OrderPaymentPage() {
             when={orderQuery.data}
             fallback={
               <EmptyState
-                title="Order Tidak Ditemukan"
+                title="Pesanan Tidak Ditemukan"
                 description="Order tidak tersedia."
-                actionLabel="Kembali ke Daftar Order"
+                actionLabel="Kembali ke Daftar Pesanan"
                 onAction={() => navigate('/orders')}
               />
             }
@@ -403,7 +403,7 @@ export function OrderPaymentPage() {
                       <AdaptiveCard
                         header={
                           <div class="flex items-center justify-between w-full">
-                            <Heading level={2}>Pembayaran Pending</Heading>
+                            <Heading level={2}>Pembayaran Menunggu</Heading>
                             <MonoCode code={ord().code} />
                           </div>
                         }
@@ -537,7 +537,7 @@ export function OrderPaymentPage() {
                       </div>
                     </AdaptiveCard>
 
-                    <AdaptiveCard header={<Heading level={2}>2. Pilih Payment Gateway</Heading>}>
+                    <AdaptiveCard header={<Heading level={2}>2. Pilih Pembayaran Online</Heading>}>
                       <div class="space-y-5">
                         <For each={groupedGateways()}>
                           {(group) => (
@@ -611,11 +611,11 @@ export function OrderPaymentPage() {
                         <strong class="text-[#131B14] text-right">{ord().name}</strong>
                       </div>
                       <div class="flex justify-between text-[#5F6F62]">
-                        <span>Subtotal Item</span>
+                        <span>Subtotal Produk</span>
                         <span class="font-mono">{formatRupiah(ord().subtotal_items)}</span>
                       </div>
                       <div class="flex justify-between text-[#5F6F62]">
-                        <span>Surcharges Per Order</span>
+                        <span>Biaya Tambahan per Pesanan</span>
                         <span class="font-mono">
                           +{formatRupiah(ord().total_per_order_surcharges)}
                         </span>
@@ -625,7 +625,7 @@ export function OrderPaymentPage() {
                         <span class="font-mono">+{formatRupiah(ord().shipping_fee)}</span>
                       </div>
                       <div class="flex justify-between pt-2 border-t border-matcha-200 font-bold text-[#131B14]">
-                        <span>Grand Total</span>
+                        <span>Total</span>
                         <span class="font-mono">{formatRupiah(ord().grand_total)}</span>
                       </div>
                       <div class="flex justify-between text-emerald-700">
@@ -638,7 +638,7 @@ export function OrderPaymentPage() {
                       </div>
                       <Show when={customerTotal().fee > 0}>
                         <div class="flex justify-between text-xs text-amber-700">
-                          <span>Biaya Gateway (Ditanggung Customer)</span>
+                          <span>Biaya Pembayaran (Ditanggung Pelanggan)</span>
                           <span class="font-mono">+{formatRupiah(customerTotal().fee)}</span>
                         </div>
                         <div class="flex justify-between text-xs font-semibold text-matcha-900">
@@ -664,7 +664,7 @@ export function OrderPaymentPage() {
       <AdaptiveSheetModal
         isOpen={manualModalOpen()}
         onClose={() => setManualModalOpen(false)}
-        title="Pembayaran Manual Transfer"
+        title="Pembayaran Transfer Manual"
         size="md"
       >
         <ModalBody class="p-0 space-y-4">
@@ -778,7 +778,7 @@ export function OrderPaymentPage() {
                 <div class="text-xs text-[#5F6F62] uppercase tracking-wide">
                   {gatewayPayment()?.payment_code_type === 'retail_code'
                     ? 'Kode Bayar Gerai'
-                    : 'Nomor Virtual Account'}
+                    : 'Nomor Rekening Virtual'}
                 </div>
                 <MonoCode code={gatewayPayment()!.payment_code!} />
                 <Button
@@ -888,7 +888,7 @@ export function OrderPaymentPage() {
       <AdaptiveSheetModal
         isOpen={cancelModalOpen()}
         onClose={() => setCancelModalOpen(false)}
-        title="Batalkan Pembayaran Pending"
+        title="Batalkan Pembayaran Menunggu"
         size="sm"
       >
         <ModalBody class="p-0 space-y-3">

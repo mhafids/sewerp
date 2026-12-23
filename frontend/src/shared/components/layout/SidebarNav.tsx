@@ -17,13 +17,13 @@ export function SidebarNav() {
 
   const links = [
     { label: 'Dashboard', path: '/', icon: LayoutDashboard },
-    { label: 'Pesanan (Orders)', path: '/orders', icon: Package },
-    { label: 'Pelanggan (CRM)', path: '/customers', icon: Building2 },
-    { label: 'Lantai Pabrik', path: '/production', icon: HardHat },
-    { label: 'Inspeksi QC', path: '/qc', icon: ShieldCheck },
-    { label: 'Keuangan (Billing)', path: '/payments', icon: DollarSign },
-    { label: 'Payment Gateway', path: '/payment-gateways', icon: CreditCard },
-    { label: 'Pengiriman (Logistik)', path: '/shipments', icon: Truck },
+    { label: 'Pesanan', path: '/orders', icon: Package },
+    { label: 'Pelanggan', path: '/customers', icon: Building2 },
+    { label: 'Produksi', path: '/production', icon: HardHat },
+    { label: 'Cek Kualitas', path: '/qc', icon: ShieldCheck },
+    { label: 'Keuangan', path: '/payments', icon: DollarSign },
+    { label: 'Pembayaran Online', path: '/payment-gateways', icon: CreditCard },
+    { label: 'Pengiriman', path: '/shipments', icon: Truck },
   ];
 
   return (
@@ -59,14 +59,14 @@ export function SidebarNav() {
         {isOwner() && (
           <div class="pt-4 mt-4 border-t border-slate-800">
             <span class="text-[10px] font-bold text-slate-500 uppercase px-3.5 tracking-wider">
-              Administrasi Owner
+              Administrasi Pemilik
             </span>
             <a
               href="/users"
               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 mt-1"
             >
               <Users class="w-4 h-4 flex-shrink-0" />
-              <span>Manajemen Staf</span>
+              <span>Kelola Pengguna</span>
             </a>
           </div>
         )}

@@ -190,7 +190,7 @@ export function SettingsWebsitePage() {
       };
       const saved = await updateMutation.mutateAsync(payload);
       applyData(saved);
-      toast.success('Pengaturan website berhasil disimpan.');
+      toast.success('Pengaturan situs berhasil disimpan.');
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -205,7 +205,7 @@ export function SettingsWebsitePage() {
       const saved = await uploadMutation.mutateAsync({ variant, file });
       if (!dirty()) applyData(saved);
       toast.success(
-        variant === 'square' ? 'Logo square berhasil diunggah.' : 'Logo wide berhasil diunggah.'
+        variant === 'square' ? 'Logo kotak berhasil diunggah.' : 'Logo lebar berhasil diunggah.'
       );
     } catch (err) {
       toast.error(errorMessage(err));
@@ -350,7 +350,7 @@ export function SettingsWebsitePage() {
 
   return (
     <AppShell>
-      <div class="max-w-6xl mx-auto space-y-6 pb-16">
+      <div class="w-full space-y-6 pb-16">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <Heading level={1} class="flex items-center gap-2">
@@ -405,7 +405,7 @@ export function SettingsWebsitePage() {
                   placeholder="Contoh: PT Konveksi Maju"
                 />
                 <Input
-                  label="Nama Legal"
+                  label="Nama Badan Usaha"
                   value={form.legal_name}
                   disabled={!canWrite()}
                   onInput={(e) => updateField('legal_name', e.currentTarget.value)}
@@ -660,7 +660,7 @@ export function SettingsWebsitePage() {
                 </div>
                 <Show when={activeAccounts().length > 0}>
                   <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
-                    <strong class="block text-slate-800">Rekening Pembayaran Resmi</strong>
+                    <strong class="block text-slate-800">Rekening Pembayaran</strong>
                     <For each={activeAccounts()}>
                       {(acc) => (
                         <div>

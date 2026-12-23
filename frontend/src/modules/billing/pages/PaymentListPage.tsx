@@ -42,14 +42,15 @@ import {
 } from '@/shared/components';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 import { formatRupiah } from '@/shared/utils/currency';
 import { formatDateIndo, formatRelativeDeadline } from '@/shared/utils/date';
 import { ProblemDetailsException } from '@/shared/APIs/types';
 
 const METHOD_LABELS: Record<string, string> = {
-  manual_transfer: 'Manual Transfer',
+  manual_transfer: 'Transfer Manual',
   bank_transfer: 'Transfer Bank',
-  cash: 'Tunai (Cash)',
+  cash: 'Tunai',
   qris: 'QRIS',
 };
 
@@ -67,6 +68,7 @@ export function PaymentListPage() {
   const [txDateTo, setTxDateTo] = createSignal('');
   const [txHiddenColumns, setTxHiddenColumns] = createSignal<string[]>([]);
   const [verifyTarget, setVerifyTarget] = createSignal<PaymentRecord | null>(null);
+  const [filterOpen, setFilterOpen] = createSignal(false);
 
   // Tab 2: Unpaid / Pending Orders state
   const orderPagination = useStandardPagination({ storageKey: 'sewerp:payments:orders:page-size' });
@@ -129,6 +131,24 @@ export function PaymentListPage() {
     orderPagination.resetPage();
   };
 
+  const filterCount = () =>
+    activeTab() === 'transactions'
+      ? (txStatusFilter() !== 'all' ? 1 : 0) + (txMethodFilter() !== 'all' ? 1 : 0) + (txDateFrom() ? 1 : 0) + (txDateTo() ? 1 : 0)
+      : (orderPayStatusFilter() !== 'all' ? 1 : 0) + (orderStatusFilter() !== 'all' ? 1 : 0);
+
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (activeTab() === 'transactions') {
+      if (txStatusFilter() !== 'all') chips.push({ label: `Status: ${txStatusFilter()}`, onRemove: () => { setTxStatusFilter('all'); txPagination.resetPage(); } });
+      if (txMethodFilter() !== 'all') chips.push({ label: `Metode: ${txMethodFilter()}`, onRemove: () => { setTxMethodFilter('all'); txPagination.resetPage(); } });
+      if (txDateFrom() || txDateTo()) chips.push({ label: `${txDateFrom() || '...'} s/d ${txDateTo() || '...'}`, onRemove: () => { setTxDateFrom(''); setTxDateTo(''); txPagination.resetPage(); } });
+    } else {
+      if (orderPayStatusFilter() !== 'all') chips.push({ label: `Status Bayar: ${orderPayStatusFilter()}`, onRemove: () => { setOrderPayStatusFilter('all'); orderPagination.resetPage(); } });
+      if (orderStatusFilter() !== 'all') chips.push({ label: `Status Pesanan: ${orderStatusFilter()}`, onRemove: () => { setOrderStatusFilter('all'); orderPagination.resetPage(); } });
+    }
+    return chips;
+  };
+
   const handleConfirmVerify = async () => {
     const target = verifyTarget();
     if (!target) return;
@@ -174,7 +194,7 @@ export function PaymentListPage() {
               }}
               class="text-matcha-700 hover:underline font-medium"
             >
-              Order #{row.order_number || row.order_id.slice(0, 8)}
+              Pesanan #{row.order_number || row.order_id.slice(0, 8)}
             </a>
           </div>
         </div>
@@ -258,7 +278,7 @@ export function PaymentListPage() {
       cell: (row) => (
         <div class="min-w-0">
           <div class="font-semibold text-[#131B14] truncate">{row.customer_name_snapshot}</div>
-          <div class="text-xs text-[#5F6F62]">Order #{row.order_number}</div>
+          <div class="text-xs text-[#5F6F62]">Pesanan #{row.order_number}</div>
         </div>
       ),
     },
@@ -388,27 +408,20 @@ export function PaymentListPage() {
                 setTxSearch(q);
                 txPagination.resetPage();
               }}
-              searchPlaceholder="Cari nama pelanggan atau no. order..."
+              searchPlaceholder="Cari nama pelanggan atau no. pesanan..."
               columnToggle
               hiddenColumns={txHiddenColumns()}
               onHiddenColumnsChange={setTxHiddenColumns}
               onRowClick={(row) => navigate(`/payments/${row.id}`)}
               pagination={txPagination.tableProps(paymentsQuery.data?.meta)}
+              mobileToolbar={
+                <div class="space-y-2">
+                  <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+                  <FilterChipList chips={filterChips()} onClearAll={() => { resetTxFilters(); }} />
+                </div>
+              }
               toolbar={
-                <div class="flex flex-wrap items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    leftIcon={
-                      <RefreshCw
-                        class={`w-3.5 h-3.5 ${paymentsQuery.isFetching ? 'animate-spin' : ''}`}
-                      />
-                    }
-                    disabled={paymentsQuery.isFetching}
-                    onClick={() => void paymentsQuery.refetch()}
-                  >
-                    Muat Ulang
-                  </Button>
+                <div class="hidden md:flex flex-wrap items-center gap-2">
                   <Select
                     aria-label="Filter Status Verifikasi"
                     value={txStatusFilter()}
@@ -418,7 +431,7 @@ export function PaymentListPage() {
                     }}
                     options={[
                       { value: 'all', label: 'Semua Status' },
-                      { value: 'recorded', label: 'Pending (Tercatat)' },
+                      { value: 'recorded', label: 'Menunggu (Tercatat)' },
                       { value: 'verified', label: 'Terverifikasi' },
                       { value: 'voided', label: 'Dibatalkan' },
                     ]}
@@ -433,8 +446,8 @@ export function PaymentListPage() {
                     }}
                     options={[
                       { value: 'all', label: 'Semua Metode' },
-                      { value: 'manual_transfer', label: 'Manual Transfer' },
-                      { value: 'cash', label: 'Tunai (Cash)' },
+                      { value: 'manual_transfer', label: 'Transfer Manual' },
+                      { value: 'cash', label: 'Tunai' },
                       { value: 'qris', label: 'QRIS' },
                     ]}
                     class="w-40"
@@ -493,7 +506,7 @@ export function PaymentListPage() {
                           {row.customer_name || 'Pelanggan'}
                         </div>
                         <div class="text-xs text-[#5F6F62]">
-                          Order #{row.order_number || row.order_id.slice(0, 8)} &bull;{' '}
+                          Pesanan #{row.order_number || row.order_id.slice(0, 8)} &bull;{' '}
                           {formatDateIndo(row.payment_date)}
                         </div>
                       </div>
@@ -541,27 +554,20 @@ export function PaymentListPage() {
                 setOrderSearch(q);
                 orderPagination.resetPage();
               }}
-              searchPlaceholder="Cari nama pelanggan atau no. order..."
+              searchPlaceholder="Cari nama pelanggan atau no. pesanan..."
               columnToggle
               hiddenColumns={orderHiddenColumns()}
               onHiddenColumnsChange={setOrderHiddenColumns}
               onRowClick={(row) => navigate(`/payments/orders/${row.id}`)}
               pagination={orderPagination.tableProps(unpaidOrdersQuery.data?.meta)}
+              mobileToolbar={
+                <div class="space-y-2">
+                  <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+                  <FilterChipList chips={filterChips()} onClearAll={() => { resetOrderFilters(); }} />
+                </div>
+              }
               toolbar={
-                <div class="flex flex-wrap items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    leftIcon={
-                      <RefreshCw
-                        class={`w-3.5 h-3.5 ${unpaidOrdersQuery.isFetching ? 'animate-spin' : ''}`}
-                      />
-                    }
-                    disabled={unpaidOrdersQuery.isFetching}
-                    onClick={() => void unpaidOrdersQuery.refetch()}
-                  >
-                    Muat Ulang
-                  </Button>
+                <div class="hidden md:flex flex-wrap items-center gap-2">
                   <Select
                     aria-label="Filter Status Pembayaran"
                     value={orderPayStatusFilter()}
@@ -574,9 +580,9 @@ export function PaymentListPage() {
                     options={[
                       { value: 'all', label: 'Semua Status Bayar' },
                       { value: 'all_unpaid', label: 'Belum Lunas & Sebagian' },
-                      { value: 'unpaid', label: 'Belum Bayar (Unpaid)' },
+                      { value: 'unpaid', label: 'Belum Bayar' },
                       { value: 'partial', label: 'Kurang Bayar / DP Sebagian' },
-                      { value: 'paid', label: 'Lunas (Paid)' },
+                      { value: 'paid', label: 'Lunas' },
                     ]}
                     class="w-52"
                   />
@@ -588,12 +594,12 @@ export function PaymentListPage() {
                       orderPagination.resetPage();
                     }}
                     options={[
-                      { value: 'all', label: 'Semua Status Order' },
-                      { value: 'waiting-payment', label: 'Waiting Payment' },
-                      { value: 'process', label: 'Process' },
-                      { value: 'shipment', label: 'Shipment' },
-                      { value: 'completed', label: 'Completed' },
-                      { value: 'confirmed', label: 'Menunggu DP (Legacy)' },
+                      { value: 'all', label: 'Semua Status Pesanan' },
+                      { value: 'waiting-payment', label: 'Menunggu Pembayaran' },
+                      { value: 'process', label: 'Diproses' },
+                      { value: 'shipment', label: 'Pengiriman' },
+                      { value: 'completed', label: 'Selesai' },
+                      { value: 'confirmed', label: 'Menunggu DP' },
                     ]}
                     class="w-44"
                   />
@@ -628,7 +634,7 @@ export function PaymentListPage() {
                           <div class="font-semibold text-sm text-[#131B14] truncate">
                             {row.customer_name_snapshot}
                           </div>
-                          <div class="text-xs text-[#5F6F62]">Order #{row.order_number}</div>
+                          <div class="text-xs text-[#5F6F62]">Pesanan #{row.order_number}</div>
                         </div>
                         <StatusBadge domain="payment" status={row.payment_status} />
                       </div>
@@ -678,6 +684,80 @@ export function PaymentListPage() {
           </TabPanel>
         </Tabs>
       </div>
+
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={() => { if (activeTab() === 'transactions') resetTxFilters(); else resetOrderFilters(); }}
+      >
+        <Show when={activeTab() === 'transactions'}>
+          <FilterSection title="Status Verifikasi">
+            <Select
+              aria-label="Filter Status Verifikasi"
+              value={txStatusFilter()}
+              onChange={(e) => { setTxStatusFilter(e.currentTarget.value as PaymentStatus | 'all'); txPagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua Status' },
+                { value: 'recorded', label: 'Menunggu (Tercatat)' },
+                { value: 'verified', label: 'Terverifikasi' },
+                { value: 'voided', label: 'Dibatalkan' },
+              ]}
+            />
+          </FilterSection>
+          <FilterSection title="Metode Pembayaran">
+            <Select
+              aria-label="Filter Metode Pembayaran"
+              value={txMethodFilter()}
+              onChange={(e) => { setTxMethodFilter(e.currentTarget.value as PaymentMethod | 'all'); txPagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua Metode' },
+                { value: 'manual_transfer', label: 'Transfer Manual' },
+                { value: 'cash', label: 'Tunai' },
+                { value: 'qris', label: 'QRIS' },
+              ]}
+            />
+          </FilterSection>
+          <FilterSection title="Tanggal">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="date" value={txDateFrom()} max={txDateTo() || undefined} onInput={(e) => { setTxDateFrom(e.currentTarget.value); txPagination.resetPage(); }} class="h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+              <input type="date" value={txDateTo()} min={txDateFrom() || undefined} onInput={(e) => { setTxDateTo(e.currentTarget.value); txPagination.resetPage(); }} class="h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+          </FilterSection>
+        </Show>
+        <Show when={activeTab() !== 'transactions'}>
+          <FilterSection title="Status Bayar">
+            <Select
+              aria-label="Filter Status Pembayaran"
+              value={orderPayStatusFilter()}
+              onChange={(e) => { setOrderPayStatusFilter(e.currentTarget.value as 'all' | 'all_unpaid' | 'unpaid' | 'partial' | 'paid'); orderPagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua Status Bayar' },
+                { value: 'all_unpaid', label: 'Belum Lunas & Sebagian' },
+                { value: 'unpaid', label: 'Belum Bayar' },
+                { value: 'partial', label: 'Kurang Bayar / DP Sebagian' },
+                { value: 'paid', label: 'Lunas' },
+              ]}
+            />
+          </FilterSection>
+          <FilterSection title="Status Pesanan">
+            <Select
+              aria-label="Filter Status Pesanan"
+              value={orderStatusFilter()}
+              onChange={(e) => { setOrderStatusFilter(e.currentTarget.value); orderPagination.resetPage(); }}
+              options={[
+                { value: 'all', label: 'Semua Status Pesanan' },
+                { value: 'waiting-payment', label: 'Menunggu Pembayaran' },
+                { value: 'process', label: 'Diproses' },
+                { value: 'shipment', label: 'Pengiriman' },
+                { value: 'completed', label: 'Selesai' },
+                { value: 'confirmed', label: 'Menunggu DP' },
+              ]}
+            />
+          </FilterSection>
+        </Show>
+      </MobileFilterSheet>
 
       {/* Confirm Verify Modal */}
       <AdaptiveSheetModal

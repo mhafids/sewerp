@@ -108,7 +108,7 @@ export function CustomerDetailPage() {
                 <Users class="w-6 h-6 text-matcha-600 shrink-0" />
                 <span class="truncate">Detail Pelanggan</span>
               </Heading>
-              <Text variant="caption">Informasi profil lengkap dan daftar alamat pengiriman</Text>
+              <Text variant="caption">Profil dan alamat pengiriman pelanggan</Text>
             </div>
           </div>
 

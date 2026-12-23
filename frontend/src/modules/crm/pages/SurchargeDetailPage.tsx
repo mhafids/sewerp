@@ -89,7 +89,7 @@ export function SurchargeDetailPage() {
                 <Layers class="w-6 h-6 text-matcha-600 shrink-0" />
                 <span class="truncate">Detail Biaya tambahan</span>
               </Heading>
-              <Text variant="caption">Informasi lengkap biaya tambahan global</Text>
+              <Text variant="caption">Rincian biaya tambahan</Text>
             </div>
           </div>
 

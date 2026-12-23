@@ -43,6 +43,7 @@ import {
   type ColumnDef,
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
+import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 
 export function OrderListPage() {
   const navigate = useNavigate();
@@ -59,6 +60,7 @@ export function OrderListPage() {
   const [archivedFilter, setArchivedFilter] = createSignal<'active' | 'archived' | 'all'>('active');
   const [priceListFilter, setPriceListFilter] = createSignal<'all' | 'yes' | 'no'>('all');
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
+  const [filterOpen, setFilterOpen] = createSignal(false);
 
   const [archiveTarget, setArchiveTarget] = createSignal<OrderRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = createSignal<OrderRecord | null>(null);
@@ -109,6 +111,42 @@ export function OrderListPage() {
     setPage(1);
   };
 
+  const filterCount = () =>
+    (selectedCustomerIds().length > 0 ? 1 : 0) +
+    (statusFilter() !== 'all' ? 1 : 0) +
+    (archivedFilter() !== 'active' ? 1 : 0) +
+    (priceListFilter() !== 'all' ? 1 : 0);
+
+  const filterChips = () => {
+    const chips: { label: string; onRemove: () => void }[] = [];
+    if (selectedCustomerIds().length > 0) {
+      chips.push({
+        label: `Pelanggan (${selectedCustomerIds().length})`,
+        onRemove: () => { setSelectedCustomerIds([]); setPage(1); },
+      });
+    }
+    if (statusFilter() !== 'all') {
+      const label = {
+        draft: 'Draf', 'waiting-payment': 'Menunggu Pembayaran', process: 'Diproses',
+        shipment: 'Pengiriman', completed: 'Selesai',
+      }[statusFilter() as string] ?? statusFilter();
+      chips.push({ label: `Status: ${label}`, onRemove: () => { setStatusFilter('all'); setPage(1); } });
+    }
+    if (archivedFilter() !== 'active') {
+      chips.push({
+        label: archivedFilter() === 'archived' ? 'Diarsipkan' : 'Semua Data',
+        onRemove: () => { setArchivedFilter('active'); setPage(1); },
+      });
+    }
+    if (priceListFilter() !== 'all') {
+      chips.push({
+        label: priceListFilter() === 'yes' ? 'Pakai Daftar Harga' : 'Tanpa Daftar Harga',
+        onRemove: () => { setPriceListFilter('all'); setPage(1); },
+      });
+    }
+    return chips;
+  };
+
   const handleConfirmArchive = async () => {
     const target = archiveTarget();
     if (!target) return;
@@ -117,13 +155,13 @@ export function OrderListPage() {
       await archiveMutation.mutateAsync({ id: target.id, archived: willArchive });
       toast.success(
         willArchive
-          ? `Order "${target.name}" berhasil diarsipkan.`
-          : `Order "${target.name}" berhasil dipulihkan.`
+          ? `Pesanan "${target.name}" berhasil diarsipkan.`
+          : `Pesanan "${target.name}" berhasil dipulihkan.`
       );
       setArchiveTarget(null);
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
-      else toast.error('Gagal memperbarui status arsip order.');
+      else toast.error('Gagal memperbarui status arsip pesanan.');
     }
   };
 
@@ -132,11 +170,11 @@ export function OrderListPage() {
     if (!target) return;
     try {
       await deleteMutation.mutateAsync(target.id);
-      toast.success(`Order "${target.name}" berhasil dihapus.`);
+      toast.success(`Pesanan "${target.name}" berhasil dihapus.`);
       setDeleteTarget(null);
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
-      else toast.error('Gagal menghapus order.');
+      else toast.error('Gagal menghapus pesanan.');
     }
   };
 
@@ -153,7 +191,7 @@ export function OrderListPage() {
       navigate(`/orders/${updated.id}/payment`);
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
-      else toast.error('Gagal memproses order.');
+      else toast.error('Gagal memproses pesanan.');
     }
   };
 
@@ -309,7 +347,7 @@ export function OrderListPage() {
                   setDeleteTarget(row);
                 }}
               >
-                Delete
+                Hapus
               </Button>
               </Can>
             </Show>
@@ -327,10 +365,10 @@ export function OrderListPage() {
           <div class="min-w-0">
             <Heading level={1} class="flex items-center gap-2">
               <Package class="w-6 h-6 text-matcha-600 shrink-0" />
-              <span>Daftar Order</span>
+              <span>Daftar Pesanan</span>
             </Heading>
             <Text variant="caption" class="mt-0.5">
-              Kelola pesanan dari Draft, Waiting Payment, Process, Shipment hingga Completed.
+              Kelola pesanan dari draf sampai selesai.
             </Text>
           </div>
           <Can permission="ordering.order.create">
@@ -340,7 +378,7 @@ export function OrderListPage() {
               leftIcon={<Plus class="w-4 h-4" />}
               onClick={() => navigate('/orders/new')}
             >
-              Buat Order
+              Buat Pesanan
             </Button>
           </Can>
         </div>
@@ -358,7 +396,7 @@ export function OrderListPage() {
             setSearch(q);
             setPage(1);
           }}
-          searchPlaceholder="Cari nama atau kode order..."
+          searchPlaceholder="Cari nama atau kode pesanan..."
           sortBy={sortBy()}
           sortDir={sortDir()}
           onSort={(key) => {
@@ -379,24 +417,21 @@ export function OrderListPage() {
           onHiddenColumnsChange={setHiddenColumns}
           pagination={pagination.tableProps(ordersQuery.data?.meta)}
           onRowClick={(row) => navigate(`/orders/${row.id}`)}
-          ariaLabel="Daftar Order"
+          ariaLabel="Daftar Pesanan"
+          mobileToolbar={
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
+              </div>
+              <FilterChipList chips={filterChips()} onClearAll={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setArchivedFilter('active'); setPriceListFilter('all'); setPage(1); }} />
+            </div>
+          }
           toolbar={
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={
-                  <RefreshCw class={`w-3.5 h-3.5 ${ordersQuery.isFetching ? 'animate-spin' : ''}`} />
-                }
-                disabled={ordersQuery.isFetching}
-                onClick={() => void ordersQuery.refetch()}
-              >
-                Muat Ulang
-              </Button>
+            <div class="hidden md:flex flex-wrap items-center gap-2">
               <SearchableMultiSelect
-                ariaLabel="Filter Customer"
-                placeholder="Semua Customer"
-                searchPlaceholder="Cari customer tersedia..."
+                ariaLabel="Filter Pelanggan"
+                placeholder="Semua Pelanggan"
+                searchPlaceholder="Cari pelanggan..."
                 values={selectedCustomerIds()}
                 options={customerFilterOptions()}
                 onChange={(vals) => {
@@ -413,12 +448,12 @@ export function OrderListPage() {
                   setPage(1);
                 }}
                 options={[
-                  { value: 'all', label: 'All Status' },
-                  { value: 'draft', label: 'Draft' },
-                  { value: 'waiting-payment', label: 'Waiting Payment' },
-                  { value: 'process', label: 'Process' },
-                  { value: 'shipment', label: 'Shipment' },
-                  { value: 'completed', label: 'Completed' },
+                  { value: 'all', label: 'Semua Status' },
+                  { value: 'draft', label: 'Draf' },
+                  { value: 'waiting-payment', label: 'Menunggu Pembayaran' },
+                  { value: 'process', label: 'Diproses' },
+                  { value: 'shipment', label: 'Pengiriman' },
+                  { value: 'completed', label: 'Selesai' },
                 ]}
                 class="w-40"
               />
@@ -430,14 +465,14 @@ export function OrderListPage() {
                   setPage(1);
                 }}
                 options={[
-                  { value: 'active', label: 'Active' },
-                  { value: 'archived', label: 'Archived' },
-                  { value: 'all', label: 'All' },
+                  { value: 'active', label: 'Aktif' },
+                  { value: 'archived', label: 'Diarsipkan' },
+                  { value: 'all', label: 'Semua' },
                 ]}
                 class="w-32"
               />
               <Select
-                aria-label="Filter Price List"
+                aria-label="Filter Daftar Harga"
                 value={priceListFilter()}
                 onChange={(e) => {
                   setPriceListFilter(e.currentTarget.value as 'all' | 'yes' | 'no');
@@ -445,17 +480,17 @@ export function OrderListPage() {
                 }}
                 options={[
                   { value: 'all', label: 'Semua Tipe' },
-                  { value: 'yes', label: 'Pakai Price List' },
-                  { value: 'no', label: 'Tanpa Price List' },
+                  { value: 'yes', label: 'Pakai Daftar Harga' },
+                  { value: 'no', label: 'Tanpa Daftar Harga' },
                 ]}
                 class="w-40"
               />
-              <Show when={hasActiveFilters()}>
+              <Show when={filterCount() > 0}>
                 <Button
                   variant="ghost"
                   size="sm"
                   leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
-                  onClick={resetFilters}
+                  onClick={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setArchivedFilter('active'); setPriceListFilter('all'); setPage(1); }}
                 >
                   Reset
                 </Button>
@@ -465,13 +500,13 @@ export function OrderListPage() {
           empty={
             <EmptyState
               icon={<Package class="w-6 h-6" />}
-              title="Tidak Ada Order"
+              title="Tidak Ada Pesanan"
               description={
                 hasActiveFilters()
-                  ? 'Tidak ada order yang sesuai dengan pencarian atau filter Anda.'
-                  : 'Belum ada data order. Buat order pertama Anda.'
+                  ? 'Tidak ada pesanan yang sesuai dengan pencarian atau filter Anda.'
+                  : 'Belum ada pesanan. Buat pesanan pertama Anda.'
               }
-              actionLabel={hasActiveFilters() ? 'Reset Filter' : 'Buat Order'}
+              actionLabel={hasActiveFilters() ? 'Reset Filter' : 'Buat Pesanan'}
               onAction={hasActiveFilters() ? resetFilters : () => navigate('/orders/new')}
             />
           }
@@ -586,7 +621,7 @@ export function OrderListPage() {
                             setDeleteTarget(row);
                           }}
                         >
-                          Delete
+                          Hapus
                         </Button>
                         </Can>
                       </Show>
@@ -624,14 +659,14 @@ export function OrderListPage() {
       <AdaptiveSheetModal
         isOpen={Boolean(processTarget())}
         onClose={() => setProcessTarget(null)}
-        title="Proses Order ke Pembayaran"
+        title="Proses Pesanan ke Pembayaran"
         size="sm"
       >
         <ModalBody class="p-0">
           <Text variant="body">
             Peringatan: Apakah Anda yakin ingin memproses order{' '}
             <strong class="text-[#131B14]">{processTarget()?.name}</strong> ke tahap{' '}
-            <strong>Waiting Payment</strong>? Setelah diproses, data order tidak dapat diedit lagi.
+            <strong>Menunggu Pembayaran</strong>? Setelah diproses, data order tidak dapat diedit lagi.
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
@@ -698,7 +733,7 @@ export function OrderListPage() {
       <AdaptiveSheetModal
         isOpen={Boolean(deleteTarget())}
         onClose={() => setDeleteTarget(null)}
-        title="Hapus Order"
+        title="Hapus Pesanan"
         size="sm"
       >
         <ModalBody class="p-0">
@@ -727,6 +762,64 @@ export function OrderListPage() {
           </Button>
         </ModalFooter>
       </AdaptiveSheetModal>
+
+      <MobileFilterSheet
+        isOpen={filterOpen()}
+        onClose={() => setFilterOpen(false)}
+        activeCount={filterCount()}
+        onReset={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setArchivedFilter('active'); setPriceListFilter('all'); setPage(1); }}
+      >
+        <FilterSection title="Status Pesanan">
+          <Select
+            aria-label="Filter Status"
+            value={statusFilter()}
+            onChange={(e) => { setStatusFilter(e.currentTarget.value as OrderWorkflowStatus | 'all'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'draft', label: 'Draf' },
+              { value: 'waiting-payment', label: 'Menunggu Pembayaran' },
+              { value: 'process', label: 'Diproses' },
+              { value: 'shipment', label: 'Pengiriman' },
+              { value: 'completed', label: 'Selesai' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Pelanggan">
+          <SearchableMultiSelect
+            ariaLabel="Filter Pelanggan"
+            placeholder="Semua Pelanggan"
+            searchPlaceholder="Cari pelanggan..."
+            values={selectedCustomerIds()}
+            options={customerFilterOptions()}
+            onChange={(vals) => { setSelectedCustomerIds(vals); setPage(1); }}
+            class="w-full"
+          />
+        </FilterSection>
+        <FilterSection title="Arsip">
+          <Select
+            aria-label="Filter Arsip"
+            value={archivedFilter()}
+            onChange={(e) => { setArchivedFilter(e.currentTarget.value as 'active' | 'archived' | 'all'); setPage(1); }}
+            options={[
+              { value: 'active', label: 'Aktif' },
+              { value: 'archived', label: 'Diarsipkan' },
+              { value: 'all', label: 'Semua' },
+            ]}
+          />
+        </FilterSection>
+        <FilterSection title="Tipe Harga">
+          <Select
+            aria-label="Filter Daftar Harga"
+            value={priceListFilter()}
+            onChange={(e) => { setPriceListFilter(e.currentTarget.value as 'all' | 'yes' | 'no'); setPage(1); }}
+            options={[
+              { value: 'all', label: 'Semua Tipe' },
+              { value: 'yes', label: 'Pakai Daftar Harga' },
+              { value: 'no', label: 'Tanpa Daftar Harga' },
+            ]}
+          />
+        </FilterSection>
+      </MobileFilterSheet>
     </AppShell>
   );
 }

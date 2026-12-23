@@ -86,10 +86,10 @@ export function OwnerDashboardPage() {
   const trendChartData = createMemo<LineChartData>(() => {
     const pts = data()?.time_series ?? [];
     return {
-      chartTitle: 'Tren Omset, Uang Masuk & Estimasi Keuntungan',
+      chartTitle: 'Tren Omzet, Uang Masuk & Perkiraan Laba',
       lineChartData: [
         {
-          legend: 'Omset',
+          legend: 'Omzet',
           color: '#15803D',
           data: pts.map((p) => ({
             x: p.label,
@@ -107,7 +107,7 @@ export function OwnerDashboardPage() {
           })),
         },
         {
-          legend: 'Estimasi Laba',
+          legend: 'Perkiraan Laba',
           color: '#D97706',
           data: pts.map((p) => ({
             x: p.label,
@@ -163,7 +163,7 @@ export function OwnerDashboardPage() {
           <div class="min-w-0">
             <Heading level={1} class="flex items-center gap-2">
               <BarChart3 class="w-6 h-6 text-matcha-600 shrink-0" />
-              <span>Dashboard Eksekutif SewERP</span>
+              <span>Ringkasan Usaha</span>
             </Heading>
             <Text variant="caption" class="mt-0.5">
               {data()?.period_label || 'Ringkasan laporan harian, mingguan, bulanan, & tahunan'}
@@ -206,17 +206,6 @@ export function OwnerDashboardPage() {
               />
               <span class="text-[#5F6F62]">%</span>
             </label>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              leftIcon={
-                <RefreshCw class={`w-3.5 h-3.5 ${dashboardQuery.isFetching ? 'animate-spin' : ''}`} />
-              }
-              onClick={() => void dashboardQuery.refetch()}
-            >
-              Refresh
-            </Button>
           </div>
         </div>
 
@@ -232,7 +221,7 @@ export function OwnerDashboardPage() {
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <AdaptiveCard>
               <div class="flex justify-between items-center text-[#5F6F62]">
-                <span class="text-xs font-semibold uppercase tracking-wider">Omset Periode</span>
+                <span class="text-xs font-semibold uppercase tracking-wider">Omzet Periode</span>
                 <div class="p-2 bg-emerald-50 text-emerald-700 rounded-lg">
                   <DollarSign class="w-4 h-4" />
                 </div>
@@ -268,7 +257,7 @@ export function OwnerDashboardPage() {
 
             <AdaptiveCard>
               <div class="flex justify-between items-center text-[#5F6F62]">
-                <span class="text-xs font-semibold uppercase tracking-wider">Uang Masuk (Nett)</span>
+                <span class="text-xs font-semibold uppercase tracking-wider">Uang Masuk (Bersih)</span>
                 <div class="p-2 bg-sky-50 text-sky-700 rounded-lg">
                   <CreditCard class="w-4 h-4" />
                 </div>
@@ -355,7 +344,7 @@ export function OwnerDashboardPage() {
               data={orderStatusDonut()}
               loading={dashboardQuery.isPending}
               valueInsideDonut={data()?.kpis.total_orders ?? 0}
-              centerText="Total Order"
+              centerText="Total Pesanan"
               emptyTitle="Belum ada pesanan"
             />
           </AdaptiveCard>
@@ -392,7 +381,7 @@ export function OwnerDashboardPage() {
             <div class="flex items-center justify-between mb-3">
               <Heading level={3} class="flex items-center gap-2">
                 <Clock class="w-4 h-4 text-rose-600" />
-                <span>Deadline Mendesak</span>
+                <span>Mendekati Tenggat</span>
               </Heading>
               <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">
                 {data()?.urgent_orders?.length ?? 0} Order
@@ -400,7 +389,7 @@ export function OwnerDashboardPage() {
             </div>
             <Show
               when={(data()?.urgent_orders?.length ?? 0) > 0}
-              fallback={<Text variant="caption">Tidak ada pesanan yang mendekati deadline.</Text>}
+              fallback={<Text variant="caption">Tidak ada pesanan yang mendekati tenggat.</Text>}
             >
               <div class="space-y-2.5">
                 <For each={data()?.urgent_orders ?? []}>
@@ -437,7 +426,7 @@ export function OwnerDashboardPage() {
           <AdaptiveCard>
             <Heading level={3} class="flex items-center gap-2 mb-3">
               <Users class="w-4 h-4 text-matcha-600" />
-              <span>Top Pelanggan Periode Ini</span>
+              <span>Pelanggan Teratas</span>
             </Heading>
             <Show
               when={(data()?.top_customers?.length ?? 0) > 0}

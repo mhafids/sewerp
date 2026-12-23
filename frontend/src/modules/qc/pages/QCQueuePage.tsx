@@ -14,7 +14,7 @@ export function QCQueuePage() {
       <div>
         <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
           <ShieldCheck class="w-6 h-6 text-purple-600" />
-          Antrean Inspeksi Mutu (QC Station)
+          Antrean Pemeriksaan Kualitas
         </h1>
         <p class="text-sm text-slate-500">
           Batch pakaian yang telah selesai tahap finishing dan siap diverifikasi kelaikan fisiknya
@@ -28,8 +28,8 @@ export function QCQueuePage() {
             fallback={
               <div class="col-span-2">
                 <EmptyState
-                  title="Antrean QC Kosong"
-                  description="Tidak ada batch pakaian yang menunggu inspeksi kualitas saat ini."
+                  title="Antrean Pemeriksaan Kosong"
+                  description="Tidak ada barang yang menunggu pemeriksaan saat ini."
                   icon={<CheckCircle2 class="w-8 h-8 text-emerald-500" />}
                 />
               </div>
@@ -53,10 +53,10 @@ export function QCQueuePage() {
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span class="text-xs text-slate-400">Siap diperiksa fisik</span>
+                  <span class="text-xs text-slate-400">Siap diperiksa</span>
                   <a href={`/qc/${job.id}/check`}>
                     <button class="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-xl shadow-sm transition active:scale-95">
-                      Periksa Kualitas (QC) <ArrowRight class="w-3.5 h-3.5" />
+                      Periksa Kualitas <ArrowRight class="w-3.5 h-3.5" />
                     </button>
                   </a>
                 </div>

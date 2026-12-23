@@ -155,7 +155,7 @@ export function ReceiptProofUploader(props: ReceiptProofUploaderProps) {
             <ImageIcon class="w-4 h-4 text-slate-400 shrink-0" />
             <span>
               {props.required
-                ? 'Belum ada foto bukti resi. Unggah minimal 1 foto resi pengiriman (format gambar, otomatis dikonversi ke WEBP).'
+                ? 'Belum ada foto bukti resi. Unggah minimal 1 foto resi (foto akan diubah ke format WEBP).'
                 : 'Belum ada foto bukti resi (opsional, maksimal 5 foto).'}
             </span>
           </div>

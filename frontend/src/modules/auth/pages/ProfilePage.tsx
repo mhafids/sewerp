@@ -17,10 +17,10 @@ export function ProfilePage() {
 
   return (
     <AppShell>
-      <div class="max-w-4xl mx-auto space-y-6">
+      <div class="w-full space-y-6">
         <div>
           <Heading level={1}>Profil Pengguna</Heading>
-          <Text variant="muted">Identitas akun Google SSO dan hak akses Anda</Text>
+          <Text variant="muted">Informasi akun dan hak akses Anda.</Text>
         </div>
 
         <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
@@ -45,7 +45,7 @@ export function ProfilePage() {
               />
             </div>
             <div>
-              <label class="text-xs font-medium text-slate-400 block mb-1">Owner</label>
+              <label class="text-xs font-medium text-slate-400 block mb-1">Pemilik</label>
               <StatusBadge
                 status={auth.isOwner() ? 'active' : 'archived'}
                 label={auth.isOwner() ? 'Ya (akses penuh)' : 'Tidak'}
@@ -54,7 +54,7 @@ export function ProfilePage() {
           </div>
 
           <div>
-            <label class="text-xs font-medium text-slate-400 block mb-1.5">Role</label>
+            <label class="text-xs font-medium text-slate-400 block mb-1.5">Peran</label>
             <div class="flex flex-wrap gap-1.5">
               <For each={auth.user()?.roles ?? []}>
                 {(role) => <StatusBadge status="active" label={role.name} />}
@@ -65,7 +65,7 @@ export function ProfilePage() {
           <Show when={!auth.isOwner()}>
             <div>
               <label class="text-xs font-medium text-slate-400 block mb-1.5">
-                Permission ({auth.user()?.permissions.length ?? 0})
+                Izin ({auth.user()?.permissions.length ?? 0})
               </label>
               <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
                 <For each={auth.user()?.permissions ?? []}>
@@ -82,7 +82,7 @@ export function ProfilePage() {
           <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
             <p class="text-xs text-slate-500 flex items-center gap-1.5">
               <ShieldCheck class="w-4 h-4" />
-              Autentikasi dikelola Google SSO. Tidak ada password lokal.
+              Masuk menggunakan akun Google.
             </p>
             <Button variant="danger" size="sm" onClick={logout} leftIcon={<LogOut class="w-4 h-4" />}>
               Keluar

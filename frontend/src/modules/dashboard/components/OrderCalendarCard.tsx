@@ -170,8 +170,8 @@ export function OrderCalendarCard() {
       <div class="flex flex-wrap items-center gap-3 mt-3 text-[11px] text-[#5F6F62]">
         <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300" /> Akhir pekan</span>
         <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-50 border border-rose-300" /> Libur nasional</span>
-        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-matcha-100 border border-matcha-300" /> Order process</span>
-        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> Order dijeda</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-matcha-100 border border-matcha-300" /> Pesanan diproses</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> Pesanan dijeda</span>
       </div>
       <Show when={holidayMap().size > 0}>
         <Text variant="caption" class="mt-2 block">

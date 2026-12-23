@@ -50,8 +50,8 @@ export function UserProfileMenu(props: UserProfileMenuProps) {
   const displayName = () => activeUser()?.full_name?.trim() || 'Pengguna';
   const displayRole = () => {
     const role = activeUser()?.roles?.[0];
-    if (!role) return 'Guest';
-    return typeof role === 'string' ? role : role.name || role.slug || 'Guest';
+    if (!role) return 'Tamu';
+    return typeof role === 'string' ? role : role.name || role.slug || 'Tamu';
   };
   const initials = () => getInitials(activeUser()?.full_name);
   const variant = () => props.variant ?? 'full';

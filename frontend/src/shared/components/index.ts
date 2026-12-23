@@ -13,6 +13,7 @@ export * from './ui/tablist';
 export * from './ui/dropdown';
 export * from './ui/calendar';
 export * from './ui/time';
+export * from './ui/filter';
 export * from './feedback/ShimmerSkeleton';
 export * from './feedback/EmptyState';
 export * from './feedback/toast';

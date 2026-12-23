@@ -81,11 +81,11 @@ export function QCCheckPage() {
       });
 
       haptics.success();
-      toast.success('Inspeksi Selesai', 'Hasil QC berhasil dicatat dan diproses.');
+      toast.success('Inspeksi Selesai', 'Hasil pemeriksaan berhasil dicatat.');
       navigate('/qc');
     } catch (err: any) {
       haptics.warning();
-      toast.error('Gagal', err.problem?.detail || 'Gagal menyimpan hasil QC.');
+      toast.error('Gagal', err.problem?.detail || 'Gagal menyimpan hasil pemeriksaan.');
     } finally {
       setLoading(false);
     }
@@ -102,8 +102,8 @@ export function QCCheckPage() {
           <ArrowLeft class="w-5 h-5" />
         </a>
         <div>
-          <h1 class="text-xl font-bold text-slate-900">Form Inspeksi Mutu (QC Touch Form)</h1>
-          <p class="text-xs text-slate-500">Periksa hasil jahitan & finishing fisik pakaian</p>
+          <h1 class="text-xl font-bold text-slate-900">Pemeriksaan Kualitas</h1>
+          <p class="text-xs text-slate-500">Periksa jahitan dan hasil akhir pakaian.</p>
         </div>
       </div>
 
@@ -111,7 +111,7 @@ export function QCCheckPage() {
         {/* Total Batch Info */}
         <div class="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
           <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">
-            Total Batch SPK:
+            Total Batch Perintah Kerja:
           </span>
           <span class="font-mono font-black text-slate-900 text-lg">
             {totalBatch()} Pcs
@@ -236,7 +236,7 @@ export function QCCheckPage() {
             </div>
 
             <div>
-              <label class="text-xs font-semibold text-slate-700 block mb-1.5">Tindakan Disposisi</label>
+              <label class="text-xs font-semibold text-slate-700 block mb-1.5">Tindakan</label>
               <div class="flex gap-4">
                 <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
                   <input
@@ -245,7 +245,7 @@ export function QCCheckPage() {
                     checked={disposition() === 'rework'}
                     onChange={() => setDisposition('rework')}
                   />
-                  <span>Rework ke Penjahit</span>
+                  <span>Jahit Ulang</span>
                 </label>
                 <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
                   <input
@@ -254,7 +254,7 @@ export function QCCheckPage() {
                     checked={disposition() === 'scrap'}
                     onChange={() => setDisposition('scrap')}
                   />
-                  <span>Scrap (Rusak Permanen)</span>
+                  <span>Buang (Rusak Permanen)</span>
                 </label>
               </div>
             </div>
@@ -307,7 +307,7 @@ export function QCCheckPage() {
           loading={loading()}
         >
           <CheckCircle class="w-5 h-5 mr-1.5" />
-          Simpan & Validasi Hasil QC
+          Simpan & Validasi Hasil Pemeriksaan
         </Button>
       </form>
     </div>
