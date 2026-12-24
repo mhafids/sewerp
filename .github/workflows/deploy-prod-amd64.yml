@@ -303,6 +303,10 @@ jobs:
           import sys
 
           raw = os.environ.get("SEWERP_ENV_FILE", "")
+          collapsed = re.sub(r"[ \t]{2,}(?=(?:#|[A-Za-z_][A-Za-z0-9_]*=))", "\n", raw)
+          if collapsed != raw:
+              print("::warning::SEWERP_ENV_FILE: baris yang tergabung oleh spasi berlebih dinormalisasi kembali menjadi newline")
+              raw = collapsed
           errors = []
           env = {}
           key_re = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
