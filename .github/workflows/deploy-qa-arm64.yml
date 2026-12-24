@@ -348,6 +348,10 @@ jobs:
                       errors.append(f"{key} minimal 32 byte")
 
           if errors:
+              print(f"::error::SEWERP_ENV_FILE: diagnostic lines={len(raw.splitlines())} chars={len(raw)} parsed_keys={len(env)} literal_backslash_n={raw.count(chr(92)+'n')} crlf={raw.count(chr(13)+chr(10))}")
+              for key in ("APP_KEK_V1", "APP_ACTIVE_KEK_VERSION", "APP_BLIND_INDEX_SECRET"):
+                  val = env.get(key)
+                  print(f"::error::SEWERP_ENV_FILE: diagnostic {key} present={key in env} len={len(val) if val is not None else 0}")
               for err in errors:
                   print(f"::error::SEWERP_ENV_FILE: {err}")
               sys.exit(1)
