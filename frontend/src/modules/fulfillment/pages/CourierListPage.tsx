@@ -1,9 +1,21 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { RefreshCw, Package, Power, PowerOff, RotateCcw, Truck } from "lucide-solid";
-import { createCouriersQuery, createCourierOngoingCountsQuery, createUpdateCourierStatusMutation, type Courier, type CourierServiceType, type CourierStatus } from "@/shared/APIs";
-import { AdaptiveCard, AppShell, Button, DataTable, EmptyState, Heading, Select, StatusBadge, Text, toast, type ColumnDef } from "@/shared/components";
+import {
+  createCouriersQuery,
+  createCourierOngoingCountsQuery,
+  createUpdateCourierStatusMutation,
+  createBiteshipSettingsQuery,
+  createBiteshipStatusQuery,
+  createSyncBiteshipCouriersMutation,
+  createUpdateBiteshipSettingsMutation,
+  type BiteshipOriginSettings,
+  type Courier,
+  type CourierServiceType,
+  type CourierStatus,
+} from "@/shared/APIs";
+import { AdaptiveCard, AdaptiveSheetModal, AppShell, Button, DataTable, EmptyState, Heading, ModalBody, ModalFooter, Select, StatusBadge, Text, TextInput, toast, type ColumnDef } from "@/shared/components";
 import { formatDateTimeIndo } from "@/shared/utils/date";
 import { useStandardPagination } from "@/shared/hooks/useStandardPagination";
 import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from "@/shared/components/ui/filter";
@@ -41,6 +53,60 @@ export function CourierListPage() {
   const [filterOpen, setFilterOpen] = createSignal(false);
   const [pendingStatusId, setPendingStatusId] = createSignal<string | null>(null);
   const [isRefreshing, setIsRefreshing] = createSignal(false);
+  const [biteshipModalOpen, setBiteshipModalOpen] = createSignal(false);
+  const biteshipStatusQuery = createBiteshipStatusQuery();
+  const biteshipSettingsQuery = createBiteshipSettingsQuery();
+  const syncBiteshipMutation = createSyncBiteshipCouriersMutation();
+  const updateBiteshipSettingsMutation = createUpdateBiteshipSettingsMutation();
+  const [originName, setOriginName] = createSignal('');
+  const [originPhone, setOriginPhone] = createSignal('');
+  const [originEmail, setOriginEmail] = createSignal('');
+  const [originAddress, setOriginAddress] = createSignal('');
+  const [originNote, setOriginNote] = createSignal('');
+  const [originPostal, setOriginPostal] = createSignal('');
+  const [savingOrigin, setSavingOrigin] = createSignal(false);
+  createEffect(() => {
+    const s = biteshipSettingsQuery.data;
+    if (!s) return;
+    setOriginName(s.origin_contact_name ?? '');
+    setOriginPhone(s.origin_contact_phone ?? '');
+    setOriginEmail(s.origin_contact_email ?? '');
+    setOriginAddress(s.origin_address ?? '');
+    setOriginNote(s.origin_note ?? '');
+    setOriginPostal(s.origin_postal_code ? String(s.origin_postal_code) : '');
+  });
+  const saveBiteshipOrigin = async () => {
+    if (!originName().trim() || !originPhone().trim() || !originAddress().trim() || Number(originPostal()) < 10000) {
+      toast.error('Lengkapi nama, telepon, alamat, dan kode pos asal.');
+      return;
+    }
+    setSavingOrigin(true);
+    try {
+      const input: BiteshipOriginSettings = {
+        origin_contact_name: originName().trim(),
+        origin_contact_phone: originPhone().trim(),
+        origin_contact_email: originEmail().trim() || undefined,
+        origin_address: originAddress().trim(),
+        origin_note: originNote().trim() || undefined,
+        origin_postal_code: Number(originPostal()),
+      };
+      await updateBiteshipSettingsMutation.mutateAsync(input);
+      toast.success('Alamat asal Biteship disimpan.');
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal menyimpan alamat asal Biteship.');
+    } finally {
+      setSavingOrigin(false);
+    }
+  };
+  const handleSyncBiteship = async () => {
+    try {
+      const res = await syncBiteshipMutation.mutateAsync();
+      toast.success(`Sinkron ${res.synced} layanan dari ${(res as any).couriers ?? 0} kurir Biteship.`);
+      await refreshLists();
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal sinkron layanan Biteship.');
+    }
+  };
 
   const refreshLists = async () => {
     setIsRefreshing(true);
@@ -110,7 +176,14 @@ export function CourierListPage() {
       key: "name",
       header: "Nama Kurir",
       sortable: true,
-      cell: (row) => <div class="font-semibold text-[#131B14] truncate">{row.name}</div>,
+      cell: (row) => (
+        <div class="min-w-0">
+          <div class="font-semibold text-[#131B14] truncate">{row.name}</div>
+          <Show when={row.provider === "biteship"}>
+            <div class="text-[11px] font-medium text-indigo-700">Provider: Biteship</div>
+          </Show>
+        </div>
+      ),
     },
     {
       key: "type",
@@ -209,6 +282,9 @@ export function CourierListPage() {
               Kelola layanan kurir yang tersedia untuk pengiriman pesanan.
             </Text>
           </div>
+          <Button variant="outline" onClick={() => setBiteshipModalOpen(true)}>
+            Pengaturan Biteship
+          </Button>
         </div>
 
         <DataTable
@@ -395,6 +471,57 @@ export function CourierListPage() {
           />
         </FilterSection>
       </MobileFilterSheet>
+      <AdaptiveSheetModal
+        isOpen={biteshipModalOpen()}
+        onClose={() => setBiteshipModalOpen(false)}
+        title="Provider Biteship"
+        size="md"
+      >
+        <ModalBody class="p-0 space-y-4">
+          <div class="rounded-xl border border-matcha-200 bg-matcha-50/40 p-3 text-sm">
+            Status:{' '}
+            <Show
+              when={biteshipStatusQuery.data?.configured}
+              fallback={<strong class="text-rose-600">Belum dikonfigurasi. Isi BITESHIP_API_KEY di env.</strong>}
+            >
+              <strong class="text-matcha-800">
+                Terhubung ({biteshipStatusQuery.data?.mode === 'test' ? 'Sandbox' : 'Live'})
+              </strong>
+            </Show>
+          </div>
+          <p class="text-xs text-[#5F6F62]">
+            Sinkron layanan akan menambahkan kurir yang tersedia di Biteship sebagai master kurir. Tandai layanan aktif di Biteship hanya untuk kurir yang sudah terpasang di dashboard Biteship.
+          </p>
+          <Button
+            variant="outline"
+            loading={syncBiteshipMutation.isPending}
+            onClick={() => void handleSyncBiteship()}
+          >
+            Sinkron Kurir & Layanan Biteship
+          </Button>
+          <div class="rounded-xl border border-matcha-200/70 p-3 space-y-3">
+            <div class="text-sm font-semibold text-[#131B14]">Alamat Asal Pengiriman</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <TextInput label="Nama Kontak Asal *" value={originName()} onInput={(e) => setOriginName(e.currentTarget.value)} />
+              <TextInput label="Telepon Kontak Asal *" value={originPhone()} onInput={(e) => setOriginPhone(e.currentTarget.value)} />
+              <TextInput label="Email Kontak Asal" value={originEmail()} onInput={(e) => setOriginEmail(e.currentTarget.value)} />
+              <TextInput label="Kode Pos Asal *" value={originPostal()} onInput={(e) => setOriginPostal(e.currentTarget.value.replace(/[^0-9]/g, ''))} />
+              <div class="md:col-span-2">
+                <TextInput label="Alamat Asal *" value={originAddress()} onInput={(e) => setOriginAddress(e.currentTarget.value)} />
+              </div>
+              <div class="md:col-span-2">
+                <TextInput label="Catatan Pickup" value={originNote()} onInput={(e) => setOriginNote(e.currentTarget.value)} />
+              </div>
+            </div>
+          </div>
+        </ModalBody>
+        <ModalFooter class="px-0 pb-0 pt-3 mt-4">
+          <Button variant="ghost" onClick={() => setBiteshipModalOpen(false)}>Tutup</Button>
+          <Button variant="primary" loading={savingOrigin()} onClick={() => void saveBiteshipOrigin()}>
+            Simpan Alamat Asal
+          </Button>
+        </ModalFooter>
+      </AdaptiveSheetModal>
     </AppShell>
   );
 }

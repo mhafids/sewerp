@@ -25,29 +25,33 @@ type CourierServiceResponse struct {
 
 // CourierResponse is the list-row shape expected by the frontend Courier interface.
 type CourierResponse struct {
-	ID        string                   `json:"id"`
-	Code      string                   `json:"code"`
-	Name      string                   `json:"name"`
-	LogoURL   string                   `json:"logo_url,omitempty"`
-	Type      string                   `json:"type"`
-	Status    string                   `json:"status"`
-	Services  []CourierServiceResponse `json:"services,omitempty"`
-	UpdatedAt time.Time                `json:"updated_at"`
+	ID                  string                   `json:"id"`
+	Code                string                   `json:"code"`
+	Name                string                   `json:"name"`
+	LogoURL             string                   `json:"logo_url,omitempty"`
+	Type                string                   `json:"type"`
+	Status              string                   `json:"status"`
+	Provider            string                   `json:"provider,omitempty"`
+	ExternalCourierCode string                   `json:"external_courier_code,omitempty"`
+	Services            []CourierServiceResponse `json:"services,omitempty"`
+	UpdatedAt           time.Time                `json:"updated_at"`
 }
 
 // CourierDetailResponse is the view-only detail shape (never exposes credentials).
 type CourierDetailResponse struct {
-	ID          string                      `json:"id"`
-	Code        string                      `json:"code"`
-	Name        string                      `json:"name"`
-	LogoURL     string                      `json:"logo_url,omitempty"`
-	Type        string                      `json:"type"`
-	Status      string                      `json:"status"`
-	Services    []CourierServiceResponse    `json:"services,omitempty"`
-	Contact     *CourierContactResponse     `json:"contact,omitempty"`
-	Integration *CourierIntegrationResponse `json:"integration,omitempty"`
-	CreatedAt   time.Time                   `json:"created_at"`
-	UpdatedAt   time.Time                   `json:"updated_at"`
+	ID                  string                      `json:"id"`
+	Code                string                      `json:"code"`
+	Name                string                      `json:"name"`
+	LogoURL             string                      `json:"logo_url,omitempty"`
+	Type                string                      `json:"type"`
+	Status              string                      `json:"status"`
+	Provider            string                      `json:"provider,omitempty"`
+	ExternalCourierCode string                      `json:"external_courier_code,omitempty"`
+	Services            []CourierServiceResponse    `json:"services,omitempty"`
+	Contact             *CourierContactResponse     `json:"contact,omitempty"`
+	Integration         *CourierIntegrationResponse `json:"integration,omitempty"`
+	CreatedAt           time.Time                   `json:"created_at"`
+	UpdatedAt           time.Time                   `json:"updated_at"`
 }
 
 type CourierContactResponse struct {
@@ -64,14 +68,16 @@ type CourierIntegrationResponse struct {
 }
 
 type CourierLookupItem struct {
-	ID        string                   `json:"id"`
-	Code      string                   `json:"code"`
-	Name      string                   `json:"name"`
-	LogoURL   string                   `json:"logo_url,omitempty"`
-	Type      string                   `json:"type"`
-	Status    string                   `json:"status"`
-	Services  []CourierServiceResponse `json:"services,omitempty"`
-	UpdatedAt time.Time                `json:"updated_at"`
+	ID                  string                   `json:"id"`
+	Code                string                   `json:"code"`
+	Name                string                   `json:"name"`
+	LogoURL             string                   `json:"logo_url,omitempty"`
+	Type                string                   `json:"type"`
+	Status              string                   `json:"status"`
+	Provider            string                   `json:"provider,omitempty"`
+	ExternalCourierCode string                   `json:"external_courier_code,omitempty"`
+	Services            []CourierServiceResponse `json:"services,omitempty"`
+	UpdatedAt           time.Time                `json:"updated_at"`
 }
 
 type CourierShipmentPackageResponse struct {
@@ -98,26 +104,27 @@ type ShipmentReceiptPhotoResponse struct {
 }
 
 type CourierShipmentResponse struct {
-	ID               string                           `json:"id"`
-	CourierID        string                           `json:"courier_id,omitempty"`
-	CourierCode      string                           `json:"courier_code,omitempty"`
-	CourierName      string                           `json:"courier_name,omitempty"`
-	ServiceID        string                           `json:"service_id,omitempty"`
-	ServiceCode      string                           `json:"service_code,omitempty"`
-	ServiceName      string                           `json:"service_name,omitempty"`
-	ServiceType      string                           `json:"service_type,omitempty"`
-	DeliveryMethod   string                           `json:"delivery_method"`
-	ShippingCost     int64                            `json:"shipping_cost"`
-	OrderNumber      string                           `json:"order_number"`
-	RecipientName    string                           `json:"recipient_name"`
-	RecipientAddress string                           `json:"recipient_address,omitempty"`
-	RecipientPhone   string                           `json:"recipient_phone,omitempty"`
-	Destination      string                           `json:"destination"`
-	TrackingNumber   string                           `json:"tracking_number,omitempty"`
-	ReceiptPhotos    []ShipmentReceiptPhotoResponse   `json:"receipt_photos"`
-	Notes            string                           `json:"notes,omitempty"`
-	CurrentStatus    string                           `json:"current_status"`
-	CurrentStatusAt  time.Time                        `json:"current_status_at"`
-	ShippedAt        time.Time                        `json:"shipped_at"`
-	Packages         []CourierShipmentPackageResponse `json:"packages,omitempty"`
+	ID                string                           `json:"id"`
+	CourierID         string                           `json:"courier_id,omitempty"`
+	CourierCode       string                           `json:"courier_code,omitempty"`
+	CourierName       string                           `json:"courier_name,omitempty"`
+	ServiceID         string                           `json:"service_id,omitempty"`
+	ServiceCode       string                           `json:"service_code,omitempty"`
+	ServiceName       string                           `json:"service_name,omitempty"`
+	ServiceType       string                           `json:"service_type,omitempty"`
+	DeliveryMethod    string                           `json:"delivery_method"`
+	ShippingCost      int64                            `json:"shipping_cost"`
+	OrderNumber       string                           `json:"order_number"`
+	RecipientName     string                           `json:"recipient_name"`
+	RecipientAddress  string                           `json:"recipient_address,omitempty"`
+	RecipientPhone    string                           `json:"recipient_phone,omitempty"`
+	Destination       string                           `json:"destination"`
+	TrackingNumber    string                           `json:"tracking_number,omitempty"`
+	TrackingAvailable bool                             `json:"tracking_available"`
+	ReceiptPhotos     []ShipmentReceiptPhotoResponse   `json:"receipt_photos"`
+	Notes             string                           `json:"notes,omitempty"`
+	CurrentStatus     string                           `json:"current_status"`
+	CurrentStatusAt   time.Time                        `json:"current_status_at"`
+	ShippedAt         time.Time                        `json:"shipped_at"`
+	Packages          []CourierShipmentPackageResponse `json:"packages,omitempty"`
 }

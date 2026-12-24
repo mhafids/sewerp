@@ -177,18 +177,24 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
                   <div class="flex items-center justify-between gap-2">
                     <div>
                       <Text variant="caption" class="mb-0.5">Lacak Pengiriman</Text>
-                      <div class="text-xs text-[#5F6F62]">Cek status terbaru via Biteship.</div>
+                      <div class="text-xs text-[#5F6F62]">
+                        {shipment.tracking_available === false
+                          ? 'Kurir ini belum mendukung cek resi via Biteship.'
+                          : 'Cek status terbaru via Biteship.'}
+                      </div>
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      loading={trackingLoading()}
-                      leftIcon={<RefreshCw class="w-3.5 h-3.5" />}
-                      onClick={() => void handleRefreshTracking()}
-                    >
-                      Cek Resi
-                    </Button>
+                    <Show when={shipment.tracking_available !== false}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        loading={trackingLoading()}
+                        leftIcon={<RefreshCw class="w-3.5 h-3.5" />}
+                        onClick={() => void handleRefreshTracking()}
+                      >
+                        Cek Resi
+                      </Button>
+                    </Show>
                   </div>
                   <Show when={tracking()}>
                     {(tr) => (

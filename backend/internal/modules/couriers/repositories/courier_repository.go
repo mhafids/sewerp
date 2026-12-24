@@ -228,7 +228,7 @@ func (r CourierRepository) Create(ctx context.Context, record entities.CourierRe
 	})
 }
 
-const shipmentSelectCols = "cs.*, COALESCE(cr.code, '') AS courier_code, COALESCE(cr.name, '') AS courier_name, COALESCE(csrv.code, '') AS service_code, COALESCE(csrv.name, '') AS service_name, COALESCE(csrv.service_type, '') AS service_type"
+const shipmentSelectCols = "cs.*, COALESCE(cr.code, '') AS courier_code, COALESCE(cr.name, '') AS courier_name, COALESCE(cr.provider, '') AS courier_provider, COALESCE(cr.external_courier_code, '') AS courier_external_code, COALESCE(csrv.code, '') AS service_code, COALESCE(csrv.name, '') AS service_name, COALESCE(csrv.service_type, '') AS service_type, COALESCE(csrv.integration_provider, '') AS service_provider, COALESCE(csrv.external_courier_code, '') AS service_external_code"
 
 func (r CourierRepository) ListShipmentsByCourier(ctx context.Context, courierID uuid.UUID, ongoingOnly bool) ([]entities.CourierShipmentRecord, error) {
 	var rows []courierShipmentBunModel
@@ -451,6 +451,7 @@ func (r CourierRepository) UpdateShipmentStatus(ctx context.Context, shipmentID 
 			Model((*courierShipmentBunModel)(nil)).
 			Set("current_status = ?", string(status)).
 			Set("current_status_at = NOW()").
+			Set("delivered_at = CASE WHEN ? = 'delivered' THEN COALESCE(delivered_at, NOW()) ELSE delivered_at END", string(status)).
 			Set("updated_at = NOW()").
 			Where("id = ?", shipmentID).
 			Exec(ctx)
@@ -705,12 +706,18 @@ func insertShipmentPackages(ctx context.Context, tx bun.Tx, shipmentID uuid.UUID
 }
 
 func toCourierBunModel(rec entities.CourierRecord) courierBunModel {
+	provider := rec.Provider
+	if provider == "" {
+		provider = "internal"
+	}
 	return courierBunModel{
 		ID:                     rec.ID,
 		Code:                   rec.Code,
 		Name:                   rec.Name,
 		Type:                   string(rec.Type),
 		Status:                 string(rec.Status),
+		Provider:               provider,
+		ExternalCourierCode:    rec.ExternalCourierCode,
 		LogoURL:                rec.LogoURL,
 		APIBaseURL:             rec.APIBaseURL,
 		APIKeyEnc:              rec.APIKeyEnc,
@@ -737,6 +744,8 @@ func toCourierEntityRecord(row courierBunModel) entities.CourierRecord {
 		Name:                   row.Name,
 		Type:                   entities.CourierType(row.Type),
 		Status:                 entities.CourierStatus(row.Status),
+		Provider:               row.Provider,
+		ExternalCourierCode:    row.ExternalCourierCode,
 		LogoURL:                row.LogoURL,
 		APIBaseURL:             row.APIBaseURL,
 		APIKeyEnc:              row.APIKeyEnc,
@@ -826,6 +835,10 @@ func toShipmentBunModel(rec entities.CourierShipmentRecord) courierShipmentBunMo
 		DestinationEnc:         rec.DestinationEnc,
 		TrackingNumberEnc:      rec.TrackingNumberEnc,
 		TrackingNumberBlindIdx: rec.TrackingNumberBlindIdx,
+		CourierProvider:        rec.CourierProvider,
+		CourierExternalCode:    rec.CourierExternalCode,
+		ServiceProvider:        rec.ServiceProvider,
+		ServiceExternalCode:    rec.ServiceExternalCode,
 		ReceiptPhotosEnc:       rec.ReceiptPhotosEnc,
 		NotesEnc:               rec.NotesEnc,
 		CurrentStatus:          string(rec.CurrentStatus),
@@ -861,6 +874,10 @@ func toShipmentEntityRecord(row courierShipmentBunModel) entities.CourierShipmen
 		DestinationEnc:         row.DestinationEnc,
 		TrackingNumberEnc:      row.TrackingNumberEnc,
 		TrackingNumberBlindIdx: row.TrackingNumberBlindIdx,
+		CourierProvider:        row.CourierProvider,
+		CourierExternalCode:    row.CourierExternalCode,
+		ServiceProvider:        row.ServiceProvider,
+		ServiceExternalCode:    row.ServiceExternalCode,
 		ReceiptPhotosEnc:       row.ReceiptPhotosEnc,
 		NotesEnc:               row.NotesEnc,
 		CurrentStatus:          entities.ShipmentStatus(row.CurrentStatus),

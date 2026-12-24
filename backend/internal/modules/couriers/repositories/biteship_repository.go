@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -224,6 +225,94 @@ func (r CourierRepository) InsertBiteshipWebhookDelivery(ctx context.Context, re
 	return aff > 0, nil
 }
 
+func (r CourierRepository) UpsertBiteshipCourier(ctx context.Context, externalCode, name string, courierType entities.CourierType) (entities.CourierRecord, error) {
+	ext := strings.ToLower(strings.TrimSpace(externalCode))
+	if ext == "" {
+		return entities.CourierRecord{}, fmt.Errorf("kode kurir Biteship kosong")
+	}
+	alias := map[string]string{
+		"jne": "JNE", "jnt": "JNT", "sicepat": "SCP", "anteraja": "ANA",
+		"ninja": "NIN", "grab": "GRB", "gojek": "GOS",
+	}
+	var row courierBunModel
+	found := false
+	if code, ok := alias[ext]; ok {
+		err := r.db.NewSelect().Model(&row).Where("LOWER(cr.code) = LOWER(?) AND cr.deleted_at IS NULL", code).Scan(ctx)
+		if err == nil {
+			found = true
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return entities.CourierRecord{}, fmt.Errorf("find alias biteship courier: %w", err)
+		}
+	}
+	if !found {
+		err := r.db.NewSelect().Model(&row).Where("cr.provider = 'biteship' AND LOWER(cr.external_courier_code) = ? AND cr.deleted_at IS NULL", ext).Scan(ctx)
+		if err == nil {
+			found = true
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return entities.CourierRecord{}, fmt.Errorf("find biteship courier: %w", err)
+		}
+	}
+	now := time.Now().UTC()
+	if found {
+		_, err := r.db.NewUpdate().Model((*courierBunModel)(nil)).
+			Set("provider = 'biteship'").
+			Set("external_courier_code = ?", ext).
+			Set("name = ?", name).
+			Set("updated_at = ?", now).
+			Where("id = ?", row.ID).Exec(ctx)
+		if err != nil {
+			return entities.CourierRecord{}, fmt.Errorf("update biteship courier: %w", err)
+		}
+		return r.FindByID(ctx, row.ID)
+	}
+	code := sanitizeCourierCode(ext)
+	id, err := sharedentities.NewUUIDv7()
+	if err != nil {
+		return entities.CourierRecord{}, err
+	}
+	for i := 0; i < 20; i++ {
+		candidate := code
+		if i > 0 {
+			candidate = fmt.Sprintf("%s%d", strings.TrimRight(code, "0123456789"), i+1)
+			if len(candidate) > 10 {
+				candidate = candidate[:10]
+			}
+		}
+		var count int
+		_ = r.db.NewSelect().TableExpr("fulfillment.couriers").ColumnExpr("COUNT(*)").Where("UPPER(code) = UPPER(?)", candidate).Scan(ctx, &count)
+		if count > 0 {
+			continue
+		}
+		insert := courierBunModel{
+			ID: id, Code: candidate, Name: name, Type: string(courierType),
+			Status: "active", Provider: "biteship", ExternalCourierCode: ext,
+			EncryptedDEK: "", KEKVersion: 1, CreatedAt: now, UpdatedAt: now,
+		}
+		if _, err := r.db.NewInsert().Model(&insert).Exec(ctx); err != nil {
+			return entities.CourierRecord{}, fmt.Errorf("insert biteship courier: %w", err)
+		}
+		return r.FindByID(ctx, id)
+	}
+	return entities.CourierRecord{}, fmt.Errorf("gagal membuat kode unik kurir Biteship %s", ext)
+}
+
+func sanitizeCourierCode(ext string) string {
+	var b strings.Builder
+	for _, r := range strings.ToUpper(ext) {
+		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	out := b.String()
+	if len(out) < 2 {
+		out = "BTS" + out
+	}
+	if len(out) > 10 {
+		out = out[:10]
+	}
+	return out
+}
+
 func (r CourierRepository) UpsertBiteshipService(ctx context.Context, rec entities.CourierServiceRecord) (entities.CourierServiceRecord, error) {
 	now := time.Now().UTC()
 	var out courierServiceBunModel
@@ -315,7 +404,7 @@ func (r CourierRepository) ListRoutableBiteshipServices(ctx context.Context) ([]
 	err := r.db.NewSelect().
 		Model(&rows).
 		Join("JOIN fulfillment.couriers AS cr ON cr.id = csrv.courier_id").
-		Where("cr.code = 'BITESHIP' AND cr.deleted_at IS NULL AND cr.status = 'active'").
+		Where("cr.provider = 'biteship' AND cr.deleted_at IS NULL AND cr.status = 'active'").
 		Where("csrv.deleted_at IS NULL AND csrv.status = 'active'").
 		Where("csrv.integration_provider = 'biteship' AND csrv.external_status = 'active'").
 		OrderExpr("csrv.external_courier_code ASC, csrv.name ASC").
@@ -352,4 +441,76 @@ func toBiteshipOrderEntity(row biteshipOrderBunModel) entities.BiteshipOrderReco
 		TrackingUpdatedAt: row.TrackingUpdatedAt, CancelledAt: row.CancelledAt,
 		EncryptedDEK: row.EncryptedDEK, KEKVersion: row.KEKVersion, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt,
 	}
+}
+
+type shipmentTrackingLogBunModel struct {
+	bun.BaseModel `bun:"table:fulfillment.shipment_tracking_logs,alias:stl"`
+
+	ID            uuid.UUID `bun:"id,pk,type:uuid"`
+	ShipmentID    uuid.UUID `bun:"shipment_id,type:uuid"`
+	Source        string    `bun:"source"`
+	Status        string    `bun:"status"`
+	NoteEnc       string    `bun:"note_enc"`
+	LocationEnc   string    `bun:"location_enc"`
+	OccurredAt    time.Time `bun:"occurred_at"`
+	EventKeyBlind string    `bun:"event_key_blind_index"`
+	EncryptedDEK  string    `bun:"encrypted_dek"`
+	KEKVersion    int16     `bun:"kek_version"`
+	CreatedAt     time.Time `bun:"created_at"`
+}
+
+func (r CourierRepository) InsertShipmentTrackingLogs(ctx context.Context, logs []entities.ShipmentTrackingLogRecord) error {
+	for i := range logs {
+		l := logs[i]
+		row := shipmentTrackingLogBunModel{
+			ID: l.ID, ShipmentID: l.ShipmentID, Source: l.Source, Status: l.Status,
+			NoteEnc: l.NoteEnc, LocationEnc: l.LocationEnc, OccurredAt: l.OccurredAt,
+			EventKeyBlind: l.EventKeyBlind, EncryptedDEK: l.EncryptedDEK,
+			KEKVersion: l.KEKVersion, CreatedAt: l.CreatedAt,
+		}
+		if _, err := r.db.NewInsert().Model(&row).
+			On("CONFLICT (shipment_id, event_key_blind_index) WHERE event_key_blind_index <> '' DO NOTHING").
+			Exec(ctx); err != nil {
+			return fmt.Errorf("insert shipment tracking log: %w", err)
+		}
+	}
+	return nil
+}
+
+// CleanupDeliveredShipments hard deletes delivered shipments older than the cutoff.
+func (r CourierRepository) CleanupDeliveredShipments(ctx context.Context, olderThan time.Time) (int64, error) {
+	var deleted int64
+	err := r.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		var ids []uuid.UUID
+		if err := tx.NewSelect().
+			TableExpr("fulfillment.courier_shipments").
+			ColumnExpr("id").
+			Where("current_status = 'delivered'").
+			Where("COALESCE(delivered_at, current_status_at) <= ?", olderThan).
+			Scan(ctx, &ids); err != nil {
+			return fmt.Errorf("list deletable delivered shipments: %w", err)
+		}
+		if len(ids) == 0 {
+			return nil
+		}
+		if _, err := tx.NewUpdate().
+			TableExpr("ordering.order_shipments").
+			Set("fulfillment_shipment_id = NULL").
+			Where("fulfillment_shipment_id IN (?)", bun.In(ids)).Exec(ctx); err != nil {
+			return fmt.Errorf("clear order shipment links: %w", err)
+		}
+		if _, err := tx.NewDelete().TableExpr("fulfillment.biteship_orders").
+			Where("shipment_id IN (?)", bun.In(ids)).Exec(ctx); err != nil {
+			return fmt.Errorf("delete linked biteship orders: %w", err)
+		}
+		res, err := tx.NewDelete().TableExpr("fulfillment.courier_shipments").
+			Where("id IN (?)", bun.In(ids)).Exec(ctx)
+		if err != nil {
+			return fmt.Errorf("hard delete delivered shipments: %w", err)
+		}
+		aff, _ := res.RowsAffected()
+		deleted = aff
+		return nil
+	})
+	return deleted, err
 }

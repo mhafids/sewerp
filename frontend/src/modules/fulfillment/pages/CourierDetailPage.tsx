@@ -402,6 +402,11 @@ export function CourierDetailPage() {
                     <span>{courier().name}</span>
                     <StatusBadge domain="courier_type" status={courier().type} />
                     <StatusBadge domain="courier" status={courier().status} />
+                    <Show when={courier().provider === 'biteship'}>
+                      <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 ring-1 ring-indigo-200 rounded-full px-2 py-0.5">
+                        Provider: Biteship
+                      </span>
+                    </Show>
                   </Heading>
                   <Text variant="caption" class="mt-0.5">
                     Detail kurir &amp; pengiriman yang sedang berjalan.
@@ -440,64 +445,6 @@ export function CourierDetailPage() {
                   </div>
                 </div>
               </AdaptiveCard>
-
-              <Show when={courier().code === 'BITESHIP'}>
-                <AdaptiveCard title="Integrasi Biteship">
-                  <div class="space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="text-sm text-[#435246]">
-                        Status:{' '}
-                        <Show
-                          when={biteshipStatusQuery.data?.configured}
-                          fallback={<strong class="text-rose-600">Belum dikonfigurasi. Isi BITESHIP_API_KEY di env.</strong>}
-                        >
-                          <strong class="text-matcha-800">
-                            Terhubung ({biteshipStatusQuery.data?.mode === 'test' ? 'Sandbox' : 'Live'})
-                          </strong>
-                        </Show>
-                      </div>
-                      <div class="flex flex-wrap gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          loading={syncBiteshipMutation.isPending}
-                          onClick={() => {
-                            void syncBiteshipMutation.mutateAsync().then(async (res) => {
-                              toast.success(`Sinkron ${res.synced} layanan Biteship.`);
-                              await courierQuery.refetch();
-                            }).catch((err: any) => toast.error(err?.problem?.detail || 'Gagal sinkron layanan Biteship.'));
-                          }}
-                        >
-                          Sinkron Layanan
-                        </Button>
-                      </div>
-                    </div>
-                    <p class="text-xs text-[#5F6F62]">
-                      Layanan baru hasil sinkron berstatus belum terverifikasi. Tandai aktif di Biteship hanya untuk kurir yang sudah terpasang di dashboard Biteship.
-                    </p>
-                    <div class="rounded-xl border border-matcha-200/70 p-3 space-y-3">
-                      <div class="text-sm font-semibold text-[#131B14]">Alamat Asal Pengiriman</div>
-                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <TextInput label="Nama Kontak Asal *" value={originName()} onInput={(e) => setOriginName(e.currentTarget.value)} />
-                        <TextInput label="Telepon Kontak Asal *" value={originPhone()} onInput={(e) => setOriginPhone(e.currentTarget.value)} />
-                        <TextInput label="Email Kontak Asal" value={originEmail()} onInput={(e) => setOriginEmail(e.currentTarget.value)} />
-                        <TextInput label="Kode Pos Asal *" value={originPostal()} onInput={(e) => setOriginPostal(e.currentTarget.value.replace(/[^0-9]/g, ''))} />
-                        <div class="md:col-span-2">
-                          <TextInput label="Alamat Asal *" value={originAddress()} onInput={(e) => setOriginAddress(e.currentTarget.value)} />
-                        </div>
-                        <div class="md:col-span-2">
-                          <TextInput label="Catatan Pickup" value={originNote()} onInput={(e) => setOriginNote(e.currentTarget.value)} />
-                        </div>
-                      </div>
-                      <div class="flex justify-end">
-                        <Button size="sm" loading={savingOrigin()} onClick={() => void saveBiteshipOrigin()}>
-                          Simpan Alamat Asal
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </AdaptiveCard>
-              </Show>
 
               {/* Courier services */}
               <div class="flex items-center justify-between gap-2 flex-wrap">

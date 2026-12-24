@@ -29,28 +29,32 @@ func (m CourierModelConnector) ToStatusEntity(status string) entities.CourierSta
 
 func (m CourierModelConnector) ToResponse(c entities.Courier) CourierResponse {
 	return CourierResponse{
-		ID:        c.ID.String(),
-		Code:      c.Code,
-		Name:      c.Name,
-		LogoURL:   c.LogoURL,
-		Type:      string(c.Type),
-		Status:    string(c.Status),
-		Services:  m.mapServices(c.Services),
-		UpdatedAt: c.UpdatedAt,
+		ID:                  c.ID.String(),
+		Code:                c.Code,
+		Name:                c.Name,
+		LogoURL:             c.LogoURL,
+		Type:                string(c.Type),
+		Status:              string(c.Status),
+		Provider:            c.Provider,
+		ExternalCourierCode: c.ExternalCourierCode,
+		Services:            m.mapServices(c.Services),
+		UpdatedAt:           c.UpdatedAt,
 	}
 }
 
 func (m CourierModelConnector) ToDetailResponse(c entities.Courier) CourierDetailResponse {
 	resp := CourierDetailResponse{
-		ID:        c.ID.String(),
-		Code:      c.Code,
-		Name:      c.Name,
-		LogoURL:   c.LogoURL,
-		Type:      string(c.Type),
-		Status:    string(c.Status),
-		Services:  m.mapServices(c.Services),
-		CreatedAt: c.CreatedAt,
-		UpdatedAt: c.UpdatedAt,
+		ID:                  c.ID.String(),
+		Code:                c.Code,
+		Name:                c.Name,
+		LogoURL:             c.LogoURL,
+		Type:                string(c.Type),
+		Status:              string(c.Status),
+		Provider:            c.Provider,
+		ExternalCourierCode: c.ExternalCourierCode,
+		Services:            m.mapServices(c.Services),
+		CreatedAt:           c.CreatedAt,
+		UpdatedAt:           c.UpdatedAt,
 	}
 	if c.PICName != "" || c.ContactEmail != "" || c.ContactPhone != "" {
 		resp.Contact = &CourierContactResponse{
@@ -81,14 +85,16 @@ func (m CourierModelConnector) ToLookupResponse(items []entities.Courier) shared
 	data := make([]CourierLookupItem, 0, len(items))
 	for _, item := range items {
 		data = append(data, CourierLookupItem{
-			ID:        item.ID.String(),
-			Code:      item.Code,
-			Name:      item.Name,
-			LogoURL:   item.LogoURL,
-			Type:      string(item.Type),
-			Status:    string(item.Status),
-			Services:  m.mapServices(item.Services),
-			UpdatedAt: item.UpdatedAt,
+			ID:                  item.ID.String(),
+			Code:                item.Code,
+			Name:                item.Name,
+			LogoURL:             item.LogoURL,
+			Type:                string(item.Type),
+			Status:              string(item.Status),
+			Provider:            item.Provider,
+			ExternalCourierCode: item.ExternalCourierCode,
+			Services:            m.mapServices(item.Services),
+			UpdatedAt:           item.UpdatedAt,
 		})
 	}
 	return sharedmodel.APIResponse[[]CourierLookupItem]{Data: data}
@@ -131,28 +137,29 @@ func (m CourierModelConnector) ToShipmentResponse(s entities.CourierShipment) Co
 		})
 	}
 	return CourierShipmentResponse{
-		ID:               s.ID.String(),
-		CourierID:        courierID,
-		CourierCode:      s.CourierCode,
-		CourierName:      s.CourierName,
-		ServiceID:        serviceID,
-		ServiceCode:      s.ServiceCode,
-		ServiceName:      s.ServiceName,
-		ServiceType:      string(s.ServiceType),
-		DeliveryMethod:   string(s.DeliveryMethod),
-		ShippingCost:     s.ShippingCost,
-		OrderNumber:      s.OrderNumber,
-		RecipientName:    s.RecipientName,
-		RecipientAddress: s.RecipientAddress,
-		RecipientPhone:   s.RecipientPhone,
-		Destination:      s.Destination,
-		TrackingNumber:   s.TrackingNumber,
-		ReceiptPhotos:    photos,
-		Notes:            s.Notes,
-		CurrentStatus:    string(s.CurrentStatus),
-		CurrentStatusAt:  s.CurrentStatusAt,
-		ShippedAt:        s.ShippedAt,
-		Packages:         pkgs,
+		ID:                s.ID.String(),
+		CourierID:         courierID,
+		CourierCode:       s.CourierCode,
+		CourierName:       s.CourierName,
+		ServiceID:         serviceID,
+		ServiceCode:       s.ServiceCode,
+		ServiceName:       s.ServiceName,
+		ServiceType:       string(s.ServiceType),
+		DeliveryMethod:    string(s.DeliveryMethod),
+		ShippingCost:      s.ShippingCost,
+		OrderNumber:       s.OrderNumber,
+		RecipientName:     s.RecipientName,
+		RecipientAddress:  s.RecipientAddress,
+		RecipientPhone:    s.RecipientPhone,
+		Destination:       s.Destination,
+		TrackingNumber:    s.TrackingNumber,
+		TrackingAvailable: s.TrackingAvailable,
+		ReceiptPhotos:     photos,
+		Notes:             s.Notes,
+		CurrentStatus:     string(s.CurrentStatus),
+		CurrentStatusAt:   s.CurrentStatusAt,
+		ShippedAt:         s.ShippedAt,
+		Packages:          pkgs,
 	}
 }
 

@@ -45,6 +45,8 @@ export interface Courier {
   logo_url?: string;
   type: CourierType;
   status: CourierStatus;
+  provider?: string;
+  external_courier_code?: string;
   services?: CourierService[];
   updated_at: string;
 }
@@ -93,6 +95,7 @@ export interface CourierShipment {
   recipient_phone?: string;
   destination: string;
   tracking_number?: string;
+  tracking_available?: boolean;
   receipt_photos?: ShipmentReceiptPhoto[];
   notes?: string;
   current_status: ShipmentStatus;
@@ -181,5 +184,6 @@ export interface UpdateShipmentStatusInput {
 
 export interface UpdateShipmentReceiptInput {
   tracking_number?: string;
+  tracking_available?: boolean;
   receipt_photos: ShipmentReceiptPhoto[];
 }

@@ -183,6 +183,8 @@ func (u CourierUsecase) encryptCourier(c entities.Courier, existingDEK []byte) (
 		Name:                   c.Name,
 		Type:                   c.Type,
 		Status:                 c.Status,
+		Provider:               c.Provider,
+		ExternalCourierCode:    c.ExternalCourierCode,
 		LogoURL:                logoURL,
 		APIBaseURL:             apiBaseURL,
 		APIKeyEnc:              apiKeyEnc,
@@ -231,21 +233,23 @@ func (u CourierUsecase) decryptCourier(rec entities.CourierRecord) entities.Cour
 	}
 
 	return entities.Courier{
-		ID:           rec.ID,
-		Code:         rec.Code,
-		Name:         rec.Name,
-		Type:         rec.Type,
-		Status:       rec.Status,
-		LogoURL:      logoURL,
-		APIBaseURL:   apiBaseURL,
-		APIKey:       apiKey,
-		APISecret:    apiSecret,
-		PICName:      picName,
-		ContactEmail: contactEmail,
-		ContactPhone: contactPhone,
-		Services:     mapServiceRecordsToEntities(rec.Services),
-		CreatedAt:    rec.CreatedAt,
-		UpdatedAt:    rec.UpdatedAt,
+		ID:                  rec.ID,
+		Code:                rec.Code,
+		Name:                rec.Name,
+		Type:                rec.Type,
+		Status:              rec.Status,
+		Provider:            rec.Provider,
+		ExternalCourierCode: rec.ExternalCourierCode,
+		LogoURL:             logoURL,
+		APIBaseURL:          apiBaseURL,
+		APIKey:              apiKey,
+		APISecret:           apiSecret,
+		PICName:             picName,
+		ContactEmail:        contactEmail,
+		ContactPhone:        contactPhone,
+		Services:            mapServiceRecordsToEntities(rec.Services),
+		CreatedAt:           rec.CreatedAt,
+		UpdatedAt:           rec.UpdatedAt,
 	}
 }
 
@@ -258,16 +262,18 @@ func courierWithoutSensitive(rec entities.CourierRecord) entities.Courier {
 		apiBaseURL = *rec.APIBaseURL
 	}
 	return entities.Courier{
-		ID:         rec.ID,
-		Code:       rec.Code,
-		Name:       rec.Name,
-		Type:       rec.Type,
-		Status:     rec.Status,
-		LogoURL:    logoURL,
-		APIBaseURL: apiBaseURL,
-		Services:   mapServiceRecordsToEntities(rec.Services),
-		CreatedAt:  rec.CreatedAt,
-		UpdatedAt:  rec.UpdatedAt,
+		ID:                  rec.ID,
+		Code:                rec.Code,
+		Name:                rec.Name,
+		Type:                rec.Type,
+		Status:              rec.Status,
+		Provider:            rec.Provider,
+		ExternalCourierCode: rec.ExternalCourierCode,
+		LogoURL:             logoURL,
+		APIBaseURL:          apiBaseURL,
+		Services:            mapServiceRecordsToEntities(rec.Services),
+		CreatedAt:           rec.CreatedAt,
+		UpdatedAt:           rec.UpdatedAt,
 	}
 }
 

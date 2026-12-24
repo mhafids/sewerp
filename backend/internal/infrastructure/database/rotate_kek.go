@@ -30,6 +30,7 @@ var DefaultEncryptedTables = []EncryptedTableTarget{
 	{Table: "fulfillment.biteship_quotes", PKColumn: "id", AADPrefix: ""},
 	{Table: "fulfillment.biteship_orders", PKColumn: "id", AADPrefix: ""},
 	{Table: "fulfillment.biteship_webhook_deliveries", PKColumn: "id", AADPrefix: ""},
+	{Table: "fulfillment.shipment_tracking_logs", PKColumn: "id", AADPrefix: ""},
 	{Table: "ordering.order_shipping_plans", PKColumn: "order_id", AADPrefix: ""},
 	{Table: "billing.payment_gateways", PKColumn: "id", AADPrefix: ""},
 	{Table: "billing.payments", PKColumn: "id", AADPrefix: ""},
