@@ -290,22 +290,26 @@ rollback_backend() {
 }
 
 verify_service_env() {
-    local pid key
+    local pid log
     pid="$(sudo -n systemctl show -p MainPID --value "$SERVICE_NAME" 2>/dev/null || systemctl show -p MainPID --value "$SERVICE_NAME" 2>/dev/null || true)"
     [[ -n "$pid" && "$pid" != "0" ]] || die "MainPID service ${SERVICE_NAME} tidak ditemukan"
-    [[ -r "/proc/${pid}/environ" ]] || die "Tidak bisa membaca env proses ${SERVICE_NAME} (PID ${pid})"
 
-    for key in DATABASE_URL APP_ENV APP_ACTIVE_KEK_VERSION APP_BLIND_INDEX_SECRET; do
-        if ! tr '\0' '\n' < "/proc/${pid}/environ" | grep -q "^${key}="; then
-            die "Env proses ${SERVICE_NAME} tidak memuat ${key}; service tidak memakai env terbaru"
-        fi
-    done
-    if grep -qE '^(export[[:space:]]+)?BITESHIP_API_KEY=' "$ENV_FILE"; then
-        if ! tr '\0' '\n' < "/proc/${pid}/environ" | grep -q '^BITESHIP_API_KEY='; then
-            die "Env proses ${SERVICE_NAME} tidak memuat BITESHIP_API_KEY; service tidak memakai env terbaru"
+    # NoNewPrivileges=true pada unit membuat /proc/<pid>/environ tidak bisa
+    # dibaca walau UID sama. Verifikasi lewat log startup proses yang baru.
+    command -v journalctl >/dev/null 2>&1 || die "journalctl tidak ditemukan untuk verifikasi env proses ${SERVICE_NAME}"
+    log="$(journalctl -u "$SERVICE_NAME" -n 500 --no-pager 2>/dev/null | grep -F "[${pid}]" || true)"
+    if ! grep -q '"message":"config loaded"' <<< "$log"; then
+        die "Log proses ${SERVICE_NAME} (PID ${pid}) tidak memuat marker config loaded"
+    fi
+    if ! grep -q '"env_source":"process"' <<< "$log"; then
+        die "Proses ${SERVICE_NAME} (PID ${pid}) tidak memakai env proses"
+    fi
+    if grep -qE '^(export[[:space:]]+)?BITESHIP_API_KEY=.+' "$ENV_FILE"; then
+        if ! grep -q '"biteship_configured":true' <<< "$log"; then
+            die "Proses ${SERVICE_NAME} (PID ${pid}) tidak memuat BITESHIP_API_KEY; service tidak memakai env terbaru"
         fi
     fi
-    ok "Env proses ${SERVICE_NAME} (PID ${pid}) memuat variabel kritis"
+    ok "Proses ${SERVICE_NAME} (PID ${pid}) memuat env kritis dan Biteship sesuai ${ENV_FILE}"
 }
 
 rollback_frontend() {

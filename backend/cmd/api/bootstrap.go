@@ -47,6 +47,7 @@ func loadConfig(boot *zerolog.Logger, envSource string) config.Config {
 		Ints("kek_versions", diag.KEKVersions).
 		Str("active_kek_fp", diag.ActiveKEKFP).
 		Str("blind_index_fp", diag.BlindIndexFP).
+		Bool("biteship_configured", cfg.BiteshipAPIKey != "").
 		Msg("config loaded")
 	return cfg
 }
