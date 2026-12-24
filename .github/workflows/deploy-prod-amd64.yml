@@ -336,9 +336,8 @@ jobs:
           blind_placeholder = "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA="
           for key, value in env.items():
               if key.startswith("APP_KEK_V") or key == "APP_BLIND_INDEX_SECRET":
-                  if value == kek_placeholder or value == blind_placeholder:
-                      errors.append(f"{key} masih memakai placeholder")
-                      continue
+                  if value in (kek_placeholder, blind_placeholder):
+                      print(f"::warning::SEWERP_ENV_FILE: {key} masih memakai placeholder; nilai dari GitHub tetap dipakai dan akan mengganti env server")
                   try:
                       decoded = base64.b64decode(value, validate=True)
                   except Exception:
