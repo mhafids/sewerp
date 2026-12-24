@@ -34,19 +34,24 @@ type courierBunModel struct {
 type courierServiceBunModel struct {
 	bun.BaseModel `bun:"table:fulfillment.courier_services,alias:csrv"`
 
-	ID          uuid.UUID  `bun:"id,pk,type:uuid"`
-	CourierID   uuid.UUID  `bun:"courier_id,notnull,type:uuid"`
-	Code        string     `bun:"code,notnull"`
-	Name        string     `bun:"name,notnull"`
-	ServiceType string     `bun:"service_type,notnull"`
-	SLAMinDays  *int16     `bun:"sla_min_days"`
-	SLAMaxDays  *int16     `bun:"sla_max_days"`
-	SLALabel    string     `bun:"sla_label,notnull"`
-	Status      string     `bun:"status,notnull"`
-	Description string     `bun:"description,notnull"`
-	CreatedAt   time.Time  `bun:"created_at,notnull"`
-	UpdatedAt   time.Time  `bun:"updated_at,notnull"`
-	DeletedAt   *time.Time `bun:"deleted_at,soft_delete,nullzero"`
+	ID                  uuid.UUID  `bun:"id,pk,type:uuid"`
+	CourierID           uuid.UUID  `bun:"courier_id,notnull,type:uuid"`
+	Code                string     `bun:"code,notnull"`
+	Name                string     `bun:"name,notnull"`
+	ServiceType         string     `bun:"service_type,notnull"`
+	SLAMinDays          *int16     `bun:"sla_min_days"`
+	SLAMaxDays          *int16     `bun:"sla_max_days"`
+	SLALabel            string     `bun:"sla_label,notnull"`
+	Status              string     `bun:"status,notnull"`
+	Description         string     `bun:"description,notnull"`
+	IntegrationProvider string     `bun:"integration_provider,notnull"`
+	ExternalCourierCode string     `bun:"external_courier_code,notnull"`
+	ExternalServiceCode string     `bun:"external_service_code,notnull"`
+	ExternalStatus      string     `bun:"external_status,notnull"`
+	ExternalVerifiedAt  *time.Time `bun:"external_verified_at"`
+	CreatedAt           time.Time  `bun:"created_at,notnull"`
+	UpdatedAt           time.Time  `bun:"updated_at,notnull"`
+	DeletedAt           *time.Time `bun:"deleted_at,soft_delete,nullzero"`
 }
 
 type courierShipmentBunModel struct {

@@ -122,3 +122,20 @@ func (m BillingModelConnector) ToBillingOrderListResponse(items []entities.Order
 	}
 	return sharedmodel.PaginatedResponse[BillingOrderSummaryResponse]{Data: data, Meta: meta}
 }
+
+func (m BillingModelConnector) ToGatewayAccountResponse(a entities.PaymentGatewayAccount) PaymentGatewayAccountResponse {
+	return PaymentGatewayAccountResponse{
+		ID: a.ID.String(), GatewayID: a.GatewayID.String(), BankName: a.GatewayName,
+		AccountNumber: a.AccountNumber, AccountHolder: a.AccountHolder,
+		IsPrimary: a.IsPrimary, IsActive: a.IsActive, SortOrder: a.SortOrder,
+		CreatedAt: a.CreatedAt, UpdatedAt: a.UpdatedAt,
+	}
+}
+
+func (m BillingModelConnector) ToGatewayAccountListResponse(items []entities.PaymentGatewayAccount) sharedmodel.APIResponse[[]PaymentGatewayAccountResponse] {
+	data := make([]PaymentGatewayAccountResponse, 0, len(items))
+	for _, item := range items {
+		data = append(data, m.ToGatewayAccountResponse(item))
+	}
+	return sharedmodel.APIResponse[[]PaymentGatewayAccountResponse]{Data: data}
+}

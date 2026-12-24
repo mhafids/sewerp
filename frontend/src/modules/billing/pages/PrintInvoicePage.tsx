@@ -1,6 +1,6 @@
 import { For, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
-import { createOrderDetailQuery } from '@/shared/APIs';
+import { createManualTransferAccountsQuery, createOrderDetailQuery } from '@/shared/APIs';
 import { useSiteSettings } from '@/shared/contexts/SiteSettingsContext';
 import { PrintLayout } from '@/shared/components/print/PrintLayout';
 import { PrintFooterNote, PrintLetterhead } from '@/shared/components/print/PrintLetterhead';
@@ -12,6 +12,7 @@ export function PrintInvoicePage() {
   const site = useSiteSettings();
   const settings = () => site.settings();
   const orderQuery = createOrderDetailQuery(() => params.id);
+  const bankAccountsQuery = createManualTransferAccountsQuery();
 
   const gatewayFees = () =>
     (orderQuery.data?.payment_logs ?? []).reduce((sum, log) => sum + (log.gateway_fee ?? 0), 0);
@@ -145,14 +146,17 @@ export function PrintInvoicePage() {
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 sm:gap-6 pt-4 thermal:grid-cols-1 thermal:gap-3 thermal:pt-2">
-              <Show when={site.activeBankAccounts().length > 0}>
+              <Show when={(bankAccountsQuery.data ?? []).length > 0}>
                 <div class="p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1.5 thermal:rounded-none thermal:p-2 break-words">
                   <strong class="block text-slate-800 mb-1">Rekening Pembayaran</strong>
-                  <For each={site.activeBankAccounts()}>
+                  <For each={bankAccountsQuery.data ?? []}>
                     {(acc) => (
                       <div class="space-y-0.5">
                         <div>
                           Bank: <strong>{acc.bank_name}</strong>
+                          <Show when={acc.is_primary}>
+                            <span class="ml-1 text-[10px] font-semibold text-matcha-700">(Utama)</span>
+                          </Show>
                         </div>
                         <div>
                           No. Rekening: <strong>{acc.account_number}</strong>

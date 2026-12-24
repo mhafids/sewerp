@@ -37,19 +37,6 @@ type siteSettingsBunModel struct {
 	UpdatedAt          time.Time  `bun:"updated_at"`
 }
 
-type bankAccountBunModel struct {
-	bun.BaseModel `bun:"table:supporting.site_bank_accounts,alias:ba"`
-
-	ID            uuid.UUID `bun:"id,pk,type:uuid"`
-	BankName      string    `bun:"bank_name"`
-	AccountNumber string    `bun:"account_number"`
-	AccountHolder string    `bun:"account_holder"`
-	SortOrder     int       `bun:"sort_order"`
-	IsActive      bool      `bun:"is_active"`
-	CreatedAt     time.Time `bun:"created_at"`
-	UpdatedAt     time.Time `bun:"updated_at"`
-}
-
 type siteLogoBunModel struct {
 	bun.BaseModel `bun:"table:supporting.site_logos,alias:sl"`
 
@@ -95,20 +82,6 @@ func (r SiteSettingsRepository) Get(ctx context.Context) (entities.SiteSettings,
 		return entities.SiteSettings{}, fmt.Errorf("get site settings: %w", err)
 	}
 
-	var accountRows []bankAccountBunModel
-	if err := r.db.NewSelect().Model(&accountRows).
-		OrderExpr("ba.sort_order ASC, ba.created_at ASC, ba.id ASC").Scan(ctx); err != nil {
-		return entities.SiteSettings{}, fmt.Errorf("list site bank accounts: %w", err)
-	}
-	accounts := make([]entities.BankAccount, 0, len(accountRows))
-	for _, a := range accountRows {
-		accounts = append(accounts, entities.BankAccount{
-			ID: a.ID, BankName: a.BankName, AccountNumber: a.AccountNumber,
-			AccountHolder: a.AccountHolder, SortOrder: a.SortOrder, IsActive: a.IsActive,
-			CreatedAt: a.CreatedAt, UpdatedAt: a.UpdatedAt,
-		})
-	}
-
 	var logoRows []siteLogoBunModel
 	if err := r.db.NewSelect().Model(&logoRows).Scan(ctx); err != nil {
 		return entities.SiteSettings{}, fmt.Errorf("list site logos: %w", err)
@@ -126,7 +99,7 @@ func (r SiteSettingsRepository) Get(ctx context.Context) (entities.SiteSettings,
 		DocumentFooterNote: row.DocumentFooterNote, SignerName: row.SignerName,
 		SignerTitle: row.SignerTitle, UpdatedByUserID: row.UpdatedByUserID,
 		CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt,
-		BankAccounts: accounts, Logos: logos,
+		Logos: logos,
 	}, nil
 }
 
@@ -160,22 +133,6 @@ func (r SiteSettingsRepository) Update(ctx context.Context, settings entities.Si
 			return fmt.Errorf("update site settings: %w", err)
 		}
 
-		if _, err := tx.NewDelete().Model((*bankAccountBunModel)(nil)).Where("1 = 1").Exec(ctx); err != nil {
-			return fmt.Errorf("clear site bank accounts: %w", err)
-		}
-		if len(settings.BankAccounts) > 0 {
-			rows := make([]bankAccountBunModel, 0, len(settings.BankAccounts))
-			for i, a := range settings.BankAccounts {
-				rows = append(rows, bankAccountBunModel{
-					ID: a.ID, BankName: a.BankName, AccountNumber: a.AccountNumber,
-					AccountHolder: a.AccountHolder, SortOrder: i, IsActive: a.IsActive,
-					CreatedAt: now, UpdatedAt: now,
-				})
-			}
-			if _, err := tx.NewInsert().Model(&rows).Exec(ctx); err != nil {
-				return fmt.Errorf("insert site bank accounts: %w", err)
-			}
-		}
 		return nil
 	})
 	if err != nil {

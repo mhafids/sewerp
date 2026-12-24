@@ -145,6 +145,23 @@ export const orderFormSchema = z
     items: z
       .array(orderDetailItemSchema)
       .min(1, 'Minimal 1 detail item order wajib diisi'),
+    shipping: z
+      .object({
+        customer_address_id: z.string().min(1, 'Alamat pengiriman wajib dipilih'),
+        weight_grams: z.number().int().min(100).max(10000000).optional(),
+        length_cm: z.number().int().min(1).max(500).optional(),
+        width_cm: z.number().int().min(1).max(500).optional(),
+        height_cm: z.number().int().min(1).max(500).optional(),
+        courier_id: z.string().optional(),
+        service_id: z.string().optional(),
+        biteship_quote_id: z.string().optional(),
+        external_courier_code: z.string().optional(),
+        external_service_code: z.string().optional(),
+        destination_area_id: z.string().optional(),
+        destination_latitude: z.string().optional(),
+        destination_longitude: z.string().optional(),
+      })
+      .optional(),
   })
   .strict();
 

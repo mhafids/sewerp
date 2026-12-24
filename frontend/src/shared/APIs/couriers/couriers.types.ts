@@ -1,4 +1,4 @@
-export type CourierType = 'regular' | 'cargo' | 'instant' | 'rail';
+export type CourierType = 'regular' | 'cargo' | 'instant' | 'rail' | 'aggregator';
 export type CourierServiceType =
   | 'regular'
   | 'economy'
@@ -15,6 +15,8 @@ export type DeliveryMethod = 'third_party_courier' | 'workshop_driver' | 'self_p
  */
 export type ShipmentStatus = 'processing' | 'shipped' | 'delivered';
 
+export type CourierServiceBiteshipStatus = 'unknown' | 'active' | 'inactive';
+
 export interface CourierService {
   id: string;
   courier_id: string;
@@ -26,6 +28,11 @@ export interface CourierService {
   sla_label?: string;
   status: CourierStatus;
   description?: string;
+  integration_provider?: string;
+  external_courier_code?: string;
+  external_service_code?: string;
+  external_status?: CourierServiceBiteshipStatus;
+  external_verified_at?: string;
   created_at?: string;
   updated_at?: string;
 }

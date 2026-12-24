@@ -65,19 +65,24 @@ type CourierRecord struct {
 
 // CourierServiceRecord is the courier service tier row.
 type CourierServiceRecord struct {
-	ID          uuid.UUID
-	CourierID   uuid.UUID
-	Code        string
-	Name        string
-	ServiceType CourierServiceType
-	SLAMinDays  *int16
-	SLAMaxDays  *int16
-	SLALabel    string
-	Status      CourierStatus
-	Description string
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
-	DeletedAt   *time.Time
+	ID                  uuid.UUID
+	CourierID           uuid.UUID
+	Code                string
+	Name                string
+	ServiceType         CourierServiceType
+	SLAMinDays          *int16
+	SLAMaxDays          *int16
+	SLALabel            string
+	Status              CourierStatus
+	Description         string
+	IntegrationProvider string
+	ExternalCourierCode string
+	ExternalServiceCode string
+	ExternalStatus      string
+	ExternalVerifiedAt  *time.Time
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
+	DeletedAt           *time.Time
 }
 
 // CourierShipmentRecord is the raw (encrypted-at-rest) shipment row with its parent courier & service info.

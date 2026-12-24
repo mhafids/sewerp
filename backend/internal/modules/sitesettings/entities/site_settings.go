@@ -34,19 +34,7 @@ type SiteSettings struct {
 	UpdatedByUserID    *uuid.UUID
 	CreatedAt          time.Time
 	UpdatedAt          time.Time
-	BankAccounts       []BankAccount
 	Logos              map[string]SiteLogo
-}
-
-type BankAccount struct {
-	ID            uuid.UUID
-	BankName      string
-	AccountNumber string
-	AccountHolder string
-	SortOrder     int
-	IsActive      bool
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
 }
 
 type SiteLogo struct {

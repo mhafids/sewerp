@@ -80,6 +80,7 @@ const STATUS_MAP: Record<string, { label: string; cls: string; dot: string }> = 
   'courier_type:cargo': { label: 'Kargo', cls: 'bg-violet-50 text-violet-800 ring-1 ring-violet-300', dot: 'bg-violet-500' },
   'courier_type:instant': { label: 'Instan', cls: 'bg-amber-50 text-amber-800 ring-1 ring-amber-300', dot: 'bg-amber-500' },
   'courier_type:rail': { label: 'Kereta', cls: 'bg-teal-50 text-teal-800 ring-1 ring-teal-300', dot: 'bg-teal-500' },
+  'courier_type:aggregator': { label: 'Agregator', cls: 'bg-indigo-50 text-indigo-800 ring-1 ring-indigo-300', dot: 'bg-indigo-500' },
   // Shipment (status pengiriman sederhana)
   'shipment:processing': { label: 'Diproses', cls: 'bg-amber-50 text-amber-800 ring-1 ring-amber-300', dot: 'bg-amber-500' },
   'shipment:shipped': { label: 'Dikirim', cls: 'bg-sky-50 text-sky-800 ring-1 ring-sky-300', dot: 'bg-sky-500' },

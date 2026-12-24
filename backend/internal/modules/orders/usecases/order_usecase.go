@@ -24,6 +24,7 @@ import (
 type OrderOptions struct {
 	EnableCourierSync   bool
 	EnableNotifications bool
+	Biteship            *couriersuc.BiteshipUsecase
 }
 
 type OrderUsecase struct {
@@ -95,6 +96,11 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 		return entities.Order{}, err
 	}
 
+	shippingPlan, effectiveShippingFee, err := u.resolveShippingPlan(ctx, orderID, cust, req)
+	if err != nil {
+		return entities.Order{}, err
+	}
+	req.ShippingFee = effectiveShippingFee
 	items, subtotalItems, totalPerOrder, grandTotal, estimatedDays, err := u.buildAndPriceItems(ctx, orderID, req)
 	if err != nil {
 		return entities.Order{}, err
@@ -115,7 +121,7 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 		CustomerCode:            cust.Code,
 		PriceListID:             plID,
 		Description:             req.Description,
-		ShippingFee:             req.ShippingFee,
+		ShippingFee:             effectiveShippingFee,
 		PerOrderSurchargeIDs:    req.PerOrderSurchargeIDs,
 		Items:                   items,
 		SubtotalItems:           subtotalItems,
@@ -154,15 +160,18 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 	if err := u.repo.Create(ctx, order, genesisBlock); err != nil {
 		return entities.Order{}, err
 	}
+	if err := u.repo.UpsertOrderShippingPlan(ctx, orderID, shippingPlan); err != nil {
+		return entities.Order{}, err
+	}
 
 	// NOTIF: order dibuat (broadcast). Order baru selalu draft & belum
 	// dibayar, jadi tidak ada cabang "sudah dibayar saat pembuatan".
 	u.notify(ctx,
-		"Order Dibuat",
-		fmt.Sprintf("Order %s dibuat untuk %s. Total: Rp %d.", order.Code, order.CustomerName, order.GrandTotal),
+		"Pesanan baru masuk",
+		fmt.Sprintf("Pesanan %s untuk %s sudah dibuat. Total Rp %d.", order.Code, order.CustomerName, order.GrandTotal),
 		"info",
 		"/orders/"+order.ID.String(),
-		map[string]any{"event": "order_created", "order_id": order.ID.String()},
+		map[string]any{"event": "order_created", "order_id": order.ID.String(), "category": "order"},
 	)
 
 	return u.repo.FindByID(ctx, orderID)
@@ -177,6 +186,15 @@ func (u OrderUsecase) UpdateOrder(ctx context.Context, id uuid.UUID, req model.O
 		return entities.Order{}, fmt.Errorf("%w: hanya order berstatus Draft yang dapat diedit", sharedentities.ErrValidation)
 	}
 
+	cust, err := u.custUC.GetCustomerDetail(ctx, existing.CustomerID)
+	if err != nil {
+		return entities.Order{}, err
+	}
+	shippingPlan, effectiveShippingFee, err := u.resolveShippingPlan(ctx, id, cust, req)
+	if err != nil {
+		return entities.Order{}, err
+	}
+	req.ShippingFee = effectiveShippingFee
 	items, subtotalItems, totalPerOrder, grandTotal, estimatedDays, err := u.buildAndPriceItems(ctx, id, req)
 	if err != nil {
 		return entities.Order{}, err
@@ -185,7 +203,7 @@ func (u OrderUsecase) UpdateOrder(ctx context.Context, id uuid.UUID, req model.O
 	now := time.Now().UTC().Truncate(time.Microsecond)
 	existing.Name = req.Name
 	existing.Description = req.Description
-	existing.ShippingFee = req.ShippingFee
+	existing.ShippingFee = effectiveShippingFee
 	existing.PerOrderSurchargeIDs = req.PerOrderSurchargeIDs
 	existing.Items = items
 	existing.SubtotalItems = subtotalItems
@@ -196,6 +214,9 @@ func (u OrderUsecase) UpdateOrder(ctx context.Context, id uuid.UUID, req model.O
 
 	blk := u.nextBlock(existing, "ORDER_UPDATED", string(existing.Status), "Order Updated (Draft)", map[string]any{"grand_total": grandTotal}, now)
 	if err := u.repo.UpdateDraft(ctx, existing, blk); err != nil {
+		return entities.Order{}, err
+	}
+	if err := u.repo.UpsertOrderShippingPlan(ctx, id, shippingPlan); err != nil {
 		return entities.Order{}, err
 	}
 	return u.repo.FindByID(ctx, id)
@@ -235,6 +256,7 @@ func (u OrderUsecase) ProcessOrder(ctx context.Context, id uuid.UUID) (entities.
 	if err := u.repo.AppendBlockAndUpdateStatus(ctx, id, entities.StatusWaitingPayment, nil, nil, nil, blk, false); err != nil {
 		return entities.Order{}, err
 	}
+	u.notify(ctx, "Pesanan siap dibayar", fmt.Sprintf("Pesanan %s sudah masuk tahap pembayaran.", existing.Code), "info", "/orders/"+id.String(), map[string]any{"event": "order_waiting_payment", "order_id": id.String(), "category": "payment"})
 	return u.repo.FindByID(ctx, id)
 }
 
@@ -254,6 +276,11 @@ func (u OrderUsecase) SubmitQC(ctx context.Context, id uuid.UUID, req model.Orde
 	blk := u.nextBlock(existing, "QC_CHECK", string(entities.StatusProcess), label, map[string]any{"qc_ready": req.QCReady}, now)
 	if err := u.repo.AppendBlockAndUpdateStatus(ctx, id, entities.StatusProcess, &req.QCReady, nil, nil, blk, false); err != nil {
 		return entities.Order{}, err
+	}
+	if req.QCReady {
+		u.notify(ctx, "QC selesai, siap dikirim", fmt.Sprintf("Pesanan %s sudah lolos QC dan siap dikirim.", existing.Code), "success", "/orders/"+id.String(), map[string]any{"event": "order_qc_passed", "order_id": id.String(), "category": "order"})
+	} else {
+		u.notify(ctx, "QC belum siap", fmt.Sprintf("Pesanan %s belum lolos QC. Segera cek hasilnya.", existing.Code), "warning", "/orders/"+id.String(), map[string]any{"event": "order_qc_not_ready", "order_id": id.String(), "category": "order"})
 	}
 	return u.repo.FindByID(ctx, id)
 }
@@ -328,6 +355,10 @@ func (u OrderUsecase) ShipOrder(ctx context.Context, id uuid.UUID, req model.Ord
 	if err := u.repo.AppendBlockAndUpdateStatus(ctx, id, entities.StatusShipment, nil, nil, &shipment, blk, false); err != nil {
 		return entities.Order{}, err
 	}
+	if u.opts.Biteship != nil && fulfillmentShipmentID != nil {
+		_ = u.opts.Biteship.LinkOrderToShipment(ctx, id, *fulfillmentShipmentID, req.TrackingNumber)
+	}
+	u.notify(ctx, "Pesanan dikirim", fmt.Sprintf("Pesanan %s sudah dikirim. Nomor resi: %s.", existing.Code, req.TrackingNumber), "info", "/orders/"+id.String(), map[string]any{"event": "order_shipped", "order_id": id.String(), "category": "shipment"})
 	return u.repo.FindByID(ctx, id)
 }
 
@@ -350,6 +381,7 @@ func (u OrderUsecase) CompleteOrder(ctx context.Context, id uuid.UUID) (entities
 	if u.opts.EnableCourierSync && existing.Shipment != nil && existing.Shipment.FulfillmentShipmentID != nil && *existing.Shipment.FulfillmentShipmentID != uuid.Nil {
 		_, _ = u.curUC.UpdateShipmentStatus(ctx, *existing.Shipment.FulfillmentShipmentID, couriersentities.ShipmentStatusDelivered)
 	}
+	u.notify(ctx, "Pesanan selesai", fmt.Sprintf("Pesanan %s sudah selesai. Terima kasih!", existing.Code), "success", "/orders/"+id.String(), map[string]any{"event": "order_completed", "order_id": id.String(), "category": "order"})
 	return u.repo.FindByID(ctx, id)
 }
 
@@ -415,6 +447,7 @@ func (u OrderUsecase) PauseOrder(ctx context.Context, id uuid.UUID, actorID *uui
 	if err := u.repo.PauseOrder(ctx, id, pauseID, actorID, req.Reason, blk, now); err != nil {
 		return entities.Order{}, err
 	}
+	u.notify(ctx, "Pesanan dijeda", fmt.Sprintf("Pesanan %s sedang dijeda. Deadline akan menyesuaikan setelah dilanjutkan.", existing.Code), "warning", "/orders/"+id.String(), map[string]any{"event": "order_paused", "order_id": id.String(), "category": "order"})
 	return u.repo.FindByID(ctx, id)
 }
 
@@ -441,6 +474,7 @@ func (u OrderUsecase) ResumeOrder(ctx context.Context, id uuid.UUID, actorID *uu
 	if err := u.repo.ResumeOrder(ctx, id, actorID, blk, now); err != nil {
 		return entities.Order{}, err
 	}
+	u.notify(ctx, "Pesanan dilanjutkan", fmt.Sprintf("Pesanan %s sudah dilanjutkan. Cek deadline barunya di detail pesanan.", existing.Code), "info", "/orders/"+id.String(), map[string]any{"event": "order_resumed", "order_id": id.String(), "category": "order"})
 	return u.repo.FindByID(ctx, id)
 }
 
@@ -618,6 +652,32 @@ func (u OrderUsecase) buildCourierShipmentInput(
 					}
 				}
 			}
+		}
+	}
+	if plan := ord.ShippingPlan; plan != nil {
+		if strings.TrimSpace(plan.RecipientName) != "" {
+			recipientName = strings.TrimSpace(plan.RecipientName)
+		}
+		if strings.TrimSpace(plan.RecipientPhone) != "" {
+			recipientPhone = strings.TrimSpace(plan.RecipientPhone)
+		}
+		var parts []string
+		for _, p := range []string{plan.AddressStreet, plan.AddressCity, plan.AddressProvince, plan.AddressPostalCode} {
+			if s := strings.TrimSpace(p); s != "" {
+				parts = append(parts, s)
+			}
+		}
+		if len(parts) > 0 {
+			recipientAddress = strings.Join(parts, ", ")
+		}
+		var destParts []string
+		for _, p := range []string{plan.AddressCity, plan.AddressProvince} {
+			if s := strings.TrimSpace(p); s != "" {
+				destParts = append(destParts, s)
+			}
+		}
+		if len(destParts) > 0 {
+			destination = strings.Join(destParts, ", ")
 		}
 	}
 	if len(destination) > 200 {

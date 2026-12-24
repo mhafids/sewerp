@@ -113,6 +113,22 @@ type paymentGatewayBunModel struct {
 	UpdatedAt              time.Time `bun:"updated_at"`
 }
 
+type paymentGatewayAccountBunModel struct {
+	bun.BaseModel `bun:"table:billing.payment_gateway_accounts,alias:pga"`
+
+	ID            uuid.UUID `bun:"id,pk,type:uuid"`
+	GatewayID     uuid.UUID `bun:"gateway_id,type:uuid"`
+	AccountNumber string    `bun:"account_number"`
+	AccountHolder string    `bun:"account_holder"`
+	IsPrimary     bool      `bun:"is_primary"`
+	IsActive      bool      `bun:"is_active"`
+	SortOrder     int       `bun:"sort_order"`
+	CreatedAt     time.Time `bun:"created_at"`
+	UpdatedAt     time.Time `bun:"updated_at"`
+
+	GatewayName string `bun:"gateway_name,scanonly"`
+}
+
 type customerContactBunModel struct {
 	bun.BaseModel `bun:"table:crm.customers,alias:c"`
 

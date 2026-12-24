@@ -755,37 +755,51 @@ func toCourierEntityRecord(row courierBunModel) entities.CourierRecord {
 }
 
 func toServiceBunModel(rec entities.CourierServiceRecord) courierServiceBunModel {
+	extStatus := rec.ExternalStatus
+	if extStatus == "" {
+		extStatus = "unknown"
+	}
 	return courierServiceBunModel{
-		ID:          rec.ID,
-		CourierID:   rec.CourierID,
-		Code:        rec.Code,
-		Name:        rec.Name,
-		ServiceType: string(rec.ServiceType),
-		SLAMinDays:  rec.SLAMinDays,
-		SLAMaxDays:  rec.SLAMaxDays,
-		SLALabel:    rec.SLALabel,
-		Status:      string(rec.Status),
-		Description: rec.Description,
-		CreatedAt:   rec.CreatedAt,
-		UpdatedAt:   rec.UpdatedAt,
+		ID:                  rec.ID,
+		CourierID:           rec.CourierID,
+		Code:                rec.Code,
+		Name:                rec.Name,
+		ServiceType:         string(rec.ServiceType),
+		SLAMinDays:          rec.SLAMinDays,
+		SLAMaxDays:          rec.SLAMaxDays,
+		SLALabel:            rec.SLALabel,
+		Status:              string(rec.Status),
+		Description:         rec.Description,
+		IntegrationProvider: rec.IntegrationProvider,
+		ExternalCourierCode: rec.ExternalCourierCode,
+		ExternalServiceCode: rec.ExternalServiceCode,
+		ExternalStatus:      extStatus,
+		ExternalVerifiedAt:  rec.ExternalVerifiedAt,
+		CreatedAt:           rec.CreatedAt,
+		UpdatedAt:           rec.UpdatedAt,
 	}
 }
 
 func toServiceEntityRecord(row courierServiceBunModel) entities.CourierServiceRecord {
 	return entities.CourierServiceRecord{
-		ID:          row.ID,
-		CourierID:   row.CourierID,
-		Code:        row.Code,
-		Name:        row.Name,
-		ServiceType: entities.CourierServiceType(row.ServiceType),
-		SLAMinDays:  row.SLAMinDays,
-		SLAMaxDays:  row.SLAMaxDays,
-		SLALabel:    row.SLALabel,
-		Status:      entities.CourierStatus(row.Status),
-		Description: row.Description,
-		CreatedAt:   row.CreatedAt,
-		UpdatedAt:   row.UpdatedAt,
-		DeletedAt:   row.DeletedAt,
+		ID:                  row.ID,
+		CourierID:           row.CourierID,
+		Code:                row.Code,
+		Name:                row.Name,
+		ServiceType:         entities.CourierServiceType(row.ServiceType),
+		SLAMinDays:          row.SLAMinDays,
+		SLAMaxDays:          row.SLAMaxDays,
+		SLALabel:            row.SLALabel,
+		Status:              entities.CourierStatus(row.Status),
+		Description:         row.Description,
+		IntegrationProvider: row.IntegrationProvider,
+		ExternalCourierCode: row.ExternalCourierCode,
+		ExternalServiceCode: row.ExternalServiceCode,
+		ExternalStatus:      row.ExternalStatus,
+		ExternalVerifiedAt:  row.ExternalVerifiedAt,
+		CreatedAt:           row.CreatedAt,
+		UpdatedAt:           row.UpdatedAt,
+		DeletedAt:           row.DeletedAt,
 	}
 }
 

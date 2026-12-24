@@ -144,6 +144,52 @@ export interface OrderPause {
   resumed_by_user_id?: string;
 }
 
+export interface OrderShippingPlan {
+  order_id: string;
+  customer_address_id?: string;
+  address_label?: string;
+  recipient_name?: string;
+  recipient_phone?: string;
+  address_street?: string;
+  address_city?: string;
+  address_province?: string;
+  address_postal_code?: string;
+  destination_area_id?: string;
+  destination_latitude?: string;
+  destination_longitude?: string;
+  weight_source: 'estimated' | 'actual' | string;
+  estimated_weight_grams: number;
+  weight_grams: number;
+  length_cm: number;
+  width_cm: number;
+  height_cm: number;
+  courier_id?: string;
+  service_id?: string;
+  biteship_quote_id?: string;
+  external_courier_code?: string;
+  external_service_code?: string;
+  courier_name?: string;
+  service_name?: string;
+  shipping_fee: number;
+  updated_at?: string;
+}
+
+export interface OrderShippingInput {
+  customer_address_id: string;
+  weight_grams?: number;
+  length_cm?: number;
+  width_cm?: number;
+  height_cm?: number;
+  courier_id?: string;
+  service_id?: string;
+  biteship_quote_id?: string;
+  external_courier_code?: string;
+  external_service_code?: string;
+  destination_area_id?: string;
+  destination_latitude?: string;
+  destination_longitude?: string;
+}
+
 export interface OrderRecord {
   id: string;
   code: string; // TR + base32(yyyymmdd + 1digit seq + 5digit random)
@@ -172,6 +218,7 @@ export interface OrderRecord {
   qc_ready: boolean;
   chain_valid?: boolean;
   shipment?: OrderShipmentInfo;
+  shipping_plan?: OrderShippingPlan;
   payment_logs: OrderPaymentLog[];
   status_logs: OrderStatusLog[];
   created_at: string;
@@ -198,6 +245,7 @@ export interface OrderFormInput {
   shipping_fee: number;
   per_order_surcharge_ids: string[];
   items: OrderDetailItemInput[];
+  shipping?: OrderShippingInput;
 }
 
 export interface OrderQcCheckInput {

@@ -209,6 +209,23 @@ func RegisterCourierRoutes(app *fiber.App, courierCtl curctl.CourierController, 
 	shipments.Patch("/:id/packages/:package_id/status", courierCtl.UpdatePackageStatus)
 }
 
+func RegisterBiteshipRoutes(app *fiber.App, ctl curctl.BiteshipController) {
+	v1 := app.Group("/api/v1")
+	fulfillment := v1.Group("/fulfillment")
+	biteship := fulfillment.Group("/biteship")
+	biteship.Get("/status", ctl.Status)
+	biteship.Get("/settings", ctl.GetSettings)
+	biteship.Put("/settings", ctl.UpdateSettings)
+	biteship.Get("/areas", ctl.SearchAreas)
+	biteship.Post("/rates", ctl.GetRates)
+	biteship.Post("/orders", ctl.CreateOrder)
+	biteship.Post("/orders/:id/cancel", ctl.CancelOrder)
+	biteship.Post("/sync-couriers", ctl.SyncCouriers)
+	biteship.Post("/webhook", ctl.Webhook)
+	fulfillment.Patch("/couriers/:id/services/:service_id/biteship-status", ctl.SetServiceExternalStatus)
+	fulfillment.Get("/shipments/:id/tracking", ctl.RefreshTracking)
+}
+
 // RegisterBillingRoutes mounts Billing, Belibayar, and Payment Gateway routes.
 func RegisterBillingRoutes(app *fiber.App, billingCtl bilctl.BillingController, idempRepo custrepo.IdempotencyRepository) {
 	v1 := app.Group("/api/v1")
@@ -253,9 +270,15 @@ func RegisterBillingRoutes(app *fiber.App, billingCtl bilctl.BillingController, 
 
 	gateways := billing.Group("/payment-gateways")
 	gateways.Get("/", billingCtl.ListPaymentGateways)
+	// Static route must be registered before /:id.
+	gateways.Get("/manual-transfer-accounts", billingCtl.ListManualTransferAccounts)
 	gateways.Get("/:id", billingCtl.GetPaymentGatewayDetail)
 	gateways.Patch("/:id/status", billingCtl.UpdatePaymentGatewayStatus)
 	gateways.Patch("/:id/fee", billingCtl.UpdatePaymentGatewayFee)
+	gateways.Get("/:id/accounts", billingCtl.ListGatewayAccounts)
+	gateways.Post("/:id/accounts", billingCtl.CreateGatewayAccount)
+	gateways.Patch("/:id/accounts/:account_id", billingCtl.UpdateGatewayAccount)
+	gateways.Delete("/:id/accounts/:account_id", billingCtl.DeleteGatewayAccount)
 
 	ordering := v1.Group("/ordering")
 	orders := ordering.Group("/orders")

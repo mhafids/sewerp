@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -16,6 +17,7 @@ import (
 	"github.com/hikuga/sewerp/backend/internal/infrastructure/database"
 	infrahttp "github.com/hikuga/sewerp/backend/internal/infrastructure/http"
 	curctl "github.com/hikuga/sewerp/backend/internal/modules/couriers/controller"
+	curentities "github.com/hikuga/sewerp/backend/internal/modules/couriers/entities"
 	curmodel "github.com/hikuga/sewerp/backend/internal/modules/couriers/model"
 	currepo "github.com/hikuga/sewerp/backend/internal/modules/couriers/repositories"
 	curuc "github.com/hikuga/sewerp/backend/internal/modules/couriers/usecases"
@@ -41,7 +43,7 @@ func TestCouriersEncryptionAtRest(t *testing.T) {
 	repo := currepo.NewCourierRepository(db)
 	uc := curuc.NewCourierUsecase(repo, envelope, cfg.BlindIndexKey)
 	require.NoError(t, database.SeedCouriers(context.Background(), db, uc))
-	require.NoError(t, database.SeedCourierShipments(context.Background(), db, uc))
+	createSecurityShipmentFixture(t, db, uc)
 
 	ctx := context.Background()
 
@@ -185,4 +187,22 @@ func seedCourierIDByCodeSecurity(t *testing.T, db *bun.DB, code string) string {
 		Scan(context.Background(), &row)
 	require.NoError(t, err)
 	return row.ID.String()
+}
+
+func createSecurityShipmentFixture(t *testing.T, db *bun.DB, uc curuc.CourierUsecase) {
+	t.Helper()
+	var row struct {
+		ID uuid.UUID `bun:"id"`
+	}
+	require.NoError(t, db.NewSelect().TableExpr("fulfillment.couriers").Column("id").Where("code = 'JNE'").Scan(context.Background(), &row))
+	shippedAt, _ := time.Parse(time.RFC3339, "2026-12-03T16:00:00+07:00")
+	_, err := uc.CreateShipment(context.Background(), curentities.CourierShipment{
+		CourierID: &row.ID, DeliveryMethod: curentities.DeliveryThirdPartyCourier,
+		OrderNumber: "ORDIDLMT32II", RecipientName: "Toko Kaos Kita", Destination: "Bandung",
+		TrackingNumber: "JNE2606123456", CurrentStatus: curentities.ShipmentStatusShipped,
+		ShippedAt: shippedAt, CurrentStatusAt: shippedAt, ShippingCost: 10000,
+		ReceiptPhotos: []curentities.ShipmentReceiptPhoto{{FileName: "resi.webp", MimeType: "image/webp", URL: "/x", SizeBytes: 100}},
+		Packages:      []curentities.CourierShipmentPackage{{PackageNumber: 1, PackageCode: "KOLI-1", ContentsSummary: "Paket", Quantity: 1, WeightGrams: 1000, CurrentStatus: curentities.ShipmentStatusShipped}},
+	})
+	require.NoError(t, err)
 }

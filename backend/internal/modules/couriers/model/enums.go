@@ -7,14 +7,17 @@ import (
 
 // Enum keys used by courier request validation tags.
 const (
-	EnumCourierStatus       = "couriers.courier_status"
-	EnumCourierStatusFilter = "couriers.courier_status_filter"
-	EnumCourierTypeFilter   = "couriers.courier_type_filter"
-	EnumCourierSort         = "couriers.courier_sort"
-	EnumServiceType         = "couriers.service_type"
-	EnumServiceTypeFilter   = "couriers.service_type_filter"
-	EnumDeliveryMethod      = "couriers.delivery_method"
-	EnumShipmentStatus      = "couriers.shipment_status"
+	EnumCourierStatus         = "couriers.courier_status"
+	EnumCourierStatusFilter   = "couriers.courier_status_filter"
+	EnumCourierTypeFilter     = "couriers.courier_type_filter"
+	EnumCourierSort           = "couriers.courier_sort"
+	EnumServiceType           = "couriers.service_type"
+	EnumServiceTypeFilter     = "couriers.service_type_filter"
+	EnumDeliveryMethod        = "couriers.delivery_method"
+	EnumShipmentStatus        = "couriers.shipment_status"
+	EnumBiteshipDeliveryType  = "couriers.biteship_delivery_type"
+	EnumBiteshipCancelReason  = "couriers.biteship_cancel_reason"
+	EnumBiteshipServiceStatus = "couriers.biteship_service_status"
 )
 
 func init() {
@@ -33,6 +36,7 @@ func init() {
 		string(entities.CourierTypeInstant),
 		string(entities.CourierTypeCargo),
 		string(entities.CourierTypeRail),
+		string(entities.CourierTypeAggregator),
 	)
 	sharedmodel.RegisterEnum(EnumCourierSort, "id", "code", "name", "type", "status", "updated_at")
 
@@ -59,4 +63,7 @@ func init() {
 		string(entities.ShipmentStatusShipped),
 		string(entities.ShipmentStatusDelivered),
 	)
+	sharedmodel.RegisterEnum(EnumBiteshipDeliveryType, "now", "scheduled")
+	sharedmodel.RegisterEnum(EnumBiteshipCancelReason, "change_courier", "pickup_delay", "change_address", "others")
+	sharedmodel.RegisterEnum(EnumBiteshipServiceStatus, "unknown", "active", "inactive")
 }

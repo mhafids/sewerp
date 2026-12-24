@@ -1,5 +1,5 @@
 import { createEffect, onCleanup, Show, type JSX } from 'solid-js';
-import { X, RotateCcw } from 'lucide-solid';
+import { X, RotateCcw, SlidersHorizontal } from 'lucide-solid';
 import { Button } from '@/shared/components/ui/Button';
 
 export interface MobileFilterSheetProps {
@@ -110,15 +110,21 @@ export function FilterChipList(props: { chips: FilterChip[]; onClearAll?: () => 
 }
 
 export function MobileFilterButton(props: { count: number; onClick: () => void }) {
+  const label = () => (props.count > 0 ? `Filter (${props.count} aktif)` : 'Filter');
   return (
     <button
       type="button"
       onClick={props.onClick}
-      class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl border border-matcha-200 bg-white text-xs font-semibold text-[#435246] active:bg-matcha-50"
+      aria-label={label()}
+      title="Filter"
+      class="relative inline-flex items-center justify-center w-12 h-12 rounded-xl border border-matcha-200 bg-white text-[#435246] active:bg-matcha-50"
     >
-      <span>Filter</span>
+      <SlidersHorizontal class="w-[18px] h-[18px]" />
       <Show when={props.count > 0}>
-        <span class="min-w-5 h-5 px-1.5 rounded-full bg-matcha-600 text-white text-[10px] font-bold inline-flex items-center justify-center">
+        <span
+          aria-hidden="true"
+          class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-matcha-600 text-white text-[10px] font-bold inline-flex items-center justify-center ring-2 ring-white"
+        >
           {props.count}
         </span>
       </Show>

@@ -166,18 +166,23 @@ func (m CourierModelConnector) ToShipmentsPaginatedResponse(items []entities.Cou
 
 func (m CourierModelConnector) ToServiceResponse(s entities.CourierService) CourierServiceResponse {
 	return CourierServiceResponse{
-		ID:          s.ID.String(),
-		CourierID:   s.CourierID.String(),
-		Code:        s.Code,
-		Name:        s.Name,
-		ServiceType: string(s.ServiceType),
-		SLAMinDays:  s.SLAMinDays,
-		SLAMaxDays:  s.SLAMaxDays,
-		SLALabel:    s.SLALabel,
-		Status:      string(s.Status),
-		Description: s.Description,
-		CreatedAt:   s.CreatedAt,
-		UpdatedAt:   s.UpdatedAt,
+		ID:                  s.ID.String(),
+		CourierID:           s.CourierID.String(),
+		Code:                s.Code,
+		Name:                s.Name,
+		ServiceType:         string(s.ServiceType),
+		SLAMinDays:          s.SLAMinDays,
+		SLAMaxDays:          s.SLAMaxDays,
+		SLALabel:            s.SLALabel,
+		Status:              string(s.Status),
+		Description:         s.Description,
+		IntegrationProvider: s.IntegrationProvider,
+		ExternalCourierCode: s.ExternalCourierCode,
+		ExternalServiceCode: s.ExternalServiceCode,
+		ExternalStatus:      s.ExternalStatus,
+		ExternalVerifiedAt:  s.ExternalVerifiedAt,
+		CreatedAt:           s.CreatedAt,
+		UpdatedAt:           s.UpdatedAt,
 	}
 }
 

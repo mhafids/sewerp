@@ -104,6 +104,36 @@ type CalendarOrder struct {
 	PausedAt         *time.Time `json:"paused_at,omitempty"`
 }
 
+type OrderShippingPlan struct {
+	OrderID              uuid.UUID  `json:"order_id"`
+	CustomerAddressID    *uuid.UUID `json:"customer_address_id,omitempty"`
+	AddressLabel         string     `json:"address_label,omitempty"`
+	RecipientName        string     `json:"recipient_name,omitempty"`
+	RecipientPhone       string     `json:"recipient_phone,omitempty"`
+	AddressStreet        string     `json:"address_street,omitempty"`
+	AddressCity          string     `json:"address_city,omitempty"`
+	AddressProvince      string     `json:"address_province,omitempty"`
+	AddressPostalCode    string     `json:"address_postal_code,omitempty"`
+	DestinationAreaID    string     `json:"destination_area_id,omitempty"`
+	DestinationLatitude  string     `json:"destination_latitude,omitempty"`
+	DestinationLongitude string     `json:"destination_longitude,omitempty"`
+	WeightSource         string     `json:"weight_source"`
+	EstimatedWeightGrams int        `json:"estimated_weight_grams"`
+	WeightGrams          int        `json:"weight_grams"`
+	LengthCm             int        `json:"length_cm"`
+	WidthCm              int        `json:"width_cm"`
+	HeightCm             int        `json:"height_cm"`
+	CourierID            *uuid.UUID `json:"courier_id,omitempty"`
+	ServiceID            *uuid.UUID `json:"service_id,omitempty"`
+	BiteshipQuoteID      *uuid.UUID `json:"biteship_quote_id,omitempty"`
+	ExternalCourierCode  string     `json:"external_courier_code,omitempty"`
+	ExternalServiceCode  string     `json:"external_service_code,omitempty"`
+	CourierName          string     `json:"courier_name,omitempty"`
+	ServiceName          string     `json:"service_name,omitempty"`
+	ShippingFee          int64      `json:"shipping_fee"`
+	UpdatedAt            time.Time  `json:"updated_at,omitempty"`
+}
+
 type OrderShipment struct {
 	ID                    uuid.UUID           `json:"id"`
 	OrderID               uuid.UUID           `json:"order_id"`
@@ -187,6 +217,7 @@ type Order struct {
 	OrderHash               string              `json:"order_hash"`
 	ChainValid              bool                `json:"chain_valid"`
 	Shipment                *OrderShipment      `json:"shipment,omitempty"`
+	ShippingPlan            *OrderShippingPlan  `json:"shipping_plan,omitempty"`
 	PaymentLogs             []OrderPaymentLog   `json:"payment_logs"`
 	Blocks                  []OrderBlock        `json:"blocks"`
 	CreatedAt               time.Time           `json:"created_at"`

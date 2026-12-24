@@ -11,13 +11,16 @@ import {
   Lock,
   Package,
   Plus,
+  Truck,
   Save,
   Trash2,
   Upload,
   X,
 } from 'lucide-solid';
 import {
+  createBiteshipRateMutation,
   createCreateOrderMutation,
+  createCustomerDetailQuery,
   createCustomerPriceListsQuery,
   createOrderCustomerSearchQuery,
   createOrderDetailQuery,
@@ -27,8 +30,12 @@ import {
   orderFormSchema,
   uploadOrderMockup,
   zodIssuesToFieldErrors,
+  type BiteshipRateOption,
+  type BiteshipRateQuote,
+  type CustomerAddress,
   type OrderDetailItemInput,
   type OrderFormInput,
+  type OrderShippingPlan,
   type OrderItemSizeRowInput,
   type OrderSizeOption,
   type PriceListDetailItem,
@@ -105,6 +112,18 @@ export function OrderFormPage() {
   const [perOrderSurchargeIds, setPerOrderSurchargeIds] = createSignal<string[]>([]);
   const [priceListId, setPriceListId] = createSignal('');
 
+  // Shipping draft
+  const customerDetailQuery = createCustomerDetailQuery(() => customerId() || undefined);
+  const rateMutation = createBiteshipRateMutation();
+  const [selectedAddressId, setSelectedAddressId] = createSignal('');
+  const [rateQuote, setRateQuote] = createSignal<BiteshipRateQuote | null>(null);
+  const [selectedRate, setSelectedRate] = createSignal<BiteshipRateOption | null>(null);
+  const [existingPlan, setExistingPlan] = createSignal<OrderShippingPlan | null>(null);
+  const [actualWeight, setActualWeight] = createSignal(0);
+  const [actualLength, setActualLength] = createSignal(0);
+  const [actualWidth, setActualWidth] = createSignal(0);
+  const [actualHeight, setActualHeight] = createSignal(0);
+
   const customerPriceListsQuery = createCustomerPriceListsQuery(() => customerId() || undefined);
   const perOrderSurchargesQuery = createOrderSurchargeLookupQuery(() => 'per_order');
   const perItemSurchargesQuery = createOrderSurchargeLookupQuery(() => 'per_item');
@@ -170,9 +189,113 @@ export function OrderFormPage() {
       setFieldErrors({});
       setHasSubmitted(false);
       setSubmitIdempKey(generateIdempotencyKey());
+      const plan = data.shipping_plan ?? null;
+      setExistingPlan(plan);
+      setSelectedAddressId(plan?.customer_address_id ?? '');
+      setRateQuote(null);
+      setSelectedRate(null);
+      if (plan && plan.weight_source === 'actual') {
+        setActualWeight(plan.weight_grams || 0);
+        setActualLength(plan.length_cm || 0);
+        setActualWidth(plan.width_cm || 0);
+        setActualHeight(plan.height_cm || 0);
+      } else {
+        setActualWeight(0);
+        setActualLength(0);
+        setActualWidth(0);
+        setActualHeight(0);
+      }
       setHydratedId(data.id);
     }
   });
+
+  const customerAddresses = createMemo<CustomerAddress[]>(() => {
+    const addrs = customerDetailQuery.data?.addresses ?? [];
+    return [...addrs].sort((a, b) => Number(b.is_default) - Number(a.is_default));
+  });
+  const selectedAddress = createMemo(() =>
+    customerAddresses().find((a) => a.id === selectedAddressId()) ?? null
+  );
+  const totalOrderQty = createMemo(() =>
+    Math.max(
+      1,
+      items.reduce((sum, it) => sum + it.sizes.reduce((s, row) => s + (row.qty || 0), 0), 0)
+    )
+  );
+  const estimatedWeightGrams = createMemo(() => Math.max(1000, totalOrderQty() * 700));
+
+  const invalidateRate = () => {
+    setRateQuote(null);
+    setSelectedRate(null);
+    setExistingPlan(null);
+    setShippingFee(0);
+  };
+
+  createEffect(() => {
+    const addrs = customerAddresses();
+    if (!customerId() || addrs.length === 0) {
+      return;
+    }
+    if (!selectedAddressId() || !addrs.some((a) => a.id === selectedAddressId())) {
+      const def = addrs.find((a) => a.is_default) ?? addrs[0];
+      setSelectedAddressId(def.id);
+      setRateQuote(null);
+      setSelectedRate(null);
+      setExistingPlan(null);
+      if (!isEditMode()) setShippingFee(0);
+    }
+  });
+
+  const handleSelectAddress = (id: string) => {
+    if (id === selectedAddressId()) return;
+    setSelectedAddressId(id);
+    invalidateRate();
+  };
+
+  const handleCheckRate = async () => {
+    const addr = selectedAddress();
+    if (!addr) {
+      toast.error('Pilih alamat pengiriman dulu.');
+      return;
+    }
+    const rateItems = items
+      .map((it) => {
+        const quantity = it.sizes.reduce((sum, row) => sum + (row.qty || 0), 0);
+        const value = it.sizes.reduce((sum, row) => sum + (row.qty || 0) * (row.unit_price || 0), 0);
+        return { name: it.product_name.trim() || 'Item pesanan', quantity: Math.max(1, quantity), value: Math.max(0, value) };
+      })
+      .filter((it) => it.quantity > 0);
+    if (rateItems.length === 0) {
+      toast.error('Isi item pesanan dulu sebelum cek ongkir.');
+      return;
+    }
+    try {
+      const quote = await rateMutation.mutateAsync({
+        order_id: params.id,
+        destination_postal_code: Number(addr.postal_code),
+        weight_grams: actualWeight() > 0 ? actualWeight() : undefined,
+        length_cm: actualLength() > 0 ? actualLength() : undefined,
+        width_cm: actualWidth() > 0 ? actualWidth() : undefined,
+        height_cm: actualHeight() > 0 ? actualHeight() : undefined,
+        items: rateItems,
+      });
+      setRateQuote(quote);
+      setSelectedRate(null);
+      setExistingPlan(null);
+      setShippingFee(0);
+      if (quote.pricing.length === 0) {
+        toast.error('Belum ada layanan kurir yang cocok untuk alamat ini.');
+      }
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal cek ongkir. Coba lagi.');
+    }
+  };
+
+  const handleSelectRate = (rate: BiteshipRateOption) => {
+    setSelectedRate(rate);
+    setShippingFee(rate.price);
+    setExistingPlan(null);
+  };
 
   const customerOptions = createMemo(() => {
     const list = customerSearchQuery.data ?? [];
@@ -239,6 +362,11 @@ export function OrderFormPage() {
 
   const handleCustomerChange = (nextCustomerId: string) => {
     setCustomerId(nextCustomerId);
+    setSelectedAddressId('');
+    setRateQuote(null);
+    setSelectedRate(null);
+    setExistingPlan(null);
+    setShippingFee(0);
     setPriceListId('');
     setItems(
       produce((draft) => {
@@ -316,6 +444,23 @@ export function OrderFormPage() {
         per_size_surcharge_ids: [...s.per_size_surcharge_ids],
       })),
     })),
+    shipping: selectedAddressId()
+      ? {
+          customer_address_id: selectedAddressId(),
+          weight_grams: actualWeight() > 0 ? actualWeight() : undefined,
+          length_cm: actualLength() > 0 ? actualLength() : undefined,
+          width_cm: actualWidth() > 0 ? actualWidth() : undefined,
+          height_cm: actualHeight() > 0 ? actualHeight() : undefined,
+          courier_id: selectedRate()?.courier_id ?? existingPlan()?.courier_id,
+          service_id: selectedRate()?.service_id ?? existingPlan()?.service_id,
+          biteship_quote_id: selectedRate()?.quote_id ?? existingPlan()?.biteship_quote_id,
+          external_courier_code: selectedRate()?.courier_code ?? existingPlan()?.external_courier_code,
+          external_service_code: selectedRate()?.service_code ?? existingPlan()?.external_service_code,
+          destination_area_id: existingPlan()?.destination_area_id,
+          destination_latitude: existingPlan()?.destination_latitude,
+          destination_longitude: existingPlan()?.destination_longitude,
+        }
+      : undefined,
   });
 
   const validateSinglePath = (path: string) => {
@@ -588,17 +733,6 @@ export function OrderFormPage() {
                         onChange={handlePriceListChange}
                       />
                     </Show>
-
-                    <RupiahInput
-                      label="Ongkos Kirim (Ongkir) *"
-                      value={shippingFee()}
-                      disabled={isEditLocked()}
-                      onValueChange={(val) => {
-                        setShippingFee(val);
-                        handleFieldChange('shipping_fee');
-                      }}
-                      error={fieldErrors()['shipping_fee']}
-                    />
 
                     <Textarea
                       label="Deskripsi (Opsional)"
@@ -1258,6 +1392,220 @@ export function OrderFormPage() {
                 </AdaptiveCard>
               </div>
             </div>
+
+            {/* Shipping: alamat customer, cek ongkir, pilih kurir, lalu berat aktual di paling akhir */}
+            <AdaptiveCard
+              header={
+                <div>
+                  <Heading level={2} class="flex items-center gap-2">
+                    <Truck class="w-5 h-5 text-matcha-600" />
+                    Pengiriman
+                  </Heading>
+                  <Text variant="muted">Pilih alamat, cek ongkir, lalu simpan draft.</Text>
+                </div>
+              }
+            >
+              <div class="space-y-5">
+                <Show
+                  when={customerId()}
+                  fallback={
+                    <div class="rounded-xl border border-dashed border-matcha-200 p-4 text-sm text-[#5F6F62]">
+                      Pilih pelanggan dulu untuk melihat alamat pengiriman.
+                    </div>
+                  }
+                >
+                  <div class="space-y-2">
+                    <div class="text-sm font-semibold text-[#131B14]">Kirim ke mana?</div>
+                    <Show
+                      when={customerAddresses().length > 0}
+                      fallback={<p class="text-sm text-[#5F6F62]">Customer ini belum punya alamat.</p>}
+                    >
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <For each={customerAddresses()}>
+                          {(addr) => (
+                            <button
+                              type="button"
+                              disabled={isEditLocked()}
+                              onClick={() => handleSelectAddress(addr.id)}
+                              class={`text-left rounded-xl border p-3 space-y-1 transition ${
+                                selectedAddressId() === addr.id
+                                  ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
+                                  : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
+                              } ${isEditLocked() ? 'opacity-70 cursor-not-allowed' : ''}`}
+                            >
+                              <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-semibold text-sm text-[#131B14]">{addr.label}</span>
+                                <Show when={addr.is_default}>
+                                  <span class="text-[10px] font-semibold text-matcha-700 bg-matcha-100 rounded-full px-2 py-0.5">
+                                    Alamat Utama
+                                  </span>
+                                </Show>
+                              </div>
+                              <div class="text-xs text-[#435246]">
+                                {addr.recipient_name} · {addr.recipient_phone}
+                              </div>
+                              <div class="text-xs text-[#5F6F62]">
+                                {addr.street}, {addr.city}, {addr.province} {addr.postal_code}
+                              </div>
+                            </button>
+                          )}
+                        </For>
+                      </div>
+                    </Show>
+                  </div>
+
+                  <div class="rounded-xl border border-matcha-200 bg-matcha-50/30 p-3 space-y-1.5">
+                    <div class="text-sm font-semibold text-[#131B14]">
+                      Estimasi berat: {(estimatedWeightGrams() / 1000).toFixed(1)} kg
+                    </div>
+                    <div class="text-xs text-[#5F6F62]">
+                      {totalOrderQty()} pcs × 700 gram (sudah termasuk kemasan)
+                    </div>
+                    <p class="text-[11px] text-[#5F6F62]">
+                      Berat masih perkiraan. Kami pakai rata-rata seragam fullset 700 gram per pcs. Ongkir bisa berubah setelah ditimbang kurir.
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={!selectedAddress() || isEditLocked()}
+                      loading={rateMutation.isPending}
+                      leftIcon={<Package class="w-4 h-4" />}
+                      onClick={() => void handleCheckRate()}
+                    >
+                      Cek Ongkir
+                    </Button>
+                    <Show when={rateQuote()}>
+                      {(q) => (
+                        <Text variant="caption">
+                          Estimasi dipakai: {q().weight_source === 'actual' ? 'berat aktual' : '700 g fullset'} · {q().length_cm}×{q().width_cm}×{q().height_cm} cm
+                        </Text>
+                      )}
+                    </Show>
+                  </div>
+
+                  <Show when={(rateQuote()?.pricing?.length ?? 0) > 0}>
+                    <div class="space-y-2">
+                      <div class="text-sm font-semibold text-[#131B14]">Pilih Kurir</div>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <For each={rateQuote()!.pricing}>
+                          {(rate) => (
+                            <button
+                              type="button"
+                              disabled={isEditLocked()}
+                              onClick={() => handleSelectRate(rate)}
+                              class={`text-left rounded-xl border p-3 space-y-1 transition ${
+                                selectedRate()?.service_id === rate.service_id &&
+                                selectedRate()?.courier_code === rate.courier_code &&
+                                selectedRate()?.service_code === rate.service_code
+                                  ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
+                                  : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
+                              }`}
+                            >
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="font-semibold text-sm text-[#131B14]">
+                                  {rate.courier_name} — {rate.service_name}
+                                </span>
+                                <span class="font-mono font-bold text-sm text-matcha-800">
+                                  {formatRupiah(rate.price)}
+                                </span>
+                              </div>
+                              <div class="text-xs text-[#5F6F62]">
+                                {rate.duration || rate.description || 'Estimasi sesuai kurir'}
+                              </div>
+                            </button>
+                          )}
+                        </For>
+                      </div>
+                    </div>
+                  </Show>
+
+                  <Show when={selectedRate() || existingPlan()}>
+                    <div class="rounded-xl border border-matcha-200 bg-white p-3 text-xs text-[#435246]">
+                      Kurir dipilih:{' '}
+                      <strong class="text-[#131B14]">
+                        {(selectedRate()?.courier_name ?? existingPlan()?.courier_name) || '-'}
+                        {' — '}
+                        {(selectedRate()?.service_name ?? existingPlan()?.service_name) || '-'}
+                      </strong>
+                      <Show when={selectedRate()?.quote_id ?? existingPlan()?.biteship_quote_id}>
+                        {' '}· Quote tersimpan
+                      </Show>
+                    </div>
+                  </Show>
+
+                  <div class="max-w-xs">
+                    <RupiahInput
+                      label="Ongkos Kirim (Rp)"
+                      value={shippingFee()}
+                      disabled={isEditLocked() || Boolean(selectedRate())}
+                      onValueChange={(val) => {
+                        setShippingFee(val);
+                        setSelectedRate(null);
+                        setExistingPlan(null);
+                        handleFieldChange('shipping_fee');
+                      }}
+                      error={fieldErrors()['shipping_fee']}
+                    />
+                    <Show when={!selectedRate()}>
+                      <p class="text-[11px] text-[#5F6F62] mt-1">
+                        Bisa isi manual kalau tidak memakai cek ongkir Biteship.
+                      </p>
+                    </Show>
+                  </div>
+
+                  {/* Berat & dimensi aktual selalu di paling akhir */}
+                  <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+                    <div>
+                      <div class="text-sm font-semibold text-[#131B14]">Berat & Dimensi Aktual (Opsional)</div>
+                      <p class="text-xs text-[#5F6F62] mt-0.5">
+                        Isi kalau sudah ditimbang. Kalau diubah, cek ongkir ulang ya.
+                      </p>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      <TextInput
+                        label="Berat (gram)"
+                        type="number"
+                        value={actualWeight() ? String(actualWeight()) : ''}
+                        disabled={isEditLocked()}
+                        placeholder={String(estimatedWeightGrams())}
+                        onInput={(e) => setActualWeight(Math.max(0, Number(e.currentTarget.value) || 0))}
+                        onChange={() => invalidateRate()}
+                      />
+                      <TextInput
+                        label="Panjang (cm)"
+                        type="number"
+                        value={actualLength() ? String(actualLength()) : ''}
+                        disabled={isEditLocked()}
+                        placeholder="30"
+                        onInput={(e) => setActualLength(Math.max(0, Number(e.currentTarget.value) || 0))}
+                        onChange={() => invalidateRate()}
+                      />
+                      <TextInput
+                        label="Lebar (cm)"
+                        type="number"
+                        value={actualWidth() ? String(actualWidth()) : ''}
+                        disabled={isEditLocked()}
+                        placeholder="25"
+                        onInput={(e) => setActualWidth(Math.max(0, Number(e.currentTarget.value) || 0))}
+                        onChange={() => invalidateRate()}
+                      />
+                      <TextInput
+                        label="Tinggi (cm)"
+                        type="number"
+                        value={actualHeight() ? String(actualHeight()) : ''}
+                        disabled={isEditLocked()}
+                        placeholder="10"
+                        onInput={(e) => setActualHeight(Math.max(0, Number(e.currentTarget.value) || 0))}
+                        onChange={() => invalidateRate()}
+                      />
+                    </div>
+                  </div>
+                </Show>
+              </div>
+            </AdaptiveCard>
 
             {/* Footer */}
             <div class="flex flex-wrap items-center justify-end gap-3 pt-2">

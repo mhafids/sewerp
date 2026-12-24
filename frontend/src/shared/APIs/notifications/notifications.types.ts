@@ -8,6 +8,10 @@ export interface NotificationItem {
   read: boolean;
   tone?: NotificationTone;
   href?: string;
+  category?: 'payment' | 'deadline' | 'order' | 'shipment' | 'system' | string;
+  event?: string;
+  entity_type?: string;
+  entity_id?: string;
 }
 
 export interface NotificationsListPayload {

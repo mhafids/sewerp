@@ -1,9 +1,13 @@
-import { createSignal, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { useNavigate, useParams } from '@solidjs/router';
-import { AlertTriangle, ArrowLeft, BadgeCheck, CheckCircle2, CreditCard, Pencil } from 'lucide-solid';
+import { AlertTriangle, ArrowLeft, BadgeCheck, CheckCircle2, CreditCard, Pencil, Plus, Trash2 } from 'lucide-solid';
 import {
   calculateGatewayFee,
   createPaymentGatewayDetailQuery,
+  createGatewayAccountsQuery,
+  createCreateGatewayAccountMutation,
+  createUpdateGatewayAccountMutation,
+  createDeleteGatewayAccountMutation,
   createUpdatePaymentGatewayFeeMutation,
   createUpdatePaymentGatewayStatusMutation,
   formatGatewayFeeLabel,
@@ -36,9 +40,130 @@ export function PaymentGatewayDetailPage() {
   const navigate = useNavigate();
 
   const detailQuery = createPaymentGatewayDetailQuery(() => params.id);
+  const accountsQuery = createGatewayAccountsQuery(() => params.id);
+  const createAccountMutation = createCreateGatewayAccountMutation(() => params.id);
+  const updateAccountMutation = createUpdateGatewayAccountMutation(() => params.id);
+  const deleteAccountMutation = createDeleteGatewayAccountMutation(() => params.id);
   const statusMutation = createUpdatePaymentGatewayStatusMutation();
   const feeMutation = createUpdatePaymentGatewayFeeMutation();
   const [pendingToggle, setPendingToggle] = createSignal(false);
+
+  const [editingAccountId, setEditingAccountId] = createSignal('');
+  const [accountNumber, setAccountNumber] = createSignal('');
+  const [accountHolder, setAccountHolder] = createSignal('');
+  const [accountPrimary, setAccountPrimary] = createSignal(false);
+  const [accountActive, setAccountActive] = createSignal(true);
+  const [savingAccount, setSavingAccount] = createSignal(false);
+
+  const resetAccountForm = () => {
+    setEditingAccountId('');
+    setAccountNumber('');
+    setAccountHolder('');
+    setAccountPrimary(false);
+    setAccountActive(true);
+  };
+
+  const saveAccount = async () => {
+    if (!accountNumber().trim() || !accountHolder().trim()) {
+      toast.error('Nomor rekening dan atas nama wajib diisi.');
+      return;
+    }
+    setSavingAccount(true);
+    try {
+      const input = {
+        account_number: accountNumber().trim(),
+        account_holder: accountHolder().trim(),
+        is_primary: accountPrimary(),
+        is_active: accountActive(),
+      };
+      if (editingAccountId()) {
+        await updateAccountMutation.mutateAsync({ accountId: editingAccountId(), input });
+        toast.success('Rekening berhasil diperbarui.');
+      } else {
+        await createAccountMutation.mutateAsync(input);
+        toast.success('Rekening berhasil ditambahkan.');
+      }
+      resetAccountForm();
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal menyimpan rekening.');
+    } finally {
+      setSavingAccount(false);
+    }
+  };
+
+  const editAccount = (acc: {
+    id: string;
+    account_number: string;
+    account_holder: string;
+    is_primary: boolean;
+    is_active: boolean;
+  }) => {
+    setEditingAccountId(acc.id);
+    setAccountNumber(acc.account_number);
+    setAccountHolder(acc.account_holder);
+    setAccountPrimary(acc.is_primary);
+    setAccountActive(acc.is_active);
+  };
+
+  const toggleAccountPrimary = async (acc: {
+    id: string;
+    account_number: string;
+    account_holder: string;
+    is_active: boolean;
+  }) => {
+    if (!acc.is_active) {
+      toast.error('Aktifkan rekening dulu sebelum dijadikan utama.');
+      return;
+    }
+    try {
+      await updateAccountMutation.mutateAsync({
+        accountId: acc.id,
+        input: {
+          account_number: acc.account_number,
+          account_holder: acc.account_holder,
+          is_primary: true,
+          is_active: acc.is_active,
+        },
+      });
+      toast.success('Rekening utama diperbarui.');
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal mengubah rekening utama.');
+    }
+  };
+
+  const toggleAccountActive = async (acc: {
+    id: string;
+    account_number: string;
+    account_holder: string;
+    is_primary: boolean;
+    is_active: boolean;
+  }) => {
+    try {
+      await updateAccountMutation.mutateAsync({
+        accountId: acc.id,
+        input: {
+          account_number: acc.account_number,
+          account_holder: acc.account_holder,
+          is_primary: acc.is_primary,
+          is_active: !acc.is_active,
+        },
+      });
+      toast.success(acc.is_active ? 'Rekening dinonaktifkan.' : 'Rekening diaktifkan.');
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal mengubah status rekening.');
+    }
+  };
+
+  const removeAccount = async (id: string) => {
+    if (!window.confirm('Hapus rekening ini?')) return;
+    try {
+      await deleteAccountMutation.mutateAsync(id);
+      if (editingAccountId() === id) resetAccountForm();
+      toast.success('Rekening dihapus.');
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal menghapus rekening.');
+    }
+  };
 
   const [feeOpen, setFeeOpen] = createSignal(false);
   const [feeType, setFeeType] = createSignal<PaymentGatewayFeeType>('none');
@@ -321,6 +446,126 @@ export function PaymentGatewayDetailPage() {
                       </Show>
                     </AdaptiveCard>
                   </div>
+
+                  <Show
+                    when={
+                      gw().provider.toLowerCase() === 'manual transfer' &&
+                      gw().channel_type === 'bank_transfer'
+                    }
+                  >
+                    <AdaptiveCard title="Rekening Pembayaran">
+                      <div class="space-y-4">
+                        <p class="text-xs text-[#5F6F62]">
+                          Bisa banyak rekening, tetapi hanya satu yang menjadi rekening utama di seluruh transfer manual.
+                        </p>
+                        <Show
+                          when={(accountsQuery.data ?? []).length > 0}
+                          fallback={<p class="text-sm text-[#5F6F62]">Belum ada rekening.</p>}
+                        >
+                          <div class="space-y-2">
+                            <For each={accountsQuery.data ?? []}>
+                              {(acc) => (
+                                <div class="rounded-xl border border-matcha-200 p-3 space-y-2">
+                                  <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                      <div class="flex items-center gap-2">
+                                        <span class="font-mono font-bold text-[#131B14]">{acc.account_number}</span>
+                                        <Show when={acc.is_primary}>
+                                          <span class="text-[10px] font-semibold text-matcha-700 bg-matcha-100 rounded-full px-2 py-0.5">
+                                            Utama
+                                          </span>
+                                        </Show>
+                                        <Show when={!acc.is_active}>
+                                          <span class="text-[10px] font-semibold text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">
+                                            Nonaktif
+                                          </span>
+                                        </Show>
+                                      </div>
+                                      <div class="text-xs text-[#435246] mt-0.5">a.n. {acc.account_holder}</div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                      <Show when={!acc.is_primary}>
+                                        <Button size="sm" variant="outline" onClick={() => void toggleAccountPrimary(acc)}>
+                                          Jadikan Utama
+                                        </Button>
+                                      </Show>
+                                      <Button size="sm" variant="ghost" onClick={() => editAccount(acc)}>
+                                        Ubah
+                                      </Button>
+                                      <Button size="sm" variant="ghost" onClick={() => void toggleAccountActive(acc)}>
+                                        {acc.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        class="text-rose-600"
+                                        onClick={() => void removeAccount(acc.id)}
+                                      >
+                                        <Trash2 class="w-4 h-4" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </For>
+                          </div>
+                        </Show>
+
+                        <div class="rounded-xl border border-slate-200 p-3 space-y-3">
+                          <div class="text-sm font-semibold text-[#131B14]">
+                            {editingAccountId() ? 'Ubah Rekening' : 'Tambah Rekening'}
+                          </div>
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <TextInput
+                              label="Nomor Rekening"
+                              value={accountNumber()}
+                              onInput={(e) => setAccountNumber(e.currentTarget.value)}
+                              placeholder="123-456-7890"
+                            />
+                            <TextInput
+                              label="Atas Nama"
+                              value={accountHolder()}
+                              onInput={(e) => setAccountHolder(e.currentTarget.value)}
+                              placeholder="Nama pemilik rekening"
+                            />
+                          </div>
+                          <div class="flex flex-wrap items-center gap-4 text-sm">
+                            <label class="inline-flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={accountActive()}
+                                onChange={(e) => setAccountActive(e.currentTarget.checked)}
+                              />
+                              Aktif
+                            </label>
+                            <label class="inline-flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={accountPrimary()}
+                                disabled={!accountActive()}
+                                onChange={(e) => setAccountPrimary(e.currentTarget.checked)}
+                              />
+                              Rekening Utama
+                            </label>
+                          </div>
+                          <div class="flex flex-wrap justify-end gap-2">
+                            <Show when={editingAccountId()}>
+                              <Button size="sm" variant="ghost" onClick={resetAccountForm}>Batal</Button>
+                            </Show>
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              loading={savingAccount()}
+                              leftIcon={<Plus class="w-3.5 h-3.5" />}
+                              onClick={() => void saveAccount()}
+                            >
+                              {editingAccountId() ? 'Simpan Perubahan' : 'Tambah Rekening'}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </AdaptiveCard>
+                  </Show>
                 </div>
               );
             }}

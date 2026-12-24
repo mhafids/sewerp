@@ -48,31 +48,6 @@ func (u SiteSettingsUsecase) UpdateSettings(ctx context.Context, input entities.
 	if input.CompanyName == "" {
 		return entities.SiteSettings{}, fmt.Errorf("%w: nama perusahaan wajib diisi", sharedentities.ErrValidation)
 	}
-	if len(input.BankAccounts) > 20 {
-		return entities.SiteSettings{}, fmt.Errorf("%w: maksimal 20 rekening", sharedentities.ErrValidation)
-	}
-	now := time.Now().UTC()
-	accounts := make([]entities.BankAccount, 0, len(input.BankAccounts))
-	for i, a := range input.BankAccounts {
-		a.BankName = strings.TrimSpace(a.BankName)
-		a.AccountNumber = strings.TrimSpace(a.AccountNumber)
-		a.AccountHolder = strings.TrimSpace(a.AccountHolder)
-		if a.BankName == "" || a.AccountNumber == "" || a.AccountHolder == "" {
-			return entities.SiteSettings{}, fmt.Errorf("%w: nama bank, nomor rekening, dan atas nama wajib diisi", sharedentities.ErrValidation)
-		}
-		if a.ID == uuid.Nil {
-			id, err := sharedentities.NewUUIDv7()
-			if err != nil {
-				return entities.SiteSettings{}, err
-			}
-			a.ID = id
-		}
-		a.SortOrder = i
-		a.CreatedAt = now
-		a.UpdatedAt = now
-		accounts = append(accounts, a)
-	}
-	input.BankAccounts = accounts
 	input.UpdatedByUserID = actorID
 
 	updated, err := u.repo.Update(ctx, input)
@@ -81,7 +56,6 @@ func (u SiteSettingsUsecase) UpdateSettings(ctx context.Context, input entities.
 	}
 	u.recordAudit(ctx, "site_settings.updated", actorID, ip, map[string]any{
 		"company_name": updated.CompanyName,
-		"bank_count":   len(updated.BankAccounts),
 	})
 	return updated, nil
 }
