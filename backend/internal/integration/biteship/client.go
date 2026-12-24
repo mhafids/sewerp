@@ -57,9 +57,10 @@ func NewClient(baseURL, apiKey string, timeout time.Duration) *Client {
 	}
 	mode := "unconfigured"
 	key := strings.TrimSpace(apiKey)
-	if strings.HasPrefix(key, "biteship_test_") {
+	lowerKey := strings.ToLower(key)
+	if strings.HasPrefix(lowerKey, "biteship_test_") || strings.HasPrefix(lowerKey, "biteship_test.") {
 		mode = "test"
-	} else if strings.HasPrefix(key, "biteship_live_") {
+	} else if strings.HasPrefix(lowerKey, "biteship_live_") || strings.HasPrefix(lowerKey, "biteship_live.") {
 		mode = "live"
 	} else if key != "" {
 		mode = "live"
