@@ -176,6 +176,12 @@ func (ctl BiteshipController) RefreshTracking(c *fiber.Ctx) error {
 }
 
 func (ctl BiteshipController) Webhook(c *fiber.Ctx) error {
+	body := c.Body()
+	// Biteship's URL verification sends an empty body and expects 2xx before
+	// the endpoint is saved. Accept the handshake regardless of secret state.
+	if len(strings.TrimSpace(string(body))) == 0 {
+		return c.Status(fiber.StatusOK).JSON(fiber.Map{"success": true, "data": map[string]any{"verified": true}})
+	}
 	headerValue := ""
 	if ctl.webhookHeaderKey != "" {
 		headerValue = c.Get(ctl.webhookHeaderKey)
@@ -183,7 +189,7 @@ func (ctl BiteshipController) Webhook(c *fiber.Ctx) error {
 	if !ctl.usecase.VerifyWebhookHeader(headerValue) {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"success": false, "error": "invalid webhook header"})
 	}
-	res, err := ctl.usecase.HandleWebhook(c.UserContext(), c.Get("X-Biteship-Delivery-Id"), c.Body())
+	res, err := ctl.usecase.HandleWebhook(c.UserContext(), c.Get("X-Biteship-Delivery-Id"), body)
 	if err != nil {
 		if strings.Contains(err.Error(), "tidak valid") {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"success": false, "error": err.Error()})
