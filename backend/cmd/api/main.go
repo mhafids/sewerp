@@ -1,8 +1,12 @@
 package main
 
 import (
+	"context"
+	"time"
+
 	"github.com/hikuga/sewerp/backend/internal/config"
 	infrahttp "github.com/hikuga/sewerp/backend/internal/infrastructure/http"
+	notifuc "github.com/hikuga/sewerp/backend/internal/modules/notifications/usecases"
 )
 
 // main bootstraps the process and hands control to the HTTP server.
@@ -28,6 +32,11 @@ func main() {
 	defer matviewStop()
 
 	deps := buildDependencies(&cfg, boot, db)
+
+	notifCtx, notifCancel := context.WithCancel(context.Background())
+	defer notifCancel()
+	stopNotifWorker := notifuc.StartDeadlineReminderWorker(notifCtx, db, deps.notificationUC, 15*time.Minute, *boot)
+	defer stopNotifWorker()
 
 	app := infrahttp.NewFiberApp(cfg)
 	registerRoutes(app, deps)

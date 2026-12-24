@@ -20,10 +20,11 @@ const (
 type CourierType string
 
 const (
-	CourierTypeRegular CourierType = "regular"
-	CourierTypeCargo   CourierType = "cargo"
-	CourierTypeInstant CourierType = "instant"
-	CourierTypeRail    CourierType = "rail"
+	CourierTypeRegular    CourierType = "regular"
+	CourierTypeCargo      CourierType = "cargo"
+	CourierTypeInstant    CourierType = "instant"
+	CourierTypeRail       CourierType = "rail"
+	CourierTypeAggregator CourierType = "aggregator"
 )
 
 type CourierServiceType string
@@ -117,18 +118,23 @@ type Courier struct {
 
 // CourierService represents a delivery service tier offered by a courier (e.g. JNE REG, OKE, YES, JTR).
 type CourierService struct {
-	ID          uuid.UUID
-	CourierID   uuid.UUID
-	Code        string
-	Name        string
-	ServiceType CourierServiceType
-	SLAMinDays  *int16
-	SLAMaxDays  *int16
-	SLALabel    string
-	Status      CourierStatus
-	Description string
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	ID                  uuid.UUID
+	CourierID           uuid.UUID
+	Code                string
+	Name                string
+	ServiceType         CourierServiceType
+	SLAMinDays          *int16
+	SLAMaxDays          *int16
+	SLALabel            string
+	Status              CourierStatus
+	Description         string
+	IntegrationProvider string
+	ExternalCourierCode string
+	ExternalServiceCode string
+	ExternalStatus      string
+	ExternalVerifiedAt  *time.Time
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
 }
 
 func (s CourierService) ValidateInvariants() error {
@@ -175,7 +181,7 @@ func (c Courier) ValidateInvariants() error {
 		return fmt.Errorf("%w: nama kurir wajib 2-120 karakter", sharedentities.ErrValidation)
 	}
 	switch c.Type {
-	case CourierTypeRegular, CourierTypeCargo, CourierTypeInstant, CourierTypeRail:
+	case CourierTypeRegular, CourierTypeCargo, CourierTypeInstant, CourierTypeRail, CourierTypeAggregator:
 	default:
 		return fmt.Errorf("%w: tipe kurir tidak valid", sharedentities.ErrValidation)
 	}

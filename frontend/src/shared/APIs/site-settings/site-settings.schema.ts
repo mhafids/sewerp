@@ -7,22 +7,6 @@ const optionalText = (max: number, label: string) =>
     .max(max, `${label} maksimal ${max} karakter`)
     .default('');
 
-export const siteBankAccountSchema = z.object({
-  id: z.string().optional(),
-  bank_name: z.string().trim().min(1, 'Nama bank wajib diisi').max(100, 'Nama bank maksimal 100 karakter'),
-  account_number: z
-    .string()
-    .trim()
-    .min(1, 'Nomor rekening wajib diisi')
-    .max(60, 'Nomor rekening maksimal 60 karakter'),
-  account_holder: z
-    .string()
-    .trim()
-    .min(1, 'Atas nama wajib diisi')
-    .max(150, 'Atas nama maksimal 150 karakter'),
-  is_active: z.boolean().default(true),
-});
-
 export const siteSettingsPayloadSchema = z
   .object({
     company_name: z
@@ -48,7 +32,6 @@ export const siteSettingsPayloadSchema = z
     document_footer_note: optionalText(1000, 'Catatan dokumen'),
     signer_name: optionalText(150, 'Nama penandatangan'),
     signer_title: optionalText(150, 'Jabatan penandatangan'),
-    bank_accounts: z.array(siteBankAccountSchema).max(20, 'Maksimal 20 rekening').default([]),
   })
   .strict();
 

@@ -6,13 +6,18 @@ import (
 	"github.com/google/uuid"
 )
 
-// Notification adalah pesan in-app broadcast: seluruh staff melihat list yang
-// sama (belum ada sistem user, lihat migration 202612100001).
+// Notification is an in-app team notification. Read state is tracked per user
+// in supporting.notification_reads, while legacy is_read stays for broadcast compatibility.
 type Notification struct {
-	ID        uuid.UUID
-	Title     string
-	Message   string
-	Metadata  map[string]any
-	IsRead    bool
-	CreatedAt time.Time
+	ID         uuid.UUID
+	Title      string
+	Message    string
+	Metadata   map[string]any
+	IsRead     bool
+	Category   string
+	Event      string
+	DedupeKey  string
+	EntityType string
+	EntityID   string
+	CreatedAt  time.Time
 }

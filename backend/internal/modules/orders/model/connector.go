@@ -79,6 +79,7 @@ func ToOrderResponse(o entities.Order) OrderResponse {
 		OrderHash:               o.OrderHash,
 		ChainValid:              o.ChainValid,
 		Shipment:                o.Shipment,
+		ShippingPlan:            o.ShippingPlan,
 		PaymentLogs:             paymentLogs,
 		StatusLogs:              statusLogs,
 		Blocks:                  blocks,

@@ -1,6 +1,6 @@
 import { createSignal, For, Show } from 'solid-js';
-import { Copy, Printer } from 'lucide-solid';
-import type { CourierShipment } from '@/shared/APIs';
+import { Copy, Printer, RefreshCw } from 'lucide-solid';
+import { createRefreshShipmentTrackingMutation, type BiteshipTracking, type CourierShipment } from '@/shared/APIs';
 import {
   AdaptiveSheetModal,
   Button,
@@ -23,6 +23,23 @@ export interface ShipmentDetailModalProps {
 
 export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
   const [previewTarget, setPreviewTarget] = createSignal<MockupPreviewTarget | null>(null);
+  const [tracking, setTracking] = createSignal<BiteshipTracking | null>(null);
+  const [trackingLoading, setTrackingLoading] = createSignal(false);
+  const trackingMutation = createRefreshShipmentTrackingMutation();
+  const handleRefreshTracking = async () => {
+    const shipment = props.shipment;
+    if (!shipment) return;
+    setTrackingLoading(true);
+    try {
+      const res = await trackingMutation.mutateAsync(shipment.id);
+      setTracking(res);
+      toast.success('Status resi diperbarui.');
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal cek resi. Pastikan pengiriman dibuat lewat Biteship.');
+    } finally {
+      setTrackingLoading(false);
+    }
+  };
 
   const handleCopyAwb = async (code: string) => {
     try {
@@ -152,6 +169,52 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
                         </For>
                       </div>
                     </div>
+                  </Show>
+                </div>
+
+                {/* Cek resi Biteship */}
+                <div class="rounded-xl border border-slate-200 p-3.5 space-y-3 bg-white">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <Text variant="caption" class="mb-0.5">Lacak Pengiriman</Text>
+                      <div class="text-xs text-[#5F6F62]">Cek status terbaru via Biteship.</div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      loading={trackingLoading()}
+                      leftIcon={<RefreshCw class="w-3.5 h-3.5" />}
+                      onClick={() => void handleRefreshTracking()}
+                    >
+                      Cek Resi
+                    </Button>
+                  </div>
+                  <Show when={tracking()}>
+                    {(tr) => (
+                      <div class="space-y-2">
+                        <div class="text-xs text-[#435246]">
+                          Status: <strong class="text-[#131B14]">{tr().status}</strong>
+                          <Show when={tr().driver_name}> · Kurir: {tr().driver_name}</Show>
+                        </div>
+                        <Show
+                          when={(tr().history?.length ?? 0) > 0}
+                          fallback={<p class="text-xs text-[#5F6F62]">Belum ada riwayat perjalanan.</p>}
+                        >
+                          <ol class="space-y-2 border-l border-matcha-200 pl-3">
+                            <For each={[...tr().history].reverse()}>
+                              {(ev) => (
+                                <li class="text-xs">
+                                  <div class="font-semibold text-[#131B14]">{ev.status}</div>
+                                  <div class="text-[#435246]">{ev.note}</div>
+                                  <div class="text-[11px] text-[#5F6F62]">{ev.updated_at}</div>
+                                </li>
+                              )}
+                            </For>
+                          </ol>
+                        </Show>
+                      </div>
+                    )}
                   </Show>
                 </div>
               </ModalBody>

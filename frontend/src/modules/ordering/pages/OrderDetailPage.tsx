@@ -42,6 +42,7 @@ import {
   createProcessOrderMutation,
   createResumeOrderMutation,
   createShipOrderMutation,
+  createBiteshipOrderMutation,
   orderShipSchema,
   uploadOrderReceiptPhoto,
   type OrderWorkflowStatus,
@@ -97,6 +98,7 @@ export function OrderDetailPage() {
   const processMutation = createProcessOrderMutation();
   const qcMutation = createOrderQcMutation();
   const shipMutation = createShipOrderMutation();
+  const biteshipOrderMutation = createBiteshipOrderMutation();
   const completeMutation = createCompleteOrderMutation();
 
   const [previewMockup, setPreviewMockup] = createSignal<MockupPreviewTarget | null>(null);
@@ -119,6 +121,55 @@ export function OrderDetailPage() {
   const [trackingNumber, setTrackingNumber] = createSignal('');
   const [receiptPhotos, setReceiptPhotos] = createSignal<ShipmentReceiptPhoto[]>([]);
   const [uploadingReceipt, setUploadingReceipt] = createSignal(false);
+  const [creatingBiteshipOrder, setCreatingBiteshipOrder] = createSignal(false);
+
+  const openShipModal = () => {
+    const ord = detailQuery.data;
+    const plan = ord?.shipping_plan;
+    if (plan) {
+      if (plan.courier_id) setCourierId(plan.courier_id);
+      if (plan.service_id) setServiceId(plan.service_id);
+      if (plan.weight_grams) setWeightGrams(plan.weight_grams);
+      if (plan.length_cm) setLengthCm(plan.length_cm);
+      if (plan.width_cm) setWidthCm(plan.width_cm);
+      if (plan.height_cm) setHeightCm(plan.height_cm);
+    }
+    setShipModalOpen(true);
+  };
+
+  const handleCreateBiteshipOrder = async () => {
+    const ord = detailQuery.data;
+    const plan = ord?.shipping_plan;
+    if (!ord || !plan?.biteship_quote_id || !plan.external_courier_code || !plan.external_service_code) {
+      toast.error('Pilih kurir dari cek ongkir di draft dulu.');
+      return;
+    }
+    setCreatingBiteshipOrder(true);
+    try {
+      const res = await biteshipOrderMutation.mutateAsync({
+        quote_id: plan.biteship_quote_id,
+        order_id: ord.id,
+        courier_code: plan.external_courier_code,
+        service_code: plan.external_service_code,
+        destination_contact_name: plan.recipient_name || ord.customer_name,
+        destination_contact_phone: plan.recipient_phone || '0000000000',
+        destination_address: [plan.address_street, plan.address_city, plan.address_province, plan.address_postal_code].filter(Boolean).join(', ') || 'Alamat customer',
+        destination_postal_code: Number(plan.address_postal_code || 0),
+        destination_area_id: plan.destination_area_id,
+        destination_latitude: plan.destination_latitude ? Number(plan.destination_latitude) : undefined,
+        destination_longitude: plan.destination_longitude ? Number(plan.destination_longitude) : undefined,
+        delivery_type: 'now',
+      });
+      setTrackingNumber(res.waybill_id);
+      setCourierId(plan.courier_id || courierId());
+      setServiceId(plan.service_id || serviceId());
+      toast.success(`Order Biteship dibuat. Resi: ${res.waybill_id || res.tracking_id}`);
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal membuat order Biteship.');
+    } finally {
+      setCreatingBiteshipOrder(false);
+    }
+  };
 
   const surchargeMap = createMemo(() => {
     const map = new Map<string, Surcharge>();
@@ -493,7 +544,7 @@ export function OrderDetailPage() {
                     size="sm"
                     disabled={!ord().qc_ready}
                     leftIcon={<Truck class="w-4 h-4" />}
-                    onClick={() => setShipModalOpen(true)}
+                    onClick={() => openShipModal()}
                   >
                     Kirim
                   </Button>
@@ -1117,6 +1168,22 @@ export function OrderDetailPage() {
         size="lg"
       >
         <form onSubmit={(e) => void handleSubmitShipment(e)} class="space-y-4">
+          <Show when={detailQuery.data?.shipping_plan?.biteship_quote_id}>
+            <div class="rounded-xl border border-matcha-200 bg-matcha-50/40 p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-[#435246]">
+                Kurir sudah dipilih di draft: <strong>{detailQuery.data?.shipping_plan?.courier_name} — {detailQuery.data?.shipping_plan?.service_name}</strong>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                loading={creatingBiteshipOrder()}
+                onClick={() => void handleCreateBiteshipOrder()}
+              >
+                Buat Order Biteship
+              </Button>
+            </div>
+          </Show>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Select
               label="Kurir (Master Shipping Method) *"

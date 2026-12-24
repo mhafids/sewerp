@@ -45,14 +45,7 @@ func (ctl SiteSettingsController) Update(c *fiber.Ctx) error {
 	if prob, bad := ctl.validator.DecodeStrictJSON(c, &req); bad {
 		return sharedmodel.SendProblem(c, prob)
 	}
-	input, err := ctl.connector.ToEntity(req)
-	if err != nil {
-		return sharedmodel.SendProblem(c, sharedmodel.ProblemDetails{
-			Type: "https://sewerp.app/errors/validation_failed", Title: "Validation Failed",
-			Status: fiber.StatusUnprocessableEntity, Detail: "ID rekening tidak valid.", Code: "VALIDATION_FAILED",
-			InvalidParams: []sharedmodel.InvalidParam{{Name: "bank_accounts.id", Reason: "invalid uuid"}},
-		})
-	}
+	input := ctl.connector.ToEntity(req)
 	updated, err := ctl.usecase.UpdateSettings(c.UserContext(), input, actorID(c), c.IP())
 	if err != nil {
 		return handleDomainError(c, err)

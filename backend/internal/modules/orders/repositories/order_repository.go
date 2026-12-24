@@ -934,6 +934,11 @@ func (r OrderRepository) hydrateOrder(ctx context.Context, row OrderBunModel, in
 	if hasShipment {
 		ord.Shipment = &shipment
 	}
+	if plan, ok, err := r.loadShippingPlan(ctx, row.ID); err != nil {
+		return entities.Order{}, err
+	} else if ok {
+		ord.ShippingPlan = &plan
+	}
 	return ord, nil
 }
 

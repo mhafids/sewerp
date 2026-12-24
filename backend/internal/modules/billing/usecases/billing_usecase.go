@@ -131,30 +131,30 @@ func (u BillingUsecase) notifyOrderPaidIfLunas(ctx context.Context, orderID uuid
 		return
 	}
 	u.notify(ctx,
-		"Order Lunas",
+		"Pesanan sudah lunas",
 		fmt.Sprintf("Order %s (%s) sudah LUNAS. Total: Rp %d.", summary.OrderNumber, summary.CustomerNameSnapshot, summary.TotalAmount),
 		"success",
 		"/orders/"+orderID.String(),
-		map[string]any{"event": "order_fully_paid", "order_id": orderID.String()},
+		map[string]any{"event": "order_fully_paid", "order_id": orderID.String(), "category": "payment"},
 	)
 	if summary.PaidAmount > summary.TotalAmount {
 		u.notify(ctx,
-			"Pembayaran Berlebih (Overpayment)",
-			fmt.Sprintf("Order %s menerima pembayaran Rp %d melebihi total Rp %d. Tidak ada refund otomatis; tindak lanjuti manual.", summary.OrderNumber, summary.PaidAmount, summary.TotalAmount),
+			"Pembayaran lebih dari tagihan",
+			fmt.Sprintf("Pesanan %s dibayar Rp %d, lebih Rp %d dari total. Selisihnya perlu ditindaklanjuti manual.", summary.OrderNumber, summary.PaidAmount, summary.TotalAmount),
 			"warning",
 			"/orders/"+orderID.String(),
-			map[string]any{"event": "order_overpaid", "order_id": orderID.String(), "overpaid_amount": summary.PaidAmount - summary.TotalAmount},
+			map[string]any{"event": "order_overpaid", "order_id": orderID.String(), "overpaid_amount": summary.PaidAmount - summary.TotalAmount, "category": "payment"},
 		)
 	}
 }
 
 func (u BillingUsecase) notifyPaymentVerified(ctx context.Context, p entities.Payment) {
 	u.notify(ctx,
-		"Pembayaran Terverifikasi",
-		fmt.Sprintf("Pembayaran Rp %d (%s) untuk order %s terverifikasi.", p.Amount, methodLabel(p.PaymentMethod), p.OrderNumber),
+		"Pembayaran sudah dicek",
+		fmt.Sprintf("Pembayaran Rp %d (%s) untuk pesanan %s sudah masuk.", p.Amount, methodLabel(p.PaymentMethod), p.OrderNumber),
 		"success",
 		"/orders/"+p.OrderID.String(),
-		map[string]any{"event": "payment_verified", "order_id": p.OrderID.String(), "payment_id": p.ID.String()},
+		map[string]any{"event": "payment_verified", "order_id": p.OrderID.String(), "payment_id": p.ID.String(), "category": "payment"},
 	)
 	u.notifyOrderPaidIfLunas(ctx, p.OrderID)
 }
@@ -297,11 +297,11 @@ func (u BillingUsecase) RecordPayment(ctx context.Context, in RecordPaymentInput
 	}
 
 	u.notify(ctx,
-		"Pembayaran Dicatat (Pending)",
-		fmt.Sprintf("Pembayaran Rp %d (%s) untuk order %s dicatat dan menunggu verifikasi.", p.Amount, methodLabel(p.PaymentMethod), p.OrderNumber),
+		"Pembayaran menunggu dicek",
+		fmt.Sprintf("Pembayaran Rp %d (%s) untuk pesanan %s sudah dicatat. Tinggal dicek dan diverifikasi.", p.Amount, methodLabel(p.PaymentMethod), p.OrderNumber),
 		"info",
 		"/orders/"+p.OrderID.String(),
-		map[string]any{"event": "payment_pending", "order_id": p.OrderID.String(), "payment_id": p.ID.String()},
+		map[string]any{"event": "payment_pending", "order_id": p.OrderID.String(), "payment_id": p.ID.String(), "category": "payment"},
 	)
 	u.recordAudit(ctx, "payment_recorded", p.OrderID.String(), string(p.Status), &p.Amount, nil, nil, in.RecordedBy, map[string]any{"payment_id": p.ID.String(), "method": string(p.PaymentMethod)})
 	return p, nil
@@ -363,11 +363,11 @@ func (u BillingUsecase) VoidPayment(ctx context.Context, id uuid.UUID, voidedBy 
 	}
 	_ = u.decryptPaymentFields(&p)
 	u.notify(ctx,
-		"Pembayaran Dibatalkan",
-		fmt.Sprintf("Pembayaran Rp %d untuk order %s dibatalkan. Alasan: %s", p.Amount, p.OrderNumber, trimmed),
+		"Pembayaran dibatalkan",
+		fmt.Sprintf("Pembayaran Rp %d untuk pesanan %s dibatalkan. Alasan: %s", p.Amount, p.OrderNumber, trimmed),
 		"warning",
 		"/orders/"+p.OrderID.String(),
-		map[string]any{"event": "payment_voided", "order_id": p.OrderID.String(), "payment_id": p.ID.String()},
+		map[string]any{"event": "payment_voided", "order_id": p.OrderID.String(), "payment_id": p.ID.String(), "category": "payment"},
 	)
 	u.recordAudit(ctx, "payment_voided", p.OrderID.String(), string(entities.StatusVoided), &p.Amount, nil, nil, voidedBy, map[string]any{"payment_id": p.ID.String(), "reason": trimmed})
 	return p, nil
@@ -439,6 +439,115 @@ func (u BillingUsecase) UpdatePaymentGatewayFee(ctx context.Context, id uuid.UUI
 		"gateway_id": id.String(), "fee_type": feeType, "fee_flat": feeFlat, "fee_percent": feePercent, "fee_bearer": feeBearer,
 	})
 	return gw, nil
+}
+
+func isManualTransferBankGateway(gw entities.PaymentGateway) bool {
+	return strings.EqualFold(strings.TrimSpace(gw.Provider), "Manual Transfer") && gw.ChannelType == "bank_transfer"
+}
+
+func (u BillingUsecase) ListGatewayAccounts(ctx context.Context, gatewayID uuid.UUID) ([]entities.PaymentGatewayAccount, error) {
+	gw, err := u.repo.FindGatewayByID(ctx, gatewayID)
+	if err != nil {
+		return nil, err
+	}
+	if !isManualTransferBankGateway(gw) {
+		return nil, fmt.Errorf("%w: rekening hanya untuk gateway Manual Transfer bank", sharedentities.ErrValidation)
+	}
+	return u.repo.ListGatewayAccounts(ctx, gatewayID)
+}
+
+func (u BillingUsecase) ListActiveManualTransferAccounts(ctx context.Context) ([]entities.PaymentGatewayAccount, error) {
+	return u.repo.ListActiveManualTransferAccounts(ctx)
+}
+
+func (u BillingUsecase) GetGatewayAccountForUpdate(ctx context.Context, gatewayID, accountID uuid.UUID) (entities.PaymentGatewayAccount, error) {
+	gw, err := u.repo.FindGatewayByID(ctx, gatewayID)
+	if err != nil {
+		return entities.PaymentGatewayAccount{}, err
+	}
+	if !isManualTransferBankGateway(gw) {
+		return entities.PaymentGatewayAccount{}, fmt.Errorf("%w: rekening hanya untuk gateway Manual Transfer bank", sharedentities.ErrValidation)
+	}
+	return u.repo.FindGatewayAccountByID(ctx, gatewayID, accountID)
+}
+
+func (u BillingUsecase) CreateGatewayAccount(ctx context.Context, gatewayID uuid.UUID, accountNumber, accountHolder string, isPrimary, isActive bool, actor uuid.UUID) (entities.PaymentGatewayAccount, error) {
+	gw, err := u.repo.FindGatewayByID(ctx, gatewayID)
+	if err != nil {
+		return entities.PaymentGatewayAccount{}, err
+	}
+	if !isManualTransferBankGateway(gw) {
+		return entities.PaymentGatewayAccount{}, fmt.Errorf("%w: rekening hanya untuk gateway Manual Transfer bank", sharedentities.ErrValidation)
+	}
+	accountNumber = strings.TrimSpace(accountNumber)
+	accountHolder = strings.TrimSpace(accountHolder)
+	if accountNumber == "" || len(accountNumber) > 60 || accountHolder == "" || len(accountHolder) > 150 {
+		return entities.PaymentGatewayAccount{}, fmt.Errorf("%w: nomor rekening dan atas nama wajib diisi", sharedentities.ErrValidation)
+	}
+	if isPrimary && !isActive {
+		return entities.PaymentGatewayAccount{}, fmt.Errorf("%w: rekening primary harus aktif", sharedentities.ErrValidation)
+	}
+	id, err := sharedentities.NewUUIDv7()
+	if err != nil {
+		return entities.PaymentGatewayAccount{}, err
+	}
+	acc, err := u.repo.CreateGatewayAccount(ctx, entities.PaymentGatewayAccount{
+		ID: id, GatewayID: gatewayID, AccountNumber: accountNumber, AccountHolder: accountHolder,
+		IsPrimary: isPrimary, IsActive: isActive,
+	})
+	if err != nil {
+		return entities.PaymentGatewayAccount{}, err
+	}
+	u.recordAudit(ctx, "gateway_account_created", "", "", nil, nil, nil, actor, map[string]any{
+		"gateway_id": gatewayID.String(), "account_id": acc.ID.String(), "is_primary": acc.IsPrimary,
+	})
+	return acc, nil
+}
+
+func (u BillingUsecase) UpdateGatewayAccount(ctx context.Context, gatewayID, accountID uuid.UUID, accountNumber, accountHolder string, isPrimary, isActive bool, actor uuid.UUID) (entities.PaymentGatewayAccount, error) {
+	gw, err := u.repo.FindGatewayByID(ctx, gatewayID)
+	if err != nil {
+		return entities.PaymentGatewayAccount{}, err
+	}
+	if !isManualTransferBankGateway(gw) {
+		return entities.PaymentGatewayAccount{}, fmt.Errorf("%w: rekening hanya untuk gateway Manual Transfer bank", sharedentities.ErrValidation)
+	}
+	accountNumber = strings.TrimSpace(accountNumber)
+	accountHolder = strings.TrimSpace(accountHolder)
+	if accountNumber == "" || len(accountNumber) > 60 || accountHolder == "" || len(accountHolder) > 150 {
+		return entities.PaymentGatewayAccount{}, fmt.Errorf("%w: nomor rekening dan atas nama wajib diisi", sharedentities.ErrValidation)
+	}
+	if isPrimary && !isActive {
+		return entities.PaymentGatewayAccount{}, fmt.Errorf("%w: rekening primary harus aktif", sharedentities.ErrValidation)
+	}
+	acc, err := u.repo.UpdateGatewayAccount(ctx, entities.PaymentGatewayAccount{
+		ID: accountID, GatewayID: gatewayID, AccountNumber: accountNumber, AccountHolder: accountHolder,
+		IsPrimary: isPrimary, IsActive: isActive,
+	})
+	if err != nil {
+		return entities.PaymentGatewayAccount{}, err
+	}
+	u.recordAudit(ctx, "gateway_account_updated", "", "", nil, nil, nil, actor, map[string]any{
+		"gateway_id": gatewayID.String(), "account_id": accountID.String(), "is_primary": acc.IsPrimary, "is_active": acc.IsActive,
+	})
+	return acc, nil
+}
+
+func (u BillingUsecase) DeleteGatewayAccount(ctx context.Context, gatewayID, accountID uuid.UUID, actor uuid.UUID) error {
+	gw, err := u.repo.FindGatewayByID(ctx, gatewayID)
+	if err != nil {
+		return err
+	}
+	if !isManualTransferBankGateway(gw) {
+		return fmt.Errorf("%w: rekening hanya untuk gateway Manual Transfer bank", sharedentities.ErrValidation)
+	}
+	if err := u.repo.DeleteGatewayAccount(ctx, gatewayID, accountID); err != nil {
+		return err
+	}
+	u.recordAudit(ctx, "gateway_account_deleted", "", "", nil, nil, nil, actor, map[string]any{
+		"gateway_id": gatewayID.String(), "account_id": accountID.String(),
+	})
+	return nil
 }
 
 func (u BillingUsecase) applyGatewayRuntimeEnv(gw *entities.PaymentGateway) {
@@ -1074,11 +1183,11 @@ func (u BillingUsecase) CreateBelibayarPayment(ctx context.Context, in Belibayar
 		u.notifyPaymentVerified(ctx, p)
 	} else {
 		u.notify(ctx,
-			"Instruksi Pembayaran Dibuat",
-			fmt.Sprintf("Pembayaran %s Rp %d untuk order %s menunggu penyelesaian.", methodLabel(p.PaymentMethod), p.GrossAmount, order.OrderNumber),
+			"Instruksi pembayaran siap",
+			fmt.Sprintf("Silakan selesaikan pembayaran %s Rp %d untuk pesanan %s.", methodLabel(p.PaymentMethod), p.GrossAmount, order.OrderNumber),
 			"info",
 			"/orders/"+p.OrderID.String(),
-			map[string]any{"event": "payment_pending", "order_id": p.OrderID.String(), "payment_id": p.ID.String()},
+			map[string]any{"event": "payment_pending", "order_id": p.OrderID.String(), "payment_id": p.ID.String(), "category": "payment"},
 		)
 	}
 	u.recordAudit(ctx, "belibayar_payment_created", p.OrderID.String(), string(gatewayStatus), &p.Amount, &p.GatewayFee, &p.NetAmount, in.RecordedBy, map[string]any{

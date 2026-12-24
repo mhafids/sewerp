@@ -369,3 +369,31 @@ export interface UpdatePaymentGatewayFeeInput {
   fee_percent?: number;
   fee_bearer: PaymentGatewayFeeBearer;
 }
+
+
+export interface PaymentGatewayAccount {
+  id: string;
+  gateway_id: string;
+  bank_name: string;
+  account_number: string;
+  account_holder: string;
+  is_primary: boolean;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreatePaymentGatewayAccountInput {
+  account_number: string;
+  account_holder: string;
+  is_primary?: boolean;
+  is_active?: boolean;
+}
+
+export interface UpdatePaymentGatewayAccountInput {
+  account_number: string;
+  account_holder: string;
+  is_primary?: boolean;
+  is_active?: boolean;
+}

@@ -29,7 +29,10 @@ import type {
   CreateBelibayarPaymentInput,
   CreateBelibayarPaymentLinkInput,
   PaymentGateway,
+  PaymentGatewayAccount,
   PaymentGatewayListParams,
+  CreatePaymentGatewayAccountInput,
+  UpdatePaymentGatewayAccountInput,
   PaymentListParams,
   PaymentProofPhoto,
   PaymentRecord,
@@ -562,4 +565,48 @@ export async function updatePaymentGatewayFee(
     body: JSON.stringify(parsed.data),
   });
   return res.data;
+}
+
+
+export async function fetchManualTransferAccounts(): Promise<PaymentGatewayAccount[]> {
+  const res = await apiClient<PaymentGatewayAccount[]>(API_ENDPOINTS.MANUAL_TRANSFER_ACCOUNTS, {
+    method: 'GET',
+    requiresAuth: false,
+  });
+  return res.data;
+}
+
+export async function fetchGatewayAccounts(gatewayId: string): Promise<PaymentGatewayAccount[]> {
+  const res = await apiClient<PaymentGatewayAccount[]>(
+    API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNTS(gatewayId),
+    { method: 'GET' }
+  );
+  return res.data;
+}
+
+export async function createGatewayAccount(
+  gatewayId: string,
+  input: CreatePaymentGatewayAccountInput
+): Promise<PaymentGatewayAccount> {
+  const res = await apiClient<PaymentGatewayAccount>(
+    API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNTS(gatewayId),
+    { method: 'POST', body: JSON.stringify(input) }
+  );
+  return res.data;
+}
+
+export async function updateGatewayAccount(
+  gatewayId: string,
+  accountId: string,
+  input: UpdatePaymentGatewayAccountInput
+): Promise<PaymentGatewayAccount> {
+  const res = await apiClient<PaymentGatewayAccount>(
+    API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNT(gatewayId, accountId),
+    { method: 'PATCH', body: JSON.stringify(input) }
+  );
+  return res.data;
+}
+
+export async function deleteGatewayAccount(gatewayId: string, accountId: string): Promise<void> {
+  await apiClient(API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNT(gatewayId, accountId), { method: 'DELETE' });
 }

@@ -1,6 +1,6 @@
 import { createEffect, createSignal, For, Show } from 'solid-js';
-import { createStore, produce } from 'solid-js/store';
-import { ArrowDown, ArrowUp, Building2, Image as ImageIcon, Plus, Save, Trash2, Upload } from 'lucide-solid';
+import { createStore } from 'solid-js/store';
+import { Building2, Image as ImageIcon, Save, Trash2, Upload } from 'lucide-solid';
 import { AppShell } from '@/shared/components/layout/AppShell';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
@@ -18,15 +18,8 @@ import {
   LOGO_ACCEPTED_MIME,
   type SiteLogoVariant,
   type SiteSettings,
-  type UpdateSiteBankAccountInput,
   type UpdateSiteSettingsInput,
 } from '@/shared/APIs';
-
-interface BankRow extends UpdateSiteBankAccountInput {
-  id: string;
-  sort_order: number;
-  localKey: string;
-}
 
 const EMPTY_FORM: UpdateSiteSettingsInput = {
   company_name: '',
@@ -43,7 +36,6 @@ const EMPTY_FORM: UpdateSiteSettingsInput = {
   document_footer_note: '',
   signer_name: '',
   signer_title: '',
-  bank_accounts: [],
 };
 
 function toForm(data: SiteSettings): UpdateSiteSettingsInput {
@@ -62,14 +54,6 @@ function toForm(data: SiteSettings): UpdateSiteSettingsInput {
     document_footer_note: data.document_footer_note ?? '',
     signer_name: data.signer_name ?? '',
     signer_title: data.signer_title ?? '',
-    bank_accounts: (data.bank_accounts ?? []).map((acc) => ({
-      id: acc.id,
-      bank_name: acc.bank_name,
-      account_number: acc.account_number,
-      account_holder: acc.account_holder,
-      is_active: acc.is_active,
-      sort_order: acc.sort_order,
-    })),
   };
 }
 
@@ -92,30 +76,17 @@ export function SettingsWebsitePage() {
   const canWrite = () => auth.hasPermission('api.supporting.settings.write');
 
   const [form, setForm] = createStore<UpdateSiteSettingsInput>({ ...EMPTY_FORM });
-  const [bankRows, setBankRows] = createStore<BankRow[]>([]);
   const [dirty, setDirty] = createSignal(false);
   const [saving, setSaving] = createSignal(false);
   const [uploadingVariant, setUploadingVariant] = createSignal<SiteLogoVariant | null>(null);
   const [deletingVariant, setDeletingVariant] = createSignal<SiteLogoVariant | null>(null);
   let hydrated = false;
-  let nextBankKey = 1;
   let squareInput: HTMLInputElement | undefined;
   let wideInput: HTMLInputElement | undefined;
 
   const applyData = (data: SiteSettings) => {
     const next = toForm(data);
     setForm(next);
-    setBankRows(
-      (data.bank_accounts ?? []).map((acc, index) => ({
-        id: acc.id,
-        bank_name: acc.bank_name,
-        account_number: acc.account_number,
-        account_holder: acc.account_holder,
-        is_active: acc.is_active,
-        sort_order: acc.sort_order ?? index,
-        localKey: acc.id || `local-${nextBankKey++}`,
-      }))
-    );
     setDirty(false);
   };
 
@@ -136,58 +107,10 @@ export function SettingsWebsitePage() {
     setForm(key, value);
   };
 
-  const updateBank = (index: number, patch: Partial<BankRow>) => {
-    setDirty(true);
-    setBankRows(index, patch);
-  };
-
-  const addBank = () => {
-    setDirty(true);
-    setBankRows(
-      produce((rows) => {
-        rows.push({
-          id: '',
-          localKey: `local-${nextBankKey++}`,
-          bank_name: '',
-          account_number: '',
-          account_holder: form.company_name || '',
-          sort_order: rows.length,
-          is_active: true,
-        });
-      })
-    );
-  };
-
-  const removeBank = (index: number) => {
-    setDirty(true);
-    setBankRows(produce((rows) => rows.splice(index, 1)));
-  };
-
-  const moveBank = (index: number, dir: -1 | 1) => {
-    const target = index + dir;
-    if (target < 0 || target >= bankRows.length) return;
-    setDirty(true);
-    setBankRows(
-      produce((rows) => {
-        const [item] = rows.splice(index, 1);
-        rows.splice(target, 0, item);
-      })
-    );
-  };
-
   const save = async () => {
     setSaving(true);
     try {
-      const payload: UpdateSiteSettingsInput = {
-        ...form,
-        bank_accounts: bankRows.map((row) => ({
-          id: row.id || undefined,
-          bank_name: row.bank_name,
-          account_number: row.account_number,
-          account_holder: row.account_holder,
-          is_active: row.is_active,
-        })),
-      };
+      const payload: UpdateSiteSettingsInput = { ...form };
       const saved = await updateMutation.mutateAsync(payload);
       applyData(saved);
       toast.success('Pengaturan situs berhasil disimpan.');
@@ -228,15 +151,6 @@ export function SettingsWebsitePage() {
       setDeletingVariant(null);
     }
   };
-
-  const activeAccounts = () =>
-    bankRows.filter(
-      (row) =>
-        row.is_active &&
-        row.bank_name.trim() &&
-        row.account_number.trim() &&
-        row.account_holder.trim()
-    );
 
   const logoInfo = (variant: SiteLogoVariant) => query.data?.logos?.[variant];
   const previewCompanyName = () => form.company_name.trim() || 'Nama Perusahaan';
@@ -358,7 +272,7 @@ export function SettingsWebsitePage() {
               Pengaturan Website
             </Heading>
             <Text variant="muted">
-              Identitas perusahaan, logo, kontak, rekening, dan catatan dokumen cetak.
+              Identitas perusahaan, logo, kontak, dan catatan dokumen cetak.
             </Text>
           </div>
           <Button
@@ -480,117 +394,6 @@ export function SettingsWebsitePage() {
             </section>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-              <div class="flex items-center justify-between gap-3">
-                <div>
-                  <h2 class="font-semibold text-slate-900">Rekening Pembayaran</h2>
-                  <p class="text-xs text-slate-500 mt-0.5">
-                    Rekening aktif ditampilkan berurutan di Faktur/Kwitansi. Kosongkan daftar untuk
-                    menyembunyikan bagian rekening.
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={!canWrite()}
-                  leftIcon={<Plus class="w-4 h-4" />}
-                  onClick={addBank}
-                >
-                  Tambah Rekening
-                </Button>
-              </div>
-
-              <Show
-                when={bankRows.length > 0}
-                fallback={
-                  <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-                    Belum ada rekening bank.
-                  </div>
-                }
-              >
-                <div class="space-y-3">
-                  <For each={bankRows}>
-                    {(row, index) => (
-                      <div class="rounded-xl border border-slate-200 p-4 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="text-xs font-semibold text-slate-500">
-                            Rekening #{index() + 1}
-                          </span>
-                          <div class="flex items-center gap-1">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              disabled={!canWrite() || index() === 0}
-                              aria-label="Naikkan urutan"
-                              onClick={() => moveBank(index(), -1)}
-                            >
-                              <ArrowUp class="w-4 h-4" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              disabled={!canWrite() || index() === bankRows.length - 1}
-                              aria-label="Turunkan urutan"
-                              onClick={() => moveBank(index(), 1)}
-                            >
-                              <ArrowDown class="w-4 h-4" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              class="text-rose-600 hover:bg-rose-50"
-                              disabled={!canWrite()}
-                              aria-label="Hapus rekening"
-                              onClick={() => removeBank(index())}
-                            >
-                              <Trash2 class="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                          <Input
-                            label="Nama Bank"
-                            value={row.bank_name}
-                            disabled={!canWrite()}
-                            placeholder="BCA / Mandiri / BRI"
-                            onInput={(e) => updateBank(index(), { bank_name: e.currentTarget.value })}
-                          />
-                          <Input
-                            label="Nomor Rekening"
-                            value={row.account_number}
-                            disabled={!canWrite()}
-                            onInput={(e) =>
-                              updateBank(index(), { account_number: e.currentTarget.value })
-                            }
-                          />
-                          <Input
-                            label="Atas Nama"
-                            value={row.account_holder}
-                            disabled={!canWrite()}
-                            onInput={(e) =>
-                              updateBank(index(), { account_holder: e.currentTarget.value })
-                            }
-                          />
-                        </div>
-                        <label class="inline-flex items-center gap-2 text-sm text-slate-700">
-                          <input
-                            type="checkbox"
-                            checked={row.is_active}
-                            disabled={!canWrite()}
-                            onChange={(e) =>
-                              updateBank(index(), { is_active: e.currentTarget.checked })
-                            }
-                            class="w-4 h-4 rounded border-slate-300"
-                          />
-                          Aktif (tampil di dokumen)
-                        </label>
-                      </div>
-                    )}
-                  </For>
-                </div>
-              </Show>
-            </section>
-
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
               <h2 class="font-semibold text-slate-900">Catatan & Penandatangan Dokumen</h2>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input
@@ -658,19 +461,6 @@ export function SettingsWebsitePage() {
                     <div>Contoh Dokumen</div>
                   </div>
                 </div>
-                <Show when={activeAccounts().length > 0}>
-                  <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
-                    <strong class="block text-slate-800">Rekening Pembayaran</strong>
-                    <For each={activeAccounts()}>
-                      {(acc) => (
-                        <div>
-                          <span class="font-semibold">{acc.bank_name}</span> — {acc.account_number}{' '}
-                          a.n. <strong>{acc.account_holder}</strong>
-                        </div>
-                      )}
-                    </For>
-                  </div>
-                </Show>
                 <Show when={form.document_footer_note.trim()}>
                   <p class="text-[11px] text-slate-500 italic">{form.document_footer_note}</p>
                 </Show>

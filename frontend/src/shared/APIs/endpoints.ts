@@ -77,6 +77,9 @@ export const API_ENDPOINTS = {
   PAYMENT_GATEWAY_DETAIL: (id: string) => `/api/v1/billing/payment-gateways/${id}`,
   PAYMENT_GATEWAY_STATUS: (id: string) => `/api/v1/billing/payment-gateways/${id}/status`,
   PAYMENT_GATEWAY_FEE: (id: string) => `/api/v1/billing/payment-gateways/${id}/fee`,
+  PAYMENT_GATEWAY_ACCOUNTS: (id: string) => `/api/v1/billing/payment-gateways/${id}/accounts`,
+  PAYMENT_GATEWAY_ACCOUNT: (id: string, accountId: string) => `/api/v1/billing/payment-gateways/${id}/accounts/${accountId}`,
+  MANUAL_TRANSFER_ACCOUNTS: '/api/v1/billing/payment-gateways/manual-transfer-accounts',
 
   // Belibayar Direct API
   BELIBAYAR_STATUS: '/api/v1/billing/belibayar/status',
@@ -129,6 +132,18 @@ export const API_ENDPOINTS = {
   COURIER_SERVICE_STATUS: (id: string, serviceId: string) =>
     `/api/v1/fulfillment/couriers/${id}/services/${serviceId}/status`,
   COURIER_SHIPMENTS: (id: string) => `/api/v1/fulfillment/couriers/${id}/shipments`,
+  COURIER_SERVICE_BITESHIP_STATUS: (id: string, serviceId: string) =>
+    `/api/v1/fulfillment/couriers/${id}/services/${serviceId}/biteship-status`,
+  SHIPMENT_TRACKING: (id: string) => `/api/v1/fulfillment/shipments/${id}/tracking`,
+
+  // Fulfillment — Biteship
+  BITESHIP_STATUS: '/api/v1/fulfillment/biteship/status',
+  BITESHIP_SETTINGS: '/api/v1/fulfillment/biteship/settings',
+  BITESHIP_AREAS: '/api/v1/fulfillment/biteship/areas',
+  BITESHIP_RATES: '/api/v1/fulfillment/biteship/rates',
+  BITESHIP_ORDERS: '/api/v1/fulfillment/biteship/orders',
+  BITESHIP_ORDER_CANCEL: (id: string) => `/api/v1/fulfillment/biteship/orders/${id}/cancel`,
+  BITESHIP_SYNC_COURIERS: '/api/v1/fulfillment/biteship/sync-couriers',
 
   // Supporting
   UPLOADS: '/api/v1/supporting/uploads',

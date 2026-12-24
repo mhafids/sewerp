@@ -1586,3 +1586,211 @@ func firstNonEmpty(values ...string) string {
 	}
 	return ""
 }
+
+// ---- Manual transfer bank accounts ----------------------------------------
+
+func (r BillingRepository) ListGatewayAccounts(ctx context.Context, gatewayID uuid.UUID) ([]entities.PaymentGatewayAccount, error) {
+	var rows []paymentGatewayAccountBunModel
+	q := r.db.NewSelect().
+		TableExpr("billing.payment_gateway_accounts AS pga").
+		ColumnExpr("pga.*, pg.name AS gateway_name").
+		Join("JOIN billing.payment_gateways AS pg ON pg.id = pga.gateway_id")
+	if gatewayID != uuid.Nil {
+		q = q.Where("pga.gateway_id = ?", gatewayID)
+	}
+	if err := q.OrderExpr("pga.is_primary DESC, pga.sort_order ASC, pga.created_at ASC, pga.id ASC").Scan(ctx, &rows); err != nil {
+		return nil, fmt.Errorf("list gateway accounts: %w", err)
+	}
+	out := make([]entities.PaymentGatewayAccount, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, toGatewayAccountEntity(row))
+	}
+	return out, nil
+}
+
+func (r BillingRepository) ListActiveManualTransferAccounts(ctx context.Context) ([]entities.PaymentGatewayAccount, error) {
+	var rows []paymentGatewayAccountBunModel
+	if err := r.db.NewSelect().
+		TableExpr("billing.payment_gateway_accounts AS pga").
+		ColumnExpr("pga.*, pg.name AS gateway_name").
+		Join("JOIN billing.payment_gateways AS pg ON pg.id = pga.gateway_id").
+		Where("pga.is_active = TRUE").
+		Where("pg.status = 'active'").
+		Where("LOWER(pg.provider) = 'manual transfer'").
+		Where("pg.channel_type = 'bank_transfer'").
+		OrderExpr("pga.is_primary DESC, pga.sort_order ASC, pga.created_at ASC, pga.id ASC").
+		Scan(ctx, &rows); err != nil {
+		return nil, fmt.Errorf("list active manual transfer accounts: %w", err)
+	}
+	out := make([]entities.PaymentGatewayAccount, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, toGatewayAccountEntity(row))
+	}
+	return out, nil
+}
+
+func (r BillingRepository) FindGatewayAccountByID(ctx context.Context, gatewayID, accountID uuid.UUID) (entities.PaymentGatewayAccount, error) {
+	var row paymentGatewayAccountBunModel
+	err := r.db.NewSelect().
+		TableExpr("billing.payment_gateway_accounts AS pga").
+		ColumnExpr("pga.*, pg.name AS gateway_name").
+		Join("JOIN billing.payment_gateways AS pg ON pg.id = pga.gateway_id").
+		Where("pga.id = ? AND pga.gateway_id = ?", accountID, gatewayID).
+		Scan(ctx, &row)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return entities.PaymentGatewayAccount{}, sharedentities.ErrNotFound
+		}
+		return entities.PaymentGatewayAccount{}, fmt.Errorf("find gateway account: %w", err)
+	}
+	return toGatewayAccountEntity(row), nil
+}
+
+func (r BillingRepository) CreateGatewayAccount(ctx context.Context, a entities.PaymentGatewayAccount) (entities.PaymentGatewayAccount, error) {
+	now := time.Now().UTC()
+	var out entities.PaymentGatewayAccount
+	err := r.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		if a.IsPrimary {
+			if _, err := tx.NewUpdate().Model((*paymentGatewayAccountBunModel)(nil)).
+				Set("is_primary = FALSE").Where("is_primary = TRUE").Exec(ctx); err != nil {
+				return fmt.Errorf("clear primary gateway account: %w", err)
+			}
+		} else if a.IsActive {
+			count, err := tx.NewSelect().Model((*paymentGatewayAccountBunModel)(nil)).
+				Where("is_primary = TRUE").Count(ctx)
+			if err != nil {
+				return fmt.Errorf("count primary gateway accounts: %w", err)
+			}
+			if count == 0 {
+				a.IsPrimary = true
+			}
+		}
+		var maxSort sql.NullInt64
+		if err := tx.NewSelect().TableExpr("billing.payment_gateway_accounts").
+			ColumnExpr("MAX(sort_order)").
+			Where("gateway_id = ?", a.GatewayID).Scan(ctx, &maxSort); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return fmt.Errorf("max account sort order: %w", err)
+		}
+		a.SortOrder = 0
+		if maxSort.Valid {
+			a.SortOrder = int(maxSort.Int64) + 1
+		}
+		a.CreatedAt = now
+		a.UpdatedAt = now
+		row := toGatewayAccountRow(a)
+		if _, err := tx.NewInsert().Model(&row).Exec(ctx); err != nil {
+			return fmt.Errorf("insert gateway account: %w", err)
+		}
+		out = a
+		return nil
+	})
+	return out, err
+}
+
+func (r BillingRepository) UpdateGatewayAccount(ctx context.Context, a entities.PaymentGatewayAccount) (entities.PaymentGatewayAccount, error) {
+	now := time.Now().UTC()
+	err := r.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		var row paymentGatewayAccountBunModel
+		if err := tx.NewSelect().Model(&row).Where("pga.id = ? AND pga.gateway_id = ?", a.ID, a.GatewayID).For("UPDATE").Scan(ctx); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return sharedentities.ErrNotFound
+			}
+			return fmt.Errorf("lock gateway account: %w", err)
+		}
+		if a.IsPrimary {
+			if _, err := tx.NewUpdate().Model((*paymentGatewayAccountBunModel)(nil)).
+				Set("is_primary = FALSE").Where("is_primary = TRUE AND id <> ?", a.ID).Exec(ctx); err != nil {
+				return fmt.Errorf("clear primary gateway account: %w", err)
+			}
+		}
+		if _, err := tx.NewUpdate().Model((*paymentGatewayAccountBunModel)(nil)).
+			Set("account_number = ?", a.AccountNumber).
+			Set("account_holder = ?", a.AccountHolder).
+			Set("is_primary = ?", a.IsPrimary).
+			Set("is_active = ?", a.IsActive).
+			Set("updated_at = ?", now).
+			Where("id = ?", a.ID).Exec(ctx); err != nil {
+			return fmt.Errorf("update gateway account: %w", err)
+		}
+		if err := ensurePrimaryGatewayAccount(ctx, tx, a.GatewayID, a.ID); err != nil {
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		return entities.PaymentGatewayAccount{}, err
+	}
+	return r.FindGatewayAccountByID(ctx, a.GatewayID, a.ID)
+}
+
+func (r BillingRepository) DeleteGatewayAccount(ctx context.Context, gatewayID, accountID uuid.UUID) error {
+	err := r.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		var row paymentGatewayAccountBunModel
+		if err := tx.NewSelect().Model(&row).Where("pga.id = ? AND pga.gateway_id = ?", accountID, gatewayID).For("UPDATE").Scan(ctx); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return sharedentities.ErrNotFound
+			}
+			return fmt.Errorf("lock gateway account: %w", err)
+		}
+		if _, err := tx.NewDelete().Model((*paymentGatewayAccountBunModel)(nil)).Where("id = ?", accountID).Exec(ctx); err != nil {
+			return fmt.Errorf("delete gateway account: %w", err)
+		}
+		return ensurePrimaryGatewayAccount(ctx, tx, gatewayID, uuid.Nil)
+	})
+	return err
+}
+
+// ensurePrimaryGatewayAccount promotes an active account when no primary exists.
+func ensurePrimaryGatewayAccount(ctx context.Context, tx bun.Tx, preferredGatewayID, excludeID uuid.UUID) error {
+	count, err := tx.NewSelect().Model((*paymentGatewayAccountBunModel)(nil)).
+		Where("is_primary = TRUE").Count(ctx)
+	if err != nil {
+		return fmt.Errorf("count primary gateway accounts: %w", err)
+	}
+	if count > 0 {
+		return nil
+	}
+	var candidate struct {
+		ID uuid.UUID `bun:"id"`
+	}
+	q := tx.NewSelect().
+		TableExpr("billing.payment_gateway_accounts AS pga").
+		Column("pga.id").
+		Join("JOIN billing.payment_gateways AS pg ON pg.id = pga.gateway_id").
+		Where("pga.is_active = TRUE").
+		Where("LOWER(pg.provider) = 'manual transfer' AND pg.channel_type = 'bank_transfer' AND pg.status = 'active'")
+	if excludeID != uuid.Nil {
+		q = q.Where("pga.id <> ?", excludeID)
+	}
+	err = q.OrderExpr("CASE WHEN pga.gateway_id = ? THEN 0 ELSE 1 END, pga.sort_order ASC, pga.created_at ASC", preferredGatewayID).
+		Limit(1).Scan(ctx, &candidate)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		return fmt.Errorf("find next primary gateway account: %w", err)
+	}
+	if _, err := tx.NewUpdate().Model((*paymentGatewayAccountBunModel)(nil)).
+		Set("is_primary = TRUE").Set("updated_at = ?", time.Now().UTC()).
+		Where("id = ?", candidate.ID).Exec(ctx); err != nil {
+		return fmt.Errorf("promote primary gateway account: %w", err)
+	}
+	return nil
+}
+
+func toGatewayAccountEntity(row paymentGatewayAccountBunModel) entities.PaymentGatewayAccount {
+	return entities.PaymentGatewayAccount{
+		ID: row.ID, GatewayID: row.GatewayID, GatewayName: row.GatewayName,
+		AccountNumber: row.AccountNumber, AccountHolder: row.AccountHolder,
+		IsPrimary: row.IsPrimary, IsActive: row.IsActive, SortOrder: row.SortOrder,
+		CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt,
+	}
+}
+
+func toGatewayAccountRow(a entities.PaymentGatewayAccount) paymentGatewayAccountBunModel {
+	return paymentGatewayAccountBunModel{
+		ID: a.ID, GatewayID: a.GatewayID, AccountNumber: a.AccountNumber,
+		AccountHolder: a.AccountHolder, IsPrimary: a.IsPrimary, IsActive: a.IsActive,
+		SortOrder: a.SortOrder, CreatedAt: a.CreatedAt, UpdatedAt: a.UpdatedAt,
+	}
+}

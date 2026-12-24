@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import { useNavigate, useParams } from '@solidjs/router';
 import { ArrowLeft, Boxes, Image as ImageIcon, MapPin, Package, Pencil, Plus, Truck } from 'lucide-solid';
 import {
@@ -8,6 +8,12 @@ import {
   createUpdateCourierServiceMutation,
   createUpdateCourierServiceStatusMutation,
   createUpdateCourierStatusMutation,
+  createBiteshipSettingsQuery,
+  createBiteshipStatusQuery,
+  createSyncBiteshipCouriersMutation,
+  createUpdateBiteshipSettingsMutation,
+  createUpdateCourierServiceBiteshipStatusMutation,
+  type BiteshipOriginSettings,
   type CourierService,
   type CourierServiceType,
   type CourierShipment,
@@ -55,6 +61,63 @@ export function CourierDetailPage() {
   const createServiceMutation = createCourierServiceMutation();
   const updateServiceMutation = createUpdateCourierServiceMutation();
   const toggleServiceStatusMutation = createUpdateCourierServiceStatusMutation();
+  const biteshipStatusQuery = createBiteshipStatusQuery();
+  const biteshipSettingsQuery = createBiteshipSettingsQuery();
+  const syncBiteshipMutation = createSyncBiteshipCouriersMutation();
+  const updateBiteshipSettingsMutation = createUpdateBiteshipSettingsMutation();
+  const updateBiteshipServiceStatusMutation = createUpdateCourierServiceBiteshipStatusMutation();
+  const [originName, setOriginName] = createSignal('');
+  const [originPhone, setOriginPhone] = createSignal('');
+  const [originEmail, setOriginEmail] = createSignal('');
+  const [originAddress, setOriginAddress] = createSignal('');
+  const [originNote, setOriginNote] = createSignal('');
+  const [originPostal, setOriginPostal] = createSignal('');
+  const [savingOrigin, setSavingOrigin] = createSignal(false);
+  createEffect(() => {
+    const s = biteshipSettingsQuery.data;
+    if (!s) return;
+    setOriginName(s.origin_contact_name ?? '');
+    setOriginPhone(s.origin_contact_phone ?? '');
+    setOriginEmail(s.origin_contact_email ?? '');
+    setOriginAddress(s.origin_address ?? '');
+    setOriginNote(s.origin_note ?? '');
+    setOriginPostal(s.origin_postal_code ? String(s.origin_postal_code) : '');
+  });
+  const saveBiteshipOrigin = async () => {
+    if (!originName().trim() || !originPhone().trim() || !originAddress().trim() || Number(originPostal()) < 10000) {
+      toast.error('Lengkapi nama, telepon, alamat, dan kode pos asal.');
+      return;
+    }
+    setSavingOrigin(true);
+    try {
+      const input: BiteshipOriginSettings = {
+        origin_contact_name: originName().trim(),
+        origin_contact_phone: originPhone().trim(),
+        origin_contact_email: originEmail().trim() || undefined,
+        origin_address: originAddress().trim(),
+        origin_note: originNote().trim() || undefined,
+        origin_postal_code: Number(originPostal()),
+      };
+      await updateBiteshipSettingsMutation.mutateAsync(input);
+      toast.success('Alamat asal Biteship disimpan.');
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal menyimpan alamat asal Biteship.');
+    } finally {
+      setSavingOrigin(false);
+    }
+  };
+  const setBiteshipServiceStatus = async (srv: CourierService, status: 'active' | 'inactive') => {
+    setPendingServiceId(srv.id);
+    try {
+      await updateBiteshipServiceStatusMutation.mutateAsync({ courierId: courierId(), serviceId: srv.id, status });
+      await courierQuery.refetch();
+      toast.success(status === 'active' ? 'Kurir ditandai aktif di Biteship.' : 'Kurir ditandai belum aktif di Biteship.');
+    } catch (err: any) {
+      toast.error(err?.problem?.detail || 'Gagal mengubah status Biteship.');
+    } finally {
+      setPendingServiceId(null);
+    }
+  };
 
   const [pendingStatus, setPendingStatus] = createSignal(false);
   const [pendingServiceId, setPendingServiceId] = createSignal<string | null>(null);
@@ -378,6 +441,64 @@ export function CourierDetailPage() {
                 </div>
               </AdaptiveCard>
 
+              <Show when={courier().code === 'BITESHIP'}>
+                <AdaptiveCard title="Integrasi Biteship">
+                  <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="text-sm text-[#435246]">
+                        Status:{' '}
+                        <Show
+                          when={biteshipStatusQuery.data?.configured}
+                          fallback={<strong class="text-rose-600">Belum dikonfigurasi. Isi BITESHIP_API_KEY di env.</strong>}
+                        >
+                          <strong class="text-matcha-800">
+                            Terhubung ({biteshipStatusQuery.data?.mode === 'test' ? 'Sandbox' : 'Live'})
+                          </strong>
+                        </Show>
+                      </div>
+                      <div class="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          loading={syncBiteshipMutation.isPending}
+                          onClick={() => {
+                            void syncBiteshipMutation.mutateAsync().then(async (res) => {
+                              toast.success(`Sinkron ${res.synced} layanan Biteship.`);
+                              await courierQuery.refetch();
+                            }).catch((err: any) => toast.error(err?.problem?.detail || 'Gagal sinkron layanan Biteship.'));
+                          }}
+                        >
+                          Sinkron Layanan
+                        </Button>
+                      </div>
+                    </div>
+                    <p class="text-xs text-[#5F6F62]">
+                      Layanan baru hasil sinkron berstatus belum terverifikasi. Tandai aktif di Biteship hanya untuk kurir yang sudah terpasang di dashboard Biteship.
+                    </p>
+                    <div class="rounded-xl border border-matcha-200/70 p-3 space-y-3">
+                      <div class="text-sm font-semibold text-[#131B14]">Alamat Asal Pengiriman</div>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <TextInput label="Nama Kontak Asal *" value={originName()} onInput={(e) => setOriginName(e.currentTarget.value)} />
+                        <TextInput label="Telepon Kontak Asal *" value={originPhone()} onInput={(e) => setOriginPhone(e.currentTarget.value)} />
+                        <TextInput label="Email Kontak Asal" value={originEmail()} onInput={(e) => setOriginEmail(e.currentTarget.value)} />
+                        <TextInput label="Kode Pos Asal *" value={originPostal()} onInput={(e) => setOriginPostal(e.currentTarget.value.replace(/[^0-9]/g, ''))} />
+                        <div class="md:col-span-2">
+                          <TextInput label="Alamat Asal *" value={originAddress()} onInput={(e) => setOriginAddress(e.currentTarget.value)} />
+                        </div>
+                        <div class="md:col-span-2">
+                          <TextInput label="Catatan Pickup" value={originNote()} onInput={(e) => setOriginNote(e.currentTarget.value)} />
+                        </div>
+                      </div>
+                      <div class="flex justify-end">
+                        <Button size="sm" loading={savingOrigin()} onClick={() => void saveBiteshipOrigin()}>
+                          Simpan Alamat Asal
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </AdaptiveCard>
+              </Show>
+
               {/* Courier services */}
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2">
@@ -421,6 +542,34 @@ export function CourierDetailPage() {
                           <p class="line-clamp-2">{srv.description}</p>
                         </Show>
                       </div>
+                      <Show when={srv.integration_provider === 'biteship'}>
+                        <div class="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-2 space-y-1.5 text-xs">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-[#5F6F62]">Status Biteship</span>
+                            <span class={`font-semibold ${srv.external_status === 'active' ? 'text-emerald-700' : srv.external_status === 'inactive' ? 'text-rose-600' : 'text-amber-700'}`}>
+                              {srv.external_status === 'active' ? 'Aktif' : srv.external_status === 'inactive' ? 'Belum aktif' : 'Belum dicek'}
+                            </span>
+                          </div>
+                          <div class="flex flex-wrap gap-1.5">
+                            <Button
+                              size="sm"
+                              variant={srv.external_status === 'active' ? 'primary' : 'outline'}
+                              disabled={pendingServiceId() === srv.id}
+                              onClick={() => void setBiteshipServiceStatus(srv, 'active')}
+                            >
+                              Tandai Aktif di Biteship
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={pendingServiceId() === srv.id}
+                              onClick={() => void setBiteshipServiceStatus(srv, 'inactive')}
+                            >
+                              Belum Aktif
+                            </Button>
+                          </div>
+                        </div>
+                      </Show>
                       <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                         <StatusBadge domain="courier" status={srv.status} />
                         <div class="flex items-center gap-1.5">

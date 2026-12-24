@@ -25,6 +25,7 @@ import {
   createOrderBelibayarPayment,
   createOrderDetailQuery,
   createOrderPaymentGatewaysQuery,
+  createManualTransferAccountsQuery,
   createPayOrderMutation,
   formatGatewayFeeLabel,
   ORDERS_QUERY_KEYS,
@@ -70,11 +71,13 @@ export function OrderPaymentPage() {
 
   const orderQuery = createOrderDetailQuery(() => params.id);
   const gatewaysQuery = createOrderPaymentGatewaysQuery();
+  const manualAccountsQuery = createManualTransferAccountsQuery();
   const payMutation = createPayOrderMutation();
 
   const [scheme, setScheme] = createSignal<OrderPaymentScheme>('cash');
   const [dpPercent, setDpPercent] = createSignal(50);
   const [selectedGatewayId, setSelectedGatewayId] = createSignal('');
+  const [selectedAccountId, setSelectedAccountId] = createSignal('');
   const [referenceNo, setReferenceNo] = createSignal('');
   const [idempKey, setIdempKey] = createSignal(generateIdempotencyKey());
 
@@ -91,6 +94,25 @@ export function OrderPaymentPage() {
   const selectedGateway = createMemo<OrderPaymentGatewayOption | undefined>(() =>
     gateways().find((g) => g.id === selectedGatewayId())
   );
+
+  const selectedGatewayAccounts = createMemo(() =>
+    (manualAccountsQuery.data ?? []).filter((acc) => acc.gateway_id === selectedGatewayId())
+  );
+  const selectedBankAccount = createMemo(
+    () =>
+      selectedGatewayAccounts().find((acc) => acc.id === selectedAccountId()) ??
+      selectedGatewayAccounts().find((acc) => acc.is_primary) ??
+      selectedGatewayAccounts()[0]
+  );
+  createEffect(() => {
+    if (!manualModalOpen()) return;
+    const accounts = selectedGatewayAccounts();
+    if (accounts.length === 0) {
+      setSelectedAccountId('');
+      return;
+    }
+    setSelectedAccountId((accounts.find((acc) => acc.is_primary) ?? accounts[0]).id);
+  });
 
   const groupedGateways = createMemo(() => {
     const groups = new Map<string, OrderPaymentGatewayOption[]>();
@@ -676,38 +698,64 @@ export function OrderPaymentPage() {
             </span>
           </div>
 
-          <Show when={selectedGateway()?.bank_account}>
-            {(bank) => (
-              <div class="p-4 rounded-xl border border-matcha-200 bg-matcha-50/40 space-y-2 text-sm">
-                <div class="flex items-center gap-2 font-bold text-[#131B14]">
-                  <Landmark class="w-4 h-4 text-matcha-600" />
-                  <span>{bank().bank_name}</span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono font-bold text-lg text-matcha-900">
-                    {bank().account_number}
-                  </span>
+          <Show
+            when={selectedGatewayAccounts().length > 0}
+            fallback={
+              <div class="p-4 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-800">
+                Rekening transfer manual untuk kurir ini belum diatur. Minta admin menambahkan rekening di Payment Gateway.
+              </div>
+            }
+          >
+            <div class="space-y-2">
+              <For each={selectedGatewayAccounts()}>
+                {(acc) => (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAccountId(acc.id)}
+                    class={`w-full text-left p-3 rounded-xl border space-y-1 transition ${
+                      selectedBankAccount()?.id === acc.id
+                        ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
+                        : 'border-matcha-200 bg-white'
+                    }`}
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="flex items-center gap-2 font-bold text-sm text-[#131B14]">
+                        <Landmark class="w-4 h-4 text-matcha-600" />
+                        {acc.bank_name}
+                      </span>
+                      <Show when={acc.is_primary}>
+                        <span class="text-[10px] font-semibold text-matcha-700 bg-matcha-100 rounded-full px-2 py-0.5">
+                          Utama
+                        </span>
+                      </Show>
+                    </div>
+                    <div class="font-mono font-bold text-matcha-900">{acc.account_number}</div>
+                    <div class="text-xs text-[#435246]">
+                      Atas Nama: <strong>{acc.account_holder}</strong>
+                    </div>
+                    <div class="text-[11px] text-[#5F6F62]">
+                      Nominal Transfer: {formatRupiah(payAmount())}
+                    </div>
+                  </button>
+                )}
+              </For>
+              <Show when={selectedBankAccount()}>
+                {(acc) => (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     leftIcon={<Copy class="w-3.5 h-3.5" />}
                     onClick={() => {
-                      void navigator.clipboard.writeText(bank().account_number);
+                      void navigator.clipboard.writeText(acc().account_number);
                       toast.success('Nomor rekening disalin.');
                     }}
                   >
-                    Salin
+                    Salin Nomor Rekening
                   </Button>
-                </div>
-                <div class="text-xs text-[#435246]">
-                  Atas Nama: <strong>{bank().account_holder}</strong>
-                </div>
-                <div class="pt-2 border-t border-matcha-200 font-mono font-bold text-matcha-800">
-                  Nominal Transfer: {formatRupiah(payAmount())}
-                </div>
-              </div>
-            )}
+                )}
+              </Show>
+            </div>
           </Show>
 
           <TextInput
@@ -729,6 +777,7 @@ export function OrderPaymentPage() {
             variant="primary"
             leftIcon={<CheckCircle2 class="w-4 h-4" />}
             loading={payMutation.isPending}
+            disabled={selectedGatewayAccounts().length === 0}
             onClick={() => void handleConfirmPayment()}
           >
             Sudah Bayar

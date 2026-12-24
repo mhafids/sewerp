@@ -302,6 +302,94 @@ func (ctl BillingController) UpdatePaymentGatewayFee(c *fiber.Ctx) error {
 	})
 }
 
+func (ctl BillingController) ListManualTransferAccounts(c *fiber.Ctx) error {
+	items, err := ctl.usecase.ListActiveManualTransferAccounts(c.UserContext())
+	if err != nil {
+		return handleBillingDomainError(c, err)
+	}
+	return c.Status(fiber.StatusOK).JSON(ctl.connector.ToGatewayAccountListResponse(items))
+}
+
+func (ctl BillingController) ListGatewayAccounts(c *fiber.Ctx) error {
+	id, err := sharedentities.ParseUUIDv7(c.Params("id"))
+	if err != nil {
+		return invalidBillingIDProblem(c, "id")
+	}
+	items, err := ctl.usecase.ListGatewayAccounts(c.UserContext(), id)
+	if err != nil {
+		return handleBillingDomainError(c, err)
+	}
+	return c.Status(fiber.StatusOK).JSON(ctl.connector.ToGatewayAccountListResponse(items))
+}
+
+func (ctl BillingController) CreateGatewayAccount(c *fiber.Ctx) error {
+	id, err := sharedentities.ParseUUIDv7(c.Params("id"))
+	if err != nil {
+		return invalidBillingIDProblem(c, "id")
+	}
+	var req model.CreatePaymentGatewayAccountRequest
+	if prob, bad := ctl.validator.DecodeStrictJSONBadRequestOnUnknown(c, &req); bad {
+		return sharedmodel.SendProblem(c, prob)
+	}
+	isPrimary := req.IsPrimary != nil && *req.IsPrimary
+	isActive := true
+	if req.IsActive != nil {
+		isActive = *req.IsActive
+	}
+	acc, err := ctl.usecase.CreateGatewayAccount(c.UserContext(), id, req.AccountNumber, req.AccountHolder, isPrimary, isActive, extractActorUUID(c))
+	if err != nil {
+		return handleBillingDomainError(c, err)
+	}
+	return c.Status(fiber.StatusCreated).JSON(sharedmodel.APIResponse[model.PaymentGatewayAccountResponse]{Data: ctl.connector.ToGatewayAccountResponse(acc)})
+}
+
+func (ctl BillingController) UpdateGatewayAccount(c *fiber.Ctx) error {
+	id, err := sharedentities.ParseUUIDv7(c.Params("id"))
+	if err != nil {
+		return invalidBillingIDProblem(c, "id")
+	}
+	accountID, err := uuid.Parse(c.Params("account_id"))
+	if err != nil {
+		return invalidBillingIDProblem(c, "account_id")
+	}
+	var req model.UpdatePaymentGatewayAccountRequest
+	if prob, bad := ctl.validator.DecodeStrictJSONBadRequestOnUnknown(c, &req); bad {
+		return sharedmodel.SendProblem(c, prob)
+	}
+	existing, err := ctl.usecase.GetGatewayAccountForUpdate(c.UserContext(), id, accountID)
+	if err != nil {
+		return handleBillingDomainError(c, err)
+	}
+	isPrimary := existing.IsPrimary
+	if req.IsPrimary != nil {
+		isPrimary = *req.IsPrimary
+	}
+	isActive := existing.IsActive
+	if req.IsActive != nil {
+		isActive = *req.IsActive
+	}
+	acc, err := ctl.usecase.UpdateGatewayAccount(c.UserContext(), id, accountID, req.AccountNumber, req.AccountHolder, isPrimary, isActive, extractActorUUID(c))
+	if err != nil {
+		return handleBillingDomainError(c, err)
+	}
+	return c.Status(fiber.StatusOK).JSON(sharedmodel.APIResponse[model.PaymentGatewayAccountResponse]{Data: ctl.connector.ToGatewayAccountResponse(acc)})
+}
+
+func (ctl BillingController) DeleteGatewayAccount(c *fiber.Ctx) error {
+	id, err := sharedentities.ParseUUIDv7(c.Params("id"))
+	if err != nil {
+		return invalidBillingIDProblem(c, "id")
+	}
+	accountID, err := uuid.Parse(c.Params("account_id"))
+	if err != nil {
+		return invalidBillingIDProblem(c, "account_id")
+	}
+	if err := ctl.usecase.DeleteGatewayAccount(c.UserContext(), id, accountID, extractActorUUID(c)); err != nil {
+		return handleBillingDomainError(c, err)
+	}
+	return c.Status(fiber.StatusOK).JSON(sharedmodel.APIResponse[map[string]any]{Data: map[string]any{"deleted": true}})
+}
+
 // ---- Belibayar operational endpoints ---------------------------------------
 
 func (ctl BillingController) BelibayarStatus(c *fiber.Ctx) error {

@@ -49,11 +49,13 @@ var courierIntegrationSeed = []struct{ BaseURL, APIKey, APISecret, PIC, Email, P
 
 func SeedCouriers(ctx context.Context, db *bun.DB, uc curuc.CourierUsecase) error {
 	var existing int
-	if err := db.NewSelect().TableExpr("fulfillment.couriers").ColumnExpr("COUNT(*)").Scan(ctx, &existing); err == nil && existing > 0 {
-		return SeedCourierServices(ctx, db, uc)
+	if err := db.NewSelect().TableExpr("fulfillment.couriers").ColumnExpr("COUNT(*)").Where("code <> 'BITESHIP'").Scan(ctx, &existing); err != nil {
+		return fmt.Errorf("count seeded couriers: %w", err)
 	}
-
 	for i := range courierSeed {
+		if existing > 0 {
+			break
+		}
 		seed := courierSeed[i]
 		integ := courierIntegrationSeed[i]
 		updatedAt, err := time.Parse(time.RFC3339, courierUpdatedAtSeed[i])
@@ -75,7 +77,28 @@ func SeedCouriers(ctx context.Context, db *bun.DB, uc curuc.CourierUsecase) erro
 			return fmt.Errorf("seed courier %s: %w", seed.Code, err)
 		}
 	}
+	if err := ensureBiteshipCourier(ctx, db, uc); err != nil {
+		return err
+	}
 	return SeedCourierServices(ctx, db, uc)
+}
+
+func ensureBiteshipCourier(ctx context.Context, db *bun.DB, uc curuc.CourierUsecase) error {
+	var count int
+	if err := db.NewSelect().TableExpr("fulfillment.couriers").ColumnExpr("COUNT(*)").Where("code = 'BITESHIP'").Scan(ctx, &count); err != nil {
+		return fmt.Errorf("check biteship courier: %w", err)
+	}
+	if count > 0 {
+		return nil
+	}
+	_, err := uc.CreateCourier(ctx, curentities.Courier{
+		Code: "BITESHIP", Name: "Biteship", Type: curentities.CourierTypeAggregator,
+		Status: curentities.CourierStatusActive, LogoURL: "/logos/couriers/biteship.png",
+	})
+	if err != nil {
+		return fmt.Errorf("seed biteship courier: %w", err)
+	}
+	return nil
 }
 
 type serviceSeed struct {

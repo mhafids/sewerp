@@ -278,3 +278,17 @@ type BelibayarStaticQR struct {
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
 }
+
+// PaymentGatewayAccount is a bank account attached to a manual-transfer bank gateway.
+type PaymentGatewayAccount struct {
+	ID            uuid.UUID
+	GatewayID     uuid.UUID
+	GatewayName   string
+	AccountNumber string
+	AccountHolder string
+	IsPrimary     bool
+	IsActive      bool
+	SortOrder     int
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}

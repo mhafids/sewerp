@@ -72,14 +72,11 @@ func runSeed(boot *zerolog.Logger, cfg config.Config, db *bun.DB) {
 	if err := database.SeedCouriers(ctx, db, curUC); err != nil {
 		boot.Fatal().Err(err).Msg("seed couriers failed")
 	}
-	if err := database.SeedCourierShipments(ctx, db, curUC); err != nil {
-		boot.Fatal().Err(err).Msg("seed courier shipments failed")
-	}
 	if err := database.SeedBilling(ctx, db, envelope); err != nil {
 		boot.Fatal().Err(err).Msg("seed billing failed")
 	}
 
-	boot.Info().Msgf("seed completed (%d surcharges, 8 couriers, 6 shipments, billing gateways; existing billing/courier rows skipped)", database.SurchargeSeedCount())
+	boot.Info().Msgf("seed completed (%d surcharges, 8 couriers, billing gateways; existing billing/courier rows skipped)", database.SurchargeSeedCount())
 }
 
 // runRotateKEK re-wraps encrypted_dek across all encrypted tables to the active KEK.

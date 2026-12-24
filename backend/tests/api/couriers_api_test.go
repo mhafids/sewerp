@@ -24,7 +24,7 @@ func TestCouriersListAndReadScenarios(t *testing.T) {
 	require.Equal(t, http.StatusOK, resp.StatusCode, string(raw))
 	var listEnv sharedmodel.PaginatedResponse[curmodel.CourierResponse]
 	require.NoError(t, json.Unmarshal(raw, &listEnv))
-	require.Len(t, listEnv.Data, 8)
+	require.Len(t, listEnv.Data, 9)
 	require.Equal(t, 1000, listEnv.Meta.MaxDeliverable)
 
 	// 2. Pagination slice
@@ -33,7 +33,7 @@ func TestCouriersListAndReadScenarios(t *testing.T) {
 	var pageEnv sharedmodel.PaginatedResponse[curmodel.CourierResponse]
 	require.NoError(t, json.Unmarshal(raw2, &pageEnv))
 	require.Len(t, pageEnv.Data, 3)
-	require.Equal(t, 8, pageEnv.Meta.Total)
+	require.Equal(t, 9, pageEnv.Meta.Total)
 	require.Equal(t, 3, pageEnv.Meta.TotalPages)
 
 	// 3. Negative: pagination beyond the 1000-row cap

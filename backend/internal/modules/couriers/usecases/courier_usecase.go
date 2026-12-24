@@ -275,18 +275,23 @@ func mapServiceRecordsToEntities(recs []entities.CourierServiceRecord) []entitie
 	out := make([]entities.CourierService, 0, len(recs))
 	for _, r := range recs {
 		out = append(out, entities.CourierService{
-			ID:          r.ID,
-			CourierID:   r.CourierID,
-			Code:        r.Code,
-			Name:        r.Name,
-			ServiceType: r.ServiceType,
-			SLAMinDays:  r.SLAMinDays,
-			SLAMaxDays:  r.SLAMaxDays,
-			SLALabel:    r.SLALabel,
-			Status:      r.Status,
-			Description: r.Description,
-			CreatedAt:   r.CreatedAt,
-			UpdatedAt:   r.UpdatedAt,
+			ID:                  r.ID,
+			CourierID:           r.CourierID,
+			Code:                r.Code,
+			Name:                r.Name,
+			ServiceType:         r.ServiceType,
+			SLAMinDays:          r.SLAMinDays,
+			SLAMaxDays:          r.SLAMaxDays,
+			SLALabel:            r.SLALabel,
+			Status:              r.Status,
+			Description:         r.Description,
+			IntegrationProvider: r.IntegrationProvider,
+			ExternalCourierCode: r.ExternalCourierCode,
+			ExternalServiceCode: r.ExternalServiceCode,
+			ExternalStatus:      r.ExternalStatus,
+			ExternalVerifiedAt:  r.ExternalVerifiedAt,
+			CreatedAt:           r.CreatedAt,
+			UpdatedAt:           r.UpdatedAt,
 		})
 	}
 	return out

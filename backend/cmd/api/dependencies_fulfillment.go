@@ -23,7 +23,7 @@ func (d *dependencies) buildFulfillment() {
 		d.surchargeUC,
 		d.courierUC,
 		d.notificationUC,
-		orduc.OrderOptions{EnableCourierSync: true, EnableNotifications: true},
+		orduc.OrderOptions{EnableCourierSync: true, EnableNotifications: true, Biteship: &d.biteshipUC},
 	)
 
 	// Link any order_shipments rows created outside the ordering flow.

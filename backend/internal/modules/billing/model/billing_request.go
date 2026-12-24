@@ -227,3 +227,17 @@ func (q BelibayarTransactionListQuery) NormalizeAndSync() BelibayarTransactionLi
 	q.Search = strings.TrimSpace(q.Search)
 	return q
 }
+
+type CreatePaymentGatewayAccountRequest struct {
+	AccountNumber string `json:"account_number" validate:"required,min=1,max=60,no_ctrl"`
+	AccountHolder string `json:"account_holder" validate:"required,min=1,max=150,no_ctrl"`
+	IsPrimary     *bool  `json:"is_primary"`
+	IsActive      *bool  `json:"is_active"`
+}
+
+type UpdatePaymentGatewayAccountRequest struct {
+	AccountNumber string `json:"account_number" validate:"required,min=1,max=60,no_ctrl"`
+	AccountHolder string `json:"account_holder" validate:"required,min=1,max=150,no_ctrl"`
+	IsPrimary     *bool  `json:"is_primary"`
+	IsActive      *bool  `json:"is_active"`
+}

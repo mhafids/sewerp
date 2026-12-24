@@ -23,7 +23,6 @@ const FALLBACK_SETTINGS: SiteSettings = {
   document_footer_note: '',
   signer_name: '',
   signer_title: '',
-  bank_accounts: [],
   logos: {},
   updated_at: '',
 };
@@ -36,7 +35,6 @@ export interface SiteSettingsContextValue {
   wideLogoUrl: () => string | undefined;
   faviconUrl: () => string;
   faviconType: () => string;
-  activeBankAccounts: () => SiteSettings['bank_accounts'];
   isLoading: () => boolean;
   refetch: () => Promise<unknown>;
 }
@@ -52,7 +50,6 @@ export function SiteSettingsProvider(props: { children: JSX.Element }) {
     return {
       ...FALLBACK_SETTINGS,
       ...data,
-      bank_accounts: data.bank_accounts ?? [],
       logos: data.logos ?? {},
     };
   });
@@ -67,11 +64,6 @@ export function SiteSettingsProvider(props: { children: JSX.Element }) {
     const logo = settings().logos.square ?? settings().logos.wide;
     return logo?.mime_type || 'image/svg+xml';
   };
-
-  const activeBankAccounts = () =>
-    [...settings().bank_accounts]
-      .filter((acc) => acc.is_active)
-      .sort((a, b) => a.sort_order - b.sort_order);
 
   createEffect(() => {
     if (typeof document === 'undefined') return;
@@ -98,7 +90,6 @@ export function SiteSettingsProvider(props: { children: JSX.Element }) {
     wideLogoUrl,
     faviconUrl,
     faviconType,
-    activeBankAccounts,
     isLoading: () => query.isPending,
     refetch: () => query.refetch(),
   };

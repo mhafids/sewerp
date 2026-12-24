@@ -60,6 +60,19 @@ type PaymentGatewayResponse struct {
 	UpdatedAt              time.Time `json:"updated_at"`
 }
 
+type PaymentGatewayAccountResponse struct {
+	ID            string    `json:"id"`
+	GatewayID     string    `json:"gateway_id"`
+	BankName      string    `json:"bank_name"`
+	AccountNumber string    `json:"account_number"`
+	AccountHolder string    `json:"account_holder"`
+	IsPrimary     bool      `json:"is_primary"`
+	IsActive      bool      `json:"is_active"`
+	SortOrder     int       `json:"sort_order"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
 type BillingOrderSummaryResponse struct {
 	ID                   string    `json:"id"`
 	OrderNumber          string    `json:"order_number"`

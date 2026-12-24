@@ -4,18 +4,23 @@ import "time"
 
 // CourierServiceResponse represents a delivery service package offered by a courier.
 type CourierServiceResponse struct {
-	ID          string    `json:"id"`
-	CourierID   string    `json:"courier_id"`
-	Code        string    `json:"code"`
-	Name        string    `json:"name"`
-	ServiceType string    `json:"service_type"`
-	SLAMinDays  *int16    `json:"sla_min_days,omitempty"`
-	SLAMaxDays  *int16    `json:"sla_max_days,omitempty"`
-	SLALabel    string    `json:"sla_label,omitempty"`
-	Status      string    `json:"status"`
-	Description string    `json:"description,omitempty"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID                  string     `json:"id"`
+	CourierID           string     `json:"courier_id"`
+	Code                string     `json:"code"`
+	Name                string     `json:"name"`
+	ServiceType         string     `json:"service_type"`
+	SLAMinDays          *int16     `json:"sla_min_days,omitempty"`
+	SLAMaxDays          *int16     `json:"sla_max_days,omitempty"`
+	SLALabel            string     `json:"sla_label,omitempty"`
+	Status              string     `json:"status"`
+	Description         string     `json:"description,omitempty"`
+	IntegrationProvider string     `json:"integration_provider,omitempty"`
+	ExternalCourierCode string     `json:"external_courier_code,omitempty"`
+	ExternalServiceCode string     `json:"external_service_code,omitempty"`
+	ExternalStatus      string     `json:"external_status,omitempty"`
+	ExternalVerifiedAt  *time.Time `json:"external_verified_at,omitempty"`
+	CreatedAt           time.Time  `json:"created_at"`
+	UpdatedAt           time.Time  `json:"updated_at"`
 }
 
 // CourierResponse is the list-row shape expected by the frontend Courier interface.

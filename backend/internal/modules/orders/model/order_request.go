@@ -44,6 +44,22 @@ type OrderDetailItemInput struct {
 	Sizes               []OrderSizeRowInput `json:"sizes" validate:"required,min=1,max=20,dive"`
 }
 
+type OrderShippingRequest struct {
+	CustomerAddressID    string `json:"customer_address_id" validate:"required,uuidv7"`
+	WeightGrams          *int   `json:"weight_grams,omitempty" validate:"omitempty,min=100,max=10000000"`
+	LengthCm             *int   `json:"length_cm,omitempty" validate:"omitempty,min=1,max=500"`
+	WidthCm              *int   `json:"width_cm,omitempty" validate:"omitempty,min=1,max=500"`
+	HeightCm             *int   `json:"height_cm,omitempty" validate:"omitempty,min=1,max=500"`
+	CourierID            string `json:"courier_id,omitempty" validate:"omitempty,uuidv7"`
+	ServiceID            string `json:"service_id,omitempty" validate:"omitempty,uuidv7"`
+	BiteshipQuoteID      string `json:"biteship_quote_id,omitempty" validate:"omitempty,uuidv7"`
+	ExternalCourierCode  string `json:"external_courier_code,omitempty" validate:"omitempty,max=60,no_ctrl"`
+	ExternalServiceCode  string `json:"external_service_code,omitempty" validate:"omitempty,max=60,no_ctrl"`
+	DestinationAreaID    string `json:"destination_area_id,omitempty" validate:"omitempty,max=80,no_ctrl"`
+	DestinationLatitude  string `json:"destination_latitude,omitempty" validate:"omitempty,max=40,no_ctrl"`
+	DestinationLongitude string `json:"destination_longitude,omitempty" validate:"omitempty,max=40,no_ctrl"`
+}
+
 type OrderFormRequest struct {
 	CustomerID           string                 `json:"customer_id" validate:"required,uuidv7"`
 	Name                 string                 `json:"name" validate:"required,min=2,max=120,no_ctrl"`
@@ -52,6 +68,7 @@ type OrderFormRequest struct {
 	ShippingFee          int64                  `json:"shipping_fee" validate:"min=0,max=1000000000"`
 	PerOrderSurchargeIDs []string               `json:"per_order_surcharge_ids" validate:"required,max=50,dive,uuidv7"`
 	Items                []OrderDetailItemInput `json:"items" validate:"required,min=1,max=100,dive"`
+	Shipping             *OrderShippingRequest  `json:"shipping,omitempty"`
 }
 
 type OrderPauseRequest struct {

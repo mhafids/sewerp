@@ -15,6 +15,11 @@ import {
   fetchBillingOrderById,
   fetchBillingOrders,
   fetchPaymentById,
+  fetchGatewayAccounts,
+  fetchManualTransferAccounts,
+  createGatewayAccount,
+  updateGatewayAccount,
+  deleteGatewayAccount,
   fetchPaymentGatewayById,
   fetchPaymentGateways,
   fetchPayments,
@@ -33,6 +38,8 @@ import type {
   CreateBelibayarPaymentInput,
   CreateBelibayarPaymentLinkInput,
   PaymentGatewayListParams,
+  CreatePaymentGatewayAccountInput,
+  UpdatePaymentGatewayAccountInput,
   PaymentListParams,
   RecordPaymentInput,
   UpdatePaymentGatewayFeeInput,
@@ -51,6 +58,8 @@ export const BILLING_QUERY_KEYS = {
   gatewayList: (params?: PaymentGatewayListParams) =>
     ['billing', 'payment-gateways', 'list', params ?? {}] as const,
   gatewayDetail: (id: string) => ['billing', 'payment-gateways', 'detail', id] as const,
+  gatewayAccounts: (id: string) => ['billing', 'payment-gateways', 'accounts', id] as const,
+  manualTransferAccounts: () => ['billing', 'payment-gateways', 'manual-transfer-accounts'] as const,
   belibayarStatus: () => ['billing', 'belibayar', 'status'] as const,
   belibayarBalance: () => ['billing', 'belibayar', 'balance'] as const,
   belibayarChannels: () => ['billing', 'belibayar', 'channels'] as const,
@@ -435,6 +444,77 @@ export function createUpdatePaymentGatewayFeeMutation(customClient?: QueryClient
       onSuccess: (updated) => {
         client.setQueryData(BILLING_QUERY_KEYS.gatewayDetail(updated.id), updated);
         void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.gateways() });
+      },
+    }),
+    () => client
+  );
+}
+
+
+export function createManualTransferAccountsQuery(customClient?: QueryClient) {
+  const client = resolveQueryClient(customClient);
+  return createQuery(
+    () => ({
+      queryKey: BILLING_QUERY_KEYS.manualTransferAccounts(),
+      queryFn: fetchManualTransferAccounts,
+      staleTime: 30_000,
+    }),
+    () => client
+  );
+}
+
+export function createGatewayAccountsQuery(id: () => string | undefined, customClient?: QueryClient) {
+  const client = resolveQueryClient(customClient);
+  return createQuery(
+    () => {
+      const currentId = id();
+      return {
+        queryKey: BILLING_QUERY_KEYS.gatewayAccounts(currentId ?? ''),
+        queryFn: () => fetchGatewayAccounts(currentId!),
+        enabled: Boolean(currentId),
+      };
+    },
+    () => client
+  );
+}
+
+export function createCreateGatewayAccountMutation(gatewayId: () => string, customClient?: QueryClient) {
+  const client = resolveQueryClient(customClient);
+  return createMutation(
+    () => ({
+      mutationFn: (input: CreatePaymentGatewayAccountInput) => createGatewayAccount(gatewayId(), input),
+      onSuccess: () => {
+        void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.gatewayAccounts(gatewayId()) });
+        void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.manualTransferAccounts() });
+      },
+    }),
+    () => client
+  );
+}
+
+export function createUpdateGatewayAccountMutation(gatewayId: () => string, customClient?: QueryClient) {
+  const client = resolveQueryClient(customClient);
+  return createMutation(
+    () => ({
+      mutationFn: ({ accountId, input }: { accountId: string; input: UpdatePaymentGatewayAccountInput }) =>
+        updateGatewayAccount(gatewayId(), accountId, input),
+      onSuccess: () => {
+        void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.gatewayAccounts(gatewayId()) });
+        void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.manualTransferAccounts() });
+      },
+    }),
+    () => client
+  );
+}
+
+export function createDeleteGatewayAccountMutation(gatewayId: () => string, customClient?: QueryClient) {
+  const client = resolveQueryClient(customClient);
+  return createMutation(
+    () => ({
+      mutationFn: (accountId: string) => deleteGatewayAccount(gatewayId(), accountId),
+      onSuccess: () => {
+        void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.gatewayAccounts(gatewayId()) });
+        void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.manualTransferAccounts() });
       },
     }),
     () => client

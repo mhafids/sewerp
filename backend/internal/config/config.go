@@ -61,40 +61,46 @@ type DBPoolConfig struct {
 }
 
 type Config struct {
-	AppEnv                   string
-	AppPort                  string
-	DatabaseURL              string
-	KEKs                     map[int16][]byte
-	ActiveKEKVer             int16
-	BlindIndexKey            []byte
-	CORSAllowOrigin          string
-	StorageDriver            string
-	StorageLocalRoot         string
-	AssetUploadKeyTTLSeconds int
-	AssetLinkTTLSeconds      int
-	AssetAccessWindowSeconds int
-	AssetStreamTimeoutSec    int
-	AssetMaxSizeBytes        int64
-	S3Endpoint               string
-	S3Region                 string
-	S3Bucket                 string
-	S3AccessKey              string
-	S3SecretKey              string
-	S3ForcePathStyle         bool
-	MinIOEndpoint            string
-	MinIOAccessKey           string
-	MinIOSecretKey           string
-	MinIOBucket              string
-	MinIOUseSSL              bool
-	GDriveAccessToken        string
-	GDriveFolderID           string
-	OneDriveAccessToken      string
-	OneDriveFolderPath       string
-	BelibayarBaseURL         string
-	BelibayarAPIKey          string
-	BelibayarSecretKey       string
-	BelibayarWebhookSecret   string
-	BelibayarTimeoutSeconds  int
+	AppEnv                     string
+	AppPort                    string
+	DatabaseURL                string
+	KEKs                       map[int16][]byte
+	ActiveKEKVer               int16
+	BlindIndexKey              []byte
+	CORSAllowOrigin            string
+	StorageDriver              string
+	StorageLocalRoot           string
+	AssetUploadKeyTTLSeconds   int
+	AssetLinkTTLSeconds        int
+	AssetAccessWindowSeconds   int
+	AssetStreamTimeoutSec      int
+	AssetMaxSizeBytes          int64
+	S3Endpoint                 string
+	S3Region                   string
+	S3Bucket                   string
+	S3AccessKey                string
+	S3SecretKey                string
+	S3ForcePathStyle           bool
+	MinIOEndpoint              string
+	MinIOAccessKey             string
+	MinIOSecretKey             string
+	MinIOBucket                string
+	MinIOUseSSL                bool
+	GDriveAccessToken          string
+	GDriveFolderID             string
+	OneDriveAccessToken        string
+	OneDriveFolderPath         string
+	BelibayarBaseURL           string
+	BelibayarAPIKey            string
+	BelibayarSecretKey         string
+	BelibayarWebhookSecret     string
+	BelibayarTimeoutSeconds    int
+	BiteshipBaseURL            string
+	BiteshipAPIKey             string
+	BiteshipTimeoutSeconds     int
+	BiteshipWebhookHeaderKey   string
+	BiteshipWebhookHeaderValue string
+	BiteshipMaxActiveCouriers  int
 
 	DBMaxOpenConns           int
 	DBMaxIdleConns           int
@@ -208,33 +214,39 @@ func LoadWithOptions(opts LoadOptions) (Config, error) {
 		BlindIndexKey:   blindSecret,
 		CORSAllowOrigin: getEnv("CORS_ALLOW_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"),
 
-		StorageDriver:            strings.ToLower(getEnv("STORAGE_DRIVER", "local")),
-		StorageLocalRoot:         getEnv("STORAGE_LOCAL_ROOT", "./storage_data"),
-		AssetUploadKeyTTLSeconds: getEnvInt("ASSET_UPLOAD_KEY_TTL_SECONDS", 300),
-		AssetLinkTTLSeconds:      getEnvInt("ASSET_LINK_TTL_SECONDS", 300),
-		AssetAccessWindowSeconds: getEnvInt("ASSET_ACCESS_WINDOW_SECONDS", 60),
-		AssetStreamTimeoutSec:    getEnvInt("ASSET_STREAM_TIMEOUT_SECONDS", 60),
-		AssetMaxSizeBytes:        int64(getEnvInt("ASSET_MAX_SIZE_BYTES", 10*1024*1024)),
-		S3Endpoint:               getEnv("S3_ENDPOINT", "https://s3.amazonaws.com"),
-		S3Region:                 getEnv("S3_REGION", "ap-southeast-1"),
-		S3Bucket:                 getEnv("S3_BUCKET", ""),
-		S3AccessKey:              getEnv("S3_ACCESS_KEY", ""),
-		S3SecretKey:              getEnv("S3_SECRET_KEY", ""),
-		S3ForcePathStyle:         getEnv("S3_FORCE_PATH_STYLE", "false") == "true",
-		MinIOEndpoint:            getEnv("MINIO_ENDPOINT", "http://127.0.0.1:9000"),
-		MinIOAccessKey:           getEnv("MINIO_ACCESS_KEY", ""),
-		MinIOSecretKey:           getEnv("MINIO_SECRET_KEY", ""),
-		MinIOBucket:              getEnv("MINIO_BUCKET", "sewerp-assets"),
-		MinIOUseSSL:              getEnv("MINIO_USE_SSL", "false") == "true",
-		GDriveAccessToken:        getEnv("GDRIVE_ACCESS_TOKEN", ""),
-		GDriveFolderID:           getEnv("GDRIVE_FOLDER_ID", ""),
-		OneDriveAccessToken:      getEnv("ONEDRIVE_ACCESS_TOKEN", ""),
-		OneDriveFolderPath:       getEnv("ONEDRIVE_FOLDER_PATH", "sewerp-assets"),
-		BelibayarBaseURL:         belibayarBaseURL,
-		BelibayarAPIKey:          getEnv("BELIBAYAR_API_KEY", ""),
-		BelibayarSecretKey:       getEnv("BELIBAYAR_SECRET_KEY", ""),
-		BelibayarWebhookSecret:   getEnv("BELIBAYAR_WEBHOOK_SECRET", ""),
-		BelibayarTimeoutSeconds:  getEnvInt("BELIBAYAR_TIMEOUT_SECONDS", 15),
+		StorageDriver:              strings.ToLower(getEnv("STORAGE_DRIVER", "local")),
+		StorageLocalRoot:           getEnv("STORAGE_LOCAL_ROOT", "./storage_data"),
+		AssetUploadKeyTTLSeconds:   getEnvInt("ASSET_UPLOAD_KEY_TTL_SECONDS", 300),
+		AssetLinkTTLSeconds:        getEnvInt("ASSET_LINK_TTL_SECONDS", 300),
+		AssetAccessWindowSeconds:   getEnvInt("ASSET_ACCESS_WINDOW_SECONDS", 60),
+		AssetStreamTimeoutSec:      getEnvInt("ASSET_STREAM_TIMEOUT_SECONDS", 60),
+		AssetMaxSizeBytes:          int64(getEnvInt("ASSET_MAX_SIZE_BYTES", 10*1024*1024)),
+		S3Endpoint:                 getEnv("S3_ENDPOINT", "https://s3.amazonaws.com"),
+		S3Region:                   getEnv("S3_REGION", "ap-southeast-1"),
+		S3Bucket:                   getEnv("S3_BUCKET", ""),
+		S3AccessKey:                getEnv("S3_ACCESS_KEY", ""),
+		S3SecretKey:                getEnv("S3_SECRET_KEY", ""),
+		S3ForcePathStyle:           getEnv("S3_FORCE_PATH_STYLE", "false") == "true",
+		MinIOEndpoint:              getEnv("MINIO_ENDPOINT", "http://127.0.0.1:9000"),
+		MinIOAccessKey:             getEnv("MINIO_ACCESS_KEY", ""),
+		MinIOSecretKey:             getEnv("MINIO_SECRET_KEY", ""),
+		MinIOBucket:                getEnv("MINIO_BUCKET", "sewerp-assets"),
+		MinIOUseSSL:                getEnv("MINIO_USE_SSL", "false") == "true",
+		GDriveAccessToken:          getEnv("GDRIVE_ACCESS_TOKEN", ""),
+		GDriveFolderID:             getEnv("GDRIVE_FOLDER_ID", ""),
+		OneDriveAccessToken:        getEnv("ONEDRIVE_ACCESS_TOKEN", ""),
+		OneDriveFolderPath:         getEnv("ONEDRIVE_FOLDER_PATH", "sewerp-assets"),
+		BelibayarBaseURL:           belibayarBaseURL,
+		BelibayarAPIKey:            getEnv("BELIBAYAR_API_KEY", ""),
+		BelibayarSecretKey:         getEnv("BELIBAYAR_SECRET_KEY", ""),
+		BelibayarWebhookSecret:     getEnv("BELIBAYAR_WEBHOOK_SECRET", ""),
+		BelibayarTimeoutSeconds:    getEnvInt("BELIBAYAR_TIMEOUT_SECONDS", 15),
+		BiteshipBaseURL:            getEnv("BITESHIP_BASE_URL", "https://api.biteship.com"),
+		BiteshipAPIKey:             strings.TrimSpace(os.Getenv("BITESHIP_API_KEY")),
+		BiteshipTimeoutSeconds:     getEnvInt("BITESHIP_TIMEOUT_SECONDS", 20),
+		BiteshipWebhookHeaderKey:   getEnv("BITESHIP_WEBHOOK_HEADER_KEY", "X-SewERP-Webhook"),
+		BiteshipWebhookHeaderValue: os.Getenv("BITESHIP_WEBHOOK_HEADER_VALUE"),
+		BiteshipMaxActiveCouriers:  getEnvInt("BITESHIP_MAX_ACTIVE_COURIERS", 3),
 
 		DBMaxOpenConns:           getEnvInt("DB_MAX_OPEN_CONNS", 25),
 		DBMaxIdleConns:           getEnvInt("DB_MAX_IDLE_CONNS", 10),

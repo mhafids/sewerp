@@ -1,6 +1,9 @@
 package main
 
 import (
+	"time"
+
+	"github.com/hikuga/sewerp/backend/internal/integration/biteship"
 	assetctl "github.com/hikuga/sewerp/backend/internal/modules/assets/controller"
 	assetmodel "github.com/hikuga/sewerp/backend/internal/modules/assets/model"
 	assetrepo "github.com/hikuga/sewerp/backend/internal/modules/assets/repositories"
@@ -33,6 +36,13 @@ func (d *dependencies) buildSupporting() {
 	curRepo := couriersrepo.NewCourierRepository(d.db)
 	d.courierUC = couriersuc.NewCourierUsecase(curRepo, d.envelope, d.cfg.BlindIndexKey)
 	d.couriers = couriersctl.NewCourierController(d.courierUC, couriersmodel.NewCourierModelConnector(), d.validator)
+	biteshipClient := biteship.NewClient(d.cfg.BiteshipBaseURL, d.cfg.BiteshipAPIKey, time.Duration(d.cfg.BiteshipTimeoutSeconds)*time.Second)
+	biteshipUC := couriersuc.NewBiteshipUsecase(
+		curRepo, d.envelope, d.cfg.BlindIndexKey, biteshipClient,
+		d.cfg.BiteshipWebhookHeaderKey, d.cfg.BiteshipWebhookHeaderValue, d.cfg.BiteshipMaxActiveCouriers,
+	)
+	d.biteshipUC = biteshipUC
+	d.biteship = couriersctl.NewBiteshipController(biteshipUC, d.validator, d.cfg.BiteshipWebhookHeaderKey)
 
 	ssRepo := sitesettingsrepo.NewSiteSettingsRepository(d.db)
 	ssAuditUC := audituc.NewAuditLogUsecase(auditrepo.NewAuditLogRepository(d.db), d.envelope)

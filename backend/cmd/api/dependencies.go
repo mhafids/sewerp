@@ -48,6 +48,7 @@ type dependencies struct {
 	customerUC     custuc.CustomerUsecase
 	surchargeUC    srguc.SurchargeUsecase
 	courierUC      couriersuc.CourierUsecase
+	biteshipUC     couriersuc.BiteshipUsecase
 	notificationUC notifuc.NotificationUsecase
 
 	customers     controller.CustomerController
@@ -55,6 +56,7 @@ type dependencies struct {
 	priceLists    plctl.PriceListController
 	assets        assetctl.AssetController
 	couriers      couriersctl.CourierController
+	biteship      couriersctl.BiteshipController
 	orders        ordctl.OrderController
 	calendar      calctl.CalendarController
 	billing       bilctl.BillingController

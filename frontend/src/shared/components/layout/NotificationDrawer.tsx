@@ -82,7 +82,14 @@ export function NotificationDrawer(props: NotificationDrawerProps) {
                   }}
                 >
                   <div class="flex items-start justify-between gap-2">
-                    <p class="text-xs font-semibold leading-snug">{item.title}</p>
+                    <div class="min-w-0">
+                      <Show when={item.category}>
+                        <div class="text-[10px] font-semibold uppercase tracking-wide text-[#5F6F62] mb-0.5">
+                          {{ payment: 'Pembayaran', deadline: 'Deadline', order: 'Pesanan', shipment: 'Pengiriman', system: 'Sistem' }[item.category ?? 'system'] ?? 'Info'}
+                        </div>
+                      </Show>
+                      <p class="text-xs font-semibold leading-snug">{item.title}</p>
+                    </div>
                     <Show when={!item.read}>
                       <span
                         aria-label="Belum dibaca"
@@ -91,6 +98,9 @@ export function NotificationDrawer(props: NotificationDrawerProps) {
                     </Show>
                   </div>
                   <p class="text-[11px] text-[#5F6F62] mt-0.5 leading-relaxed">{item.message}</p>
+                  <p class="text-[10px] text-[#5F6F62] mt-1">
+                    {new Date(item.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  </p>
                 </li>
               )}
             </For>
