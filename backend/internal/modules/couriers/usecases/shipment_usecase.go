@@ -652,30 +652,33 @@ func (u CourierUsecase) decryptShipment(rec entities.CourierShipmentRecord) (ent
 	}
 
 	return entities.CourierShipment{
-		ID:               rec.ID,
-		CourierID:        rec.CourierID,
-		CourierCode:      rec.CourierCode,
-		CourierName:      rec.CourierName,
-		ServiceID:        rec.ServiceID,
-		ServiceCode:      rec.ServiceCode,
-		ServiceName:      rec.ServiceName,
-		ServiceType:      rec.ServiceType,
-		DeliveryMethod:   rec.DeliveryMethod,
-		ShippingCost:     rec.ShippingCost,
-		OrderNumber:      rec.OrderNumber,
-		RecipientName:    recipientName,
-		RecipientAddress: recipientAddress,
-		RecipientPhone:   recipientPhone,
-		Destination:      destination,
-		TrackingNumber:   trackingNumber,
-		ReceiptPhotos:    receiptPhotos,
-		Notes:            notes,
-		CurrentStatus:    rec.CurrentStatus,
-		CurrentStatusAt:  rec.CurrentStatusAt,
-		ShippedAt:        rec.ShippedAt,
-		Packages:         packages,
-		CreatedAt:        rec.CreatedAt,
-		UpdatedAt:        rec.UpdatedAt,
+		ID:                  rec.ID,
+		CourierID:           rec.CourierID,
+		CourierCode:         rec.CourierCode,
+		CourierName:         rec.CourierName,
+		CourierProvider:     rec.CourierProvider,
+		CourierExternalCode: rec.CourierExternalCode,
+		TrackingAvailable:   trackingAvailable(rec),
+		ServiceID:           rec.ServiceID,
+		ServiceCode:         rec.ServiceCode,
+		ServiceName:         rec.ServiceName,
+		ServiceType:         rec.ServiceType,
+		DeliveryMethod:      rec.DeliveryMethod,
+		ShippingCost:        rec.ShippingCost,
+		OrderNumber:         rec.OrderNumber,
+		RecipientName:       recipientName,
+		RecipientAddress:    recipientAddress,
+		RecipientPhone:      recipientPhone,
+		Destination:         destination,
+		TrackingNumber:      trackingNumber,
+		ReceiptPhotos:       receiptPhotos,
+		Notes:               notes,
+		CurrentStatus:       rec.CurrentStatus,
+		CurrentStatusAt:     rec.CurrentStatusAt,
+		ShippedAt:           rec.ShippedAt,
+		Packages:            packages,
+		CreatedAt:           rec.CreatedAt,
+		UpdatedAt:           rec.UpdatedAt,
 	}, nil
 }
 
@@ -728,4 +731,19 @@ func (u CourierUsecase) decryptReceiptPhotos(dek []byte, shipIDStr, enc string) 
 		})
 	}
 	return out, nil
+}
+
+func trackingAvailable(rec entities.CourierShipmentRecord) bool {
+	if rec.DeliveryMethod != entities.DeliveryThirdPartyCourier || rec.TrackingNumberEnc == "" {
+		return false
+	}
+	provider := rec.CourierProvider
+	if rec.ServiceProvider != "" {
+		provider = rec.ServiceProvider
+	}
+	ext := rec.CourierExternalCode
+	if rec.ServiceExternalCode != "" {
+		ext = rec.ServiceExternalCode
+	}
+	return provider == "biteship" && ext != ""
 }

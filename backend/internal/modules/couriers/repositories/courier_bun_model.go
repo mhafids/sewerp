@@ -15,6 +15,8 @@ type courierBunModel struct {
 	Name                   string                   `bun:"name,notnull"`
 	Type                   string                   `bun:"type,notnull"`
 	Status                 string                   `bun:"status,notnull"`
+	Provider               string                   `bun:"provider,notnull"`
+	ExternalCourierCode    string                   `bun:"external_courier_code,notnull"`
 	LogoURL                *string                  `bun:"logo_url"`
 	APIBaseURL             *string                  `bun:"api_base_url"`
 	APIKeyEnc              string                   `bun:"api_key_enc,notnull"`
@@ -74,6 +76,10 @@ type courierShipmentBunModel struct {
 	DestinationEnc         string                           `bun:"destination_enc,notnull"`
 	TrackingNumberEnc      string                           `bun:"tracking_number_enc,notnull"`
 	TrackingNumberBlindIdx string                           `bun:"tracking_number_blind_index,notnull"`
+	CourierProvider        string                           `bun:"courier_provider,scanonly"`
+	CourierExternalCode    string                           `bun:"courier_external_code,scanonly"`
+	ServiceProvider        string                           `bun:"service_provider,scanonly"`
+	ServiceExternalCode    string                           `bun:"service_external_code,scanonly"`
 	ReceiptPhotosEnc       string                           `bun:"receipt_photos_enc,notnull"`
 	NotesEnc               string                           `bun:"notes_enc,notnull"`
 	CurrentStatus          string                           `bun:"current_status,notnull"`

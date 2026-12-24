@@ -186,25 +186,39 @@ func (u BiteshipUsecase) SyncCouriers(ctx context.Context) (map[string]any, erro
 	if err := u.requireConfigured(); err != nil {
 		return nil, err
 	}
-	courierRec, err := u.repo.FindByCode(ctx, "BITESHIP")
-	if err != nil {
-		return nil, fmt.Errorf("%w: master kurir Biteship tidak ditemukan", sharedentities.ErrValidation)
-	}
 	list, err := u.client.GetCouriers(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("%w: gagal ambil daftar kurir Biteship: %v", sharedentities.ErrValidation, err)
 	}
 	now := time.Now().UTC()
 	synced := 0
-	seen := map[string]struct{}{}
+	couriersSeen := map[string]struct{}{}
 	for _, c := range list {
-		code := buildBiteshipServiceCode(c.CourierCode, c.CourierServiceCode)
+		extCourier := strings.ToLower(strings.TrimSpace(c.CourierCode))
+		if extCourier == "" {
+			continue
+		}
+		courierName := strings.TrimSpace(c.CourierName)
+		if courierName == "" {
+			courierName = strings.ToUpper(extCourier)
+		}
+		if len(courierName) > 120 {
+			courierName = courierName[:120]
+		}
+		courierType := mapBiteshipCourierType(c.ServiceType, c.ShipmentDurationUnit)
+		courierRec, err := u.repo.UpsertBiteshipCourier(ctx, extCourier, courierName, courierType)
+		if err != nil {
+			return nil, err
+		}
+		couriersSeen[extCourier] = struct{}{}
+
+		code := buildBiteshipServiceCode(c.CourierServiceCode, "")
 		if len(code) > 24 {
 			code = code[:24]
 		}
-		name := strings.TrimSpace(strings.TrimSpace(c.CourierName) + " " + strings.TrimSpace(c.CourierServiceName))
+		name := strings.TrimSpace(c.CourierServiceName)
 		if name == "" {
-			name = c.CourierCode + " " + c.CourierServiceCode
+			name = strings.TrimSpace(c.CourierName) + " " + strings.TrimSpace(c.CourierServiceCode)
 		}
 		if len(name) > 120 {
 			name = name[:120]
@@ -220,21 +234,34 @@ func (u BiteshipUsecase) SyncCouriers(ctx context.Context) (map[string]any, erro
 		} else if sla != "" && strings.EqualFold(c.ShipmentDurationUnit, "hours") {
 			sla += " jam"
 		}
-		_, err := u.repo.UpsertBiteshipService(ctx, entities.CourierServiceRecord{
+		_, err = u.repo.UpsertBiteshipService(ctx, entities.CourierServiceRecord{
 			CourierID: courierRec.ID, Code: code, Name: name,
 			ServiceType: mapBiteshipServiceType(c.ServiceType, c.ShipmentDurationUnit),
 			SLAMinDays:  minD, SLAMaxDays: maxD, SLALabel: sla, Description: desc,
-			IntegrationProvider: "biteship", ExternalCourierCode: strings.ToLower(c.CourierCode),
+			IntegrationProvider: "biteship", ExternalCourierCode: extCourier,
 			ExternalServiceCode: strings.ToLower(c.CourierServiceCode), ExternalStatus: "unknown",
 			UpdatedAt: now,
 		})
 		if err != nil {
 			return nil, err
 		}
-		seen[strings.ToLower(c.CourierCode+":"+c.CourierServiceCode)] = struct{}{}
 		synced++
 	}
-	return map[string]any{"synced": synced, "synced_at": now}, nil
+	return map[string]any{"synced": synced, "couriers": len(couriersSeen), "synced_at": now}, nil
+}
+
+func mapBiteshipCourierType(serviceType, durationUnit string) entities.CourierType {
+	switch strings.ToLower(strings.TrimSpace(serviceType)) {
+	case "same_day", "instant":
+		return entities.CourierTypeInstant
+	case "cargo", "freight", "trucking":
+		return entities.CourierTypeCargo
+	default:
+		if strings.EqualFold(durationUnit, "hours") {
+			return entities.CourierTypeInstant
+		}
+		return entities.CourierTypeRegular
+	}
 }
 
 func buildBiteshipServiceCode(courierCode, serviceCode string) string {
@@ -285,8 +312,8 @@ func (u BiteshipUsecase) SetServiceExternalStatus(ctx context.Context, courierID
 	if err != nil {
 		return entities.CourierService{}, err
 	}
-	if !strings.EqualFold(courierRec.Code, "BITESHIP") {
-		return entities.CourierService{}, fmt.Errorf("%w: hanya layanan Biteship yang bisa diubah status Biteship-nya", sharedentities.ErrValidation)
+	if !strings.EqualFold(courierRec.Provider, "biteship") {
+		return entities.CourierService{}, fmt.Errorf("%w: hanya layanan dari provider Biteship yang bisa diubah status Biteship-nya", sharedentities.ErrValidation)
 	}
 	rec, err := u.repo.SetBiteshipServiceExternalStatus(ctx, courierID, serviceID, status)
 	if err != nil {
@@ -841,40 +868,73 @@ func (u BiteshipUsecase) RefreshTrackingByShipment(ctx context.Context, shipment
 	if err := u.requireConfigured(); err != nil {
 		return model.BiteshipTrackingResponse{}, err
 	}
-	rec, err := u.repo.FindBiteshipOrderByShipmentID(ctx, shipmentID)
+	now := time.Now().UTC()
+	if rec, err := u.repo.FindBiteshipOrderByShipmentID(ctx, shipmentID); err == nil {
+		_, trackingID, waybillID, _, _, decErr := u.decryptOrderStrings(rec)
+		if decErr != nil {
+			return model.BiteshipTrackingResponse{}, decErr
+		}
+		if strings.TrimSpace(trackingID) != "" {
+			track, err := u.client.GetTracking(ctx, trackingID)
+			if err != nil {
+				return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: cek resi Biteship gagal: %v", sharedentities.ErrValidation, err)
+			}
+			trackRaw, _ := json.Marshal(track)
+			if err := u.updateTrackingPayload(&rec, string(trackRaw), track.Status, now); err != nil {
+				return model.BiteshipTrackingResponse{}, err
+			}
+			rec.TrackingUpdatedAt = &now
+			rec.UpdatedAt = now
+			if err := u.repo.UpdateBiteshipOrder(ctx, rec); err != nil {
+				return model.BiteshipTrackingResponse{}, err
+			}
+			_ = u.syncShipmentStatus(ctx, shipmentID, track.Status)
+			_ = u.saveTrackingLogs(ctx, shipmentID, "biteship_order", track.History, track.Status, now)
+			return buildTrackingResponse(track, firstNonEmpty(track.WaybillID, waybillID), trackingID, now), nil
+		}
+	} else if !errors.Is(err, sharedentities.ErrNotFound) {
+		return model.BiteshipTrackingResponse{}, err
+	}
+
+	// Manual shipment fallback: use public tracking with waybill + courier code.
+	shipRec, err := u.repo.FindShipmentByID(ctx, shipmentID)
 	if err != nil {
 		return model.BiteshipTrackingResponse{}, err
 	}
-	_, trackingID, waybillID, _, payload, err := u.decryptOrderStrings(rec)
+	waybill, err := u.decryptShipmentTrackingNumber(shipRec)
 	if err != nil {
 		return model.BiteshipTrackingResponse{}, err
 	}
-	if strings.TrimSpace(trackingID) == "" {
-		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: tracking Biteship belum tersedia", sharedentities.ErrValidation)
+	provider := shipRec.CourierProvider
+	if shipRec.ServiceProvider != "" {
+		provider = shipRec.ServiceProvider
 	}
-	track, err := u.client.GetTracking(ctx, trackingID)
+	extCode := shipRec.CourierExternalCode
+	if shipRec.ServiceExternalCode != "" {
+		extCode = shipRec.ServiceExternalCode
+	}
+	if strings.TrimSpace(waybill) == "" || provider != "biteship" || strings.TrimSpace(extCode) == "" {
+		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: Kurir ini belum mendukung cek resi via Biteship.", sharedentities.ErrValidation)
+	}
+	track, err := u.client.GetPublicTracking(ctx, waybill, extCode)
 	if err != nil {
+		var ae *biteship.APIError
+		if errors.As(err, &ae) && ae.Code == 40003002 {
+			return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: cek resi untuk kurir ini sedang tidak tersedia.", sharedentities.ErrValidation)
+		}
 		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: cek resi Biteship gagal: %v", sharedentities.ErrValidation, err)
 	}
-	now := time.Now().UTC()
-	trackRaw, _ := json.Marshal(track)
-	if err := u.updateTrackingPayload(&rec, string(trackRaw), track.Status, now); err != nil {
-		return model.BiteshipTrackingResponse{}, err
-	}
-	rec.TrackingUpdatedAt = &now
-	rec.UpdatedAt = now
-	if err := u.repo.UpdateBiteshipOrder(ctx, rec); err != nil {
-		return model.BiteshipTrackingResponse{}, err
-	}
-	if rec.ShipmentID != nil {
-		_ = u.syncShipmentStatus(ctx, *rec.ShipmentID, track.Status)
-	}
+	_ = u.syncShipmentStatus(ctx, shipmentID, track.Status)
+	_ = u.saveTrackingLogs(ctx, shipmentID, "biteship_public", track.History, track.Status, now)
+	return buildTrackingResponse(track, firstNonEmpty(track.WaybillID, waybill), "", now), nil
+}
+
+func buildTrackingResponse(track biteship.TrackingResponse, waybill, trackingID string, now time.Time) model.BiteshipTrackingResponse {
 	out := model.BiteshipTrackingResponse{
-		WaybillID: firstNonEmpty(track.WaybillID, waybillID), Status: track.Status,
-		CourierCode: track.Courier.Company, TrackingID: trackingID, Link: track.Link,
-		DriverName: track.Courier.DriverName, DriverPhone: track.Courier.DriverPhone,
-		DriverPhotoURL: track.Courier.DriverPhotoURL, DriverPlateNumber: track.Courier.DriverPlateNumber,
-		UpdatedAt: now.Format(time.RFC3339), Source: "biteship",
+		WaybillID: waybill, Status: track.Status, CourierCode: track.Courier.Company,
+		TrackingID: trackingID, Link: track.Link, DriverName: track.Courier.DriverName,
+		DriverPhone: track.Courier.DriverPhone, DriverPhotoURL: track.Courier.DriverPhotoURL,
+		DriverPlateNumber: track.Courier.DriverPlateNumber, UpdatedAt: now.Format(time.RFC3339), Source: "biteship",
 	}
 	for _, h := range track.History {
 		out.History = append(out.History, model.BiteshipTrackingEventResponse{Status: h.Status, Note: h.Note, UpdatedAt: h.UpdatedAt})
@@ -882,8 +942,63 @@ func (u BiteshipUsecase) RefreshTrackingByShipment(ctx context.Context, shipment
 	if out.History == nil {
 		out.History = []model.BiteshipTrackingEventResponse{}
 	}
-	_ = payload
-	return out, nil
+	return out
+}
+
+func (u BiteshipUsecase) decryptShipmentTrackingNumber(rec entities.CourierShipmentRecord) (string, error) {
+	if rec.TrackingNumberEnc == "" {
+		return "", nil
+	}
+	dek, err := u.envelope.UnwrapDEK(rec.EncryptedDEK, rec.KEKVersion, rec.ID.String())
+	if err != nil {
+		return "", fmt.Errorf("unwrap shipment dek: %w", err)
+	}
+	defer infracrypto.ZeroBytes(dek)
+	return u.envelope.DecryptField(dek, rec.TrackingNumberEnc, rec.ID.String()+":tracking_number")
+}
+
+func (u BiteshipUsecase) saveTrackingLogs(ctx context.Context, shipmentID uuid.UUID, source string, history []biteship.TrackingHistory, fallbackStatus string, now time.Time) error {
+	if len(history) == 0 {
+		history = []biteship.TrackingHistory{{Status: fallbackStatus, Note: "", UpdatedAt: now.Format(time.RFC3339)}}
+	}
+	records := make([]entities.ShipmentTrackingLogRecord, 0, len(history))
+	for i, h := range history {
+		id, err := sharedentities.NewUUIDv7()
+		if err != nil {
+			return err
+		}
+		occurred := now
+		if parsed, err := time.Parse(time.RFC3339, h.UpdatedAt); err == nil {
+			occurred = parsed
+		}
+		dek, err := u.envelope.GenerateDEK()
+		if err != nil {
+			return err
+		}
+		noteEnc, err := u.envelope.EncryptField(dek, h.Note, id.String()+":note")
+		if err != nil {
+			infracrypto.ZeroBytes(dek)
+			return err
+		}
+		locEnc, err := u.envelope.EncryptField(dek, "", id.String()+":location")
+		if err != nil {
+			infracrypto.ZeroBytes(dek)
+			return err
+		}
+		wrapped, ver, err := u.envelope.WrapDEK(dek, id.String())
+		infracrypto.ZeroBytes(dek)
+		if err != nil {
+			return err
+		}
+		eventKey := fmt.Sprintf("%s|%s|%s|%d", shipmentID.String(), h.Status, occurred.UTC().Format(time.RFC3339), i)
+		records = append(records, entities.ShipmentTrackingLogRecord{
+			ID: id, ShipmentID: shipmentID, Source: source, Status: h.Status,
+			NoteEnc: noteEnc, LocationEnc: locEnc, OccurredAt: occurred,
+			EventKeyBlind: blindBiteshipID(u.blindIndexKey, eventKey),
+			EncryptedDEK:  wrapped, KEKVersion: ver, CreatedAt: now,
+		})
+	}
+	return u.repo.InsertShipmentTrackingLogs(ctx, records)
 }
 
 func (u BiteshipUsecase) updateTrackingPayload(rec *entities.BiteshipOrderRecord, trackingJSON, status string, now time.Time) error {
@@ -1023,6 +1138,7 @@ func (u BiteshipUsecase) HandleWebhook(ctx context.Context, deliveryID string, r
 	}
 	if rec.ShipmentID != nil && status != "" {
 		_ = u.syncShipmentStatus(ctx, *rec.ShipmentID, status)
+		_ = u.saveTrackingLogs(ctx, *rec.ShipmentID, "biteship_webhook", []biteship.TrackingHistory{{Status: status, Note: event, UpdatedAt: now.Format(time.RFC3339)}}, status, now)
 	}
 	return map[string]any{"processed": true, "event": event, "status": status}, nil
 }

@@ -6,6 +6,8 @@ import (
 
 	"github.com/hikuga/sewerp/backend/internal/config"
 	infrahttp "github.com/hikuga/sewerp/backend/internal/infrastructure/http"
+	currepo "github.com/hikuga/sewerp/backend/internal/modules/couriers/repositories"
+	curuc "github.com/hikuga/sewerp/backend/internal/modules/couriers/usecases"
 	notifuc "github.com/hikuga/sewerp/backend/internal/modules/notifications/usecases"
 )
 
@@ -37,6 +39,9 @@ func main() {
 	defer notifCancel()
 	stopNotifWorker := notifuc.StartDeadlineReminderWorker(notifCtx, db, deps.notificationUC, 15*time.Minute, *boot)
 	defer stopNotifWorker()
+	courierRepo := currepo.NewCourierRepository(db)
+	stopCleanupWorker := curuc.StartShipmentCleanupWorker(notifCtx, db, courierRepo, time.Hour, *boot)
+	defer stopCleanupWorker()
 
 	app := infrahttp.NewFiberApp(cfg)
 	registerRoutes(app, deps)

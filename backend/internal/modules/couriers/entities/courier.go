@@ -99,21 +99,23 @@ func IsValidDeliveryMethod(s string) bool {
 
 // Courier is the decrypted master courier aggregate (incl. enterprise integration data).
 type Courier struct {
-	ID           uuid.UUID
-	Code         string
-	Name         string
-	Type         CourierType
-	Status       CourierStatus
-	LogoURL      string
-	APIBaseURL   string
-	APIKey       string
-	APISecret    string
-	PICName      string
-	ContactEmail string
-	ContactPhone string
-	Services     []CourierService
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	ID                  uuid.UUID
+	Code                string
+	Name                string
+	Type                CourierType
+	Status              CourierStatus
+	Provider            string
+	ExternalCourierCode string
+	LogoURL             string
+	APIBaseURL          string
+	APIKey              string
+	APISecret           string
+	PICName             string
+	ContactEmail        string
+	ContactPhone        string
+	Services            []CourierService
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
 }
 
 // CourierService represents a delivery service tier offered by a courier (e.g. JNE REG, OKE, YES, JTR).
@@ -226,30 +228,33 @@ func (r ShipmentReceiptPhoto) ValidateInvariants() error {
 
 // CourierShipment is the decrypted shipment bound to a courier/service (PII fields decrypted).
 type CourierShipment struct {
-	ID               uuid.UUID
-	CourierID        *uuid.UUID
-	CourierCode      string
-	CourierName      string
-	ServiceID        *uuid.UUID
-	ServiceCode      string
-	ServiceName      string
-	ServiceType      CourierServiceType
-	DeliveryMethod   DeliveryMethod
-	ShippingCost     int64
-	OrderNumber      string
-	RecipientName    string
-	RecipientAddress string
-	RecipientPhone   string
-	Destination      string
-	TrackingNumber   string
-	ReceiptPhotos    []ShipmentReceiptPhoto
-	Notes            string
-	CurrentStatus    ShipmentStatus
-	CurrentStatusAt  time.Time
-	ShippedAt        time.Time
-	Packages         []CourierShipmentPackage
-	CreatedAt        time.Time
-	UpdatedAt        time.Time
+	ID                  uuid.UUID
+	CourierID           *uuid.UUID
+	CourierCode         string
+	CourierName         string
+	CourierProvider     string
+	CourierExternalCode string
+	TrackingAvailable   bool
+	ServiceID           *uuid.UUID
+	ServiceCode         string
+	ServiceName         string
+	ServiceType         CourierServiceType
+	DeliveryMethod      DeliveryMethod
+	ShippingCost        int64
+	OrderNumber         string
+	RecipientName       string
+	RecipientAddress    string
+	RecipientPhone      string
+	Destination         string
+	TrackingNumber      string
+	ReceiptPhotos       []ShipmentReceiptPhoto
+	Notes               string
+	CurrentStatus       ShipmentStatus
+	CurrentStatusAt     time.Time
+	ShippedAt           time.Time
+	Packages            []CourierShipmentPackage
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
 }
 
 // CourierShipmentPackage represents a physical package / koli inside a shipment.
@@ -340,4 +345,30 @@ func (s CourierShipment) ValidateInvariants() (CourierShipment, error) {
 		}
 	}
 	return s, nil
+}
+
+type ShipmentTrackingLog struct {
+	ID            uuid.UUID
+	ShipmentID    uuid.UUID
+	Source        string
+	Status        string
+	Note          string
+	Location      string
+	OccurredAt    time.Time
+	EventKeyBlind string
+	CreatedAt     time.Time
+}
+
+type ShipmentTrackingLogRecord struct {
+	ID            uuid.UUID
+	ShipmentID    uuid.UUID
+	Source        string
+	Status        string
+	NoteEnc       string
+	LocationEnc   string
+	OccurredAt    time.Time
+	EventKeyBlind string
+	EncryptedDEK  string
+	KEKVersion    int16
+	CreatedAt     time.Time
 }

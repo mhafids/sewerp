@@ -47,6 +47,8 @@ type CourierRecord struct {
 	Name                   string
 	Type                   CourierType
 	Status                 CourierStatus
+	Provider               string
+	ExternalCourierCode    string
 	LogoURL                *string
 	APIBaseURL             *string
 	APIKeyEnc              string
@@ -104,6 +106,10 @@ type CourierShipmentRecord struct {
 	DestinationEnc         string
 	TrackingNumberEnc      string
 	TrackingNumberBlindIdx string
+	CourierProvider        string
+	CourierExternalCode    string
+	ServiceProvider        string
+	ServiceExternalCode    string
 	ReceiptPhotosEnc       string
 	NotesEnc               string
 	CurrentStatus          ShipmentStatus
