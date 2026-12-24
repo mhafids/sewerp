@@ -284,7 +284,7 @@ jobs:
           EOF
           chmod 0600 ~/.ssh/config
 
-      - name: Sync ~/.sewerp.env from GitHub Environment Secret (optional)
+      - name: Validate & sync ~/.sewerp.env from GitHub Environment Secret
         env:
           TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
@@ -292,15 +292,118 @@ jobs:
         run: |
           set -Eeuo pipefail
           if [[ -z "${SEWERP_ENV_FILE}" ]]; then
-            echo "SEWERP_ENV_FILE kosong; menggunakan ~/.sewerp.env yang sudah ada di server"
-            exit 0
+            echo "::error::Secret SEWERP_ENV_FILE kosong; deploy dihentikan agar env aplikasi tidak memakai konfigurasi lama."
+            exit 1
           fi
-          if printf '%s\n' "${SEWERP_ENV_FILE}" | grep -qE '^(export[[:space:]]+)?(APP_KEK_V[0-9]+|APP_BLIND_INDEX_SECRET)=(MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=|ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=)[[:space:]]*$'; then
-            echo "::warning::SEWERP_ENV_FILE berisi placeholder kripto; mempertahankan ~/.sewerp.env yang ada di server"
-            exit 0
+          python3 - <<'PY'
+          import base64
+          import os
+          import re
+          import sys
+
+          raw = os.environ.get("SEWERP_ENV_FILE", "")
+          errors = []
+          env = {}
+          key_re = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+          for idx, line in enumerate(raw.splitlines(), 1):
+              s = line.strip()
+              if not s or s.startswith("#"):
+                  continue
+              if s.startswith("export "):
+                  s = s[7:].lstrip()
+              if "=" not in s:
+                  errors.append(f"baris {idx}: format harus KEY=value")
+                  continue
+              key, value = s.split("=", 1)
+              key = key.strip()
+              value = value.strip()
+              if not key_re.match(key):
+                  errors.append(f"baris {idx}: nama key tidak valid")
+                  continue
+              if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+                  value = value[1:-1]
+              env[key] = value
+
+          for key in ("DATABASE_URL", "APP_ENV", "APP_ACTIVE_KEK_VERSION", "APP_BLIND_INDEX_SECRET"):
+              if not env.get(key):
+                  errors.append(f"{key} wajib diisi")
+          active_ver = env.get("APP_ACTIVE_KEK_VERSION", "")
+          if active_ver and not env.get(f"APP_KEK_V{active_ver}"):
+              errors.append(f"APP_KEK_V{active_ver} wajib diisi sesuai APP_ACTIVE_KEK_VERSION")
+
+          kek_placeholder = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+          blind_placeholder = "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA="
+          for key, value in env.items():
+              if key.startswith("APP_KEK_V") or key == "APP_BLIND_INDEX_SECRET":
+                  if value == kek_placeholder or value == blind_placeholder:
+                      errors.append(f"{key} masih memakai placeholder")
+                      continue
+                  try:
+                      decoded = base64.b64decode(value, validate=True)
+                  except Exception:
+                      errors.append(f"{key} bukan base64 valid")
+                      continue
+                  if key.startswith("APP_KEK_V") and len(decoded) != 32:
+                      errors.append(f"{key} harus 32 byte")
+                  if key == "APP_BLIND_INDEX_SECRET" and len(decoded) < 32:
+                      errors.append(f"{key} minimal 32 byte")
+
+          if errors:
+              for err in errors:
+                  print(f"::error::SEWERP_ENV_FILE: {err}")
+              sys.exit(1)
+          print("SEWERP_ENV_FILE valid (format dan key wajib lengkap)")
+          PY
+
+          ENV_SHA="$(printf '%s\n' "${SEWERP_ENV_FILE}" | sha256sum | awk '{print $1}')"
+          printf '%s\n' "${SEWERP_ENV_FILE}" | ssh sewerp-qa "rm -f ~/.sewerp.env.incoming && umask 077 && cat > ~/.sewerp.env.incoming && chmod 600 ~/.sewerp.env.incoming"
+          SYNC_OUT="$(ssh sewerp-qa "ENV_SHA='${ENV_SHA}' bash -s" <<'REMOTE'
+          set -Eeuo pipefail
+          ENV_SHA="${ENV_SHA:?ENV_SHA wajib diisi}"
+          ENV_FILE="${HOME}/.sewerp.env"
+          INCOMING="${HOME}/.sewerp.env.incoming"
+          [[ -f "$INCOMING" ]] || { echo "File incoming tidak ditemukan" >&2; exit 1; }
+          chmod 600 "$INCOMING"
+          NEW_SHA="$(sha256sum "$INCOMING" | awk '{print $1}')"
+          if [[ "$NEW_SHA" != "$ENV_SHA" ]]; then
+            rm -f -- "$INCOMING"
+            echo "Checksum env incoming tidak cocok" >&2
+            exit 1
           fi
-          printf '%s\n' "${SEWERP_ENV_FILE}" | ssh sewerp-qa "umask 077 && cat > ~/.sewerp.env.tmp && chmod 600 ~/.sewerp.env.tmp && mv -f ~/.sewerp.env.tmp ~/.sewerp.env"
-          echo "~/.sewerp.env diperbarui dari GitHub Environment Secret (mode 600)"
+          OLD_SHA=""
+          if [[ -f "$ENV_FILE" ]]; then
+            OLD_SHA="$(sha256sum "$ENV_FILE" | awk '{print $1}')"
+          fi
+          ENV_CHANGED=0
+          if [[ "$OLD_SHA" != "$NEW_SHA" ]]; then
+            if [[ -f "$ENV_FILE" ]]; then
+              cp -a -- "$ENV_FILE" "${ENV_FILE}.prev"
+              chmod 600 "${ENV_FILE}.prev"
+              TS="$(date +%Y%m%d-%H%M%S)"
+              cp -a -- "$ENV_FILE" "${ENV_FILE}.bak.${TS}"
+              chmod 600 "${ENV_FILE}.bak.${TS}"
+              mapfile -t backups < <(ls -1t "${ENV_FILE}.bak."* 2>/dev/null || true)
+              for ((i=5; i<${#backups[@]}; i++)); do rm -f -- "${backups[$i]}"; done
+            fi
+            mv -f -- "$INCOMING" "$ENV_FILE"
+            chmod 600 "$ENV_FILE"
+            ENV_CHANGED=1
+          else
+            rm -f -- "$INCOMING"
+          fi
+          echo "ENV_CHANGED=${ENV_CHANGED}"
+          echo "ENV_SHA=${NEW_SHA}"
+          REMOTE
+          )"
+          grep -Eq '^ENV_CHANGED=[01]$' <<< "${SYNC_OUT}" || { echo "::error::Output sinkronisasi env tidak valid"; exit 1; }
+          grep -Eq '^ENV_SHA=[0-9a-f]{64}$' <<< "${SYNC_OUT}" || { echo "::error::Checksum env server tidak valid"; exit 1; }
+          echo "${SYNC_OUT}" >> "${GITHUB_ENV}"
+          echo "${SYNC_OUT}"
+          if [[ "${SYNC_OUT}" == *"ENV_CHANGED=1"* ]]; then
+            echo "~/.sewerp.env diperbarui dari SEWERP_ENV_FILE; service backend akan direstart."
+          else
+            echo "~/.sewerp.env sudah sama dengan SEWERP_ENV_FILE; tidak ada perubahan env."
+          fi
 
       - name: Transfer release & execute remote deploy
         env:
@@ -335,6 +438,8 @@ jobs:
              HEALTHZ_URL='${HEALTHZ_URL}' \
              NGINX_HOST='${NGINX_HOST}' \
              BACKUP_KEEP='${BACKUP_KEEP}' \
+             EXPECTED_ENV_SHA256='${ENV_SHA}' \
+             ENV_CHANGED='${ENV_CHANGED}' \
              bash '${REMOTE_DIR}/deploy-remote.sh'"
 
       - name: Cleanup SSH credentials

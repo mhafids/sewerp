@@ -7,7 +7,9 @@
 #   - Hanya memakai `sudo -n systemctl ...` untuk restart/status service systemd
 #   - Membuat backup timestamped + SHA per binary (sewerp-app & sewerp-migrate)
 #     di /var/www/sewerp/backend/backups/ dengan retensi otomatis (default 5 terbaru)
-#   - Tidak pernah menimpa atau menghapus ~/.sewerp.env dan backend/storage_data
+#   - Env ~/.sewerp.env disinkronkan oleh workflow CI dari SEWERP_ENV_FILE;
+#     script ini memverifikasi checksum-nya, mewajibkan restart bila env berubah,
+#     dan tidak menyentuh backend/storage_data.
 #
 set -Eeuo pipefail
 
@@ -21,6 +23,8 @@ SERVICE_NAME="${SERVICE_NAME:-sewerp-backend}"
 HEALTHZ_URL="${HEALTHZ_URL:-http://127.0.0.1:8080/healthz}"
 NGINX_HOST="${NGINX_HOST:-qa-sewerp.hikuga.my.id}"
 BACKUP_KEEP="${BACKUP_KEEP:-5}"
+EXPECTED_ENV_SHA256="${EXPECTED_ENV_SHA256:-}"
+ENV_CHANGED="${ENV_CHANGED:-0}"
 
 BE_DEPLOY="${DEPLOY_ROOT}/backend"
 BE_BACKUPS="${BE_DEPLOY}/backups"
@@ -101,11 +105,21 @@ remove_stray_env_files() {
 
 validate_shell_env() {
     [[ -f "$ENV_FILE" ]] || die "${ENV_FILE} tidak ditemukan. Siapkan ~/.sewerp.env (mode 600) di server terlebih dahulu."
-    local perms
+    [[ "$ENV_CHANGED" == "0" || "$ENV_CHANGED" == "1" ]] || die "ENV_CHANGED tidak valid: ${ENV_CHANGED}"
+    [[ -n "$EXPECTED_ENV_SHA256" ]] || die "EXPECTED_ENV_SHA256 wajib diisi oleh workflow deploy"
+    [[ "$EXPECTED_ENV_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "EXPECTED_ENV_SHA256 bukan SHA-256 valid"
+
+    local perms actual_sha
     perms="$(stat -c '%a' "$ENV_FILE" 2>/dev/null || echo "")"
     if [[ "$perms" != "600" ]]; then
-        warn "Permission ${ENV_FILE} adalah ${perms} (disarankan 600)"
+        die "Permission ${ENV_FILE} adalah ${perms}; wajib 600"
     fi
+    actual_sha="$(sha256sum "$ENV_FILE" | awk '{print $1}')"
+    if [[ "$actual_sha" != "$EXPECTED_ENV_SHA256" ]]; then
+        die "Checksum ${ENV_FILE} (${actual_sha}) tidak sama dengan SEWERP_ENV_FILE terbaru (${EXPECTED_ENV_SHA256}); sinkronisasi env gagal"
+    fi
+    ok "Checksum env server sesuai SEWERP_ENV_FILE terbaru"
+
     set -a
     # shellcheck disable=SC1090
     . "$ENV_FILE"
@@ -117,7 +131,14 @@ validate_shell_env() {
     if [[ "${APP_ENV:-}" != "production" ]]; then
         warn "APP_ENV=${APP_ENV:-kosong} (disarankan production)"
     fi
-    ok "Env server valid (${ENV_FILE} tidak diubah)"
+    if [[ -z "${BITESHIP_API_KEY:-}" ]]; then
+        warn "BITESHIP_API_KEY kosong di ${ENV_FILE} (integrasi Biteship nonaktif)"
+    fi
+    if [[ "$ENV_CHANGED" == "1" ]]; then
+        ok "Env server berubah dari versi sebelumnya; backend wajib direstart"
+    else
+        info "Env server tidak berubah dari versi sebelumnya"
+    fi
 }
 
 preflight() {
@@ -139,10 +160,10 @@ preflight() {
     ok "Checksum release valid"
 
     [[ -d "$DEPLOY_ROOT" ]] || die "${DEPLOY_ROOT} belum ada; lakukan setup kepemilikan folder sekali di awal"
+    validate_shell_env
     if [[ $DO_BACKEND -eq 1 ]]; then
         mkdir -p "$BE_DEPLOY" "$BE_BACKUPS" "${BE_DEPLOY}/storage_data"
         [[ -w "$BE_DEPLOY" ]] || die "${BE_DEPLOY} tidak bisa ditulis tanpa sudo. Jalankan sekali: sudo chown -R $(id -un):www-data ${DEPLOY_ROOT}"
-        validate_shell_env
     fi
     if [[ $DO_FRONTEND -eq 1 ]]; then
         mkdir -p "$FE_DEPLOY"
@@ -239,21 +260,52 @@ wait_url() {
     return 1
 }
 
+restore_env_if_changed() {
+    if [[ "$ENV_CHANGED" == "1" && -f "${ENV_FILE}.prev" ]]; then
+        cp -a -- "${ENV_FILE}.prev" "${ENV_FILE}.rollback"
+        chmod 600 "${ENV_FILE}.rollback"
+        mv -f -- "${ENV_FILE}.rollback" "$ENV_FILE"
+        ok "Env server dikembalikan ke versi sebelumnya (${ENV_FILE}.prev)"
+    fi
+}
+
 rollback_backend() {
-    warn "Rollback binary backend ke versi .prev"
-    if [[ -f "${BE_DEPLOY}/${BE_BIN}.prev" ]]; then
-        cp -a -- "${BE_DEPLOY}/${BE_BIN}.prev" "${BE_DEPLOY}/${BE_BIN}.rollback"
-        mv -f -- "${BE_DEPLOY}/${BE_BIN}.rollback" "${BE_DEPLOY}/${BE_BIN}"
+    if [[ $DO_BACKEND -eq 1 ]]; then
+        warn "Rollback binary backend ke versi .prev"
+        if [[ -f "${BE_DEPLOY}/${BE_BIN}.prev" ]]; then
+            cp -a -- "${BE_DEPLOY}/${BE_BIN}.prev" "${BE_DEPLOY}/${BE_BIN}.rollback"
+            mv -f -- "${BE_DEPLOY}/${BE_BIN}.rollback" "${BE_DEPLOY}/${BE_BIN}"
+        fi
+        if [[ -f "${BE_DEPLOY}/${MIGRATE_BIN}.prev" ]]; then
+            cp -a -- "${BE_DEPLOY}/${MIGRATE_BIN}.prev" "${BE_DEPLOY}/${MIGRATE_BIN}.rollback"
+            mv -f -- "${BE_DEPLOY}/${MIGRATE_BIN}.rollback" "${BE_DEPLOY}/${MIGRATE_BIN}"
+        fi
     fi
-    if [[ -f "${BE_DEPLOY}/${MIGRATE_BIN}.prev" ]]; then
-        cp -a -- "${BE_DEPLOY}/${MIGRATE_BIN}.prev" "${BE_DEPLOY}/${MIGRATE_BIN}.rollback"
-        mv -f -- "${BE_DEPLOY}/${MIGRATE_BIN}.rollback" "${BE_DEPLOY}/${MIGRATE_BIN}"
-    fi
+    restore_env_if_changed
     sudo -n systemctl restart "$SERVICE_NAME" >/dev/null 2>&1 || true
     if command -v journalctl >/dev/null 2>&1; then
         warn "30 baris terakhir log ${SERVICE_NAME}:"
         journalctl -u "$SERVICE_NAME" -n 30 --no-pager 2>/dev/null || true
     fi
+}
+
+verify_service_env() {
+    local pid key
+    pid="$(sudo -n systemctl show -p MainPID --value "$SERVICE_NAME" 2>/dev/null || systemctl show -p MainPID --value "$SERVICE_NAME" 2>/dev/null || true)"
+    [[ -n "$pid" && "$pid" != "0" ]] || die "MainPID service ${SERVICE_NAME} tidak ditemukan"
+    [[ -r "/proc/${pid}/environ" ]] || die "Tidak bisa membaca env proses ${SERVICE_NAME} (PID ${pid})"
+
+    for key in DATABASE_URL APP_ENV APP_ACTIVE_KEK_VERSION APP_BLIND_INDEX_SECRET; do
+        if ! tr '\0' '\n' < "/proc/${pid}/environ" | grep -q "^${key}="; then
+            die "Env proses ${SERVICE_NAME} tidak memuat ${key}; service tidak memakai env terbaru"
+        fi
+    done
+    if grep -qE '^(export[[:space:]]+)?BITESHIP_API_KEY=' "$ENV_FILE"; then
+        if ! tr '\0' '\n' < "/proc/${pid}/environ" | grep -q '^BITESHIP_API_KEY='; then
+            die "Env proses ${SERVICE_NAME} tidak memuat BITESHIP_API_KEY; service tidak memakai env terbaru"
+        fi
+    fi
+    ok "Env proses ${SERVICE_NAME} (PID ${pid}) memuat variabel kritis"
 }
 
 rollback_frontend() {
@@ -270,7 +322,7 @@ rollback_frontend() {
 
 verify_deploy() {
     section "Verifikasi"
-    if [[ $DO_BACKEND -eq 1 ]]; then
+    if [[ $DO_BACKEND -eq 1 || "$ENV_CHANGED" == "1" ]]; then
         if ! wait_url "$HEALTHZ_URL" "" 20; then
             rollback_backend
             die "Health check backend gagal (${HEALTHZ_URL})"
@@ -279,6 +331,7 @@ verify_deploy() {
             rollback_backend
             die "Service ${SERVICE_NAME} tidak aktif"
         }
+        verify_service_env
         ok "Backend sehat (${HEALTHZ_URL})"
     fi
 
@@ -308,7 +361,7 @@ main() {
     if [[ $DO_FRONTEND -eq 1 ]]; then
         deploy_frontend
     fi
-    if [[ $DO_BACKEND -eq 1 ]]; then
+    if [[ $DO_BACKEND -eq 1 || "$ENV_CHANGED" == "1" ]]; then
         restart_service
     fi
     verify_deploy
