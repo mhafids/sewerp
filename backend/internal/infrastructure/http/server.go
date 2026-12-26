@@ -215,7 +215,6 @@ func RegisterBiteshipRoutes(app *fiber.App, ctl curctl.BiteshipController) {
 	biteship := fulfillment.Group("/biteship")
 	biteship.Get("/status", ctl.Status)
 	biteship.Get("/settings", ctl.GetSettings)
-	biteship.Put("/settings", ctl.UpdateSettings)
 	biteship.Get("/areas", ctl.SearchAreas)
 	biteship.Post("/rates", ctl.GetRates)
 	biteship.Post("/orders", ctl.CreateOrder)
@@ -223,6 +222,22 @@ func RegisterBiteshipRoutes(app *fiber.App, ctl curctl.BiteshipController) {
 	biteship.Post("/sync-couriers", ctl.SyncCouriers)
 	biteship.Post("/webhook", ctl.Webhook)
 	fulfillment.Patch("/couriers/:id/services/:service_id/biteship-status", ctl.SetServiceExternalStatus)
+}
+
+// RegisterKalogRoutes mounts the KALOG tariff options and rate check routes.
+func RegisterKalogRoutes(app *fiber.App, ctl curctl.KalogController) {
+	v1 := app.Group("/api/v1")
+	fulfillment := v1.Group("/fulfillment")
+	kalog := fulfillment.Group("/kalog")
+	kalog.Get("/options", ctl.Options)
+	kalog.Post("/rates", ctl.GetRates)
+}
+
+// RegisterTrackingRoutes mounts shipment tracking dispatch (Biteship or KALOG
+// depending on the shipment's courier provider).
+func RegisterTrackingRoutes(app *fiber.App, ctl curctl.TrackingController) {
+	v1 := app.Group("/api/v1")
+	fulfillment := v1.Group("/fulfillment")
 	fulfillment.Get("/shipments/:id/tracking", ctl.RefreshTracking)
 }
 

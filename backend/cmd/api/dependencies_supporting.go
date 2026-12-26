@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/hikuga/sewerp/backend/internal/integration/biteship"
+	"github.com/hikuga/sewerp/backend/internal/integration/kalog"
 	assetctl "github.com/hikuga/sewerp/backend/internal/modules/assets/controller"
 	assetmodel "github.com/hikuga/sewerp/backend/internal/modules/assets/model"
 	assetrepo "github.com/hikuga/sewerp/backend/internal/modules/assets/repositories"
@@ -33,6 +34,8 @@ func (d *dependencies) buildSupporting() {
 	})
 	d.assets = assetctl.NewAssetController(aUC, assetmodel.NewAssetModelConnector(), d.validator, d.cfg.AssetMaxSizeBytes)
 
+	ssRepo := sitesettingsrepo.NewSiteSettingsRepository(d.db)
+
 	curRepo := couriersrepo.NewCourierRepository(d.db)
 	d.courierUC = couriersuc.NewCourierUsecase(curRepo, d.envelope, d.cfg.BlindIndexKey)
 	d.couriers = couriersctl.NewCourierController(d.courierUC, couriersmodel.NewCourierModelConnector(), d.validator)
@@ -40,11 +43,20 @@ func (d *dependencies) buildSupporting() {
 	biteshipUC := couriersuc.NewBiteshipUsecase(
 		curRepo, d.envelope, d.cfg.BlindIndexKey, biteshipClient,
 		d.cfg.BiteshipWebhookHeaderKey, d.cfg.BiteshipWebhookHeaderValue, d.cfg.BiteshipMaxActiveCouriers,
+		ssRepo,
 	)
 	d.biteshipUC = biteshipUC
 	d.biteship = couriersctl.NewBiteshipController(biteshipUC, d.validator, d.cfg.BiteshipWebhookHeaderKey)
 
-	ssRepo := sitesettingsrepo.NewSiteSettingsRepository(d.db)
+	kalogClient := kalog.NewClient(d.cfg.KalogBaseURL, time.Duration(d.cfg.KalogTimeoutSeconds)*time.Second)
+	kalogUC := couriersuc.NewKalogUsecase(
+		curRepo, d.envelope, d.cfg.BlindIndexKey, kalogClient,
+		d.cfg.KalogDefaultOrigin, d.cfg.KalogDefaultProduct,
+	)
+	d.kalogUC = kalogUC
+	d.kalog = couriersctl.NewKalogController(kalogUC, d.validator)
+	d.tracking = couriersctl.NewTrackingController(biteshipUC, kalogUC)
+
 	ssAuditUC := audituc.NewAuditLogUsecase(auditrepo.NewAuditLogRepository(d.db), d.envelope)
 	ssUC := sitesettingsuc.NewSiteSettingsUsecase(ssRepo, d.storage, d.envelope, &ssAuditUC)
 	d.siteSettings = sitesettingsctl.NewSiteSettingsController(ssUC, sitesettingsmodel.NewSiteSettingsModelConnector(), d.validator)

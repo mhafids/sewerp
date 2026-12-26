@@ -6,27 +6,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// Biteship settings are stored as one encrypted JSON payload.
-type BiteshipSettingsRecord struct {
-	SettingsEnc     string
-	EncryptedDEK    string
-	KEKVersion      int16
-	UpdatedByUserID *uuid.UUID
-	UpdatedAt       time.Time
-}
-
-type BiteshipSettings struct {
-	OriginContactName  string
-	OriginContactPhone string
-	OriginContactEmail string
-	OriginAddress      string
-	OriginNote         string
-	OriginPostalCode   int
-	OriginAreaID       string
-	OriginLatitude     *float64
-	OriginLongitude    *float64
-}
-
 type BiteshipQuoteRecord struct {
 	ID              uuid.UUID
 	OrderID         *uuid.UUID

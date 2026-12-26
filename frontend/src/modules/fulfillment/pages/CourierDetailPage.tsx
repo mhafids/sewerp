@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { useNavigate, useParams } from '@solidjs/router';
 import { ArrowLeft, Boxes, Image as ImageIcon, MapPin, Package, Pencil, Plus, Truck } from 'lucide-solid';
 import {
@@ -8,12 +8,7 @@ import {
   createUpdateCourierServiceMutation,
   createUpdateCourierServiceStatusMutation,
   createUpdateCourierStatusMutation,
-  createBiteshipSettingsQuery,
-  createBiteshipStatusQuery,
-  createSyncBiteshipCouriersMutation,
-  createUpdateBiteshipSettingsMutation,
   createUpdateCourierServiceBiteshipStatusMutation,
-  type BiteshipOriginSettings,
   type CourierService,
   type CourierServiceType,
   type CourierShipment,
@@ -61,51 +56,7 @@ export function CourierDetailPage() {
   const createServiceMutation = createCourierServiceMutation();
   const updateServiceMutation = createUpdateCourierServiceMutation();
   const toggleServiceStatusMutation = createUpdateCourierServiceStatusMutation();
-  const biteshipStatusQuery = createBiteshipStatusQuery();
-  const biteshipSettingsQuery = createBiteshipSettingsQuery();
-  const syncBiteshipMutation = createSyncBiteshipCouriersMutation();
-  const updateBiteshipSettingsMutation = createUpdateBiteshipSettingsMutation();
   const updateBiteshipServiceStatusMutation = createUpdateCourierServiceBiteshipStatusMutation();
-  const [originName, setOriginName] = createSignal('');
-  const [originPhone, setOriginPhone] = createSignal('');
-  const [originEmail, setOriginEmail] = createSignal('');
-  const [originAddress, setOriginAddress] = createSignal('');
-  const [originNote, setOriginNote] = createSignal('');
-  const [originPostal, setOriginPostal] = createSignal('');
-  const [savingOrigin, setSavingOrigin] = createSignal(false);
-  createEffect(() => {
-    const s = biteshipSettingsQuery.data;
-    if (!s) return;
-    setOriginName(s.origin_contact_name ?? '');
-    setOriginPhone(s.origin_contact_phone ?? '');
-    setOriginEmail(s.origin_contact_email ?? '');
-    setOriginAddress(s.origin_address ?? '');
-    setOriginNote(s.origin_note ?? '');
-    setOriginPostal(s.origin_postal_code ? String(s.origin_postal_code) : '');
-  });
-  const saveBiteshipOrigin = async () => {
-    if (!originName().trim() || !originPhone().trim() || !originAddress().trim() || Number(originPostal()) < 10000) {
-      toast.error('Lengkapi nama, telepon, alamat, dan kode pos asal.');
-      return;
-    }
-    setSavingOrigin(true);
-    try {
-      const input: BiteshipOriginSettings = {
-        origin_contact_name: originName().trim(),
-        origin_contact_phone: originPhone().trim(),
-        origin_contact_email: originEmail().trim() || undefined,
-        origin_address: originAddress().trim(),
-        origin_note: originNote().trim() || undefined,
-        origin_postal_code: Number(originPostal()),
-      };
-      await updateBiteshipSettingsMutation.mutateAsync(input);
-      toast.success('Alamat asal Biteship disimpan.');
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal menyimpan alamat asal Biteship.');
-    } finally {
-      setSavingOrigin(false);
-    }
-  };
   const setBiteshipServiceStatus = async (srv: CourierService, status: 'active' | 'inactive') => {
     setPendingServiceId(srv.id);
     try {

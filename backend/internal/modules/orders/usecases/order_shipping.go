@@ -138,6 +138,39 @@ func (u OrderUsecase) resolveShippingPlan(ctx context.Context, orderID uuid.UUID
 			plan.CourierName = opt.CourierName
 			plan.ServiceName = opt.ServiceName
 			shippingFee = opt.Price
+		} else if strings.EqualFold(strings.TrimSpace(req.Shipping.ExternalCourierCode), "kalog") {
+			if u.opts.Kalog == nil {
+				return entities.OrderShippingPlan{}, 0, fmt.Errorf("%w: integrasi KALOG belum tersedia", sharedentities.ErrValidation)
+			}
+			productCode := strings.TrimSpace(req.Shipping.ExternalServiceCode)
+			destinationCode := strings.TrimSpace(req.Shipping.DestinationAreaID)
+			if productCode == "" || destinationCode == "" {
+				return entities.OrderShippingPlan{}, 0, fmt.Errorf("%w: pilih jenis kiriman dan kota tujuan KALOG", sharedentities.ErrValidation)
+			}
+			weightKG := (weight + 999) / 1000
+			if weightKG < 1 {
+				weightKG = 1
+			}
+			rate, err := u.opts.Kalog.ValidateQuote(ctx, productCode, destinationCode, weightKG)
+			if err != nil {
+				return entities.OrderShippingPlan{}, 0, err
+			}
+			courierID, err := uuid.Parse(rate.CourierID)
+			if err != nil {
+				return entities.OrderShippingPlan{}, 0, fmt.Errorf("%w: ID kurir KALOG tidak valid", sharedentities.ErrValidation)
+			}
+			serviceID, err := uuid.Parse(rate.ServiceID)
+			if err != nil {
+				return entities.OrderShippingPlan{}, 0, fmt.Errorf("%w: layanan KALOG belum tersedia di master kurir", sharedentities.ErrValidation)
+			}
+			plan.CourierID = &courierID
+			plan.ServiceID = &serviceID
+			plan.ExternalCourierCode = "kalog"
+			plan.ExternalServiceCode = rate.ProductCode
+			plan.DestinationAreaID = rate.DestinationCode
+			plan.CourierName = rate.CourierName
+			plan.ServiceName = rate.ServiceName
+			shippingFee = rate.Price
 		} else {
 			if strings.TrimSpace(req.Shipping.CourierID) != "" {
 				courierID, err := sharedentities.ParseUUIDv7(req.Shipping.CourierID)

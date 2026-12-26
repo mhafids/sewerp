@@ -145,6 +145,10 @@ export const API_ENDPOINTS = {
   BITESHIP_ORDER_CANCEL: (id: string) => `/api/v1/fulfillment/biteship/orders/${id}/cancel`,
   BITESHIP_SYNC_COURIERS: '/api/v1/fulfillment/biteship/sync-couriers',
 
+  // Fulfillment — KALOG
+  KALOG_OPTIONS: '/api/v1/fulfillment/kalog/options',
+  KALOG_RATES: '/api/v1/fulfillment/kalog/rates',
+
   // Supporting
   UPLOADS: '/api/v1/supporting/uploads',
   ASSETS: '/api/v1/supporting/assets',

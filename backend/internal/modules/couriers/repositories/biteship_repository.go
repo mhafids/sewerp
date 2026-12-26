@@ -15,17 +15,6 @@ import (
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
 )
 
-type biteshipSettingsBunModel struct {
-	bun.BaseModel `bun:"table:fulfillment.biteship_settings,alias:bs"`
-
-	ID              int16      `bun:"id,pk"`
-	SettingsEnc     string     `bun:"settings_enc"`
-	EncryptedDEK    string     `bun:"encrypted_dek"`
-	KEKVersion      int16      `bun:"kek_version"`
-	UpdatedByUserID *uuid.UUID `bun:"updated_by_user_id,type:uuid"`
-	UpdatedAt       time.Time  `bun:"updated_at"`
-}
-
 type biteshipQuoteBunModel struct {
 	bun.BaseModel `bun:"table:fulfillment.biteship_quotes,alias:bq"`
 
@@ -75,40 +64,6 @@ type biteshipWebhookBunModel struct {
 	EncryptedDEK    string    `bun:"encrypted_dek"`
 	KEKVersion      int16     `bun:"kek_version"`
 	CreatedAt       time.Time `bun:"created_at"`
-}
-
-func (r CourierRepository) GetBiteshipSettingsRecord(ctx context.Context) (entities.BiteshipSettingsRecord, bool, error) {
-	var row biteshipSettingsBunModel
-	err := r.db.NewSelect().Model(&row).Where("bs.id = 1").Scan(ctx)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return entities.BiteshipSettingsRecord{}, false, nil
-		}
-		return entities.BiteshipSettingsRecord{}, false, fmt.Errorf("get biteship settings: %w", err)
-	}
-	return entities.BiteshipSettingsRecord{
-		SettingsEnc: row.SettingsEnc, EncryptedDEK: row.EncryptedDEK, KEKVersion: row.KEKVersion,
-		UpdatedByUserID: row.UpdatedByUserID, UpdatedAt: row.UpdatedAt,
-	}, true, nil
-}
-
-func (r CourierRepository) UpsertBiteshipSettingsRecord(ctx context.Context, rec entities.BiteshipSettingsRecord) error {
-	row := biteshipSettingsBunModel{
-		ID: 1, SettingsEnc: rec.SettingsEnc, EncryptedDEK: rec.EncryptedDEK,
-		KEKVersion: rec.KEKVersion, UpdatedByUserID: rec.UpdatedByUserID, UpdatedAt: rec.UpdatedAt,
-	}
-	_, err := r.db.NewInsert().Model(&row).
-		On("CONFLICT (id) DO UPDATE").
-		Set("settings_enc = EXCLUDED.settings_enc").
-		Set("encrypted_dek = EXCLUDED.encrypted_dek").
-		Set("kek_version = EXCLUDED.kek_version").
-		Set("updated_by_user_id = EXCLUDED.updated_by_user_id").
-		Set("updated_at = EXCLUDED.updated_at").
-		Exec(ctx)
-	if err != nil {
-		return fmt.Errorf("upsert biteship settings: %w", err)
-	}
-	return nil
 }
 
 func (r CourierRepository) CreateBiteshipQuote(ctx context.Context, rec entities.BiteshipQuoteRecord) error {

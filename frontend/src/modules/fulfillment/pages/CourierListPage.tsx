@@ -1,5 +1,5 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { RefreshCw, Package, Power, PowerOff, RotateCcw, Truck } from "lucide-solid";
 import {
@@ -9,8 +9,6 @@ import {
   createBiteshipSettingsQuery,
   createBiteshipStatusQuery,
   createSyncBiteshipCouriersMutation,
-  createUpdateBiteshipSettingsMutation,
-  type BiteshipOriginSettings,
   type Courier,
   type CourierServiceType,
   type CourierStatus,
@@ -57,47 +55,6 @@ export function CourierListPage() {
   const biteshipStatusQuery = createBiteshipStatusQuery();
   const biteshipSettingsQuery = createBiteshipSettingsQuery();
   const syncBiteshipMutation = createSyncBiteshipCouriersMutation();
-  const updateBiteshipSettingsMutation = createUpdateBiteshipSettingsMutation();
-  const [originName, setOriginName] = createSignal('');
-  const [originPhone, setOriginPhone] = createSignal('');
-  const [originEmail, setOriginEmail] = createSignal('');
-  const [originAddress, setOriginAddress] = createSignal('');
-  const [originNote, setOriginNote] = createSignal('');
-  const [originPostal, setOriginPostal] = createSignal('');
-  const [savingOrigin, setSavingOrigin] = createSignal(false);
-  createEffect(() => {
-    const s = biteshipSettingsQuery.data;
-    if (!s) return;
-    setOriginName(s.origin_contact_name ?? '');
-    setOriginPhone(s.origin_contact_phone ?? '');
-    setOriginEmail(s.origin_contact_email ?? '');
-    setOriginAddress(s.origin_address ?? '');
-    setOriginNote(s.origin_note ?? '');
-    setOriginPostal(s.origin_postal_code ? String(s.origin_postal_code) : '');
-  });
-  const saveBiteshipOrigin = async () => {
-    if (!originName().trim() || !originPhone().trim() || !originAddress().trim() || Number(originPostal()) < 10000) {
-      toast.error('Lengkapi nama, telepon, alamat, dan kode pos asal.');
-      return;
-    }
-    setSavingOrigin(true);
-    try {
-      const input: BiteshipOriginSettings = {
-        origin_contact_name: originName().trim(),
-        origin_contact_phone: originPhone().trim(),
-        origin_contact_email: originEmail().trim() || undefined,
-        origin_address: originAddress().trim(),
-        origin_note: originNote().trim() || undefined,
-        origin_postal_code: Number(originPostal()),
-      };
-      await updateBiteshipSettingsMutation.mutateAsync(input);
-      toast.success('Alamat asal Biteship disimpan.');
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal menyimpan alamat asal Biteship.');
-    } finally {
-      setSavingOrigin(false);
-    }
-  };
   const handleSyncBiteship = async () => {
     try {
       const res = await syncBiteshipMutation.mutateAsync();
@@ -500,26 +457,53 @@ export function CourierListPage() {
             Sinkron Kurir & Layanan Biteship
           </Button>
           <div class="rounded-xl border border-matcha-200/70 p-3 space-y-3">
-            <div class="text-sm font-semibold text-[#131B14]">Alamat Asal Pengiriman</div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <TextInput label="Nama Kontak Asal *" value={originName()} onInput={(e) => setOriginName(e.currentTarget.value)} />
-              <TextInput label="Telepon Kontak Asal *" value={originPhone()} onInput={(e) => setOriginPhone(e.currentTarget.value)} />
-              <TextInput label="Email Kontak Asal" value={originEmail()} onInput={(e) => setOriginEmail(e.currentTarget.value)} />
-              <TextInput label="Kode Pos Asal *" value={originPostal()} onInput={(e) => setOriginPostal(e.currentTarget.value.replace(/[^0-9]/g, ''))} />
-              <div class="md:col-span-2">
-                <TextInput label="Alamat Asal *" value={originAddress()} onInput={(e) => setOriginAddress(e.currentTarget.value)} />
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-sm font-semibold text-[#131B14]">Alamat Asal Pengiriman</div>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/settings/website')}>
+                Buka Pengaturan Website
+              </Button>
+            </div>
+            <p class="text-xs text-[#5F6F62]">
+              Alamat asal Biteship mengikuti data perusahaan di Pengaturan Website.
+            </p>
+            <Show when={biteshipSettingsQuery.data && !biteshipSettingsQuery.data.complete}>
+              <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Alamat asal belum lengkap. Lengkapi nama perusahaan, telepon/WhatsApp, alamat jalan, dan kode pos 5 digit di Pengaturan Website.
               </div>
+            </Show>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <TextInput
+                label="Nama Kontak Asal"
+                value={biteshipSettingsQuery.data?.origin_contact_name ?? ''}
+                disabled
+              />
+              <TextInput
+                label="Telepon Kontak Asal"
+                value={biteshipSettingsQuery.data?.origin_contact_phone ?? ''}
+                disabled
+              />
+              <TextInput
+                label="Email Kontak Asal"
+                value={biteshipSettingsQuery.data?.origin_contact_email ?? ''}
+                disabled
+              />
+              <TextInput
+                label="Kode Pos Asal"
+                value={biteshipSettingsQuery.data?.origin_postal_code ? String(biteshipSettingsQuery.data.origin_postal_code) : ''}
+                disabled
+              />
               <div class="md:col-span-2">
-                <TextInput label="Catatan Pickup" value={originNote()} onInput={(e) => setOriginNote(e.currentTarget.value)} />
+                <TextInput
+                  label="Alamat Asal"
+                  value={biteshipSettingsQuery.data?.origin_address ?? ''}
+                  disabled
+                />
               </div>
             </div>
           </div>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
           <Button variant="ghost" onClick={() => setBiteshipModalOpen(false)}>Tutup</Button>
-          <Button variant="primary" loading={savingOrigin()} onClick={() => void saveBiteshipOrigin()}>
-            Simpan Alamat Asal
-          </Button>
         </ModalFooter>
       </AdaptiveSheetModal>
     </AppShell>

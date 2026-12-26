@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { CalendarDays, ChevronLeft, ChevronRight, Pause } from 'lucide-solid';
 import {
@@ -8,6 +8,7 @@ import {
   type OrderCalendarItem,
 } from '@/shared/APIs';
 import { AdaptiveCard, Button, Heading, Text } from '@/shared/components';
+import { useIsMobile } from '@/shared/hooks/useMediaQuery';
 
 const MONTH_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -21,9 +22,11 @@ function dateKey(year: number, month: number, day: number): string {
 
 export function OrderCalendarCard() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const today = new Date();
   const [year, setYear] = createSignal(today.getFullYear());
   const [month, setMonth] = createSignal(today.getMonth() + 1);
+  const [selectedKey, setSelectedKey] = createSignal('');
 
   const holidaysQuery = createHolidaysQuery(() => year());
   const weekendQuery = createWeekendDaysQuery();
@@ -70,6 +73,43 @@ export function OrderCalendarCard() {
 
   const todayKey = createMemo(() => dateKey(today.getFullYear(), today.getMonth() + 1, today.getDate()));
 
+  const monthFirstKey = createMemo(() => dateKey(year(), month(), 1));
+  const monthLastKey = createMemo(() => {
+    const days = new Date(year(), month(), 0).getDate();
+    return dateKey(year(), month(), days);
+  });
+
+  createEffect(() => {
+    const first = monthFirstKey();
+    const last = monthLastKey();
+    const current = selectedKey();
+    if (current >= first && current <= last) return;
+    if (todayKey() >= first && todayKey() <= last) {
+      setSelectedKey(todayKey());
+      return;
+    }
+    const daysWithOrders = Array.from(ordersByDay().keys())
+      .filter((key) => key >= first && key <= last)
+      .sort();
+    setSelectedKey(daysWithOrders[0] ?? first);
+  });
+
+  const selectedCell = createMemo(() => cells().find((c) => c?.key === selectedKey()) ?? null);
+  const selectedDateLabel = createMemo(() => {
+    const cell = selectedCell();
+    if (!cell) return '';
+    const d = new Date(year(), month() - 1, cell.dayNum);
+    const weekdayFull = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][d.getDay()];
+    return `${weekdayFull}, ${cell.dayNum} ${MONTH_NAMES[month() - 1]} ${year()}`;
+  });
+  const selectedDayOrders = createMemo(() => {
+    const cell = selectedCell();
+    if (!cell) return [];
+    const isOff = Boolean(holidayMap().get(cell.key)) || weekendSet().has(cell.weekday);
+    if (isOff) return [];
+    return ordersByDay().get(cell.key) ?? [];
+  });
+
   const shiftMonth = (delta: number) => {
     let y = year();
     let m = month() + delta;
@@ -110,64 +150,132 @@ export function OrderCalendarCard() {
       <div class="grid grid-cols-7 gap-1">
         <For each={cells()}>
           {(cell) => {
-            if (!cell) return <div class="min-h-[86px] rounded-lg bg-slate-50/40" />;
+            if (!cell) return <div class="min-h-[54px] md:min-h-[86px] rounded-lg bg-slate-50/40" />;
             const holiday = () => holidayMap().get(cell.key);
             const isWeekend = () => weekendSet().has(cell.weekday);
             const isOffDay = () => Boolean(holiday()) || isWeekend();
             const dayOrders = () => (isOffDay() ? [] : ordersByDay().get(cell.key) ?? []);
             const isToday = () => cell.key === todayKey();
+            const isSelected = () => isMobile() && selectedKey() === cell.key;
+            const hasPaused = () => dayOrders().some((o) => Boolean(o.paused_at));
             return (
-              <div
-                class={`min-h-[86px] rounded-lg border p-1.5 flex flex-col gap-1 ${
+              <button
+                type="button"
+                onClick={() => {
+                  if (isMobile()) setSelectedKey(cell.key);
+                }}
+                class={`min-h-[54px] md:min-h-[86px] rounded-lg border p-1 md:p-1.5 flex flex-col gap-0.5 md:gap-1 text-left ${
                   holiday()
                     ? 'bg-rose-50 border-rose-200'
                     : isWeekend()
                     ? 'bg-slate-100 border-slate-200'
                     : 'bg-white border-[#DCE5DD]'
-                } ${isToday() ? 'ring-2 ring-matcha-500' : ''}`}
+                } ${isToday() ? 'ring-2 ring-matcha-500' : ''} ${
+                  isSelected() && !isToday() ? 'ring-2 ring-matcha-400' : ''
+                } ${isMobile() ? 'cursor-pointer active:scale-[0.98] transition-transform' : 'cursor-default'}`}
               >
                 <div class="flex items-center justify-between gap-1">
                   <span class={`text-xs font-semibold ${holiday() ? 'text-rose-700' : isWeekend() ? 'text-slate-500' : 'text-[#131B14]'}`}>
                     {cell.dayNum}
                   </span>
                   <Show when={holiday()}>
-                    <span class="text-[9px] font-semibold text-rose-700 truncate max-w-[52px]" title={holiday()!.name}>
+                    <span class="hidden md:inline text-[9px] font-semibold text-rose-700 truncate max-w-[52px]" title={holiday()!.name}>
                       Libur
+                    </span>
+                  </Show>
+                  <Show when={isMobile()}>
+                    <span
+                      class={`text-[9px] font-semibold leading-none rounded-full px-1 py-0.5 min-w-[16px] text-center ${
+                        dayOrders().length > 0
+                          ? hasPaused()
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-matcha-100 text-matcha-700'
+                          : 'invisible'
+                      }`}
+                      aria-label={dayOrders().length > 0 ? `${dayOrders().length} pesanan` : undefined}
+                    >
+                      {dayOrders().length > 0 ? dayOrders().length : '0'}
                     </span>
                   </Show>
                 </div>
                 <Show when={holiday()}>
-                  <div class="text-[9px] leading-tight text-rose-700 line-clamp-2" title={holiday()!.name}>
+                  <div class="hidden md:block text-[9px] leading-tight text-rose-700 line-clamp-2" title={holiday()!.name}>
                     {holiday()!.name}
                   </div>
                 </Show>
-                <For each={dayOrders().slice(0, 3)}>
-                  {(o) => (
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/orders/${o.id}`)}
-                      class={`text-left text-[9px] font-semibold px-1 py-0.5 rounded truncate ${
-                        o.paused_at ? 'bg-amber-100 text-amber-800' : 'bg-matcha-100 text-matcha-800'
-                      }`}
-                      title={`${o.code} • ${o.estimated_days} hari kerja${o.paused_at ? ' (dijeda)' : ''}`}
-                    >
-                      <Show when={o.paused_at}>
-                        <Pause class="inline w-2.5 h-2.5 mr-0.5" />
-                      </Show>
-                      {o.code}
-                    </button>
-                  )}
-                </For>
-                <Show when={dayOrders().length > 3}>
-                  <span class="text-[9px] text-[#5F6F62]">+{dayOrders().length - 3} lagi</span>
+                <Show when={!isMobile()}>
+                  <For each={dayOrders().slice(0, 3)}>
+                    {(o) => (
+                      <span
+                        onClick={() => navigate(`/orders/${o.id}`)}
+                        class={`text-left text-[9px] font-semibold px-1 py-0.5 rounded truncate cursor-pointer ${
+                          o.paused_at ? 'bg-amber-100 text-amber-800' : 'bg-matcha-100 text-matcha-800'
+                        }`}
+                        title={`${o.code} • ${o.estimated_days} hari kerja${o.paused_at ? ' (dijeda)' : ''}`}
+                      >
+                        <Show when={o.paused_at}>
+                          <Pause class="inline w-2.5 h-2.5 mr-0.5" />
+                        </Show>
+                        {o.code}
+                      </span>
+                    )}
+                  </For>
+                  <Show when={dayOrders().length > 3}>
+                    <span class="text-[9px] text-[#5F6F62]">+{dayOrders().length - 3} lagi</span>
+                  </Show>
                 </Show>
-              </div>
+              </button>
             );
           }}
         </For>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3 mt-3 text-[11px] text-[#5F6F62]">
+      <Show when={isMobile()}>
+        <div class="mt-3 rounded-xl border border-matcha-200 bg-white p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="text-xs font-semibold text-[#131B14]">{selectedDateLabel()}</div>
+            <span class="text-[11px] text-[#5F6F62]">
+              {selectedDayOrders().length > 0 ? `${selectedDayOrders().length} pesanan` : 'Tidak ada pesanan'}
+            </span>
+          </div>
+          <Show
+            when={selectedDayOrders().length > 0}
+            fallback={
+              <p class="text-[11px] text-[#5F6F62]">
+                {selectedCell() && (holidayMap().get(selectedKey()) || weekendSet().has(selectedCell()!.weekday))
+                  ? 'Hari libur / akhir pekan tidak dihitung sebagai hari kerja.'
+                  : 'Ketuk tanggal lain untuk melihat daftar pesanan.'}
+              </p>
+            }
+          >
+            <div class="space-y-1.5">
+              <For each={selectedDayOrders()}>
+                {(o) => (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/orders/${o.id}`)}
+                    class={`w-full text-left rounded-lg px-2.5 py-2 text-xs font-semibold flex items-center justify-between gap-2 ${
+                      o.paused_at ? 'bg-amber-50 text-amber-800' : 'bg-matcha-50 text-matcha-800'
+                    }`}
+                  >
+                    <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
+                      <Show when={o.paused_at}>
+                        <Pause class="w-3 h-3 shrink-0" />
+                      </Show>
+                      <span class="truncate">{o.code}</span>
+                    </span>
+                    <span class="text-[10px] font-normal text-[#5F6F62] shrink-0">
+                      {o.estimated_days} hari kerja{o.paused_at ? ' · dijeda' : ''}
+                    </span>
+                  </button>
+                )}
+              </For>
+            </div>
+          </Show>
+        </div>
+      </Show>
+
+      <div class="hidden md:flex flex-wrap items-center gap-3 mt-3 text-[11px] text-[#5F6F62]">
         <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300" /> Akhir pekan</span>
         <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-50 border border-rose-300" /> Libur nasional</span>
         <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-matcha-100 border border-matcha-300" /> Pesanan diproses</span>

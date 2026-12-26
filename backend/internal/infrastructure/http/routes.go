@@ -37,6 +37,8 @@ type Routes struct {
 	Assets        assetctl.AssetController
 	Couriers      curctl.CourierController
 	Biteship      curctl.BiteshipController
+	Kalog         curctl.KalogController
+	Tracking      curctl.TrackingController
 	Orders        ordctl.OrderController
 	Calendar      calctl.CalendarController
 	Billing       bilctl.BillingController
@@ -58,6 +60,8 @@ func RegisterRoutes(app *fiber.App, r Routes) {
 	RegisterAssetRoutes(app, r.Assets, r.Idempotency)
 	RegisterCourierRoutes(app, r.Couriers, r.Idempotency)
 	RegisterBiteshipRoutes(app, r.Biteship)
+	RegisterKalogRoutes(app, r.Kalog)
+	RegisterTrackingRoutes(app, r.Tracking)
 	RegisterOrderRoutes(app, r.Orders, r.Idempotency)
 	RegisterCalendarRoutes(app, r.Calendar)
 	RegisterBillingRoutes(app, r.Billing, r.Idempotency)
