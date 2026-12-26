@@ -745,5 +745,8 @@ func trackingAvailable(rec entities.CourierShipmentRecord) bool {
 	if rec.ServiceExternalCode != "" {
 		ext = rec.ServiceExternalCode
 	}
+	if strings.EqualFold(provider, "kalog") || strings.EqualFold(rec.CourierCode, "KLG") {
+		return true
+	}
 	return provider == "biteship" && ext != ""
 }

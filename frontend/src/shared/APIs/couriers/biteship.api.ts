@@ -22,14 +22,6 @@ export async function fetchBiteshipSettings(): Promise<BiteshipOriginSettings> {
   return res.data;
 }
 
-export async function updateBiteshipSettings(input: BiteshipOriginSettings): Promise<BiteshipOriginSettings> {
-  const res = await apiClient<BiteshipOriginSettings>(API_ENDPOINTS.BITESHIP_SETTINGS, {
-    method: 'PUT',
-    body: JSON.stringify(input),
-  });
-  return res.data;
-}
-
 export async function searchBiteshipAreas(input: string): Promise<BiteshipArea[]> {
   const res = await apiClient<BiteshipArea[]>(API_ENDPOINTS.BITESHIP_AREAS, {
     method: 'GET',

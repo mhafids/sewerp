@@ -26,7 +26,6 @@ var DefaultEncryptedTables = []EncryptedTableTarget{
 	{Table: "supporting.audit_logs", PKColumn: "id", AADPrefix: ""},
 	{Table: "fulfillment.couriers", PKColumn: "id", AADPrefix: ""},
 	{Table: "fulfillment.courier_shipments", PKColumn: "id", AADPrefix: ""},
-	{Table: "fulfillment.biteship_settings", PKColumn: "id", AADPrefix: ""},
 	{Table: "fulfillment.biteship_quotes", PKColumn: "id", AADPrefix: ""},
 	{Table: "fulfillment.biteship_orders", PKColumn: "id", AADPrefix: ""},
 	{Table: "fulfillment.biteship_webhook_deliveries", PKColumn: "id", AADPrefix: ""},

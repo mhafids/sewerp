@@ -19,6 +19,7 @@ import (
 	"github.com/hikuga/sewerp/backend/internal/modules/couriers/entities"
 	"github.com/hikuga/sewerp/backend/internal/modules/couriers/model"
 	currepo "github.com/hikuga/sewerp/backend/internal/modules/couriers/repositories"
+	sitesettingsentities "github.com/hikuga/sewerp/backend/internal/modules/sitesettings/entities"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
 )
 
@@ -32,6 +33,10 @@ const (
 	BiteshipDisclaimer      = "Berat masih perkiraan. Kami pakai rata-rata seragam fullset 700 gram per pcs. Ongkir bisa berubah setelah ditimbang kurir."
 )
 
+type SiteSettingsReader interface {
+	Get(ctx context.Context) (sitesettingsentities.SiteSettings, error)
+}
+
 type BiteshipUsecase struct {
 	repo          currepo.CourierRepository
 	envelope      infracrypto.EnvelopeCrypto
@@ -40,6 +45,7 @@ type BiteshipUsecase struct {
 	webhookKey    string
 	webhookValue  string
 	maxActive     int
+	siteSettings  SiteSettingsReader
 }
 
 func NewBiteshipUsecase(
@@ -49,10 +55,12 @@ func NewBiteshipUsecase(
 	client *biteship.Client,
 	webhookKey, webhookValue string,
 	maxActive int,
+	siteSettings SiteSettingsReader,
 ) BiteshipUsecase {
 	return BiteshipUsecase{
 		repo: repo, envelope: envelope, blindIndexKey: blindIndexKey, client: client,
 		webhookKey: strings.TrimSpace(webhookKey), webhookValue: webhookValue, maxActive: maxActive,
+		siteSettings: siteSettings,
 	}
 }
 
@@ -75,90 +83,75 @@ func (u BiteshipUsecase) requireConfigured() error {
 
 // ---- Origin settings ------------------------------------------------------
 
+// Biteship origin always follows the company profile in Pengaturan Website
+// (supporting.site_settings). There is no separate Biteship origin form.
+
+func buildBiteshipOriginSettings(s sitesettingsentities.SiteSettings) model.BiteshipOriginSettingsResponse {
+	contactName := strings.TrimSpace(s.CompanyName)
+	phone := strings.TrimSpace(s.Phone)
+	if phone == "" {
+		phone = strings.TrimSpace(s.WhatsApp)
+	}
+	street := strings.TrimSpace(s.AddressStreet)
+	parts := make([]string, 0, 3)
+	for _, part := range []string{s.AddressStreet, s.AddressCity, s.AddressProvince} {
+		if v := strings.TrimSpace(part); v != "" {
+			parts = append(parts, v)
+		}
+	}
+	address := strings.Join(parts, ", ")
+	postalCode := 0
+	postalRaw := strings.TrimSpace(s.AddressPostalCode)
+	if len(postalRaw) == 5 && isDigitsOnly(postalRaw) {
+		if parsed, err := strconv.Atoi(postalRaw); err == nil && parsed >= 10000 && parsed <= 99999 {
+			postalCode = parsed
+		}
+	}
+	complete := len(contactName) >= 2 && len(phone) >= 6 && street != "" && len(address) >= 5 && postalCode > 0
+	resp := model.BiteshipOriginSettingsResponse{
+		OriginContactName: contactName, OriginContactPhone: phone,
+		OriginContactEmail: strings.TrimSpace(s.Email), OriginAddress: address,
+		OriginPostalCode: postalCode, Complete: complete,
+	}
+	if !s.UpdatedAt.IsZero() {
+		t := s.UpdatedAt
+		resp.UpdatedAt = &t
+	}
+	return resp
+}
+
+func isDigitsOnly(v string) bool {
+	if v == "" {
+		return false
+	}
+	for i := 0; i < len(v); i++ {
+		if v[i] < '0' || v[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
 func (u BiteshipUsecase) GetSettings(ctx context.Context) (model.BiteshipOriginSettingsResponse, error) {
-	rec, ok, err := u.repo.GetBiteshipSettingsRecord(ctx)
+	if u.siteSettings == nil {
+		return model.BiteshipOriginSettingsResponse{}, fmt.Errorf("site settings reader belum dikonfigurasi")
+	}
+	settings, err := u.siteSettings.Get(ctx)
 	if err != nil {
-		return model.BiteshipOriginSettingsResponse{}, err
+		return model.BiteshipOriginSettingsResponse{}, fmt.Errorf("get site settings: %w", err)
 	}
-	if !ok || rec.SettingsEnc == "" || rec.EncryptedDEK == "" {
-		return model.BiteshipOriginSettingsResponse{}, nil
-	}
-	dek, err := u.envelope.UnwrapDEK(rec.EncryptedDEK, rec.KEKVersion, "1")
-	if err != nil {
-		return model.BiteshipOriginSettingsResponse{}, fmt.Errorf("unwrap biteship settings: %w", err)
-	}
-	defer infracrypto.ZeroBytes(dek)
-	raw, err := u.envelope.DecryptField(dek, rec.SettingsEnc, "1:settings")
-	if err != nil {
-		return model.BiteshipOriginSettingsResponse{}, fmt.Errorf("decrypt biteship settings: %w", err)
-	}
-	var settings entities.BiteshipSettings
-	if err := json.Unmarshal([]byte(raw), &settings); err != nil {
-		return model.BiteshipOriginSettingsResponse{}, fmt.Errorf("decode biteship settings: %w", err)
-	}
-	t := rec.UpdatedAt
-	return model.BiteshipOriginSettingsResponse{
-		OriginContactName: settings.OriginContactName, OriginContactPhone: settings.OriginContactPhone,
-		OriginContactEmail: settings.OriginContactEmail, OriginAddress: settings.OriginAddress,
-		OriginNote: settings.OriginNote, OriginPostalCode: settings.OriginPostalCode,
-		OriginAreaID: settings.OriginAreaID, OriginLatitude: settings.OriginLatitude,
-		OriginLongitude: settings.OriginLongitude, UpdatedAt: &t,
-	}, nil
+	return buildBiteshipOriginSettings(settings), nil
 }
 
-func (u BiteshipUsecase) UpdateSettings(ctx context.Context, req model.BiteshipOriginSettingsRequest, actor *uuid.UUID) (model.BiteshipOriginSettingsResponse, error) {
-	settings := entities.BiteshipSettings{
-		OriginContactName: strings.TrimSpace(req.OriginContactName), OriginContactPhone: strings.TrimSpace(req.OriginContactPhone),
-		OriginContactEmail: strings.TrimSpace(req.OriginContactEmail), OriginAddress: strings.TrimSpace(req.OriginAddress),
-		OriginNote: strings.TrimSpace(req.OriginNote), OriginPostalCode: req.OriginPostalCode,
-		OriginAreaID: strings.TrimSpace(req.OriginAreaID), OriginLatitude: req.OriginLatitude, OriginLongitude: req.OriginLongitude,
-	}
-	raw, err := json.Marshal(settings)
+func (u BiteshipUsecase) requireOriginSettings(ctx context.Context) (model.BiteshipOriginSettingsResponse, error) {
+	settings, err := u.GetSettings(ctx)
 	if err != nil {
 		return model.BiteshipOriginSettingsResponse{}, err
 	}
-	dek, err := u.envelope.GenerateDEK()
-	if err != nil {
-		return model.BiteshipOriginSettingsResponse{}, err
+	if !settings.Complete {
+		return model.BiteshipOriginSettingsResponse{}, fmt.Errorf("%w: alamat asal Biteship mengikuti Pengaturan Website. Lengkapi nama perusahaan, telepon/WhatsApp, alamat jalan, dan kode pos 5 digit di Pengaturan Website.", sharedentities.ErrValidation)
 	}
-	defer infracrypto.ZeroBytes(dek)
-	wrapped, ver, err := u.envelope.WrapDEK(dek, "1")
-	if err != nil {
-		return model.BiteshipOriginSettingsResponse{}, err
-	}
-	enc, err := u.envelope.EncryptField(dek, string(raw), "1:settings")
-	if err != nil {
-		return model.BiteshipOriginSettingsResponse{}, err
-	}
-	now := time.Now().UTC()
-	if err := u.repo.UpsertBiteshipSettingsRecord(ctx, entities.BiteshipSettingsRecord{
-		SettingsEnc: enc, EncryptedDEK: wrapped, KEKVersion: ver, UpdatedByUserID: actor, UpdatedAt: now,
-	}); err != nil {
-		return model.BiteshipOriginSettingsResponse{}, err
-	}
-	return model.BiteshipOriginSettingsResponse{
-		OriginContactName: settings.OriginContactName, OriginContactPhone: settings.OriginContactPhone,
-		OriginContactEmail: settings.OriginContactEmail, OriginAddress: settings.OriginAddress,
-		OriginNote: settings.OriginNote, OriginPostalCode: settings.OriginPostalCode,
-		OriginAreaID: settings.OriginAreaID, OriginLatitude: settings.OriginLatitude,
-		OriginLongitude: settings.OriginLongitude, UpdatedAt: &now,
-	}, nil
-}
-
-func (u BiteshipUsecase) decryptedSettings(ctx context.Context) (entities.BiteshipSettings, error) {
-	resp, err := u.GetSettings(ctx)
-	if err != nil {
-		return entities.BiteshipSettings{}, err
-	}
-	if strings.TrimSpace(resp.OriginAddress) == "" || resp.OriginPostalCode == 0 || strings.TrimSpace(resp.OriginContactName) == "" || strings.TrimSpace(resp.OriginContactPhone) == "" {
-		return entities.BiteshipSettings{}, fmt.Errorf("%w: alamat asal Biteship belum diatur", sharedentities.ErrValidation)
-	}
-	return entities.BiteshipSettings{
-		OriginContactName: resp.OriginContactName, OriginContactPhone: resp.OriginContactPhone,
-		OriginContactEmail: resp.OriginContactEmail, OriginAddress: resp.OriginAddress,
-		OriginNote: resp.OriginNote, OriginPostalCode: resp.OriginPostalCode,
-		OriginAreaID: resp.OriginAreaID, OriginLatitude: resp.OriginLatitude, OriginLongitude: resp.OriginLongitude,
-	}, nil
+	return settings, nil
 }
 
 // ---- Areas & courier catalog ---------------------------------------------
@@ -341,7 +334,7 @@ func (u BiteshipUsecase) GetRateQuote(ctx context.Context, req model.BiteshipRat
 	if err := u.requireConfigured(); err != nil {
 		return model.BiteshipRateQuoteResponse{}, err
 	}
-	settings, err := u.decryptedSettings(ctx)
+	settings, err := u.requireOriginSettings(ctx)
 	if err != nil {
 		return model.BiteshipRateQuoteResponse{}, err
 	}
@@ -432,11 +425,7 @@ func (u BiteshipUsecase) GetRateQuote(ctx context.Context, req model.BiteshipRat
 			Length: length, Width: width, Height: height, Weight: weight, Quantity: 1,
 		}},
 	}
-	if settings.OriginAreaID != "" {
-		rateReq.OriginAreaID = settings.OriginAreaID
-	} else {
-		rateReq.OriginPostalCode = settings.OriginPostalCode
-	}
+	rateReq.OriginPostalCode = settings.OriginPostalCode
 	if strings.TrimSpace(req.DestinationAreaID) != "" {
 		rateReq.DestinationAreaID = req.DestinationAreaID
 	} else {
@@ -445,10 +434,6 @@ func (u BiteshipUsecase) GetRateQuote(ctx context.Context, req model.BiteshipRat
 	if req.DestinationLatitude != nil && req.DestinationLongitude != nil {
 		rateReq.DestinationLatitude = req.DestinationLatitude
 		rateReq.DestinationLongitude = req.DestinationLongitude
-	}
-	if settings.OriginLatitude != nil && settings.OriginLongitude != nil {
-		rateReq.OriginLatitude = settings.OriginLatitude
-		rateReq.OriginLongitude = settings.OriginLongitude
 	}
 
 	resp, err := u.client.GetRates(ctx, rateReq)
@@ -601,7 +586,7 @@ func (u BiteshipUsecase) CreateOrderFromQuote(ctx context.Context, req model.Bit
 	if !ok {
 		return model.BiteshipCreateOrderResponse{}, fmt.Errorf("%w: layanan kurir tidak ada di quote ongkir", sharedentities.ErrValidation)
 	}
-	settings, err := u.decryptedSettings(ctx)
+	settings, err := u.requireOriginSettings(ctx)
 	if err != nil {
 		return model.BiteshipCreateOrderResponse{}, err
 	}
@@ -627,8 +612,7 @@ func (u BiteshipUsecase) CreateOrderFromQuote(ctx context.Context, req model.Bit
 		ShipperContactEmail: settings.OriginContactEmail,
 		OriginContactName:   settings.OriginContactName, OriginContactPhone: settings.OriginContactPhone,
 		OriginContactEmail: settings.OriginContactEmail, OriginAddress: settings.OriginAddress,
-		OriginNote: settings.OriginNote, OriginPostalCode: settings.OriginPostalCode,
-		OriginAreaID:           settings.OriginAreaID,
+		OriginPostalCode:       settings.OriginPostalCode,
 		DestinationContactName: req.DestinationContactName, DestinationContactPhone: req.DestinationContactPhone,
 		DestinationContactEmail: req.DestinationContactEmail, DestinationAddress: req.DestinationAddress,
 		DestinationNote: req.DestinationNote, DestinationPostalCode: req.DestinationPostalCode,
@@ -637,9 +621,6 @@ func (u BiteshipUsecase) CreateOrderFromQuote(ctx context.Context, req model.Bit
 		DeliveryType: deliveryType, DeliveryDate: req.DeliveryDate, DeliveryTime: req.DeliveryTime,
 		OrderNote: req.OrderNote, ReferenceID: referenceID, Items: snapshot.Items,
 		CourierInsurance: req.CourierInsurance,
-	}
-	if settings.OriginLatitude != nil && settings.OriginLongitude != nil {
-		createReq.OriginCoordinate = &biteship.Coordinate{Latitude: *settings.OriginLatitude, Longitude: *settings.OriginLongitude}
 	}
 	if req.DestinationLatitude != nil && req.DestinationLongitude != nil {
 		createReq.DestinationCoordinate = &biteship.Coordinate{Latitude: *req.DestinationLatitude, Longitude: *req.DestinationLongitude}

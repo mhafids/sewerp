@@ -47,21 +47,6 @@ func (ctl BiteshipController) GetSettings(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(sharedmodel.APIResponse[model.BiteshipOriginSettingsResponse]{Data: res})
 }
 
-func (ctl BiteshipController) UpdateSettings(c *fiber.Ctx) error {
-	var req model.BiteshipOriginSettingsRequest
-	if prob, bad := ctl.validator.DecodeStrictJSONBadRequestOnUnknown(c, &req); bad {
-		return sharedmodel.SendProblem(c, prob)
-	}
-	if prob, bad := ctl.validator.ValidateStruct(&req); bad {
-		return sharedmodel.SendProblem(c, prob)
-	}
-	res, err := ctl.usecase.UpdateSettings(c.UserContext(), req, biteshipActorID(c))
-	if err != nil {
-		return handleCourierDomainError(c, err)
-	}
-	return c.Status(fiber.StatusOK).JSON(sharedmodel.APIResponse[model.BiteshipOriginSettingsResponse]{Data: res})
-}
-
 func (ctl BiteshipController) SearchAreas(c *fiber.Ctx) error {
 	input := strings.TrimSpace(c.Query("input"))
 	if input == "" {

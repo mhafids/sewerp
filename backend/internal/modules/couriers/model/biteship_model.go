@@ -10,28 +10,13 @@ type BiteshipStatusResponse struct {
 	MaxActiveLocal int    `json:"max_active_couriers"`
 }
 
-type BiteshipOriginSettingsRequest struct {
-	OriginContactName  string   `json:"origin_contact_name" validate:"required,min=2,max=150,no_ctrl"`
-	OriginContactPhone string   `json:"origin_contact_phone" validate:"required,min=6,max=30,no_ctrl"`
-	OriginContactEmail string   `json:"origin_contact_email,omitempty" validate:"omitempty,email,max=150"`
-	OriginAddress      string   `json:"origin_address" validate:"required,min=5,max=500,no_ctrl"`
-	OriginNote         string   `json:"origin_note,omitempty" validate:"omitempty,max=300,no_ctrl"`
-	OriginPostalCode   int      `json:"origin_postal_code" validate:"required,min=10000,max=99999"`
-	OriginAreaID       string   `json:"origin_area_id,omitempty" validate:"omitempty,max=80,no_ctrl"`
-	OriginLatitude     *float64 `json:"origin_latitude,omitempty"`
-	OriginLongitude    *float64 `json:"origin_longitude,omitempty"`
-}
-
 type BiteshipOriginSettingsResponse struct {
 	OriginContactName  string     `json:"origin_contact_name"`
 	OriginContactPhone string     `json:"origin_contact_phone"`
 	OriginContactEmail string     `json:"origin_contact_email,omitempty"`
 	OriginAddress      string     `json:"origin_address"`
-	OriginNote         string     `json:"origin_note,omitempty"`
 	OriginPostalCode   int        `json:"origin_postal_code"`
-	OriginAreaID       string     `json:"origin_area_id,omitempty"`
-	OriginLatitude     *float64   `json:"origin_latitude,omitempty"`
-	OriginLongitude    *float64   `json:"origin_longitude,omitempty"`
+	Complete           bool       `json:"complete"`
 	UpdatedAt          *time.Time `json:"updated_at,omitempty"`
 }
 

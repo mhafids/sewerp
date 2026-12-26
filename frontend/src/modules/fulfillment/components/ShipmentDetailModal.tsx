@@ -35,7 +35,7 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
       setTracking(res);
       toast.success('Status resi diperbarui.');
     } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal cek resi. Pastikan pengiriman dibuat lewat Biteship.');
+      toast.error(err?.problem?.detail || 'Gagal cek resi. Coba lagi beberapa saat.');
     } finally {
       setTrackingLoading(false);
     }
@@ -172,15 +172,21 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
                   </Show>
                 </div>
 
-                {/* Cek resi Biteship */}
+                {/* Cek resi (Biteship / KALOG) */}
                 <div class="rounded-xl border border-slate-200 p-3.5 space-y-3 bg-white">
                   <div class="flex items-center justify-between gap-2">
                     <div>
                       <Text variant="caption" class="mb-0.5">Lacak Pengiriman</Text>
                       <div class="text-xs text-[#5F6F62]">
-                        {shipment.tracking_available === false
-                          ? 'Kurir ini belum mendukung cek resi via Biteship.'
-                          : 'Cek status terbaru via Biteship.'}
+                        {(() => {
+                          const isKalog =
+                            shipment.courier_code?.toUpperCase() === 'KLG' ||
+                            (shipment.courier_name ?? '').toUpperCase().includes('KALOG');
+                          const provider = isKalog ? 'KALOG' : 'Biteship';
+                          return shipment.tracking_available === false
+                            ? `Kurir ini belum mendukung cek resi via ${provider}.`
+                            : `Cek status terbaru via ${provider}.`;
+                        })()}
                       </div>
                     </div>
                     <Show when={shipment.tracking_available !== false}>

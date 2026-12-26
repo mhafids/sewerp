@@ -25,6 +25,7 @@ type OrderOptions struct {
 	EnableCourierSync   bool
 	EnableNotifications bool
 	Biteship            *couriersuc.BiteshipUsecase
+	Kalog               *couriersuc.KalogUsecase
 }
 
 type OrderUsecase struct {

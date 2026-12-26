@@ -101,6 +101,10 @@ type Config struct {
 	BiteshipWebhookHeaderKey   string
 	BiteshipWebhookHeaderValue string
 	BiteshipMaxActiveCouriers  int
+	KalogBaseURL               string
+	KalogTimeoutSeconds        int
+	KalogDefaultOrigin         string
+	KalogDefaultProduct        string
 
 	DBMaxOpenConns           int
 	DBMaxIdleConns           int
@@ -247,6 +251,10 @@ func LoadWithOptions(opts LoadOptions) (Config, error) {
 		BiteshipWebhookHeaderKey:   getEnv("BITESHIP_WEBHOOK_HEADER_KEY", "X-SewERP-Webhook"),
 		BiteshipWebhookHeaderValue: os.Getenv("BITESHIP_WEBHOOK_HEADER_VALUE"),
 		BiteshipMaxActiveCouriers:  getEnvInt("BITESHIP_MAX_ACTIVE_COURIERS", 3),
+		KalogBaseURL:               getEnv("KALOG_BASE_URL", "https://kailogistik.id"),
+		KalogTimeoutSeconds:        getEnvInt("KALOG_TIMEOUT_SECONDS", 20),
+		KalogDefaultOrigin:         getEnv("KALOG_DEFAULT_ORIGIN", "1101486"),
+		KalogDefaultProduct:        getEnv("KALOG_DEFAULT_PRODUCT", "1000025"),
 
 		DBMaxOpenConns:           getEnvInt("DB_MAX_OPEN_CONNS", 25),
 		DBMaxIdleConns:           getEnvInt("DB_MAX_IDLE_CONNS", 10),

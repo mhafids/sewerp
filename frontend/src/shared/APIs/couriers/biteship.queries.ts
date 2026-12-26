@@ -9,10 +9,9 @@ import {
   refreshShipmentTracking,
   searchBiteshipAreas,
   syncBiteshipCouriers,
-  updateBiteshipSettings,
   updateCourierServiceBiteshipStatus,
 } from './biteship.api';
-import type { BiteshipOriginSettings, BiteshipCreateOrderInput } from './biteship.types';
+import type { BiteshipCreateOrderInput } from './biteship.types';
 
 export const BITESHIP_QUERY_KEYS = {
   status: ['biteship', 'status'] as const,
@@ -47,17 +46,6 @@ export function createBiteshipAreasQuery(input: () => string, customClient?: Que
         enabled: value.length >= 2,
       };
     },
-    () => client
-  );
-}
-
-export function createUpdateBiteshipSettingsMutation(customClient?: QueryClient) {
-  const client = resolveQueryClient(customClient);
-  return createMutation(
-    () => ({
-      mutationFn: (input: BiteshipOriginSettings) => updateBiteshipSettings(input),
-      onSuccess: () => void client.invalidateQueries({ queryKey: BITESHIP_QUERY_KEYS.settings }),
-    }),
     () => client
   );
 }

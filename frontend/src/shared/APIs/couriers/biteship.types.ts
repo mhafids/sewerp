@@ -11,11 +11,8 @@ export interface BiteshipOriginSettings {
   origin_contact_phone: string;
   origin_contact_email?: string;
   origin_address: string;
-  origin_note?: string;
   origin_postal_code: number;
-  origin_area_id?: string;
-  origin_latitude?: number;
-  origin_longitude?: number;
+  complete: boolean;
   updated_at?: string;
 }
 

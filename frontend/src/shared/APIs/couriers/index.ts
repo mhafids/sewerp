@@ -6,3 +6,6 @@ export * from './couriers.queries';
 export * from './biteship.types';
 export * from './biteship.api';
 export * from './biteship.queries';
+export * from './kalog.types';
+export * from './kalog.api';
+export * from './kalog.queries';
