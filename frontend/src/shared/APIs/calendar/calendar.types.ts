@@ -1,7 +1,7 @@
 export interface CalendarHoliday {
   date: string;
   name: string;
-  type: 'libur_nasional' | 'custom' | string;
+  type: 'libur_nasional' | 'cuti_bersama' | 'custom' | string;
   source: string;
   is_active: boolean;
   synced_at?: string;

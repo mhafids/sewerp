@@ -51,15 +51,20 @@ type pauseBunModel struct {
 	UpdatedAt       time.Time  `bun:"updated_at"`
 }
 
-func (r OrderRepository) upsertTimeline(ctx context.Context, tx bun.Tx, orderID uuid.UUID, estimatedDays int) error {
+func (r OrderRepository) upsertTimeline(ctx context.Context, tx bun.Tx, orderID uuid.UUID, estimatedDays int, estimatedEndDate *time.Time) error {
 	now := time.Now().UTC()
+	var endDateStr any
+	if estimatedEndDate != nil {
+		endDateStr = estimatedEndDate.In(workingdays.Jakarta).Format("2006-01-02")
+	}
 	_, err := tx.ExecContext(ctx,
-		`INSERT INTO ordering.order_timelines (order_id, estimated_days, created_at, updated_at)
-		 VALUES (?, ?, ?, ?)
+		`INSERT INTO ordering.order_timelines (order_id, estimated_days, estimated_end_date, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?)
 		 ON CONFLICT (order_id) DO UPDATE
 		 SET estimated_days = EXCLUDED.estimated_days,
+		     estimated_end_date = COALESCE(EXCLUDED.estimated_end_date, ordering.order_timelines.estimated_end_date),
 		     updated_at = EXCLUDED.updated_at`,
-		orderID, estimatedDays, now, now)
+		orderID, estimatedDays, endDateStr, now, now)
 	if err != nil {
 		return fmt.Errorf("upsert order timeline: %w", err)
 	}

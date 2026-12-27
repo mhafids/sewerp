@@ -170,14 +170,26 @@ func EnsureTimelineStart(ctx context.Context, tx bun.Tx, orderID uuid.UUID, now 
 		return err
 	}
 	start := cal.NextWorkingDayAfter(now)
+	estimatedDays := tl.EstimatedDays
 	var end *time.Time
-	if tl.EstimatedDays > 0 {
-		e := cal.AddWorkingDays(start, tl.EstimatedDays)
+	if estimatedDays > 0 {
+		e := cal.AddWorkingDays(start, estimatedDays)
 		end = &e
+	} else if tl.EndDate != nil {
+		e := DateOnly(*tl.EndDate)
+		end = &e
+		if !e.Before(start) {
+			w := cal.WorkingDaysBetween(start, e.AddDate(0, 0, 1))
+			if w < 1 {
+				w = 1
+			}
+			estimatedDays = w
+		}
 	}
 	_, err = tx.NewUpdate().
 		TableExpr("ordering.order_timelines").
 		Set("start_date = ?", start.Format(dateLayout)).
+		Set("estimated_days = ?", estimatedDays).
 		Set("estimated_end_date = ?", nullableDate(end)).
 		Set("updated_at = ?", now).
 		Where("order_id = ?", orderID).
@@ -262,6 +274,16 @@ func RecalcTimelineEnd(ctx context.Context, tx bun.Tx, orderID uuid.UUID, now ti
 		Exec(ctx)
 	if err != nil {
 		return fmt.Errorf("update timeline end: %w", err)
+	}
+	if end != nil {
+		if _, err := tx.NewUpdate().
+			TableExpr("ordering.orders").
+			Set("deadline = ?", end.Format(dateLayout)).
+			Set("updated_at = ?", now).
+			Where("id = ?", orderID).
+			Exec(ctx); err != nil {
+			return fmt.Errorf("sync order deadline: %w", err)
+		}
 	}
 	return nil
 }

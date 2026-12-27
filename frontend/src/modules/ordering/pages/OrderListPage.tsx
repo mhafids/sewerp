@@ -43,6 +43,7 @@ import {
   type ColumnDef,
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
+import { formatDateIndo } from '@/shared/utils/date';
 import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 
 export function OrderListPage() {
@@ -251,6 +252,15 @@ export function OrderListPage() {
       cell: (row) => (
         <span class="text-sm font-mono tabular-nums font-semibold text-[#131B14]">
           {formatRupiah(row.grand_total)}
+        </span>
+      ),
+    },
+    {
+      key: 'deadline',
+      header: 'Deadline',
+      cell: (row) => (
+        <span class="text-xs font-medium text-[#131B14]">
+          {formatDateIndo(row.deadline)}
         </span>
       ),
     },
@@ -648,6 +658,11 @@ export function OrderListPage() {
                       </span>
                     </Show>
                   </div>
+                  <Show when={isFieldVisible('deadline')}>
+                    <div class="text-[11px] text-[#5F6F62]">
+                      Deadline: <span class="font-medium text-[#131B14]">{formatDateIndo(row.deadline)}</span>
+                    </div>
+                  </Show>
                 </div>
               </AdaptiveCard>
             );

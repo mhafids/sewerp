@@ -19,6 +19,7 @@ import (
 	srguc "github.com/hikuga/sewerp/backend/internal/modules/surcharges/usecases"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
 	sharedmodel "github.com/hikuga/sewerp/backend/internal/shared/model"
+	"github.com/hikuga/sewerp/backend/internal/shared/workingdays"
 )
 
 type OrderOptions struct {
@@ -72,6 +73,19 @@ func (u OrderUsecase) AvailableCustomers(ctx context.Context) ([]entities.Availa
 	return u.repo.AvailableCustomers(ctx)
 }
 
+func parseOrderDeadline(raw string, fallbackBase time.Time) (time.Time, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		d := workingdays.DateOnly(fallbackBase).AddDate(0, 0, 7)
+		return d, nil
+	}
+	parsed, err := time.ParseInLocation("2006-01-02", trimmed, workingdays.Jakarta)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("%w: format tanggal deadline tidak valid (YYYY-MM-DD)", sharedentities.ErrValidation)
+	}
+	return parsed, nil
+}
+
 func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormRequest) (entities.Order, error) {
 	custID, err := sharedentities.ParseUUIDv7(req.CustomerID)
 	if err != nil {
@@ -92,6 +106,10 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 	}
 
 	now := time.Now().UTC().Truncate(time.Microsecond)
+	deadline, err := parseOrderDeadline(req.Deadline, now)
+	if err != nil {
+		return entities.Order{}, err
+	}
 	orderID, err := sharedentities.NewUUIDv7()
 	if err != nil {
 		return entities.Order{}, err
@@ -113,6 +131,11 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 	}
 
 	code := entities.GenerateTrOrderCode(now, 0)
+	var estimatedEndDate *time.Time
+	if strings.TrimSpace(req.Deadline) != "" {
+		d := deadline
+		estimatedEndDate = &d
+	}
 	order := entities.Order{
 		ID:                      orderID,
 		Code:                    code,
@@ -129,6 +152,8 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 		TotalPerOrderSurcharges: totalPerOrder,
 		GrandTotal:              grandTotal,
 		EstimatedDays:           estimatedDays,
+		EstimatedEndDate:        estimatedEndDate,
+		Deadline:                deadline,
 		PaidAmount:              0,
 		Status:                  entities.StatusDraft,
 		IsArchived:              false,
@@ -161,8 +186,10 @@ func (u OrderUsecase) CreateOrder(ctx context.Context, req model.OrderFormReques
 	if err := u.repo.Create(ctx, order, genesisBlock); err != nil {
 		return entities.Order{}, err
 	}
-	if err := u.repo.UpsertOrderShippingPlan(ctx, orderID, shippingPlan); err != nil {
-		return entities.Order{}, err
+	if shippingPlan != nil {
+		if err := u.repo.UpsertOrderShippingPlan(ctx, orderID, *shippingPlan); err != nil {
+			return entities.Order{}, err
+		}
 	}
 
 	// NOTIF: order dibuat (broadcast). Order baru selalu draft & belum
@@ -202,6 +229,15 @@ func (u OrderUsecase) UpdateOrder(ctx context.Context, id uuid.UUID, req model.O
 	}
 
 	now := time.Now().UTC().Truncate(time.Microsecond)
+	if strings.TrimSpace(req.Deadline) != "" {
+		deadline, err := parseOrderDeadline(req.Deadline, existing.CreatedAt)
+		if err != nil {
+			return entities.Order{}, err
+		}
+		existing.Deadline = deadline
+		d := deadline
+		existing.EstimatedEndDate = &d
+	}
 	existing.Name = req.Name
 	existing.Description = req.Description
 	existing.ShippingFee = effectiveShippingFee
@@ -217,8 +253,14 @@ func (u OrderUsecase) UpdateOrder(ctx context.Context, id uuid.UUID, req model.O
 	if err := u.repo.UpdateDraft(ctx, existing, blk); err != nil {
 		return entities.Order{}, err
 	}
-	if err := u.repo.UpsertOrderShippingPlan(ctx, id, shippingPlan); err != nil {
-		return entities.Order{}, err
+	if shippingPlan != nil {
+		if err := u.repo.UpsertOrderShippingPlan(ctx, id, *shippingPlan); err != nil {
+			return entities.Order{}, err
+		}
+	} else {
+		if err := u.repo.DeleteOrderShippingPlan(ctx, id); err != nil {
+			return entities.Order{}, err
+		}
 	}
 	return u.repo.FindByID(ctx, id)
 }

@@ -83,7 +83,7 @@ export function CalendarSettingsCard() {
             Kalender Kerja &amp; Libur Nasional
           </h2>
           <p class="text-xs text-slate-500 mt-1">
-            Akhir pekan dan libur nasional tidak dihitung dalam perkiraan pengerjaan pesanan. Cuti bersama tidak dihitung.
+            Akhir pekan, libur nasional, dan cuti bersama tidak dihitung dalam perkiraan pengerjaan pesanan.
           </p>
         </div>
       </div>
@@ -160,8 +160,20 @@ export function CalendarSettingsCard() {
                 <div class="flex items-center justify-between gap-3 px-3 py-2 text-xs">
                   <span class="font-mono text-slate-600">{h.date}</span>
                   <span class="flex-1 text-slate-800">{h.name}</span>
-                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                    {h.type === 'custom' ? 'Khusus' : 'Libur Nasional'}
+                  <span
+                    class={`px-2 py-0.5 rounded font-medium ${
+                      h.type === 'cuti_bersama'
+                        ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                        : h.type === 'custom'
+                        ? 'bg-slate-100 text-slate-600'
+                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    }`}
+                  >
+                    {h.type === 'cuti_bersama'
+                      ? 'Cuti Bersama'
+                      : h.type === 'custom'
+                      ? 'Khusus'
+                      : 'Libur Nasional'}
                   </span>
                 </div>
               )}

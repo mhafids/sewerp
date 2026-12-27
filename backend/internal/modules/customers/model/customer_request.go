@@ -25,7 +25,7 @@ type CustomerFormRequest struct {
 	Category  string                 `json:"category" validate:"required,enum=customers.category"`
 	Status    string                 `json:"status" validate:"required,enum=customers.status"`
 	Notes     string                 `json:"notes" validate:"omitempty,max=500,no_ctrl"`
-	Addresses []CustomerAddressInput `json:"addresses" validate:"required,min=1,max=50,dive"`
+	Addresses []CustomerAddressInput `json:"addresses" validate:"omitempty,max=50,dive"`
 }
 
 func (r CustomerFormRequest) Trim() CustomerFormRequest {

@@ -88,20 +88,24 @@ func (r CalendarRepository) UpsertNationalHolidays(ctx context.Context, year int
 			if err != nil {
 				return fmt.Errorf("invalid holiday date %q: %w", item.Date, err)
 			}
+			holidayType := entities.HolidayTypeNational
+			if item.Type == entities.HolidayTypeCutiBersama {
+				holidayType = entities.HolidayTypeCutiBersama
+			}
 			dateStr := d.Format("2006-01-02")
 			dates = append(dates, dateStr)
 			_, err = tx.ExecContext(ctx,
 				`INSERT INTO supporting.holidays (holiday_date, name, type, is_active, source, synced_at, created_at, updated_at)
-				 VALUES (?, ?, 'libur_nasional', TRUE, ?, ?, ?, ?)
+				 VALUES (?, ?, ?, TRUE, ?, ?, ?, ?)
 				 ON CONFLICT (holiday_date) DO UPDATE
 				 SET name = EXCLUDED.name,
-				     type = 'libur_nasional',
+				     type = EXCLUDED.type,
 				     is_active = TRUE,
 				     source = EXCLUDED.source,
 				     synced_at = EXCLUDED.synced_at,
 				     updated_at = EXCLUDED.updated_at
 				 WHERE supporting.holidays.type <> 'custom'`,
-				dateStr, item.Name, source, now, now, now)
+				dateStr, item.Name, holidayType, source, now, now, now)
 			if err != nil {
 				return fmt.Errorf("upsert holiday %s: %w", dateStr, err)
 			}
@@ -111,7 +115,7 @@ func (r CalendarRepository) UpsertNationalHolidays(ctx context.Context, year int
 		if len(dates) == 0 {
 			_, err := tx.ExecContext(ctx,
 				`DELETE FROM supporting.holidays
-				 WHERE type = 'libur_nasional'
+				 WHERE type IN ('libur_nasional', 'cuti_bersama')
 				   AND EXTRACT(YEAR FROM holiday_date) = ?`, year)
 			if err != nil {
 				return fmt.Errorf("prune stale holidays: %w", err)
@@ -119,7 +123,7 @@ func (r CalendarRepository) UpsertNationalHolidays(ctx context.Context, year int
 		} else {
 			_, err := tx.ExecContext(ctx,
 				`DELETE FROM supporting.holidays
-				 WHERE type = 'libur_nasional'
+				 WHERE type IN ('libur_nasional', 'cuti_bersama')
 				   AND EXTRACT(YEAR FROM holiday_date) = ?
 				   AND holiday_date::text NOT IN (?)`,
 				year, bun.In(dates))

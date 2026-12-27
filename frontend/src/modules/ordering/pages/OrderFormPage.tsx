@@ -64,6 +64,7 @@ import {
   type MockupPreviewTarget,
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
+import { formatDateIndo } from '@/shared/utils/date';
 import { revokeMockupUrl } from '@/shared/utils/imageToWebp';
 
 function createEmptySizeRow(size: OrderSizeOption = 'M'): OrderItemSizeRowInput {
@@ -111,6 +112,7 @@ export function OrderFormPage() {
   const [customerId, setCustomerId] = createSignal('');
   const [name, setName] = createSignal('');
   const [description, setDescription] = createSignal('');
+  const [deadline, setDeadline] = createSignal('');
   const [shippingFee, setShippingFee] = createSignal(0);
   const [perOrderSurchargeIds, setPerOrderSurchargeIds] = createSignal<string[]>([]);
   const [priceListId, setPriceListId] = createSignal('');
@@ -120,6 +122,7 @@ export function OrderFormPage() {
   const rateMutation = createBiteshipRateMutation();
   const kalogOptionsQuery = createKalogOptionsQuery(() => Boolean(customerId()));
   const kalogRateMutation = createKalogRateMutation();
+  const [deliveryMode, setDeliveryMode] = createSignal<'pickup' | 'shipping'>('pickup');
   const [selectedAddressId, setSelectedAddressId] = createSignal('');
   const [rateQuote, setRateQuote] = createSignal<BiteshipRateQuote | null>(null);
   const [selectedRate, setSelectedRate] = createSignal<BiteshipRateOption | null>(null);
@@ -166,6 +169,7 @@ export function OrderFormPage() {
       setCustomerId(data.customer_id);
       setName(data.name);
       setDescription(data.description ?? '');
+      setDeadline(data.deadline ?? '');
       setShippingFee(data.shipping_fee);
       setPerOrderSurchargeIds([...data.per_order_surcharge_ids]);
       setPriceListId(data.price_list_id ?? '');
@@ -199,6 +203,7 @@ export function OrderFormPage() {
       setSubmitIdempKey(generateIdempotencyKey());
       const plan = data.shipping_plan ?? null;
       setExistingPlan(plan);
+      setDeliveryMode(plan?.customer_address_id ? 'shipping' : 'pickup');
       setSelectedAddressId(plan?.customer_address_id ?? '');
       setRateQuote(null);
       setSelectedRate(null);
@@ -270,7 +275,7 @@ export function OrderFormPage() {
 
   createEffect(() => {
     const addrs = customerAddresses();
-    if (!customerId() || addrs.length === 0) {
+    if (!customerId() || deliveryMode() !== 'shipping' || addrs.length === 0) {
       return;
     }
     if (!selectedAddressId() || !addrs.some((a) => a.id === selectedAddressId())) {
@@ -282,6 +287,22 @@ export function OrderFormPage() {
       if (!isEditMode()) setShippingFee(0);
     }
   });
+
+  const handleSelectDeliveryMode = (mode: 'pickup' | 'shipping') => {
+    if (mode === deliveryMode()) return;
+    setDeliveryMode(mode);
+    if (mode === 'pickup') {
+      setSelectedAddressId('');
+      setKalogDestinationCode('');
+      invalidateRate();
+    } else {
+      const addrs = customerAddresses();
+      if (addrs.length > 0) {
+        const def = addrs.find((a) => a.is_default) ?? addrs[0];
+        setSelectedAddressId(def.id);
+      }
+    }
+  };
 
   const handleSelectAddress = (id: string) => {
     if (id === selectedAddressId()) return;
@@ -432,6 +453,7 @@ export function OrderFormPage() {
 
   const handleCustomerChange = (nextCustomerId: string) => {
     setCustomerId(nextCustomerId);
+    setDeliveryMode('pickup');
     setSelectedAddressId('');
     setRateQuote(null);
     setSelectedRate(null);
@@ -502,8 +524,9 @@ export function OrderFormPage() {
     customer_id: customerId(),
     name: name(),
     description: description().trim() || undefined,
+    deadline: deadline(),
     price_list_id: priceListId() || undefined,
-    shipping_fee: shippingFee(),
+    shipping_fee: deliveryMode() === 'pickup' ? 0 : shippingFee(),
     per_order_surcharge_ids: [...perOrderSurchargeIds()],
     items: unwrap(items).map((it) => ({
       ...it,
@@ -514,8 +537,9 @@ export function OrderFormPage() {
         per_size_surcharge_ids: [...s.per_size_surcharge_ids],
       })),
     })),
-    shipping: selectedAddressId()
-      ? {
+    shipping:
+      deliveryMode() === 'shipping' && selectedAddressId()
+        ? {
           customer_address_id: selectedAddressId(),
           weight_grams: actualWeight() > 0 ? actualWeight() : undefined,
           length_cm: actualLength() > 0 ? actualLength() : undefined,
@@ -787,6 +811,19 @@ export function OrderFormPage() {
                       error={fieldErrors()['name']}
                     />
 
+                    <TextInput
+                      label="Deadline *"
+                      type="date"
+                      value={deadline()}
+                      disabled={isEditLocked()}
+                      onInput={(e) => {
+                        setDeadline(e.currentTarget.value);
+                        handleFieldChange('deadline');
+                      }}
+                      onBlur={() => validateSinglePath('deadline')}
+                      error={fieldErrors()['deadline']}
+                    />
+
                     <Show when={hasCustomerPriceLists()}>
                       <SearchableSelect
                         label="Daftar Harga"
@@ -935,8 +972,8 @@ export function OrderFormPage() {
                       </span>
                     </div>
                     <div class="flex justify-between pt-2 border-t border-matcha-100 text-[#435246]">
-                      <span>Perkiraan Pengerjaan</span>
-                      <span class="font-semibold">{estimatedDays()} hari kerja</span>
+                      <span>Deadline</span>
+                      <span class="font-semibold">{deadline() ? formatDateIndo(deadline()) : '-'}</span>
                     </div>
                   </div>
                 </AdaptiveCard>
@@ -1068,29 +1105,6 @@ export function OrderFormPage() {
                                 error={fieldErrors()[`items.${idx()}.description`]}
                               />
                             </div>
-
-                            <TextInput
-                              label="Perkiraan Pengerjaan Item (Hari Kerja)"
-                              type="number"
-                              min={0}
-                              max={3650}
-                              placeholder="0"
-                              hint={
-                                linkedPlItem()
-                                  ? `Default dari price list: ${linkedPlItem()!.duration_days ?? 0} hari. Bisa diubah untuk order ini.`
-                                  : 'Lama pengerjaan dasar dalam hari kerja.'
-                              }
-                              value={item.duration_days ?? linkedPlItem()?.duration_days ?? 0}
-                              disabled={isEditLocked()}
-                              onInput={(e) =>
-                                setItems(
-                                  idx(),
-                                  'duration_days',
-                                  Math.max(0, Number(e.currentTarget.value) || 0)
-                                )
-                              }
-                              error={fieldErrors()[`items.${idx()}.duration_days`]}
-                            />
 
                             {/* Mockups (always editable even when Price List item selected) */}
                             <div class="border-t border-dashed border-matcha-200 pt-3 space-y-2">
@@ -1480,15 +1494,53 @@ export function OrderFormPage() {
                   when={customerId()}
                   fallback={
                     <div class="rounded-xl border border-dashed border-matcha-200 p-4 text-sm text-[#5F6F62]">
-                      Pilih pelanggan dulu untuk melihat alamat pengiriman.
+                      Pilih pelanggan dulu untuk mengatur pengiriman atau pilih datang langsung.
                     </div>
                   }
                 >
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={isEditLocked()}
+                      onClick={() => handleSelectDeliveryMode('pickup')}
+                      class={`text-left rounded-xl border p-3 transition ${
+                        deliveryMode() === 'pickup'
+                          ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
+                          : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
+                      } ${isEditLocked() ? 'opacity-70 cursor-not-allowed' : ''}`}
+                    >
+                      <div class="font-semibold text-sm text-[#131B14]">Datang Langsung</div>
+                      <div class="text-xs text-[#5F6F62] mt-0.5">
+                        Pelanggan ambil di tempat — tanpa alamat &amp; ongkos kirim Rp 0.
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isEditLocked()}
+                      onClick={() => handleSelectDeliveryMode('shipping')}
+                      class={`text-left rounded-xl border p-3 transition ${
+                        deliveryMode() === 'shipping'
+                          ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
+                          : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
+                      } ${isEditLocked() ? 'opacity-70 cursor-not-allowed' : ''}`}
+                    >
+                      <div class="font-semibold text-sm text-[#131B14]">Kirim ke Alamat</div>
+                      <div class="text-xs text-[#5F6F62] mt-0.5">
+                        Pilih alamat pelanggan, cek ongkir Biteship / KALOG, atau isi ongkir manual.
+                      </div>
+                    </button>
+                  </div>
+
+                  <Show when={deliveryMode() === 'shipping'}>
                   <div class="space-y-2">
                     <div class="text-sm font-semibold text-[#131B14]">Kirim ke mana?</div>
                     <Show
                       when={customerAddresses().length > 0}
-                      fallback={<p class="text-sm text-[#5F6F62]">Customer ini belum punya alamat.</p>}
+                      fallback={
+                        <p class="text-sm text-[#5F6F62]">
+                          Pelanggan ini belum punya alamat. Pilih <strong>Datang Langsung</strong> di atas atau tambahkan alamat di profil pelanggan.
+                        </p>
+                      }
                     >
                       <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                         <For each={customerAddresses()}>
@@ -1755,6 +1807,7 @@ export function OrderFormPage() {
                       />
                     </div>
                   </div>
+                  </Show>
                 </Show>
               </div>
             </AdaptiveCard>

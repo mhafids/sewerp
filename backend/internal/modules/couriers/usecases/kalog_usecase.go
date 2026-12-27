@@ -272,6 +272,44 @@ func (u KalogUsecase) RefreshTrackingByShipment(ctx context.Context, shipmentID 
 	return out, nil
 }
 
+// Track checks a KALOG waybill without touching shipment rows. It performs at
+// most one external KALOG request and is used by the standalone Cek Resi page.
+func (u KalogUsecase) Track(ctx context.Context, waybill string) (model.BiteshipTrackingResponse, error) {
+	if !u.configured() {
+		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: integrasi KALOG belum tersedia", sharedentities.ErrValidation)
+	}
+	waybill = strings.TrimSpace(waybill)
+	if waybill == "" {
+		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: nomor resi KALOG wajib diisi", sharedentities.ErrValidation)
+	}
+	result, err := u.client.Track(ctx, waybill)
+	if err != nil {
+		if kalog.IsNotFound(err) {
+			return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: nomor resi KALOG tidak ditemukan", sharedentities.ErrNotFound)
+		}
+		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: cek resi KALOG gagal: %v", sharedentities.ErrValidation, err)
+	}
+	now := time.Now().UTC()
+	waybillID := firstNonEmpty(result.TrackingNumber, waybill)
+	status := result.Status
+	for _, ev := range result.History {
+		if strings.TrimSpace(ev.Status) != "" {
+			status = ev.Status
+		}
+	}
+	out := model.BiteshipTrackingResponse{
+		WaybillID: waybillID, Status: status,
+		CourierCode: "kalog", UpdatedAt: now.Format(time.RFC3339), Source: "kalog",
+		History: make([]model.BiteshipTrackingEventResponse, 0, len(result.History)),
+	}
+	for _, ev := range result.History {
+		out.History = append(out.History, model.BiteshipTrackingEventResponse{
+			Status: ev.Status, Note: ev.Note, UpdatedAt: ev.UpdatedAt,
+		})
+	}
+	return out, nil
+}
+
 func (u KalogUsecase) decryptShipmentTrackingNumber(rec entities.CourierShipmentRecord) (string, error) {
 	if rec.TrackingNumberEnc == "" {
 		return "", nil

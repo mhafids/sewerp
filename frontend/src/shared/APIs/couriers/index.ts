@@ -9,3 +9,6 @@ export * from './biteship.queries';
 export * from './kalog.types';
 export * from './kalog.api';
 export * from './kalog.queries';
+export * from './shipping.types';
+export * from './shipping.api';
+export * from './shipping.queries';

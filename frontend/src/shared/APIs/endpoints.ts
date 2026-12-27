@@ -149,6 +149,10 @@ export const API_ENDPOINTS = {
   KALOG_OPTIONS: '/api/v1/fulfillment/kalog/options',
   KALOG_RATES: '/api/v1/fulfillment/kalog/rates',
 
+  // Fulfillment — Shipping tools (merged Cek Ongkir & standalone Cek Resi)
+  SHIPPING_RATES: '/api/v1/fulfillment/shipping/rates',
+  SHIPPING_TRACKING: '/api/v1/fulfillment/shipping/tracking',
+
   // Supporting
   UPLOADS: '/api/v1/supporting/uploads',
   ASSETS: '/api/v1/supporting/assets',

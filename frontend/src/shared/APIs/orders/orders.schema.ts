@@ -131,6 +131,9 @@ export const orderFormSchema = z
       .trim()
       .max(500, 'Deskripsi maksimal 500 karakter')
       .optional(),
+    deadline: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal deadline wajib dipilih (YYYY-MM-DD)'),
     price_list_id: z.string().min(1).optional(),
     shipping_fee: z
       .number({ message: 'Ongkos kirim harus berupa angka' })
@@ -147,7 +150,7 @@ export const orderFormSchema = z
       .min(1, 'Minimal 1 detail item order wajib diisi'),
     shipping: z
       .object({
-        customer_address_id: z.string().min(1, 'Alamat pengiriman wajib dipilih'),
+        customer_address_id: z.string().min(1).optional(),
         weight_grams: z.number().int().min(100).max(10000000).optional(),
         length_cm: z.number().int().min(1).max(500).optional(),
         width_cm: z.number().int().min(1).max(500).optional(),

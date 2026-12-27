@@ -45,7 +45,7 @@ type OrderDetailItemInput struct {
 }
 
 type OrderShippingRequest struct {
-	CustomerAddressID    string `json:"customer_address_id" validate:"required,uuidv7"`
+	CustomerAddressID    string `json:"customer_address_id,omitempty" validate:"omitempty,uuidv7"`
 	WeightGrams          *int   `json:"weight_grams,omitempty" validate:"omitempty,min=100,max=10000000"`
 	LengthCm             *int   `json:"length_cm,omitempty" validate:"omitempty,min=1,max=500"`
 	WidthCm              *int   `json:"width_cm,omitempty" validate:"omitempty,min=1,max=500"`
@@ -64,6 +64,7 @@ type OrderFormRequest struct {
 	CustomerID           string                 `json:"customer_id" validate:"required,uuidv7"`
 	Name                 string                 `json:"name" validate:"required,min=2,max=120,no_ctrl"`
 	Description          string                 `json:"description,omitempty" validate:"omitempty,max=500,no_ctrl"`
+	Deadline             string                 `json:"deadline,omitempty" validate:"omitempty,datetime=2006-01-02"`
 	PriceListID          string                 `json:"price_list_id,omitempty" validate:"omitempty,uuidv7"`
 	ShippingFee          int64                  `json:"shipping_fee" validate:"min=0,max=1000000000"`
 	PerOrderSurchargeIDs []string               `json:"per_order_surcharge_ids" validate:"required,max=50,dive,uuidv7"`

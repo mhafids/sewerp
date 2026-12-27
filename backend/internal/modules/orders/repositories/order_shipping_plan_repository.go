@@ -154,6 +154,16 @@ func (r OrderRepository) UpsertOrderShippingPlan(ctx context.Context, orderID uu
 	return nil
 }
 
+func (r OrderRepository) DeleteOrderShippingPlan(ctx context.Context, orderID uuid.UUID) error {
+	if _, err := r.db.NewDelete().
+		Model((*orderShippingPlanBunModel)(nil)).
+		Where("order_id = ?", orderID).
+		Exec(ctx); err != nil {
+		return fmt.Errorf("delete order shipping plan: %w", err)
+	}
+	return nil
+}
+
 func (r OrderRepository) loadShippingPlan(ctx context.Context, orderID uuid.UUID) (entities.OrderShippingPlan, bool, error) {
 	var row orderShippingPlanBunModel
 	err := r.db.NewSelect().Model(&row).Where("osp.order_id = ?", orderID).Scan(ctx)

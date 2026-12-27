@@ -105,6 +105,18 @@ export const DEFAULT_SIDEBAR_ITEMS: SidebarNavItemConfig[] = [
     icon: 'package',
   },
   {
+    id: 'cek-ongkir',
+    label: 'Cek Ongkir',
+    href: '/cek-ongkir',
+    icon: 'truck',
+  },
+  {
+    id: 'cek-resi',
+    label: 'Cek Resi',
+    href: '/cek-resi',
+    icon: 'file-text',
+  },
+  {
     id: 'payments',
     label: 'Keuangan',
     mobileLabel: 'Keuangan & Tagihan',
@@ -140,7 +152,7 @@ export const DEFAULT_SIDEBAR_CONFIG: SidebarNavConfigObject = {
       id: 'transactions',
       title: 'Transaksi & Pelanggan',
       items: DEFAULT_SIDEBAR_ITEMS.filter((i) =>
-        ['orders', 'customers', 'shipments'].includes(i.id)
+        ['orders', 'customers', 'shipments', 'cek-ongkir', 'cek-resi'].includes(i.id)
       ),
     },
     {

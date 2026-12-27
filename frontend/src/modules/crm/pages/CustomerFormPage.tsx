@@ -61,9 +61,7 @@ export function CustomerFormPage() {
   const [category, setCategory] = createSignal<CustomerCategory>('b2b');
   const [status, setStatus] = createSignal<CustomerStatus>('active');
   const [notes, setNotes] = createSignal('');
-  const [addresses, setAddresses] = createStore<CustomerAddressInput[]>([
-    createEmptyAddress(true),
-  ]);
+  const [addresses, setAddresses] = createStore<CustomerAddressInput[]>([]);
 
   const [fieldErrors, setFieldErrors] = createSignal<Record<string, string>>({});
   const [hasSubmitted, setHasSubmitted] = createSignal(false);
@@ -93,7 +91,7 @@ export function CustomerFormPage() {
                 postal_code: addr.postal_code,
                 is_default: addr.is_default,
               }))
-            : [createEmptyAddress(true)]
+            : []
         )
       );
       setFieldErrors({});
@@ -157,10 +155,8 @@ export function CustomerFormPage() {
   };
 
   const handleRemoveAddress = (index: number) => {
-    if (addresses.length <= 1) return;
     setAddresses(
       produce((draft) => {
-        if (draft.length <= 1) return;
         const targetWasDefault = draft[index]?.is_default;
         draft.splice(index, 1);
         if (targetWasDefault && draft.length > 0 && !draft.some((a) => a.is_default)) {
@@ -267,7 +263,7 @@ export function CustomerFormPage() {
             <Text variant="caption" class="mt-0.5">
               {isEditMode()
                 ? 'Perbarui profil pelanggan dan daftar alamat pengiriman.'
-                : 'Lengkapi data pelanggan baru beserta minimal satu alamat utama.'}
+                : 'Lengkapi data pelanggan baru (alamat pengiriman bersifat opsional).'}
             </Text>
           </div>
         </div>
@@ -395,7 +391,7 @@ export function CustomerFormPage() {
                       <span>Daftar Alamat ({addresses.length})</span>
                     </Heading>
                     <Text variant="muted">
-                      Dapat memiliki lebih dari 1 alamat; tepat satu harus menjadi alamat utama.
+                      Opsional; jika lebih dari 1 alamat, pilih satu sebagai alamat utama.
                     </Text>
                   </div>
                   <Button
@@ -411,6 +407,14 @@ export function CustomerFormPage() {
               }
             >
               <div class="space-y-4">
+                <Show
+                  when={addresses.length > 0}
+                  fallback={
+                    <div class="rounded-xl border border-dashed border-matcha-200 p-4 text-sm text-[#5F6F62]">
+                      Belum ada alamat. Opsional jika pelanggan datang langsung.
+                    </div>
+                  }
+                >
                 <For each={addresses}>
                   {(addr, idx) => (
                     <div
@@ -449,7 +453,6 @@ export function CustomerFormPage() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            disabled={addresses.length <= 1}
                             aria-label={`Hapus alamat ${idx() + 1}`}
                             leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
                             onClick={() => handleRemoveAddress(idx())}
@@ -545,6 +548,7 @@ export function CustomerFormPage() {
                     </div>
                   )}
                 </For>
+                </Show>
 
                 <Show when={fieldErrors()['addresses']}>
                   <p role="alert" class="text-xs font-medium text-rose-600">

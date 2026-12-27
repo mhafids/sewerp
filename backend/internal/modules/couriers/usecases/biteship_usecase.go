@@ -910,6 +910,32 @@ func (u BiteshipUsecase) RefreshTrackingByShipment(ctx context.Context, shipment
 	return buildTrackingResponse(track, firstNonEmpty(track.WaybillID, waybill), "", now), nil
 }
 
+// TrackByWaybill checks a Biteship public tracking waybill without touching
+// shipment rows. It performs at most one external Biteship request.
+func (u BiteshipUsecase) TrackByWaybill(ctx context.Context, waybill, externalCourierCode string) (model.BiteshipTrackingResponse, error) {
+	if err := u.requireConfigured(); err != nil {
+		return model.BiteshipTrackingResponse{}, err
+	}
+	waybill = strings.TrimSpace(waybill)
+	externalCourierCode = strings.TrimSpace(externalCourierCode)
+	if waybill == "" {
+		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: nomor resi Biteship wajib diisi", sharedentities.ErrValidation)
+	}
+	if externalCourierCode == "" {
+		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: Kurir ini belum mendukung cek resi via Biteship.", sharedentities.ErrValidation)
+	}
+	now := time.Now().UTC()
+	track, err := u.client.GetPublicTracking(ctx, waybill, externalCourierCode)
+	if err != nil {
+		var ae *biteship.APIError
+		if errors.As(err, &ae) && ae.Code == 40003002 {
+			return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: cek resi untuk kurir ini sedang tidak tersedia.", sharedentities.ErrValidation)
+		}
+		return model.BiteshipTrackingResponse{}, fmt.Errorf("%w: cek resi Biteship gagal: %v", sharedentities.ErrValidation, err)
+	}
+	return buildTrackingResponse(track, firstNonEmpty(track.WaybillID, waybill), "", now), nil
+}
+
 func buildTrackingResponse(track biteship.TrackingResponse, waybill, trackingID string, now time.Time) model.BiteshipTrackingResponse {
 	out := model.BiteshipTrackingResponse{
 		WaybillID: waybill, Status: track.Status, CourierCode: track.Courier.Company,

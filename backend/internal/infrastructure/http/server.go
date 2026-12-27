@@ -241,6 +241,16 @@ func RegisterTrackingRoutes(app *fiber.App, ctl curctl.TrackingController) {
 	fulfillment.Get("/shipments/:id/tracking", ctl.RefreshTracking)
 }
 
+// RegisterShippingRoutes mounts the merged Cek Ongkir and standalone Cek Resi
+// endpoints.
+func RegisterShippingRoutes(app *fiber.App, ctl curctl.ShippingController) {
+	v1 := app.Group("/api/v1")
+	fulfillment := v1.Group("/fulfillment")
+	shipping := fulfillment.Group("/shipping")
+	shipping.Post("/rates", ctl.GetRates)
+	shipping.Post("/tracking", ctl.Track)
+}
+
 // RegisterBillingRoutes mounts Billing, Belibayar, and Payment Gateway routes.
 func RegisterBillingRoutes(app *fiber.App, billingCtl bilctl.BillingController, idempRepo custrepo.IdempotencyRepository) {
 	v1 := app.Group("/api/v1")

@@ -56,6 +56,9 @@ func (d *dependencies) buildSupporting() {
 	d.kalogUC = kalogUC
 	d.kalog = couriersctl.NewKalogController(kalogUC, d.validator)
 	d.tracking = couriersctl.NewTrackingController(biteshipUC, kalogUC)
+	shippingUC := couriersuc.NewShippingUsecase(curRepo, d.cfg.BlindIndexKey, biteshipUC, kalogUC)
+	d.shippingUC = shippingUC
+	d.shipping = couriersctl.NewShippingController(shippingUC, d.validator)
 
 	ssAuditUC := audituc.NewAuditLogUsecase(auditrepo.NewAuditLogRepository(d.db), d.envelope)
 	ssUC := sitesettingsuc.NewSiteSettingsUsecase(ssRepo, d.storage, d.envelope, &ssAuditUC)

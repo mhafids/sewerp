@@ -73,10 +73,11 @@ export const customerFormSchema = z
     notes: z.string().trim().max(500, 'Catatan maksimal 500 karakter').optional(),
     addresses: z
       .array(customerAddressSchema)
-      .min(1, 'Minimal 1 alamat wajib diisi'),
+      .max(50, 'Maksimal 50 alamat'),
   })
   .strict()
   .superRefine((data, ctx) => {
+    if (data.addresses.length === 0) return;
     const defaultCount = data.addresses.filter((addr) => addr.is_default).length;
     if (defaultCount !== 1) {
       ctx.addIssue({

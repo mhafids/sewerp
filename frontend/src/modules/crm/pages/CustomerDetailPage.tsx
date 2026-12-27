@@ -242,6 +242,14 @@ export function CustomerDetailPage() {
                     }
                   >
                     <div class="space-y-3">
+                      <Show
+                        when={cust().addresses.length > 0}
+                        fallback={
+                          <p class="text-sm text-[#5F6F62]">
+                            Pelanggan belum memiliki alamat pengiriman (datang langsung).
+                          </p>
+                        }
+                      >
                       <For each={cust().addresses}>
                         {(addr) => (
                           <div
@@ -276,6 +284,7 @@ export function CustomerDetailPage() {
                           </div>
                         )}
                       </For>
+                      </Show>
                     </div>
                   </AdaptiveCard>
                 </div>

@@ -71,7 +71,7 @@ import {
   MockupPreviewModal,
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
-import { formatDateTimeIndo } from '@/shared/utils/date';
+import { formatDateIndo, formatDateTimeIndo } from '@/shared/utils/date';
 
 const WORKFLOW_STEPS: Array<{ key: OrderWorkflowStatus; label: string }> = [
   { key: 'draft', label: 'Draf' },
@@ -743,7 +743,7 @@ export function OrderDetailPage() {
                       <AdaptiveCard
                         header={
                           <div class="flex items-center justify-between w-full">
-                            <Heading level={2}>Perkiraan Pengerjaan</Heading>
+                            <Heading level={2}>Jadwal &amp; Deadline</Heading>
                             <Show when={ord().paused_at}>
                               <StatusBadge domain="order" status="paused" />
                             </Show>
@@ -752,18 +752,32 @@ export function OrderDetailPage() {
                       >
                         <div class="space-y-2 text-sm">
                           <div class="flex justify-between text-[#5F6F62]">
-                            <span>Total Perkiraan</span>
+                            <span>Deadline</span>
                             <span class="font-semibold text-[#131B14]">
-                              {ord().estimated_days ?? 0} hari kerja
+                              {formatDateIndo(ord().deadline)}
                             </span>
                           </div>
                           <div class="flex justify-between text-[#5F6F62]">
                             <span>Mulai</span>
-                            <span class="font-mono">{ord().start_date || '-'}</span>
+                            <span class="font-mono">
+                              {ord().start_date ? formatDateIndo(ord().start_date) : '-'}
+                            </span>
                           </div>
                           <div class="flex justify-between text-[#5F6F62]">
-                            <span>Perkiraan Selesai</span>
-                            <span class="font-mono">{ord().estimated_end_date || '-'}</span>
+                            <span>Target Selesai</span>
+                            <span class="font-mono">
+                              {ord().estimated_end_date
+                                ? formatDateIndo(ord().estimated_end_date)
+                                : formatDateIndo(ord().deadline)}
+                            </span>
+                          </div>
+                          <div class="flex justify-between text-[#5F6F62]">
+                            <span>Pengambilan</span>
+                            <span class="font-medium text-[#131B14]">
+                              {ord().shipping_plan?.customer_address_id
+                                ? ord().shipping_plan?.address_label || 'Kirim ke Alamat'
+                                : 'Datang Langsung'}
+                            </span>
                           </div>
                           <Show when={ord().paused_at}>
                             <div class="rounded-lg bg-amber-50 border border-amber-200 p-2 text-xs text-amber-800">
@@ -872,7 +886,7 @@ export function OrderDetailPage() {
                                       {formatRupiah(item.subtotal)}
                                     </div>
                                     <div class="text-xs text-[#5F6F62]">
-                                      {item.total_qty} pcs • {item.estimated_days ?? 0} hari kerja
+                                      {item.total_qty} pcs
                                     </div>
                                   </div>
                                 </div>

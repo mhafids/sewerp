@@ -406,11 +406,12 @@ export function OwnerDashboardPage() {
                       </div>
                       <div class="flex items-center justify-between text-xs">
                         <span class={ord.days_left < 0 ? 'text-rose-700 font-bold' : 'text-amber-700 font-semibold'}>
+                          {formatDateIndo(ord.deadline)}
                           {ord.days_left < 0
-                            ? `Terlambat ${Math.abs(ord.days_left)} hari`
+                            ? ` (Terlambat ${Math.abs(ord.days_left)} hari)`
                             : ord.days_left === 0
-                              ? 'Jatuh tempo hari ini'
-                              : `Sisa ${ord.days_left} hari (${formatDateIndo(ord.deadline)})`}
+                              ? ' (Hari ini)'
+                              : ''}
                         </span>
                         <span class="font-mono font-semibold text-[#131B14]">
                           {formatRupiah(ord.remaining)}

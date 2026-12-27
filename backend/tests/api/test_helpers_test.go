@@ -95,6 +95,8 @@ func setupFullTestApp(t *testing.T) (*fiber.App, *bun.DB, config.Config, func())
 	curRepo := currepo.NewCourierRepository(db)
 	curUC := curuc.NewCourierUsecase(curRepo, envelope, cfg.BlindIndexKey)
 	curCtl := curctl.NewCourierController(curUC, curmodel.NewCourierModelConnector(), validator)
+	shipUC := curuc.NewShippingUsecase(curRepo, cfg.BlindIndexKey, curuc.BiteshipUsecase{}, curuc.KalogUsecase{})
+	shipCtl := curctl.NewShippingController(shipUC, validator)
 
 	app := infrahttp.NewFiberApp(cfg)
 	infrahttp.RegisterCustomerRoutes(app, custCtl, idempRepo)
@@ -102,5 +104,6 @@ func setupFullTestApp(t *testing.T) (*fiber.App, *bun.DB, config.Config, func())
 	infrahttp.RegisterPriceListRoutes(app, plCtl, idempRepo)
 	infrahttp.RegisterAssetRoutes(app, aCtl, idempRepo)
 	infrahttp.RegisterCourierRoutes(app, curCtl, idempRepo)
+	infrahttp.RegisterShippingRoutes(app, shipCtl)
 	return app, db, cfg, func() { _ = db.Close() }
 }

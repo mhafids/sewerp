@@ -207,6 +207,7 @@ type Order struct {
 	EstimatedDays           int                 `json:"estimated_days"`
 	StartDate               *time.Time          `json:"start_date,omitempty"`
 	EstimatedEndDate        *time.Time          `json:"estimated_end_date,omitempty"`
+	Deadline                time.Time           `json:"deadline"`
 	PausedAt                *time.Time          `json:"paused_at,omitempty"`
 	Pauses                  []OrderPause        `json:"pauses,omitempty"`
 	PaidAmount              int64               `json:"paid_amount"`

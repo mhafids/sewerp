@@ -66,7 +66,7 @@ func (u CalendarUsecase) SyncHolidays(ctx context.Context, year int) (calentitie
 	}
 	log.Status = "success"
 	log.TotalRows = total
-	log.Message = fmt.Sprintf("Berhasil sinkronisasi %d libur nasional tahun %d (cuti bersama tidak dihitung).", total, year)
+	log.Message = fmt.Sprintf("Berhasil sinkronisasi %d libur nasional & cuti bersama tahun %d.", total, year)
 	if err := u.repo.InsertSyncLog(ctx, log); err != nil {
 		return calentities.HolidaySyncLog{}, err
 	}

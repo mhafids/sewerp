@@ -57,7 +57,7 @@ type Customer struct {
 // ValidateInvariants enforces domain rules that span multiple fields/aggregates.
 func (c Customer) ValidateInvariants() error {
 	if len(c.Addresses) == 0 {
-		return fmt.Errorf("%w: minimal 1 alamat wajib diisi", sharedentities.ErrValidation)
+		return nil
 	}
 	defaultCount := 0
 	for _, addr := range c.Addresses {

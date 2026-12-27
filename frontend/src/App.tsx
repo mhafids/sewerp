@@ -83,6 +83,12 @@ const CourierDetailPage = lazy(() =>
 const ShipmentListPage = lazy(() =>
   import('@/modules/fulfillment/pages/ShipmentListPage').then((m) => ({ default: m.ShipmentListPage })),
 );
+const CekOngkirPage = lazy(() =>
+  import('@/modules/fulfillment/pages/CekOngkirPage').then((m) => ({ default: m.CekOngkirPage })),
+);
+const CekResiPage = lazy(() =>
+  import('@/modules/fulfillment/pages/CekResiPage').then((m) => ({ default: m.CekResiPage })),
+);
 const PrintDeliveryNotePage = lazy(() =>
   import('@/modules/fulfillment/pages/PrintDeliveryNotePage').then((m) => ({ default: m.PrintDeliveryNotePage })),
 );
@@ -259,6 +265,22 @@ export function App() {
           <Route path="/couriers" component={CourierListPage} />
           <Route path="/couriers/:id" component={CourierDetailPage} />
           <Route path="/shipments" component={ShipmentListPage} />
+          <Route
+            path="/cek-ongkir"
+            component={() => (
+              <PermissionGuard permission="menu.cek_ongkir">
+                <CekOngkirPage />
+              </PermissionGuard>
+            )}
+          />
+          <Route
+            path="/cek-resi"
+            component={() => (
+              <PermissionGuard permission="menu.cek_resi">
+                <CekResiPage />
+              </PermissionGuard>
+            )}
+          />
           <Route path="/shipments/:id/print/delivery-note" component={PrintDeliveryNotePage} />
           <Route path="/payments" component={PaymentListPage} />
           <Route path="/payments/pay" component={PaymentCreatePage} />

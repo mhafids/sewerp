@@ -38,8 +38,7 @@ type yearPayload struct {
 }
 
 // FetchNationalHolidays downloads the SKB 3 Menteri holiday list for the year
-// and returns only libur_nasional entries (cuti bersama is intentionally
-// excluded because it is not counted as a holiday).
+// and returns both libur_nasional and cuti_bersama entries.
 func (c Client) FetchNationalHolidays(ctx context.Context, year int) ([]calentities.HolidayInput, error) {
 	url := fmt.Sprintf("%s/libur-%d.json", c.baseURL, year)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
@@ -61,13 +60,13 @@ func (c Client) FetchNationalHolidays(ctx context.Context, year int) ([]calentit
 	}
 	out := make([]calentities.HolidayInput, 0, len(payload.Hari))
 	for _, h := range payload.Hari {
-		if h.Jenis != "libur_nasional" {
+		if h.Jenis != calentities.HolidayTypeNational && h.Jenis != calentities.HolidayTypeCutiBersama {
 			continue
 		}
 		if _, err := time.Parse("2006-01-02", h.Tanggal); err != nil {
 			continue
 		}
-		out = append(out, calentities.HolidayInput{Date: h.Tanggal, Name: h.Nama})
+		out = append(out, calentities.HolidayInput{Date: h.Tanggal, Name: h.Nama, Type: h.Jenis})
 	}
 	return out, nil
 }

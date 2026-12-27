@@ -386,6 +386,29 @@ func (r CourierRepository) FindShipmentByID(ctx context.Context, id uuid.UUID) (
 	return rec, nil
 }
 
+// FindShipmentsByTrackingBlind returns recent shipments that share the same
+// normalized waybill blind index. The same waybill can exist for more than one
+// courier, so callers should handle zero, one, or multiple rows.
+func (r CourierRepository) FindShipmentsByTrackingBlind(ctx context.Context, trackingBlind string) ([]entities.CourierShipmentRecord, error) {
+	var rows []courierShipmentBunModel
+	err := r.db.NewSelect().
+		Model(&rows).
+		ColumnExpr(shipmentSelectCols).
+		Join("LEFT JOIN fulfillment.couriers AS cr ON cr.id = cs.courier_id").
+		Join("LEFT JOIN fulfillment.courier_services AS csrv ON csrv.id = cs.service_id").
+		Where("cs.tracking_number_blind_index = ?", trackingBlind).
+		OrderExpr("cs.created_at DESC, cs.id ASC").
+		Scan(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("find shipments by tracking blind index: %w", err)
+	}
+	records := make([]entities.CourierShipmentRecord, 0, len(rows))
+	for i := range rows {
+		records = append(records, toShipmentEntityRecord(rows[i]))
+	}
+	return records, nil
+}
+
 func (r CourierRepository) OngoingCounts(ctx context.Context) (map[uuid.UUID]int, error) {
 	var rows []struct {
 		CourierID uuid.UUID `bun:"courier_id"`

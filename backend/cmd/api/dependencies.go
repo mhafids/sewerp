@@ -50,6 +50,7 @@ type dependencies struct {
 	courierUC      couriersuc.CourierUsecase
 	biteshipUC     couriersuc.BiteshipUsecase
 	kalogUC        couriersuc.KalogUsecase
+	shippingUC     couriersuc.ShippingUsecase
 	notificationUC notifuc.NotificationUsecase
 
 	customers     controller.CustomerController
@@ -60,6 +61,7 @@ type dependencies struct {
 	biteship      couriersctl.BiteshipController
 	kalog         couriersctl.KalogController
 	tracking      couriersctl.TrackingController
+	shipping      couriersctl.ShippingController
 	orders        ordctl.OrderController
 	calendar      calctl.CalendarController
 	billing       bilctl.BillingController

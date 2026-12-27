@@ -226,7 +226,7 @@ func (r OrderRepository) Create(ctx context.Context, order entities.Order, genes
 		if err := r.insertItems(ctx, tx, order.ID, order.Items); err != nil {
 			return err
 		}
-		if err := r.upsertTimeline(ctx, tx, order.ID, order.EstimatedDays); err != nil {
+		if err := r.upsertTimeline(ctx, tx, order.ID, order.EstimatedDays, order.EstimatedEndDate); err != nil {
 			return err
 		}
 		return r.insertBlock(ctx, tx, genesisBlock)
@@ -242,7 +242,7 @@ func (r OrderRepository) UpdateDraft(ctx context.Context, order entities.Order, 
 		if _, err := tx.NewUpdate().Model(&row).
 			Column("name_enc", "name_blind_index", "price_list_id", "price_list_name_enc", "description_enc",
 				"shipping_fee", "per_order_surcharge_ids", "subtotal_items", "total_per_order_surcharges",
-				"grand_total", "total_amount", "dp_target_amount", "updated_at").
+				"grand_total", "total_amount", "dp_target_amount", "deadline", "updated_at").
 			Where("id = ?", order.ID).
 			Exec(ctx); err != nil {
 			return err
@@ -253,7 +253,7 @@ func (r OrderRepository) UpdateDraft(ctx context.Context, order entities.Order, 
 		if err := r.insertItems(ctx, tx, order.ID, order.Items); err != nil {
 			return err
 		}
-		if err := r.upsertTimeline(ctx, tx, order.ID, order.EstimatedDays); err != nil {
+		if err := r.upsertTimeline(ctx, tx, order.ID, order.EstimatedDays, order.EstimatedEndDate); err != nil {
 			return err
 		}
 		return r.insertBlock(ctx, tx, block)
@@ -462,7 +462,12 @@ func (r OrderRepository) encryptOrderModel(o entities.Order) (OrderBunModel, err
 		OrderHash:               o.OrderHash,
 		EncryptedDEK:            wrappedDEK,
 		KEKVersion:              kekVer,
-		Deadline:                o.CreatedAt.Add(7 * 24 * time.Hour),
+		Deadline: func() time.Time {
+			if !o.Deadline.IsZero() {
+				return o.Deadline
+			}
+			return o.CreatedAt.Add(7 * 24 * time.Hour)
+		}(),
 		CreatedAt:               o.CreatedAt,
 		UpdatedAt:               o.UpdatedAt,
 	}, nil
@@ -776,6 +781,7 @@ func (r OrderRepository) hydrateOrders(ctx context.Context, rows []OrderBunModel
 			PrevOrderID:             row.PrevOrderID,
 			OrderHash:               row.OrderHash,
 			ChainValid:              true,
+			Deadline:                row.Deadline,
 			PaymentLogs:             paymentLogs,
 			Blocks:                  nil,
 			CreatedAt:               row.CreatedAt,
@@ -916,6 +922,7 @@ func (r OrderRepository) hydrateOrder(ctx context.Context, row OrderBunModel, in
 		PrevOrderID:             row.PrevOrderID,
 		OrderHash:               row.OrderHash,
 		ChainValid:              chainValid,
+		Deadline:                row.Deadline,
 		PaymentLogs:             paymentLogs,
 		Blocks:                  blocks,
 		CreatedAt:               row.CreatedAt,

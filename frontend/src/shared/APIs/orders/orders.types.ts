@@ -241,6 +241,7 @@ export interface OrderFormInput {
   customer_id: string;
   name: string;
   description?: string;
+  deadline: string;
   price_list_id?: string;
   shipping_fee: number;
   per_order_surcharge_ids: string[];

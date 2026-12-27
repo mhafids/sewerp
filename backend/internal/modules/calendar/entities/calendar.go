@@ -7,8 +7,9 @@ import (
 )
 
 const (
-	HolidayTypeNational = "libur_nasional"
-	HolidayTypeCustom   = "custom"
+	HolidayTypeNational    = "libur_nasional"
+	HolidayTypeCutiBersama = "cuti_bersama"
+	HolidayTypeCustom      = "custom"
 
 	SourceSeed   = "seed"
 	SourceManual = "manual"
@@ -27,6 +28,7 @@ type Holiday struct {
 type HolidayInput struct {
 	Date string `json:"date"`
 	Name string `json:"name"`
+	Type string `json:"type,omitempty"`
 }
 
 type HolidaySyncLog struct {

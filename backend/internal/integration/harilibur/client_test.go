@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestFetchNationalHolidays_ExcludesCutiBersama(t *testing.T) {
+func TestFetchNationalHolidays_IncludesCutiBersama(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/libur-2027.json" {
 			t.Errorf("path = %s, ingin /libur-2027.json", r.URL.Path)
@@ -30,16 +30,17 @@ func TestFetchNationalHolidays_ExcludesCutiBersama(t *testing.T) {
 	if err != nil {
 		t.Fatalf("FetchNationalHolidays: %v", err)
 	}
-	if len(items) != 2 {
-		t.Fatalf("jumlah libur = %d, ingin 2 (cuti bersama & tanggal invalid dibuang)", len(items))
+	if len(items) != 3 {
+		t.Fatalf("jumlah libur = %d, ingin 3 (libur_nasional & cuti_bersama, tanggal invalid dibuang)", len(items))
 	}
-	if items[0].Date != "2027-01-01" || items[1].Date != "2027-03-10" {
-		t.Errorf("libur = %+v", items)
+	if items[0].Date != "2027-01-01" || items[0].Type != "libur_nasional" {
+		t.Errorf("item[0] = %+v", items[0])
 	}
-	for _, it := range items {
-		if it.Date == "2027-02-05" {
-			t.Fatal("cuti bersama tidak boleh masuk hasil")
-		}
+	if items[1].Date != "2027-02-05" || items[1].Type != "cuti_bersama" {
+		t.Errorf("item[1] = %+v", items[1])
+	}
+	if items[2].Date != "2027-03-10" || items[2].Type != "libur_nasional" {
+		t.Errorf("item[2] = %+v", items[2])
 	}
 }
 
