@@ -129,6 +129,7 @@ export function OrderFormPage() {
   const [kalogProductCode, setKalogProductCode] = createSignal('');
   const [kalogDestinationCode, setKalogDestinationCode] = createSignal('');
   const [kalogRate, setKalogRate] = createSignal<KalogRate | null>(null);
+  const [showKalog, setShowKalog] = createSignal(false);
   const [existingPlan, setExistingPlan] = createSignal<OrderShippingPlan | null>(null);
   const [actualWeight, setActualWeight] = createSignal(0);
   const [actualLength, setActualLength] = createSignal(0);
@@ -209,6 +210,7 @@ export function OrderFormPage() {
       setSelectedRate(null);
       setKalogRate(null);
       if (plan?.external_courier_code?.toLowerCase() === 'kalog') {
+        setShowKalog(true);
         setKalogProductCode(plan.external_service_code ?? '');
         setKalogDestinationCode(plan.destination_area_id ?? '');
       }
@@ -1645,13 +1647,35 @@ export function OrderFormPage() {
                   </Show>
 
                   <div class="rounded-xl border border-amber-200 bg-amber-50/30 p-3 space-y-3">
-                    <div>
-                      <div class="text-sm font-semibold text-[#131B14]">Cek Ongkir KALOG (Kereta Api Logistik)</div>
-                      <p class="text-[11px] text-[#5F6F62] mt-0.5">
-                        Tarif estimasi dari situs resmi kailogistik.id. Asal pengiriman:{' '}
-                        <strong class="text-[#435246]">{kalogOriginLabel() || 'Jakarta Barat'}</strong>.
-                      </p>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div class="text-sm font-semibold text-[#131B14]">
+                          Cek Ongkir KALOG (Kereta Api Logistik){' '}
+                          <span class="text-xs font-normal text-[#5F6F62]">(Opsional)</span>
+                        </div>
+                        <p class="text-[11px] text-[#5F6F62] mt-0.5">
+                          Tarif estimasi dari situs resmi kailogistik.id. Asal pengiriman:{' '}
+                          <strong class="text-[#435246]">{kalogOriginLabel() || 'Jakarta Barat'}</strong>.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isEditLocked()}
+                        onClick={() => {
+                          const next = !showKalog();
+                          setShowKalog(next);
+                          if (!next) {
+                            setKalogDestinationCode('');
+                            clearKalogRate();
+                          }
+                        }}
+                      >
+                        {showKalog() ? 'Tutup KALOG' : 'Pakai KALOG'}
+                      </Button>
                     </div>
+                    <Show when={showKalog()}>
                     <Show
                       when={kalogOptionsQuery.data}
                       fallback={
@@ -1675,9 +1699,10 @@ export function OrderFormPage() {
                             }}
                           />
                           <SearchableSelect
-                            label="Kota Tujuan KALOG *"
+                            label="Kota Tujuan KALOG (Opsional)"
                             placeholder="Cari kota tujuan KALOG..."
                             searchPlaceholder="Contoh: Surabaya, Bandung..."
+                            clearable
                             value={kalogDestinationCode()}
                             disabled={isEditLocked()}
                             options={opts().destinations.map((o) => ({ value: o.code, label: o.label }))}
@@ -1715,6 +1740,7 @@ export function OrderFormPage() {
                           <div class="text-[11px] text-[#5F6F62]">{rate().disclaimer}</div>
                         </div>
                       )}
+                    </Show>
                     </Show>
                   </div>
 
