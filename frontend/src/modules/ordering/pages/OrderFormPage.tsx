@@ -19,6 +19,7 @@ import {
 } from 'lucide-solid';
 import {
   createBiteshipRateMutation,
+  createCourierDetailQuery,
   createCreateOrderMutation,
   createKalogOptionsQuery,
   createKalogRateMutation,
@@ -27,6 +28,7 @@ import {
   createOrderCustomerSearchQuery,
   createOrderDetailQuery,
   createOrderSurchargeLookupQuery,
+  createSearchActiveCouriersQuery,
   createUpdateOrderMutation,
   GARMENT_SIZE_VALUES,
   orderFormSchema,
@@ -34,6 +36,7 @@ import {
   zodIssuesToFieldErrors,
   type BiteshipRateOption,
   type BiteshipRateQuote,
+  type Courier,
   type CustomerAddress,
   type KalogRate,
   type OrderDetailItemInput,
@@ -44,6 +47,13 @@ import {
   type PriceListDetailItem,
   type Surcharge,
 } from '@/shared/APIs';
+import {
+  getPreferredKalogServiceId,
+  getRoutableBiteshipServiceIds,
+  matchKalogDestinationCode,
+  resolveCourierShippingMode,
+  selectKalogPackageProduct,
+} from '../utils/order-shipping.utils';
 import { generateIdempotencyKey } from '@/shared/APIs/client';
 import { ProblemDetailsException } from '@/shared/APIs/types';
 import {
@@ -120,21 +130,58 @@ export function OrderFormPage() {
   // Shipping draft
   const customerDetailQuery = createCustomerDetailQuery(() => customerId() || undefined);
   const rateMutation = createBiteshipRateMutation();
-  const kalogOptionsQuery = createKalogOptionsQuery(() => Boolean(customerId()));
   const kalogRateMutation = createKalogRateMutation();
   const [deliveryMode, setDeliveryMode] = createSignal<'pickup' | 'shipping'>('pickup');
   const [selectedAddressId, setSelectedAddressId] = createSignal('');
+  const [courierSearch, setCourierSearch] = createSignal('');
+  const couriersQuery = createSearchActiveCouriersQuery(courierSearch);
+  const [selectedCourierId, setSelectedCourierId] = createSignal('');
+  const [selectedServiceId, setSelectedServiceId] = createSignal('');
   const [rateQuote, setRateQuote] = createSignal<BiteshipRateQuote | null>(null);
   const [selectedRate, setSelectedRate] = createSignal<BiteshipRateOption | null>(null);
   const [kalogProductCode, setKalogProductCode] = createSignal('');
   const [kalogDestinationCode, setKalogDestinationCode] = createSignal('');
+  const [kalogDestinationTouched, setKalogDestinationTouched] = createSignal(false);
   const [kalogRate, setKalogRate] = createSignal<KalogRate | null>(null);
-  const [showKalog, setShowKalog] = createSignal(false);
   const [existingPlan, setExistingPlan] = createSignal<OrderShippingPlan | null>(null);
   const [actualWeight, setActualWeight] = createSignal(0);
   const [actualLength, setActualLength] = createSignal(0);
   const [actualWidth, setActualWidth] = createSignal(0);
   const [actualHeight, setActualHeight] = createSignal(0);
+
+  const activeCouriers = createMemo<Courier[]>(() => couriersQuery.data ?? []);
+  const selectedCourierQuery = createCourierDetailQuery(() => selectedCourierId() || undefined);
+  const selectedCourier = createMemo<Courier | null>(
+    () =>
+      activeCouriers().find((c) => c.id === selectedCourierId()) ??
+      (selectedCourierQuery.data?.id === selectedCourierId() ? selectedCourierQuery.data : null)
+  );
+  const courierOptions = createMemo(() => {
+    const list = activeCouriers();
+    const sel = selectedCourier();
+    const merged = sel && !list.some((c) => c.id === sel.id) ? [sel, ...list] : list;
+    return merged.map((c) => ({
+      value: c.id,
+      label: c.name,
+      sublabel: `${c.code} · ${
+        c.provider === 'kalog' || c.code === 'KLG'
+          ? 'KALOG'
+          : c.provider === 'biteship'
+            ? 'Biteship'
+            : 'Internal / Manual'
+      }`,
+    }));
+  });
+  const shippingMode = createMemo(() => resolveCourierShippingMode(selectedCourier()));
+  const routableBiteshipServiceIds = createMemo(() =>
+    getRoutableBiteshipServiceIds(selectedCourier())
+  );
+  const manualCourierServices = createMemo(() =>
+    (selectedCourier()?.services ?? []).filter((s) => s.status === 'active')
+  );
+  const kalogOptionsQuery = createKalogOptionsQuery(
+    () => Boolean(customerId()) && deliveryMode() === 'shipping' && shippingMode() === 'kalog'
+  );
 
   const customerPriceListsQuery = createCustomerPriceListsQuery(() => customerId() || undefined);
   const perOrderSurchargesQuery = createOrderSurchargeLookupQuery(() => 'per_order');
@@ -206,11 +253,13 @@ export function OrderFormPage() {
       setExistingPlan(plan);
       setDeliveryMode(plan?.customer_address_id ? 'shipping' : 'pickup');
       setSelectedAddressId(plan?.customer_address_id ?? '');
+      setSelectedCourierId(plan?.courier_id ?? '');
+      setSelectedServiceId(plan?.service_id ?? '');
       setRateQuote(null);
       setSelectedRate(null);
       setKalogRate(null);
+      setKalogDestinationTouched(Boolean(plan?.destination_area_id));
       if (plan?.external_courier_code?.toLowerCase() === 'kalog') {
-        setShowKalog(true);
         setKalogProductCode(plan.external_service_code ?? '');
         setKalogDestinationCode(plan.destination_area_id ?? '');
       }
@@ -252,11 +301,25 @@ export function OrderFormPage() {
     return opts.origins.find((o) => o.code === opts.default_origin)?.label ?? opts.default_origin;
   });
 
+  const selectedKalogProduct = createMemo(() =>
+    selectKalogPackageProduct(kalogOptionsQuery.data, kalogProductCode() || undefined)
+  );
+
   createEffect(() => {
+    const prod = selectedKalogProduct();
+    if (prod && kalogProductCode() !== prod.code) {
+      setKalogProductCode(prod.code);
+    }
+  });
+
+  createEffect(() => {
+    if (shippingMode() !== 'kalog' || kalogDestinationTouched()) return;
     const opts = kalogOptionsQuery.data;
-    if (!opts) return;
-    if (!kalogProductCode()) {
-      setKalogProductCode(opts.default_product || opts.products[0]?.code || '');
+    const addr = selectedAddress();
+    if (!opts || !addr) return;
+    const matched = matchKalogDestinationCode(addr, opts.destinations);
+    if (matched) {
+      setKalogDestinationCode(matched);
     }
   });
 
@@ -269,8 +332,9 @@ export function OrderFormPage() {
   };
 
   const clearKalogRate = () => {
-    if (kalogRate()) {
+    if (kalogRate() || existingPlan()) {
       setKalogRate(null);
+      setExistingPlan(null);
       setShippingFee(0);
     }
   };
@@ -295,7 +359,10 @@ export function OrderFormPage() {
     setDeliveryMode(mode);
     if (mode === 'pickup') {
       setSelectedAddressId('');
+      setSelectedCourierId('');
+      setSelectedServiceId('');
       setKalogDestinationCode('');
+      setKalogDestinationTouched(false);
       invalidateRate();
     } else {
       const addrs = customerAddresses();
@@ -310,13 +377,39 @@ export function OrderFormPage() {
     if (id === selectedAddressId()) return;
     setSelectedAddressId(id);
     setKalogDestinationCode('');
+    setKalogDestinationTouched(false);
     invalidateRate();
+  };
+
+  const handleSelectCourier = (id: string) => {
+    if (id === selectedCourierId()) return;
+    setSelectedCourierId(id);
+    setSelectedServiceId('');
+    setKalogProductCode('');
+    setKalogDestinationCode('');
+    setKalogDestinationTouched(false);
+    invalidateRate();
+    const courier = activeCouriers().find((c) => c.id === id);
+    const mode = resolveCourierShippingMode(courier);
+    if (mode === 'kalog') {
+      const kalogSvcId = getPreferredKalogServiceId(courier);
+      if (kalogSvcId) setSelectedServiceId(kalogSvcId);
+    } else if (mode === 'manual') {
+      const activeServices = (courier?.services ?? []).filter((s) => s.status === 'active');
+      if (activeServices.length === 1) {
+        setSelectedServiceId(activeServices[0].id);
+      }
+    }
   };
 
   const handleCheckRate = async () => {
     const addr = selectedAddress();
     if (!addr) {
       toast.error('Pilih alamat pengiriman dulu.');
+      return;
+    }
+    if (shippingMode() !== 'biteship' || routableBiteshipServiceIds().length === 0) {
+      toast.error('Pilih kurir Biteship yang memiliki layanan aktif dulu.');
       return;
     }
     const rateItems = items
@@ -339,6 +432,7 @@ export function OrderFormPage() {
         width_cm: actualWidth() > 0 ? actualWidth() : undefined,
         height_cm: actualHeight() > 0 ? actualHeight() : undefined,
         items: rateItems,
+        service_ids: routableBiteshipServiceIds(),
       });
       setRateQuote(quote);
       setSelectedRate(null);
@@ -355,6 +449,7 @@ export function OrderFormPage() {
 
   const handleSelectRate = (rate: BiteshipRateOption) => {
     setSelectedRate(rate);
+    setSelectedServiceId(rate.service_id);
     setKalogRate(null);
     setShippingFee(rate.price);
     setExistingPlan(null);
@@ -365,9 +460,9 @@ export function OrderFormPage() {
       toast.error('Pilih alamat pengiriman dulu.');
       return;
     }
-    const productCode = kalogProductCode() || kalogOptionsQuery.data?.default_product || '';
+    const productCode = selectedKalogProduct()?.code || kalogOptionsQuery.data?.default_product || '';
     if (!productCode) {
-      toast.error('Pilih jenis kiriman KALOG dulu.');
+      toast.error('Layanan Paket KALOG belum tersedia.');
       return;
     }
     if (!kalogDestinationCode()) {
@@ -457,8 +552,13 @@ export function OrderFormPage() {
     setCustomerId(nextCustomerId);
     setDeliveryMode('pickup');
     setSelectedAddressId('');
+    setSelectedCourierId('');
+    setSelectedServiceId('');
+    setKalogDestinationCode('');
+    setKalogDestinationTouched(false);
     setRateQuote(null);
     setSelectedRate(null);
+    setKalogRate(null);
     setExistingPlan(null);
     setShippingFee(0);
     setPriceListId('');
@@ -547,12 +647,18 @@ export function OrderFormPage() {
           length_cm: actualLength() > 0 ? actualLength() : undefined,
           width_cm: actualWidth() > 0 ? actualWidth() : undefined,
           height_cm: actualHeight() > 0 ? actualHeight() : undefined,
-          courier_id: selectedRate()?.courier_id ?? kalogRate()?.courier_id ?? existingPlan()?.courier_id,
-          service_id: selectedRate()?.service_id ?? kalogRate()?.service_id ?? existingPlan()?.service_id,
+          courier_id:
+            selectedRate()?.courier_id ??
+            kalogRate()?.courier_id ??
+            (selectedCourierId() || existingPlan()?.courier_id),
+          service_id:
+            selectedRate()?.service_id ??
+            kalogRate()?.service_id ??
+            (selectedServiceId() || existingPlan()?.service_id),
           biteship_quote_id: selectedRate()?.quote_id ?? existingPlan()?.biteship_quote_id,
           external_courier_code: selectedRate()?.courier_code ?? kalogRate()?.courier_code ?? existingPlan()?.external_courier_code,
           external_service_code: selectedRate()?.service_code ?? kalogRate()?.product_code ?? existingPlan()?.external_service_code,
-          destination_area_id: kalogRate()?.destination_code ?? existingPlan()?.destination_area_id,
+          destination_area_id: kalogRate()?.destination_code ?? (kalogDestinationCode() || existingPlan()?.destination_area_id),
           destination_latitude: existingPlan()?.destination_latitude,
           destination_longitude: existingPlan()?.destination_longitude,
         }
@@ -1528,7 +1634,7 @@ export function OrderFormPage() {
                     >
                       <div class="font-semibold text-sm text-[#131B14]">Kirim ke Alamat</div>
                       <div class="text-xs text-[#5F6F62] mt-0.5">
-                        Pilih alamat pelanggan, cek ongkir Biteship / KALOG, atau isi ongkir manual.
+                        Pilih alamat pelanggan, pilih kurir dari master data, cek ongkir, atau isi ongkir manual.
                       </div>
                     </button>
                   </div>
@@ -1590,159 +1696,207 @@ export function OrderFormPage() {
                     </p>
                   </div>
 
-                  <div class="flex flex-wrap items-center gap-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={!selectedAddress() || isEditLocked()}
-                      loading={rateMutation.isPending}
-                      leftIcon={<Package class="w-4 h-4" />}
-                      onClick={() => void handleCheckRate()}
-                    >
-                      Cek Ongkir
-                    </Button>
-                    <Show when={rateQuote()}>
-                      {(q) => (
-                        <Text variant="caption">
-                          Estimasi dipakai: {q().weight_source === 'actual' ? 'berat aktual' : '700 g fullset'} · {q().length_cm}×{q().width_cm}×{q().height_cm} cm
-                        </Text>
-                      )}
-                    </Show>
+                  <div class="space-y-2">
+                    <SearchableSelect
+                      label="Pilih Kurir (Master Data Kurir)"
+                      placeholder="Pilih kurir pengiriman..."
+                      searchPlaceholder="Cari nama atau kode kurir..."
+                      clearable
+                      value={selectedCourierId()}
+                      loading={couriersQuery.isPending}
+                      disabled={isEditLocked()}
+                      options={courierOptions()}
+                      onSearchChange={setCourierSearch}
+                      onChange={handleSelectCourier}
+                    />
                   </div>
 
-                  <Show when={(rateQuote()?.pricing?.length ?? 0) > 0}>
-                    <div class="space-y-2">
-                      <div class="text-sm font-semibold text-[#131B14]">Pilih Kurir</div>
-                      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        <For each={rateQuote()!.pricing}>
-                          {(rate) => (
-                            <button
-                              type="button"
-                              disabled={isEditLocked()}
-                              onClick={() => handleSelectRate(rate)}
-                              class={`text-left rounded-xl border p-3 space-y-1 transition ${
-                                selectedRate()?.service_id === rate.service_id &&
-                                selectedRate()?.courier_code === rate.courier_code &&
-                                selectedRate()?.service_code === rate.service_code
-                                  ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
-                                  : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
-                              }`}
-                            >
-                              <div class="flex items-center justify-between gap-2">
-                                <span class="font-semibold text-sm text-[#131B14]">
-                                  {rate.courier_name} — {rate.service_name}
-                                </span>
-                                <span class="font-mono font-bold text-sm text-matcha-800">
-                                  {formatRupiah(rate.price)}
-                                </span>
-                              </div>
-                              <div class="text-xs text-[#5F6F62]">
-                                {rate.duration || rate.description || 'Estimasi sesuai kurir'}
-                              </div>
-                            </button>
-                          )}
-                        </For>
-                      </div>
-                    </div>
-                  </Show>
-
-                  <div class="rounded-xl border border-amber-200 bg-amber-50/30 p-3 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div class="text-sm font-semibold text-[#131B14]">
-                          Cek Ongkir KALOG (Kereta Api Logistik){' '}
-                          <span class="text-xs font-normal text-[#5F6F62]">(Opsional)</span>
-                        </div>
-                        <p class="text-[11px] text-[#5F6F62] mt-0.5">
-                          Tarif estimasi dari situs resmi kailogistik.id. Asal pengiriman:{' '}
-                          <strong class="text-[#435246]">{kalogOriginLabel() || 'Jakarta Barat'}</strong>.
-                        </p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={isEditLocked()}
-                        onClick={() => {
-                          const next = !showKalog();
-                          setShowKalog(next);
-                          if (!next) {
-                            setKalogDestinationCode('');
-                            clearKalogRate();
-                          }
-                        }}
-                      >
-                        {showKalog() ? 'Tutup KALOG' : 'Pakai KALOG'}
-                      </Button>
-                    </div>
-                    <Show when={showKalog()}>
+                  <Show when={shippingMode() === 'biteship'}>
                     <Show
-                      when={kalogOptionsQuery.data}
+                      when={routableBiteshipServiceIds().length > 0}
                       fallback={
-                        <div class="text-xs text-[#5F6F62]">
-                          {kalogOptionsQuery.isError
-                            ? 'Gagal memuat layanan KALOG. Coba muat ulang halaman.'
-                            : 'Memuat layanan KALOG...'}
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3 text-xs text-amber-900 space-y-2">
+                          <div>
+                            Layanan Biteship untuk <strong>{selectedCourier()?.name}</strong> belum diaktifkan di master kurir. Aktifkan di menu Kelola Kurir atau isi ongkir manual di bawah.
+                          </div>
+                          <Show when={manualCourierServices().length > 0}>
+                            <Select
+                              label="Layanan Kurir (Manual)"
+                              value={selectedServiceId()}
+                              disabled={isEditLocked()}
+                              options={[
+                                { value: '', label: '-- Pilih layanan (opsional) --' },
+                                ...manualCourierServices().map((s) => ({
+                                  value: s.id,
+                                  label: s.sla_label ? `${s.name} (${s.sla_label})` : s.name,
+                                })),
+                              ]}
+                              onChange={(e) => setSelectedServiceId(e.currentTarget.value)}
+                            />
+                          </Show>
                         </div>
                       }
                     >
-                      {(opts) => (
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                          <Select
-                            label="Jenis Kiriman KALOG"
-                            value={kalogProductCode()}
-                            disabled={isEditLocked()}
-                            options={opts().products.map((o) => ({ value: o.code, label: o.label }))}
-                            onChange={(e) => {
-                              setKalogProductCode(e.currentTarget.value);
-                              clearKalogRate();
-                            }}
-                          />
-                          <SearchableSelect
-                            label="Kota Tujuan KALOG (Opsional)"
-                            placeholder="Cari kota tujuan KALOG..."
-                            searchPlaceholder="Contoh: Surabaya, Bandung..."
-                            clearable
-                            value={kalogDestinationCode()}
-                            disabled={isEditLocked()}
-                            options={opts().destinations.map((o) => ({ value: o.code, label: o.label }))}
-                            onChange={(value) => {
-                              setKalogDestinationCode(value);
-                              clearKalogRate();
-                            }}
-                          />
-                        </div>
-                      )}
-                    </Show>
-                    <div class="flex flex-wrap items-center gap-3">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={!selectedAddress() || !kalogDestinationCode() || !kalogOptionsQuery.data || isEditLocked()}
-                        loading={kalogRateMutation.isPending}
-                        leftIcon={<Package class="w-4 h-4" />}
-                        onClick={() => void handleCheckKalogRate()}
-                      >
-                        Cek Ongkir KALOG
-                      </Button>
-                      <Text variant="caption">Estimasi berat KALOG: {kalogWeightKg()} kg (dibulatkan ke atas)</Text>
-                    </div>
-                    <Show when={kalogRate()}>
-                      {(rate) => (
-                        <div class="rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-[#435246] space-y-0.5">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-[#131B14]">
-                              {rate().product_label} · {rate().origin_label} → {rate().destination_label}
-                            </span>
-                            <span class="font-mono font-bold text-matcha-800">{formatRupiah(rate().price)}</span>
+                      <div class="flex flex-wrap items-center gap-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={!selectedAddress() || isEditLocked()}
+                          loading={rateMutation.isPending}
+                          leftIcon={<Package class="w-4 h-4" />}
+                          onClick={() => void handleCheckRate()}
+                        >
+                          Cek Ongkir {selectedCourier()?.name}
+                        </Button>
+                        <Show when={rateQuote()}>
+                          {(q) => (
+                            <Text variant="caption">
+                              Estimasi dipakai: {q().weight_source === 'actual' ? 'berat aktual' : '700 g fullset'} · {q().length_cm}×{q().width_cm}×{q().height_cm} cm
+                            </Text>
+                          )}
+                        </Show>
+                      </div>
+
+                      <Show when={(rateQuote()?.pricing?.length ?? 0) > 0}>
+                        <div class="space-y-2">
+                          <div class="text-sm font-semibold text-[#131B14]">
+                            Pilih Layanan {selectedCourier()?.name}
                           </div>
-                          <div>{rate().weight_kg} kg · estimasi tarif KALOG</div>
-                          <div class="text-[11px] text-[#5F6F62]">{rate().disclaimer}</div>
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <For each={rateQuote()!.pricing}>
+                              {(rate) => (
+                                <button
+                                  type="button"
+                                  disabled={isEditLocked()}
+                                  onClick={() => handleSelectRate(rate)}
+                                  class={`text-left rounded-xl border p-3 space-y-1 transition ${
+                                    selectedRate()?.service_id === rate.service_id &&
+                                    selectedRate()?.courier_code === rate.courier_code &&
+                                    selectedRate()?.service_code === rate.service_code
+                                      ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
+                                      : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
+                                  }`}
+                                >
+                                  <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-sm text-[#131B14]">
+                                      {rate.courier_name} — {rate.service_name}
+                                    </span>
+                                    <span class="font-mono font-bold text-sm text-matcha-800">
+                                      {formatRupiah(rate.price)}
+                                    </span>
+                                  </div>
+                                  <div class="text-xs text-[#5F6F62]">
+                                    {rate.duration || rate.description || 'Estimasi sesuai kurir'}
+                                  </div>
+                                </button>
+                              )}
+                            </For>
+                          </div>
                         </div>
-                      )}
+                      </Show>
                     </Show>
-                    </Show>
-                  </div>
+                  </Show>
+
+                  <Show when={shippingMode() === 'kalog'}>
+                    <div class="rounded-xl border border-amber-200 bg-amber-50/30 p-3 space-y-3">
+                      <div>
+                        <div class="text-sm font-semibold text-[#131B14]">
+                          Cek Ongkir KALOG (Kereta Api Logistik)
+                        </div>
+                        <p class="text-[11px] text-[#5F6F62] mt-0.5">
+                          Asal pengiriman:{' '}
+                          <strong class="text-[#435246]">{kalogOriginLabel() || 'Jakarta Barat'}</strong> · Jenis kiriman:{' '}
+                          <strong class="text-[#435246]">{selectedKalogProduct()?.label || 'Paket'}</strong> (otomatis untuk kiriman baju).
+                        </p>
+                      </div>
+                      <Show
+                        when={kalogOptionsQuery.data}
+                        fallback={
+                          <div class="text-xs text-[#5F6F62]">
+                            {kalogOptionsQuery.isError
+                              ? 'Gagal memuat daftar kota KALOG. Coba muat ulang halaman.'
+                              : 'Memuat daftar kota tujuan KALOG...'}
+                          </div>
+                        }
+                      >
+                        {(opts) => (
+                          <div class="space-y-1">
+                            <SearchableSelect
+                              label="Kota Tujuan KALOG *"
+                              placeholder="Cari kota tujuan KALOG..."
+                              searchPlaceholder="Contoh: Surabaya, Bandung..."
+                              clearable
+                              value={kalogDestinationCode()}
+                              disabled={isEditLocked()}
+                              options={opts().destinations.map((o) => ({ value: o.code, label: o.label }))}
+                              onChange={(value) => {
+                                setKalogDestinationTouched(true);
+                                setKalogDestinationCode(value);
+                                clearKalogRate();
+                              }}
+                            />
+                            <Show when={selectedAddress()?.city}>
+                              <p class="text-[11px] text-[#5F6F62]">
+                                {kalogDestinationCode()
+                                  ? `Dicocokkan dari kota alamat customer (${selectedAddress()!.city}). Bisa diubah bila perlu.`
+                                  : `Kota "${selectedAddress()!.city}" belum cocok otomatis — pilih kota tujuan KALOG terdekat.`}
+                              </p>
+                            </Show>
+                          </div>
+                        )}
+                      </Show>
+                      <div class="flex flex-wrap items-center gap-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={!selectedAddress() || !kalogDestinationCode() || !kalogOptionsQuery.data || isEditLocked()}
+                          loading={kalogRateMutation.isPending}
+                          leftIcon={<Package class="w-4 h-4" />}
+                          onClick={() => void handleCheckKalogRate()}
+                        >
+                          Cek Ongkir KALOG
+                        </Button>
+                        <Text variant="caption">Estimasi berat KALOG: {kalogWeightKg()} kg (dibulatkan ke atas)</Text>
+                      </div>
+                      <Show when={kalogRate()}>
+                        {(rate) => (
+                          <div class="rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-[#435246] space-y-0.5">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-semibold text-[#131B14]">
+                                {rate().product_label} · {rate().origin_label} → {rate().destination_label}
+                              </span>
+                              <span class="font-mono font-bold text-matcha-800">{formatRupiah(rate().price)}</span>
+                            </div>
+                            <div>{rate().weight_kg} kg · estimasi tarif KALOG</div>
+                            <div class="text-[11px] text-[#5F6F62]">{rate().disclaimer}</div>
+                          </div>
+                        )}
+                      </Show>
+                    </div>
+                  </Show>
+
+                  <Show when={shippingMode() === 'manual'}>
+                    <div class="rounded-xl border border-matcha-200 bg-matcha-50/20 p-3 space-y-3">
+                      <Show when={manualCourierServices().length > 0}>
+                        <Select
+                          label={`Layanan ${selectedCourier()?.name ?? 'Kurir'}`}
+                          value={selectedServiceId()}
+                          disabled={isEditLocked()}
+                          options={[
+                            { value: '', label: '-- Pilih layanan (opsional) --' },
+                            ...manualCourierServices().map((s) => ({
+                              value: s.id,
+                              label: s.sla_label ? `${s.name} (${s.sla_label})` : s.name,
+                            })),
+                          ]}
+                          onChange={(e) => setSelectedServiceId(e.currentTarget.value)}
+                        />
+                      </Show>
+                      <p class="text-xs text-[#5F6F62]">
+                        Kurir ini tidak terhubung cek ongkir otomatis. Isi ongkos kirim secara manual di bawah.
+                      </p>
+                    </div>
+                  </Show>
 
                   <Show when={selectedRate() || kalogRate() || existingPlan()}>
                     <div class="rounded-xl border border-matcha-200 bg-white p-3 text-xs text-[#435246]">
