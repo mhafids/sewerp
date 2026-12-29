@@ -74,7 +74,7 @@ export function QCCheckPage() {
     setLoading(true);
     try {
       await qcService.submitCheck({
-        production_id: params.id,
+        production_id: params['id'],
         quantity_checked: totalBatch(),
         quantity_passed: passedQty(),
         quantity_failed: failedQty(),

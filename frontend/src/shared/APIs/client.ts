@@ -164,13 +164,17 @@ async function handleResponse<T>(response: Response): Promise<ApiResponse<T>> {
     if (!response.ok) {
       const body = json ?? {};
       const problem: ProblemDetails = {
-        title: typeof body.title === 'string' ? body.title : 'Error Permintaan',
-        status: typeof body.status === 'number' ? body.status : response.status,
+        title: typeof body['title'] === 'string' ? body['title'] : 'Error Permintaan',
+        status: typeof body['status'] === 'number' ? body['status'] : response.status,
         detail:
-          typeof body.detail === 'string' ? body.detail : typeof body.message === 'string' ? body.message : undefined,
-        code: typeof body.code === 'string' ? body.code : undefined,
-        invalid_params: Array.isArray(body.invalid_params)
-          ? (body.invalid_params as ProblemDetails['invalid_params'])
+          typeof body['detail'] === 'string'
+            ? body['detail']
+            : typeof body['message'] === 'string'
+              ? body['message']
+              : undefined,
+        code: typeof body['code'] === 'string' ? body['code'] : undefined,
+        invalid_params: Array.isArray(body['invalid_params'])
+          ? (body['invalid_params'] as ProblemDetails['invalid_params'])
           : undefined,
       };
       throw new ProblemDetailsException(problem);

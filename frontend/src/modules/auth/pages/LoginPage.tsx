@@ -30,7 +30,7 @@ export function LoginPage() {
     setReady(true);
   });
 
-  const errorKey = () => (params.error as string | undefined) ?? '';
+  const errorKey = () => (params['error'] as string | undefined) ?? '';
   const errorMessage = () => ERROR_MESSAGES[errorKey()] ?? '';
 
   return (

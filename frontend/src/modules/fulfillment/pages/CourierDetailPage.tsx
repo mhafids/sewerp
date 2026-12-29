@@ -49,7 +49,7 @@ export function CourierDetailPage() {
   const navigate = useNavigate();
   const params = useParams();
 
-  const courierId = () => params.id;
+  const courierId = () => params['id'];
   const courierQuery = createCourierDetailQuery(courierId);
   const shipmentsQuery = createCourierShipmentsQuery(courierId);
   const statusMutation = createUpdateCourierStatusMutation();

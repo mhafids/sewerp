@@ -54,7 +54,7 @@ export async function downloadReportXlsx(params: ReportFilterParams): Promise<vo
   if (params.search?.trim()) query.set('search', params.search.trim());
   if (params.margin_percent) query.set('margin_percent', String(params.margin_percent));
 
-  const baseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
+  const baseUrl = (import.meta.env['VITE_API_BASE_URL'] as string | undefined) ?? '';
   const url = `${baseUrl}${API_ENDPOINTS.REPORTING_EXPORT}?${query.toString()}`;
   const token = getAccessToken();
   const res = await fetch(url, {

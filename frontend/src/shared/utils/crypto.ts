@@ -140,12 +140,12 @@ export function isEncryptedEnvelope(value: unknown): value is EncryptedEnvelope 
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
   return (
-    v.v === 1 &&
-    v.alg === 'AES-256-GCM' &&
-    typeof v.iv === 'string' &&
-    typeof v.aad === 'string' &&
-    typeof v.ct === 'string' &&
-    v.kdf === 'SESSION-KEY'
+    v['v'] === 1 &&
+    v['alg'] === 'AES-256-GCM' &&
+    typeof v['iv'] === 'string' &&
+    typeof v['aad'] === 'string' &&
+    typeof v['ct'] === 'string' &&
+    v['kdf'] === 'SESSION-KEY'
   );
 }
 

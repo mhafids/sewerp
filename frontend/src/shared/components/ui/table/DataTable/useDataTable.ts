@@ -32,7 +32,7 @@ export function useDataTable<T>(props: DataTableProps<T>) {
 
   const resolveRowId = (row: T, idx: number): string | number => {
     if (props.getRowId) return props.getRowId(row, idx);
-    const maybe = (row as Record<string, unknown>)?.id;
+    const maybe = (row as Record<string, unknown>)?.['id'];
     if (typeof maybe === 'string' || typeof maybe === 'number') return maybe;
     return idx;
   };
