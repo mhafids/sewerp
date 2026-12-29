@@ -195,8 +195,11 @@ func createSecurityShipmentFixture(t *testing.T, db *bun.DB, uc curuc.CourierUse
 		ID uuid.UUID `bun:"id"`
 	}
 	require.NoError(t, db.NewSelect().TableExpr("fulfillment.couriers").Column("id").Where("code = 'JNE'").Scan(context.Background(), &row))
+	_, err := db.NewDelete().Table("fulfillment.courier_shipments").
+		Where("order_number = ?", "ORDIDLMT32II").Exec(context.Background())
+	require.NoError(t, err)
 	shippedAt, _ := time.Parse(time.RFC3339, "2026-12-03T16:00:00+07:00")
-	_, err := uc.CreateShipment(context.Background(), curentities.CourierShipment{
+	_, err = uc.CreateShipment(context.Background(), curentities.CourierShipment{
 		CourierID: &row.ID, DeliveryMethod: curentities.DeliveryThirdPartyCourier,
 		OrderNumber: "ORDIDLMT32II", RecipientName: "Toko Kaos Kita", Destination: "Bandung",
 		TrackingNumber: "JNE2606123456", CurrentStatus: curentities.ShipmentStatusShipped,

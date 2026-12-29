@@ -19,6 +19,7 @@ import (
 	"github.com/hikuga/sewerp/backend/internal/infrastructure/http/middleware"
 	custrepo "github.com/hikuga/sewerp/backend/internal/modules/customers/repositories"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
+	"github.com/hikuga/sewerp/backend/tests/testdb"
 )
 
 // newIdempotencyTestDB loads backend/.env and returns a migrated *bun.DB.
@@ -26,6 +27,7 @@ func newIdempotencyTestDB(t *testing.T) (config.Config, context.Context) {
 	t.Helper()
 	_ = godotenv.Load("../../../.env")
 	_ = os.Setenv("APP_ENV", "test")
+	require.NoError(t, testdb.Configure("database"))
 	_ = os.Setenv("APP_KEK_V1", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
 	_ = os.Setenv("APP_ACTIVE_KEK_VERSION", "1")
 	_ = os.Setenv("APP_BLIND_INDEX_SECRET", "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=")

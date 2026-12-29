@@ -657,30 +657,15 @@ func TestIAMValidationRejectsMalformedInput(t *testing.T) {
 
 // helpers -------------------------------------------------------------------
 
-// iamSeedRoleIDs are the deterministic ids inserted by the IAM seed migration.
-var iamSeedRoleIDs = []string{
-	"00000000-0000-7000-8000-000000000001",
-	"00000000-0000-7000-8000-000000000002",
-	"00000000-0000-7000-8000-000000000003",
-	"00000000-0000-7000-8000-000000000004",
-}
+// The IAM seed migration generates random UUIDs, so tests identify seed rows by
+// their natural keys instead of hardcoded ids.
+var iamSeedSectionKeys = []string{"main", "transactions", "master", "finance", "admin"}
 
-var iamSeedSectionIDs = []string{
-	"10000000-0000-7000-8000-000000000001",
-	"10000000-0000-7000-8000-000000000002",
-	"10000000-0000-7000-8000-000000000003",
-	"10000000-0000-7000-8000-000000000004",
-	"10000000-0000-7000-8000-000000000005",
-}
-
-var iamSeedMenuIDs = []string{
-	"20000000-0000-7000-8000-000000000001", "20000000-0000-7000-8000-000000000002",
-	"20000000-0000-7000-8000-000000000003", "20000000-0000-7000-8000-000000000004",
-	"20000000-0000-7000-8000-000000000005", "20000000-0000-7000-8000-000000000006",
-	"20000000-0000-7000-8000-000000000007", "20000000-0000-7000-8000-000000000008",
-	"20000000-0000-7000-8000-000000000009", "20000000-0000-7000-8000-000000000010",
-	"20000000-0000-7000-8000-000000000011", "20000000-0000-7000-8000-000000000012",
-	"20000000-0000-7000-8000-000000000013",
+var iamSeedMenuKeys = []string{
+	"dashboard", "orders", "customers", "shipments",
+	"price-lists", "surcharges", "couriers", "payments",
+	"payment-gateways", "reporting", "admin-users", "admin-roles",
+	"admin-menus", "settings-website", "cek-ongkir", "cek-resi",
 }
 
 // resetIAMData clears everything a test may have created so the shared security
@@ -694,40 +679,40 @@ func resetIAMData(t *testing.T, db *bun.DB) {
 	require.NoError(t, err)
 
 	_, err = db.NewDelete().Table("iam.roles").
-		Where("id NOT IN (?)", bun.In(iamSeedRoleIDs)).Exec(ctx)
+		Where("is_system = false").Exec(ctx)
 	require.NoError(t, err)
 
 	_, err = db.NewDelete().Table("iam.menus").
-		Where("id NOT IN (?)", bun.In(iamSeedMenuIDs)).Exec(ctx)
+		Where("key NOT IN (?)", bun.In(iamSeedMenuKeys)).Exec(ctx)
 	require.NoError(t, err)
 
 	_, err = db.NewDelete().Table("iam.menu_sections").
-		Where("id NOT IN (?)", bun.In(iamSeedSectionIDs)).Exec(ctx)
+		Where("key NOT IN (?)", bun.In(iamSeedSectionKeys)).Exec(ctx)
 	require.NoError(t, err)
 
 	// Restore the seeded sections/menus to their original shape in case a test
 	// renamed, reordered, or deactivated them.
 	type sectionSeed struct {
-		ID, Key, Title string
-		Sort           int
+		Key, Title string
+		Sort       int
 	}
 	for _, s := range []sectionSeed{
-		{iamSeedSectionIDs[0], "main", "Utama", 0},
-		{iamSeedSectionIDs[1], "transactions", "Transaksi & Pelanggan", 1},
-		{iamSeedSectionIDs[2], "master", "Master Data", 2},
-		{iamSeedSectionIDs[3], "finance", "Keuangan & Laporan", 3},
-		{iamSeedSectionIDs[4], "admin", "Administrasi", 4},
+		{"main", "Utama", 0},
+		{"transactions", "Transaksi & Pelanggan", 1},
+		{"master", "Master Data", 2},
+		{"finance", "Keuangan & Laporan", 3},
+		{"admin", "Administrasi", 4},
 	} {
 		_, err = db.NewUpdate().Table("iam.menu_sections").
-			Set("key = ?", s.Key).Set("title = ?", s.Title).
+			Set("title = ?", s.Title).
 			Set("sort_order = ?", s.Sort).Set("is_active = true").
-			Where("id = ?", s.ID).Exec(ctx)
+			Where("key = ?", s.Key).Exec(ctx)
 		require.NoError(t, err)
 	}
 
 	_, err = db.NewUpdate().Table("iam.menus").
 		Set("is_active = true").
-		Where("id IN (?)", bun.In(iamSeedMenuIDs)).Exec(ctx)
+		Where("key IN (?)", bun.In(iamSeedMenuKeys)).Exec(ctx)
 	require.NoError(t, err)
 }
 

@@ -15,6 +15,7 @@ import (
 	"github.com/hikuga/sewerp/backend/internal/modules/reporting/entities"
 	"github.com/hikuga/sewerp/backend/internal/modules/reporting/repositories"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
+	"github.com/hikuga/sewerp/backend/tests/testdb"
 )
 
 // newMatviewTestDB loads backend/.env and returns a migrated *bun.DB.
@@ -22,6 +23,7 @@ func newMatviewTestDB(t *testing.T) (*bun.DB, config.Config, context.Context) {
 	t.Helper()
 	_ = godotenv.Load("../../../../.env")
 	_ = os.Setenv("APP_ENV", "test")
+	require.NoError(t, testdb.Configure("reporting_repository"))
 
 	cfg, err := config.Load()
 	require.NoError(t, err)

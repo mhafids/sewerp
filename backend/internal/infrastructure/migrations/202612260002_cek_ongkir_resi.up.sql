@@ -2,8 +2,8 @@
 -- Default access is Owner (wildcard) and Admin.
 
 INSERT INTO iam.permissions (id, code, name, kind) VALUES
-    (iam.random_uuid_v7(), 'menu.cek_ongkir', 'Cek Ongkir', 'menu'),
-    (iam.random_uuid_v7(), 'menu.cek_resi',   'Cek Resi',   'menu')
+    (gen_random_uuid(), 'menu.cek_ongkir', 'Cek Ongkir', 'menu'),
+    (gen_random_uuid(), 'menu.cek_resi',   'Cek Resi',   'menu')
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO iam.role_permissions (role_id, permission_id)
@@ -15,11 +15,11 @@ WHERE r.slug = 'admin'
 ON CONFLICT DO NOTHING;
 
 INSERT INTO iam.menus (id, section_id, key, label, mobile_label, href, icon, sort_order, permission_id) VALUES
-    (iam.random_uuid_v7(),
+    (gen_random_uuid(),
      (SELECT id FROM iam.menu_sections WHERE key = 'transactions'),
      'cek-ongkir', 'Cek Ongkir', NULL, '/cek-ongkir', 'truck', 3,
      (SELECT id FROM iam.permissions WHERE code = 'menu.cek_ongkir')),
-    (iam.random_uuid_v7(),
+    (gen_random_uuid(),
      (SELECT id FROM iam.menu_sections WHERE key = 'transactions'),
      'cek-resi', 'Cek Resi', NULL, '/cek-resi', 'file-text', 4,
      (SELECT id FROM iam.permissions WHERE code = 'menu.cek_resi'))

@@ -17,6 +17,7 @@ import (
 	"github.com/hikuga/sewerp/backend/internal/modules/surcharges/entities"
 	srgrepo "github.com/hikuga/sewerp/backend/internal/modules/surcharges/repositories"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
+	"github.com/hikuga/sewerp/backend/tests/testdb"
 )
 
 // newSurchargeRaceDB loads backend/.env and returns a migrated *bun.DB.
@@ -24,6 +25,7 @@ func newSurchargeRaceDB(t *testing.T) (*bun.DB, context.Context) {
 	t.Helper()
 	_ = godotenv.Load("../../../../.env")
 	_ = os.Setenv("APP_ENV", "test")
+	require.NoError(t, testdb.Configure("surcharge_repository"))
 
 	cfg, err := config.Load()
 	require.NoError(t, err)

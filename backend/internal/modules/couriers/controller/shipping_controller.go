@@ -23,7 +23,7 @@ func NewShippingController(usecase usecases.ShippingUsecase, validator sharedmod
 
 func (ctl ShippingController) GetRates(c *fiber.Ctx) error {
 	var req model.ShippingRateRequest
-	if prob, bad := ctl.validator.DecodeStrictJSONBadRequestOnUnknown(c, &req); bad {
+	if prob, bad := ctl.validator.DecodeStrictJSON(c, &req); bad {
 		return sharedmodel.SendProblem(c, prob)
 	}
 	if prob, bad := ctl.validator.ValidateStruct(&req); bad {
@@ -38,7 +38,7 @@ func (ctl ShippingController) GetRates(c *fiber.Ctx) error {
 
 func (ctl ShippingController) Track(c *fiber.Ctx) error {
 	var req model.ShippingTrackingRequest
-	if prob, bad := ctl.validator.DecodeStrictJSONBadRequestOnUnknown(c, &req); bad {
+	if prob, bad := ctl.validator.DecodeStrictJSON(c, &req); bad {
 		return sharedmodel.SendProblem(c, prob)
 	}
 	if prob, bad := ctl.validator.ValidateStruct(&req); bad {

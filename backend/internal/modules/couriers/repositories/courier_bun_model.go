@@ -85,6 +85,7 @@ type courierShipmentBunModel struct {
 	CurrentStatus          string                           `bun:"current_status,notnull"`
 	CurrentStatusAt        time.Time                        `bun:"current_status_at,notnull"`
 	ShippedAt              time.Time                        `bun:"shipped_at,notnull"`
+	DeliveredAt            *time.Time                       `bun:"delivered_at"`
 	EncryptedDEK           string                           `bun:"encrypted_dek,notnull"`
 	KEKVersion             int16                            `bun:"kek_version,notnull"`
 	CreatedAt              time.Time                        `bun:"created_at,notnull"`

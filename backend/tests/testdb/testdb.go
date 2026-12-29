@@ -23,14 +23,32 @@ const defaultBaseURL = "postgres://sewerp:sewerp_dev_password@127.0.0.1:5433"
 // Configure loads .env, forces APP_ENV=test, and points DATABASE_URL at a
 // dedicated database named sewerp_test_<name>, creating it when missing.
 //
-// When TEST_DATABASE_URL is set explicitly it is used verbatim, giving CI full
-// control (at the cost of package-level isolation).
+// When TEST_DATABASE_URL is set explicitly its server/credentials are used to
+// create an isolated database per test package next to the configured base
+// database. Set TEST_DB_ISOLATE=false to use TEST_DATABASE_URL verbatim.
 func Configure(name string) error {
 	loadEnv()
 	_ = os.Setenv("APP_ENV", "test")
 
 	if explicit := strings.TrimSpace(os.Getenv("TEST_DATABASE_URL")); explicit != "" {
-		return os.Setenv("DATABASE_URL", explicit)
+		if strings.EqualFold(strings.TrimSpace(os.Getenv("TEST_DB_ISOLATE")), "false") {
+			return os.Setenv("DATABASE_URL", explicit)
+		}
+		parsed, err := url.Parse(explicit)
+		if err != nil {
+			return fmt.Errorf("parse TEST_DATABASE_URL: %w", err)
+		}
+		baseDB := strings.TrimPrefix(parsed.Path, "/")
+		if baseDB == "" {
+			baseDB = "sewerp_test"
+		}
+		dbName := baseDB + "_" + sanitize(name)
+		if err := ensureDatabase(parsed, dbName); err != nil {
+			return err
+		}
+		target := *parsed
+		target.Path = "/" + dbName
+		return os.Setenv("DATABASE_URL", target.String())
 	}
 
 	base, err := url.Parse(defaultBaseURL)
