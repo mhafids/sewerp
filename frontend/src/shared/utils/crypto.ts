@@ -1,7 +1,7 @@
 export interface EncryptedEnvelope {
   v: 1;
   alg: 'AES-256-GCM';
-  kdf: 'PBKDF2-SHA256' | 'SESSION-KEY';
+  kdf: 'SESSION-KEY';
   iv: string;
   salt?: string;
   aad: string;
@@ -23,8 +23,11 @@ const SENSITIVE_KEY_PATTERNS = [
   'email',
 ];
 
-let cachedSessionKey: CryptoKey | null = null;
-let cachedDerivedKeyPromise: Promise<{ key: CryptoKey; salt: string; kdf: 'PBKDF2-SHA256' | 'SESSION-KEY' }> | null = null;
+const KEY_DB_NAME = 'sewerp-secure-keys';
+const KEY_STORE_NAME = 'keys';
+const KEY_ID = 'sensitive-data-key';
+
+let keyPromise: Promise<CryptoKey> | null = null;
 
 function getSubtle(): SubtleCrypto {
   if (typeof globalThis.crypto === 'undefined' || !globalThis.crypto.subtle) {
@@ -51,53 +54,86 @@ function fromBase64Url(str: string): Uint8Array {
   return bytes;
 }
 
-async function getSessionOrDerivedKey(
-  providedSalt?: string
-): Promise<{ key: CryptoKey; salt?: string; kdf: 'PBKDF2-SHA256' | 'SESSION-KEY' }> {
-  const subtle = getSubtle();
-  const envSecret =
-    typeof import.meta !== 'undefined' &&
-    import.meta.env &&
-    typeof import.meta.env.VITE_SENSITIVE_DATA_SECRET === 'string'
-      ? import.meta.env.VITE_SENSITIVE_DATA_SECRET.trim()
-      : '';
+function openKeyDb(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const request = indexedDB.open(KEY_DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(KEY_STORE_NAME)) {
+          db.createObjectStore(KEY_STORE_NAME);
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
+      request.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
 
-  if (envSecret.length >= 16) {
-    const saltBytes = providedSalt
-      ? fromBase64Url(providedSalt)
-      : globalThis.crypto.getRandomValues(new Uint8Array(16));
-    const saltB64 = providedSalt ?? toBase64Url(saltBytes);
-    const enc = new TextEncoder();
-    const keyMaterial = await subtle.importKey(
-      'raw',
-      enc.encode(envSecret),
-      { name: 'PBKDF2' },
-      false,
-      ['deriveKey']
-    );
-    const derivedKey = await subtle.deriveKey(
-      {
-        name: 'PBKDF2',
-        salt: saltBytes.buffer as ArrayBuffer,
-        iterations: 210_000,
-        hash: 'SHA-256',
-      },
-      keyMaterial,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['encrypt', 'decrypt']
-    );
-    return { key: derivedKey, salt: saltB64, kdf: 'PBKDF2-SHA256' };
-  }
+function idbGet(db: IDBDatabase, key: string): Promise<CryptoKey | null> {
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(KEY_STORE_NAME, 'readonly');
+      const request = tx.objectStore(KEY_STORE_NAME).get(key);
+      request.onsuccess = () => resolve((request.result as CryptoKey | undefined) ?? null);
+      request.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
 
-  if (!cachedSessionKey) {
-    cachedSessionKey = await subtle.generateKey(
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['encrypt', 'decrypt']
-    );
+function idbPut(db: IDBDatabase, key: string, value: CryptoKey): Promise<boolean> {
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(KEY_STORE_NAME, 'readwrite');
+      tx.objectStore(KEY_STORE_NAME).put(value, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+async function loadOrCreatePersistentKey(): Promise<CryptoKey | null> {
+  const db = await openKeyDb();
+  if (!db) return null;
+  try {
+    const existing = await idbGet(db, KEY_ID);
+    if (existing) return existing;
+
+    const subtle = getSubtle();
+    const generated = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const stored = await idbPut(db, KEY_ID, generated);
+    return stored ? generated : null;
+  } catch {
+    return null;
+  } finally {
+    db.close();
   }
-  return { key: cachedSessionKey, kdf: 'SESSION-KEY' };
+}
+
+async function getEncryptionKey(): Promise<CryptoKey> {
+  if (!keyPromise) {
+    keyPromise = (async () => {
+      const persistent = await loadOrCreatePersistentKey();
+      if (persistent) return persistent;
+      const subtle = getSubtle();
+      return subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    })();
+  }
+  try {
+    return await keyPromise;
+  } catch (error) {
+    keyPromise = null;
+    throw error;
+  }
 }
 
 export function isEncryptedEnvelope(value: unknown): value is EncryptedEnvelope {
@@ -109,18 +145,15 @@ export function isEncryptedEnvelope(value: unknown): value is EncryptedEnvelope 
     typeof v.iv === 'string' &&
     typeof v.aad === 'string' &&
     typeof v.ct === 'string' &&
-    (v.kdf === 'PBKDF2-SHA256' || v.kdf === 'SESSION-KEY')
+    v.kdf === 'SESSION-KEY'
   );
 }
 
-export async function encryptSensitiveJson<T>(
-  data: T,
-  context: string
-): Promise<EncryptedEnvelope> {
+export async function encryptSensitiveJson<T>(data: T, context: string): Promise<EncryptedEnvelope> {
   const subtle = getSubtle();
   const enc = new TextEncoder();
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-  const { key, salt, kdf } = await getSessionOrDerivedKey();
+  const key = await getEncryptionKey();
 
   const plaintext = enc.encode(JSON.stringify(data));
   const aadBytes = enc.encode(context);
@@ -139,18 +172,14 @@ export async function encryptSensitiveJson<T>(
   return {
     v: 1,
     alg: 'AES-256-GCM',
-    kdf,
+    kdf: 'SESSION-KEY',
     iv: toBase64Url(iv),
-    ...(salt ? { salt } : {}),
     aad: context,
     ct: toBase64Url(new Uint8Array(ciphertextBuf)),
   };
 }
 
-export async function decryptSensitiveJson<T>(
-  envelope: EncryptedEnvelope,
-  expectedContext: string
-): Promise<T> {
+export async function decryptSensitiveJson<T>(envelope: EncryptedEnvelope, expectedContext: string): Promise<T> {
   if (!isEncryptedEnvelope(envelope)) {
     throw new Error('Format EncryptedEnvelope tidak valid.');
   }
@@ -163,8 +192,8 @@ export async function decryptSensitiveJson<T>(
   const iv = fromBase64Url(envelope.iv);
   const ct = fromBase64Url(envelope.ct);
   const aadBytes = enc.encode(expectedContext);
+  const key = await getEncryptionKey();
 
-  const { key } = await getSessionOrDerivedKey(envelope.salt);
   const plainBuf = await subtle.decrypt(
     {
       name: 'AES-GCM',
@@ -182,6 +211,7 @@ export async function decryptSensitiveJson<T>(
 export function maskSensitiveValue(value: string | null | undefined, keepLast = 4): string {
   if (!value) return '-';
   const trimmed = value.trim();
+  if (trimmed.length === 0) return '-';
   if (trimmed.length <= keepLast) return '••••';
   return `••••${trimmed.slice(-keepLast)}`;
 }

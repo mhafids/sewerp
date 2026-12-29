@@ -27,6 +27,9 @@ export function formatDateTimeIndo(dateStr: string | Date | null | undefined): s
 export function formatRelativeDeadline(deadlineStr: string): { label: string; isUrgent: boolean; isOverdue: boolean } {
   if (!deadlineStr) return { label: '-', isUrgent: false, isOverdue: false };
   const deadline = new Date(deadlineStr);
+  if (Number.isNaN(deadline.getTime())) {
+    return { label: '-', isUrgent: false, isOverdue: false };
+  }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   deadline.setHours(0, 0, 0, 0);

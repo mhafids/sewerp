@@ -48,11 +48,7 @@ export interface SidebarNavConfigObject {
   sections?: SidebarNavSectionConfig[];
 }
 
-export type SidebarNavInput =
-  | SidebarNavItemConfig[]
-  | SidebarNavSectionConfig[]
-  | SidebarNavConfigObject
-  | string;
+export type SidebarNavInput = SidebarNavItemConfig[] | SidebarNavSectionConfig[] | SidebarNavConfigObject | string;
 
 export interface ResolvedSidebarConfig {
   brandTitle: string;
@@ -158,16 +154,12 @@ export const DEFAULT_SIDEBAR_CONFIG: SidebarNavConfigObject = {
     {
       id: 'master',
       title: 'Master Data',
-      items: DEFAULT_SIDEBAR_ITEMS.filter((i) =>
-        ['price-lists', 'surcharges', 'couriers'].includes(i.id)
-      ),
+      items: DEFAULT_SIDEBAR_ITEMS.filter((i) => ['price-lists', 'surcharges', 'couriers'].includes(i.id)),
     },
     {
       id: 'finance',
       title: 'Keuangan & Laporan',
-      items: DEFAULT_SIDEBAR_ITEMS.filter((i) =>
-        ['payments', 'payment-gateways', 'reporting'].includes(i.id)
-      ),
+      items: DEFAULT_SIDEBAR_ITEMS.filter((i) => ['payments', 'payment-gateways', 'reporting'].includes(i.id)),
     },
   ],
 };

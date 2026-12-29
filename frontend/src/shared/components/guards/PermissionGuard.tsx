@@ -45,7 +45,10 @@ export function PermissionGuard(props: PermissionGuardProps) {
 
   return (
     <Show when={!auth.isLoading()} fallback={<GuardLoading />}>
-      <Show when={!auth.isAuthenticated() || allowed(props.permission, props.anyOf)} fallback={props.fallback ?? <Navigate href="/403" />}>
+      <Show
+        when={auth.isAuthenticated() && allowed(props.permission, props.anyOf)}
+        fallback={props.fallback ?? <Navigate href="/403" />}
+      >
         {props.children}
       </Show>
     </Show>

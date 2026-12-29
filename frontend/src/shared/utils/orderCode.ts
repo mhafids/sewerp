@@ -16,7 +16,9 @@ export function encodeOrderCodePayload(payloadDigits: string): string {
 }
 
 function padDigits(value: number, length: number): string {
-  return String(Math.max(0, Math.floor(value))).padStart(length, '0').slice(-length);
+  return String(Math.max(0, Math.floor(value)))
+    .padStart(length, '0')
+    .slice(-length);
 }
 
 function datePartsUTC(date: Date): { yyyy: string; mm: string; dd: string } {
@@ -36,11 +38,7 @@ function datePartsUTC(date: Date): { yyyy: string; mm: string; dd: string } {
  * @param seq    1 digit sequence (0-9), mis. digit ke-{seq} order hari itu.
  * @param random 5 digit random (0-99999).
  */
-export function generateOrderCode(
-  date: Date | string,
-  seq = 0,
-  random?: number
-): string {
+export function generateOrderCode(date: Date | string, seq = 0, random?: number): string {
   const resolved = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(resolved.getTime())) {
     throw new Error('Tanggal order code tidak valid');
@@ -57,11 +55,7 @@ export const TR_ORDER_CODE_REGEX = /^TR[0-9A-V]+$/;
 /**
  * Transaction / Order code: `TR` + Base32(YYYYMMDD + 1 digit seq + 5 digit random).
  */
-export function generateTrOrderCode(
-  date: Date | string = new Date(),
-  seq = 0,
-  random?: number
-): string {
+export function generateTrOrderCode(date: Date | string = new Date(), seq = 0, random?: number): string {
   const resolved = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(resolved.getTime())) {
     throw new Error('Tanggal order code tidak valid');

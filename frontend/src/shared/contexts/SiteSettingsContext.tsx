@@ -1,10 +1,4 @@
-import {
-  createContext,
-  createEffect,
-  createMemo,
-  useContext,
-  type JSX,
-} from 'solid-js';
+import { createContext, createEffect, createMemo, useContext, type JSX } from 'solid-js';
 import { createPublicSiteSettingsQuery, type SiteLogoVariant, type SiteSettings } from '@/shared/APIs';
 import { COMPANY_PROFILE } from '@/shared/constants/company';
 
@@ -94,11 +88,7 @@ export function SiteSettingsProvider(props: { children: JSX.Element }) {
     refetch: () => query.refetch(),
   };
 
-  return (
-    <SiteSettingsContext.Provider value={value}>
-      {props.children}
-    </SiteSettingsContext.Provider>
-  );
+  return <SiteSettingsContext.Provider value={value}>{props.children}</SiteSettingsContext.Provider>;
 }
 
 export function useSiteSettings(): SiteSettingsContextValue {

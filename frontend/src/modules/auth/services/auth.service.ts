@@ -70,6 +70,8 @@ export const authService = {
         requiresAuth: false,
         credentials: 'include',
       });
+    } catch {
+      // Clearing the local session must not depend on backend availability.
     } finally {
       bootstrapPromise = null;
       clearSession();
@@ -87,5 +89,20 @@ export const authService = {
     setSessionUser(user, res.data.tokens.access_token);
     bootstrapPromise = Promise.resolve(user);
     return user;
+  },
+
+  async createUser(input: {
+    username: string;
+    password: string;
+    full_name: string;
+    email: string;
+    phone?: string;
+    role_ids: string[];
+  }): Promise<UserProfile> {
+    const res = await apiClient<UserProfile>(API_ENDPOINTS.USERS, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return res.data;
   },
 };

@@ -68,9 +68,7 @@ async function convertImageToWebp(file: File): Promise<File> {
     }
 
     ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/webp', 0.85)
-    );
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85));
 
     if (!blob) {
       return new File([file], webpName, { type: 'image/webp' });

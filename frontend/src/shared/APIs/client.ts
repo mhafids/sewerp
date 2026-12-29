@@ -36,10 +36,7 @@ interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined>;
 }
 
-export async function apiClient<T>(
-  url: string,
-  options: RequestOptions = {}
-): Promise<ApiResponse<T>> {
+export async function apiClient<T>(url: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
   const { requiresAuth = true, idempotent = false, params, ...customConfig } = options;
 
   let finalUrl = url;
@@ -75,7 +72,7 @@ export async function apiClient<T>(
       ...customConfig,
       headers,
     });
-  } catch (err) {
+  } catch {
     throw new ProblemDetailsException({
       title: 'Kesalahan Jaringan',
       status: 0,
@@ -85,25 +82,38 @@ export async function apiClient<T>(
 
   // Handle 401 Unauthorized via Mutex Refresh Queue
   if (response.status === 401 && requiresAuth) {
+    let newToken: string | null;
     try {
       if (!refreshPromise) {
-        refreshPromise = executeRefreshToken();
+        refreshPromise = executeRefreshToken().finally(() => {
+          refreshPromise = null;
+        });
       }
-      const newToken = await refreshPromise;
-      refreshPromise = null;
+      newToken = await refreshPromise;
+    } catch {
+      newToken = null;
+    }
 
-      if (newToken) {
-        headers.set('Authorization', `Bearer ${newToken}`);
+    if (newToken) {
+      headers.set('Authorization', `Bearer ${newToken}`);
+      try {
         const retryResponse = await fetch(finalUrl, {
           ...customConfig,
           headers,
         });
-        return handleResponse<T>(retryResponse);
+        return await handleResponse<T>(retryResponse);
+      } catch (err) {
+        if (err instanceof ProblemDetailsException) throw err;
+        throw new ProblemDetailsException({
+          title: 'Kesalahan Jaringan',
+          status: 0,
+          detail: 'Gagal menghubungi server. Periksa koneksi internet Anda.',
+        });
       }
-    } catch {
-      refreshPromise = null;
-      setAccessToken(null);
-      // Trigger logout if refresh fails
+    }
+
+    setAccessToken(null);
+    if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('sewerp:logout'));
     }
   }
@@ -139,18 +149,41 @@ async function handleResponse<T>(response: Response): Promise<ApiResponse<T>> {
 
   const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('application/json') || contentType.includes('application/problem+json')) {
-    const json = await response.json();
+    const raw = await response.text();
+    let json: Record<string, unknown> | null;
+    try {
+      json = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      throw new ProblemDetailsException({
+        title: 'Respons Tidak Valid',
+        status: response.status,
+        detail: 'Respons server bukan JSON yang valid.',
+      });
+    }
+
     if (!response.ok) {
+      const body = json ?? {};
       const problem: ProblemDetails = {
-        title: json.title || 'Error Permintaan',
-        status: json.status || response.status,
-        detail: json.detail || json.message,
-        code: json.code,
-        invalid_params: json.invalid_params,
+        title: typeof body.title === 'string' ? body.title : 'Error Permintaan',
+        status: typeof body.status === 'number' ? body.status : response.status,
+        detail:
+          typeof body.detail === 'string' ? body.detail : typeof body.message === 'string' ? body.message : undefined,
+        code: typeof body.code === 'string' ? body.code : undefined,
+        invalid_params: Array.isArray(body.invalid_params)
+          ? (body.invalid_params as ProblemDetails['invalid_params'])
+          : undefined,
       };
       throw new ProblemDetailsException(problem);
     }
-    return json;
+
+    if (!json) {
+      throw new ProblemDetailsException({
+        title: 'Respons Tidak Valid',
+        status: response.status,
+        detail: 'Respons JSON dari server kosong.',
+      });
+    }
+    return json as unknown as ApiResponse<T>;
   }
 
   if (!response.ok) {

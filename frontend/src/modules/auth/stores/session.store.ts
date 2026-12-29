@@ -3,6 +3,7 @@ import { setAccessToken } from '@/shared/APIs/client';
 import type { UserProfile } from '../types';
 
 export type { UserProfile, RoleSummary, UserStatus } from '../types';
+export type UserRole = 'admin' | 'production_staff' | 'qc_staff';
 
 interface SessionState {
   user: UserProfile | null;

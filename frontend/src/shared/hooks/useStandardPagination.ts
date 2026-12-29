@@ -33,9 +33,7 @@ export function useStandardPagination(options?: UseStandardPaginationOptions) {
   const resetPage = () => setPage(1);
 
   const handlePageSizeChange = (nextSize: number) => {
-    const safeSize = (STANDARD_PAGE_SIZE_OPTIONS as readonly number[]).includes(nextSize)
-      ? nextSize
-      : fallback;
+    const safeSize = (STANDARD_PAGE_SIZE_OPTIONS as readonly number[]).includes(nextSize) ? nextSize : fallback;
     setPerPage(safeSize);
     setPage(1);
     if (options?.storageKey && typeof window !== 'undefined') {
