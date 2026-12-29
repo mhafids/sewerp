@@ -755,25 +755,6 @@ export function OrderFormPage() {
   });
   const grandTotal = createMemo(() => subtotalItems() + totalPerOrderSurcharges() + shippingFee());
 
-  const calcItemEstimatedDays = (item: OrderDetailItemInput): number => {
-    const map = surchargeMap();
-    const plItem = getPriceListItem(item.price_list_item_id);
-    const baseDays = item.duration_days ?? plItem?.duration_days ?? 0;
-    const perItemDays = item.per_item_surcharge_ids.reduce((sum, sid) => sum + (map.get(sid)?.duration_days ?? 0), 0);
-    const perSizeDays = item.sizes.reduce(
-      (sum, row) => sum + row.per_size_surcharge_ids.reduce((s2, sid) => s2 + (map.get(sid)?.duration_days ?? 0), 0),
-      0
-    );
-    return baseDays + perItemDays + perSizeDays;
-  };
-
-  const estimatedDays = createMemo(() => {
-    const map = surchargeMap();
-    const itemDays = items.reduce((sum, item) => sum + calcItemEstimatedDays(item), 0);
-    const perOrderDays = perOrderSurchargeIds().reduce((sum, sid) => sum + (map.get(sid)?.duration_days ?? 0), 0);
-    return itemDays + perOrderDays;
-  });
-
   const isSubmitting = () => createMutation.isPending || updateMutation.isPending;
 
   const handleSubmit = async (e: Event) => {

@@ -4,8 +4,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   BadgeCheck,
-  Banknote,
-  CheckCircle2,
   Copy,
   CreditCard,
   ExternalLink,
@@ -14,10 +12,8 @@ import {
   RefreshCw,
   ScanLine,
   Wallet,
-  XCircle,
 } from 'lucide-solid';
 import {
-  BILLING_QUERY_KEYS,
   belibayarWithdraw,
   belibayarWithdrawInquiry,
   cancelBelibayarPayment,
@@ -44,7 +40,6 @@ import type {
   BelibayarStaticQR,
   BelibayarStaticQRDetail,
   BelibayarTransaction,
-  PaymentRecord,
   WithdrawBankGroups,
   WithdrawInquiryResult,
   WithdrawResult,

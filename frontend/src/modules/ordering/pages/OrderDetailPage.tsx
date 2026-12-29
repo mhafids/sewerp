@@ -20,7 +20,6 @@ import {
   Pause,
   Play,
   Printer,
-  RefreshCw,
   RotateCcw,
   Tag,
   Trash2,

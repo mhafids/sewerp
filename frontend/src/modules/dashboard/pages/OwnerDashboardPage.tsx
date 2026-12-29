@@ -8,7 +8,6 @@ import {
   CreditCard,
   DollarSign,
   Package,
-  RefreshCw,
   TrendingUp,
   Users,
 } from 'lucide-solid';

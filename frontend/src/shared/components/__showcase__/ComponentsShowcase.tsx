@@ -1,6 +1,6 @@
 import { createSignal } from 'solid-js';
 import { at } from '@/shared/utils/at';
-import { Package, Plus, Trash2, CheckCircle2, AlertTriangle, MoreVertical } from 'lucide-solid';
+import { Package, Plus, Trash2, CheckCircle2, MoreVertical } from 'lucide-solid';
 import {
   AppShell,
   FloatingActionBar,
@@ -27,7 +27,6 @@ import {
   Checkbox,
   RadioGroup,
   DataTable,
-  TablePagination,
   InfiniteScrollView,
   Tabs,
   TabList,
@@ -37,7 +36,6 @@ import {
   DropdownTrigger,
   DropdownMenu,
   DropdownItem,
-  Calendar,
   DatePicker,
   DateRangePicker,
   TimePicker,

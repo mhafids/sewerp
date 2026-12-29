@@ -1,7 +1,7 @@
 import { ProductionJob } from '../types/production.types';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { Button } from '@/shared/components/ui/Button';
-import { CheckCircle2, AlertTriangle, ArrowRight } from '@/shared/components/icons';
+import { AlertTriangle, ArrowRight } from '@/shared/components/icons';
 
 interface FloorTaskCardProps {
   job: ProductionJob;

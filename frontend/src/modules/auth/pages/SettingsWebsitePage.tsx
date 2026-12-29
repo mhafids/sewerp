@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from 'solid-js';
+import { createEffect, createSignal, Show } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { Building2, Image as ImageIcon, Save, Trash2, Upload } from 'lucide-solid';
 import { AppShell } from '@/shared/components/layout/AppShell';

@@ -9,7 +9,6 @@ import {
   CreditCard,
   Truck,
   Users,
-  Settings,
 } from '@/shared/components/icons';
 
 export function SidebarNav() {

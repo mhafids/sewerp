@@ -1,6 +1,6 @@
 import { useAuth } from '@/shared/hooks/useAuth';
 import { Button } from '@/shared/components/ui/Button';
-import { Search, Bell, User } from '@/shared/components/icons';
+import { Search } from '@/shared/components/icons';
 
 export function DesktopHeader() {
   const { user, logout } = useAuth();

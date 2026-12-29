@@ -1,7 +1,7 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { CheckCircle2, Clock, CreditCard, Eye, Plus, RefreshCw, RotateCcw, Wallet } from 'lucide-solid';
+import { CheckCircle2, Clock, CreditCard, Eye, Plus, RotateCcw, Wallet } from 'lucide-solid';
 import {
   createBillingOrdersQuery,
   createPaymentsQuery,

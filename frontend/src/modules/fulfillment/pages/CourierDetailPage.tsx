@@ -23,7 +23,6 @@ import {
   DataTable,
   EmptyState,
   Heading,
-  ModalBody,
   ModalFooter,
   MonoCode,
   Select,

@@ -1,7 +1,7 @@
-import { createSignal, createResource, For, Show } from 'solid-js';
+import { createResource, For, Show } from 'solid-js';
 import { qcService } from '../services/qc.service';
 import { ProductionJob } from '@/modules/production/types/production.types';
-import { StatusBadge } from '@/shared/components/ui/StatusBadge';
+
 import { ShimmerSkeleton } from '@/shared/components/feedback/ShimmerSkeleton';
 import { EmptyState } from '@/shared/components/feedback/EmptyState';
 import { CheckCircle2, ShieldCheck, ArrowRight } from '@/shared/components/icons';

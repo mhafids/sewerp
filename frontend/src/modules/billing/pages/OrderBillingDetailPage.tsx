@@ -1,6 +1,6 @@
 import { createMemo, For, Show } from 'solid-js';
 import { useNavigate, useParams } from '@solidjs/router';
-import { ArrowLeft, CreditCard, ExternalLink, Printer, Receipt, RefreshCw, Wallet } from 'lucide-solid';
+import { ArrowLeft, CreditCard, ExternalLink, Printer, Receipt, Wallet } from 'lucide-solid';
 import { createOrderDetailQuery, createPaymentsQuery, type PaymentRecord } from '@/shared/APIs';
 import {
   AdaptiveCard,

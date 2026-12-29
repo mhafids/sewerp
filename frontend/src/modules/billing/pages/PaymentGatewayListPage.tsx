@@ -1,7 +1,7 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { CreditCard, Power, PowerOff, RefreshCw, RotateCcw, BadgeCheck } from 'lucide-solid';
+import { CreditCard, Power, PowerOff, RotateCcw, BadgeCheck } from 'lucide-solid';
 import {
   createPaymentGatewaysQuery,
   createUpdatePaymentGatewayStatusMutation,

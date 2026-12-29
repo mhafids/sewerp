@@ -6,22 +6,14 @@ import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { useToast } from '@/shared/hooks/useToast';
 import { haptics } from '@/shared/utils/haptics';
-import {
-  CheckCircle,
-  AlertOctagon,
-  Camera,
-  ArrowLeft,
-  Plus,
-  Minus,
-  Image as ImageIcon,
-} from '@/shared/components/icons';
+import { CheckCircle, Camera, ArrowLeft, Plus, Minus } from '@/shared/components/icons';
 
 export function QCCheckPage() {
   const params = useParams();
   const navigate = useNavigate();
   const toast = useToast();
 
-  const [totalBatch, setTotalBatch] = createSignal(60);
+  const [totalBatch] = createSignal(60);
   const [passedQty, setPassedQty] = createSignal(58);
   const [failedQty, setFailedQty] = createSignal(2);
   const [defectCategory, setDefectCategory] = createSignal<DefectCategory>('stitching');

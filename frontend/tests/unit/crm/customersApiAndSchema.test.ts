@@ -6,7 +6,6 @@ import {
   deleteCustomer,
   fetchCustomerById,
   fetchCustomers,
-  INITIAL_CUSTOMERS,
   resetCustomersStore,
   updateCustomer,
 } from '@/shared/APIs';

@@ -1,7 +1,7 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { Archive, ArchiveRestore, Edit3, Layers, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-solid';
+import { Archive, ArchiveRestore, Edit3, Layers, Plus, RotateCcw, Trash2 } from 'lucide-solid';
 import {
   createArchiveSurchargeMutation,
   createDeleteSurchargeMutation,
@@ -79,8 +79,6 @@ export function SurchargeListPage() {
       toast.error('Gagal menghapus biaya tambahan.');
     }
   };
-
-  const hasActiveFilters = () => Boolean(search().trim() || scopeFilter() !== 'all' || statusFilter() !== 'all');
 
   const filterCount = () => (scopeFilter() !== 'all' ? 1 : 0) + (statusFilter() !== 'all' ? 1 : 0);
   const filterChips = () => {

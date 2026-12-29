@@ -98,8 +98,6 @@ export function CekOngkirPage() {
     return [...list].sort((a, b) => a.price - b.price);
   });
 
-  const providerErrors = createMemo(() => result()?.provider_errors ?? []);
-
   const disclaimers = createMemo(() => {
     const seen = new Set<string>();
     const list: string[] = [];

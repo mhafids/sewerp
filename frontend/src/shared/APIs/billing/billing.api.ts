@@ -36,7 +36,6 @@ import type {
   UpdatePaymentGatewayFeeInput,
   UpdatePaymentGatewayStatusInput,
   VoidPaymentInput,
-  WithdrawBank,
   WithdrawBankGroups,
   WithdrawInquiryInput,
   WithdrawInquiryResult,

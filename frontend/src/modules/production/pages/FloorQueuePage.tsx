@@ -8,7 +8,7 @@ import { ShimmerSkeleton } from '@/shared/components/feedback/ShimmerSkeleton';
 import { EmptyState } from '@/shared/components/feedback/EmptyState';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { useOfflineQueue } from '@/shared/hooks/useOfflineQueue';
-import { Zap, WifiOff, HardHat, RefreshCw } from '@/shared/components/icons';
+import { WifiOff, HardHat } from '@/shared/components/icons';
 
 export function FloorQueuePage() {
   const { user } = useAuth();

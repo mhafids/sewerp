@@ -1,6 +1,6 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { Download, FileSpreadsheet, Filter, RefreshCw, RotateCcw } from 'lucide-solid';
+import { Download, FileSpreadsheet, Filter, RotateCcw } from 'lucide-solid';
 import { createReportPreviewQuery, downloadReportXlsx, type ReportFilterParams, type ReportType } from '@/shared/APIs';
 import {
   AdaptiveCard,

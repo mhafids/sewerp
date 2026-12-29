@@ -75,7 +75,7 @@ describe('Customer Screens (List, Create/Edit, Detail)', () => {
   });
 
   it('renders CustomerListPage from TanStack Query, supports search, column toggle, and navigation', async () => {
-    const { history } = renderWithProviders('/customers');
+    renderWithProviders('/customers');
 
     expect(await screen.findAllByText('PT Maju Jaya Garment')).toBeTruthy();
 

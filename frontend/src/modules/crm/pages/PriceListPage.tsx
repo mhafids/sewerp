@@ -1,7 +1,7 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { Archive, ArchiveRestore, Edit3, Plus, RefreshCw, RotateCcw, Tags, Trash2 } from 'lucide-solid';
+import { Archive, ArchiveRestore, Edit3, Plus, RotateCcw, Tags, Trash2 } from 'lucide-solid';
 import {
   createArchivePriceListMutation,
   createAvailablePriceListCustomersQuery,

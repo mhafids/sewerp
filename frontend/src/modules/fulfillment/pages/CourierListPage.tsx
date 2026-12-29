@@ -1,7 +1,7 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { RefreshCw, Package, Power, PowerOff, RotateCcw, Truck } from 'lucide-solid';
+import { Package, Power, PowerOff, RotateCcw, Truck } from 'lucide-solid';
 import {
   createCouriersQuery,
   createCourierOngoingCountsQuery,
@@ -74,7 +74,7 @@ export function CourierListPage() {
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
   const [filterOpen, setFilterOpen] = createSignal(false);
   const [pendingStatusId, setPendingStatusId] = createSignal<string | null>(null);
-  const [isRefreshing, setIsRefreshing] = createSignal(false);
+  const [, setIsRefreshing] = createSignal(false);
   const [biteshipModalOpen, setBiteshipModalOpen] = createSignal(false);
   const biteshipStatusQuery = createBiteshipStatusQuery();
   const biteshipSettingsQuery = createBiteshipSettingsQuery();

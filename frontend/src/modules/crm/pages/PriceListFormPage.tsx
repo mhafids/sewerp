@@ -2,19 +2,7 @@ import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { createStore, produce, reconcile, unwrap } from 'solid-js/store';
 import { useNavigate, useParams } from '@solidjs/router';
-import {
-  ArrowLeft,
-  Eye,
-  FileText,
-  Image as ImageIcon,
-  Layers,
-  Plus,
-  RefreshCw,
-  Save,
-  Tags,
-  Trash2,
-  Upload,
-} from 'lucide-solid';
+import { ArrowLeft, Eye, FileText, Image as ImageIcon, Layers, Plus, Save, Tags, Trash2, Upload } from 'lucide-solid';
 import {
   buildMockupFormData,
   createCreatePriceListMutation,
@@ -97,7 +85,7 @@ export function PriceListFormPage() {
   );
 
   // Lane 1: Main Information
-  const [code, setCode] = createSignal(generatePriceListCode());
+  const [, setCode] = createSignal(generatePriceListCode());
   const [customerId, setCustomerId] = createSignal('');
   const [name, setName] = createSignal('');
   const [status, setStatus] = createSignal<PriceListStatus>('active');

@@ -263,7 +263,7 @@ export function createUpdatePackageStatusMutation(customClient?: QueryClient) {
   );
 }
 
-export function createUploadShipmentReceiptMutation(customClient?: QueryClient) {
+export function createUploadShipmentReceiptMutation(_customClient?: QueryClient) {
   return createMutation(() => ({
     mutationFn: (file: File) => uploadShipmentReceiptPhoto(file),
   }));

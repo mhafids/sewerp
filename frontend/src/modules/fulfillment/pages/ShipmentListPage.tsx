@@ -19,7 +19,7 @@ import {
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
 import { formatDateIndo } from '@/shared/utils/date';
-import { Image as ImageIcon, Printer, RefreshCw, RotateCcw, Truck } from 'lucide-solid';
+import { Image as ImageIcon, Printer, RotateCcw, Truck } from 'lucide-solid';
 import { ShipmentDetailModal } from '../components/ShipmentDetailModal';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
 import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
