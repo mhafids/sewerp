@@ -9,8 +9,8 @@ export interface ChartHoverCardProps {
   y: number;
   containerWidth: number;
   data: ChartCalloutData | null;
-  renderCustom?: (data: ChartCalloutData) => JSX.Element;
-  class?: string;
+  renderCustom?: ((data: ChartCalloutData) => JSX.Element) | undefined;
+  class?: string | undefined;
 }
 
 export function ChartHoverCard(props: ChartHoverCardProps) {

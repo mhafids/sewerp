@@ -19,25 +19,25 @@ export interface Customer {
   code: string;
   name: string;
   phone: string;
-  email?: string;
+  email?: string | undefined;
   category: CustomerCategory;
   status: CustomerStatus;
-  notes?: string;
+  notes?: string | undefined;
   addresses: CustomerAddress[];
   created_at: string;
   updated_at: string;
 }
 
 export interface CustomerListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  status?: CustomerStatus | 'all';
-  category?: CustomerCategory | 'all';
-  address_type?: CustomerAddressFilter;
-  addressType?: CustomerAddressFilter;
-  sort_by?: 'created_at' | 'updated_at' | 'name' | 'code' | 'category' | 'status';
-  sort_dir?: 'asc' | 'desc';
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  status?: CustomerStatus | 'all' | undefined;
+  category?: CustomerCategory | 'all' | undefined;
+  address_type?: CustomerAddressFilter | undefined;
+  addressType?: CustomerAddressFilter | undefined;
+  sort_by?: 'created_at' | 'updated_at' | 'name' | 'code' | 'category' | 'status' | undefined;
+  sort_dir?: 'asc' | 'desc' | undefined;
 }
 
 export interface CustomerLookupItem {
@@ -50,7 +50,7 @@ export interface CustomerLookupItem {
 }
 
 export interface CustomerAddressInput {
-  id?: string;
+  id?: string | undefined;
   label: string;
   recipient_name: string;
   recipient_phone: string;
@@ -64,10 +64,10 @@ export interface CustomerAddressInput {
 export interface CustomerFormInput {
   name: string;
   phone: string;
-  email?: string;
+  email?: string | undefined;
   category: CustomerCategory;
   status: CustomerStatus;
-  notes?: string;
+  notes?: string | undefined;
   addresses: CustomerAddressInput[];
 }
 

@@ -6,14 +6,14 @@ export interface ToastData {
   id: string;
   tone: 'success' | 'error' | 'warning' | 'info';
   message: string;
-  actionLabel?: string;
-  onAction?: () => void;
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
 }
 
 export interface ToastOptions {
-  duration?: number;
-  actionLabel?: string;
-  onAction?: () => void;
+  duration?: number | undefined;
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
 }
 
 const [toasts, setToasts] = createSignal<ToastData[]>([]);

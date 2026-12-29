@@ -3,8 +3,8 @@ import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-solid';
 import { cn } from '@/shared/utils/cn';
 
 export interface TableHeaderProps {
-  sticky?: boolean;
-  class?: string;
+  sticky?: boolean | undefined;
+  class?: string | undefined;
   children: JSX.Element;
 }
 
@@ -23,15 +23,15 @@ export function TableHeader(props: TableHeaderProps) {
 }
 
 export interface ThProps {
-  sortable?: boolean;
-  sortDir?: 'asc' | 'desc' | null;
-  onSort?: () => void;
-  align?: 'left' | 'right' | 'center';
-  width?: string;
-  minWidth?: string;
-  maxWidth?: string;
-  sticky?: 'left' | 'right';
-  class?: string;
+  sortable?: boolean | undefined;
+  sortDir?: 'asc' | 'desc' | null | undefined;
+  onSort?: (() => void) | undefined;
+  align?: 'left' | 'right' | 'center' | undefined;
+  width?: string | undefined;
+  minWidth?: string | undefined;
+  maxWidth?: string | undefined;
+  sticky?: 'left' | 'right' | undefined;
+  class?: string | undefined;
   children: JSX.Element;
 }
 

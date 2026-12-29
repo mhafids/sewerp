@@ -10,12 +10,12 @@ export function formatUnreadBadge(count?: number): string | null {
 }
 
 export interface NotificationBellProps {
-  onOpen?: () => void;
-  open?: boolean;
-  triggerRef?: (el: HTMLButtonElement) => void;
-  unreadCount?: number;
-  controls?: string;
-  class?: string;
+  onOpen?: (() => void) | undefined;
+  open?: boolean | undefined;
+  triggerRef?: ((el: HTMLButtonElement) => void) | undefined;
+  unreadCount?: number | undefined;
+  controls?: string | undefined;
+  class?: string | undefined;
 }
 
 export function NotificationBell(props: NotificationBellProps) {

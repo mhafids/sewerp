@@ -10,25 +10,27 @@ export interface Customer {
   id: string;
   name: string;
   status: 'active' | 'blacklisted';
-  phone?: string;
-  email?: string;
-  address?: string;
-  notes?: string;
-  contacts?: CustomerContact[];
+  phone?: string | undefined;
+  email?: string | undefined;
+  address?: string | undefined;
+  notes?: string | undefined;
+  contacts?: CustomerContact[] | undefined;
   created_at: string;
-  updated_at?: string;
+  updated_at?: string | undefined;
 }
 
 export interface CreateCustomerInput {
   name: string;
   phone: string;
-  email?: string;
-  address?: string;
-  notes?: string;
-  contacts?: Array<{
-    contact_name: string;
-    position?: string;
-    phone?: string;
-    is_primary: boolean;
-  }>;
+  email?: string | undefined;
+  address?: string | undefined;
+  notes?: string | undefined;
+  contacts?:
+    | Array<{
+        contact_name: string;
+        position?: string;
+        phone?: string;
+        is_primary: boolean;
+      }>
+    | undefined;
 }

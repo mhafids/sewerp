@@ -13,12 +13,12 @@ export interface TableSkeletonColumn {
 }
 
 export interface TableSkeletonProps {
-  columns?: TableSkeletonColumn[];
-  rows?: number;
-  density?: DataTableDensity;
-  selectable?: boolean;
-  mode?: 'standalone' | 'rowsOnly';
-  class?: string;
+  columns?: TableSkeletonColumn[] | undefined;
+  rows?: number | undefined;
+  density?: DataTableDensity | undefined;
+  selectable?: boolean | undefined;
+  mode?: 'standalone' | 'rowsOnly' | undefined;
+  class?: string | undefined;
 }
 
 function renderCellSkeleton(col: TableSkeletonColumn, rowIndex: number) {

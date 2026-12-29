@@ -55,7 +55,7 @@ export async function createBiteshipOrder(input: BiteshipCreateOrderInput): Prom
 
 export async function cancelBiteshipOrder(
   id: string,
-  input: { reason_code: string; reason?: string }
+  input: { reason_code: string; reason?: string | undefined }
 ): Promise<unknown> {
   const res = await apiClient(API_ENDPOINTS.BITESHIP_ORDER_CANCEL(id), {
     method: 'POST',

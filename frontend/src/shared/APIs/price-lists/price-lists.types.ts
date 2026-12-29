@@ -1,7 +1,7 @@
 export type PriceListStatus = 'active' | 'archived';
 
 export interface PriceListMockup {
-  asset_id?: string;
+  asset_id?: string | undefined;
   file_name: string;
   mime_type: 'image/webp' | 'application/pdf';
   url: string;
@@ -17,7 +17,7 @@ export interface PriceListSurchargeSummary {
 }
 
 export interface PriceListTier {
-  id?: string;
+  id?: string | undefined;
   min_qty: number;
   unit_price: number; // Integer IDR tanpa titik
 }
@@ -49,21 +49,21 @@ export interface PriceList {
 }
 
 export interface PriceListListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  customer_ids?: string[];
-  status?: PriceListStatus | 'all';
-  has_upcharge?: 'all' | 'yes' | 'no';
-  sort_by?: 'created_at' | 'updated_at' | 'name' | 'code' | 'customer_name' | 'status';
-  sort_dir?: 'asc' | 'desc';
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  customer_ids?: string[] | undefined;
+  status?: PriceListStatus | 'all' | undefined;
+  has_upcharge?: 'all' | 'yes' | 'no' | undefined;
+  sort_by?: 'created_at' | 'updated_at' | 'name' | 'code' | 'customer_name' | 'status' | undefined;
+  sort_dir?: 'asc' | 'desc' | undefined;
 }
 
 export interface PriceListDetailItemInput {
-  id?: string;
+  id?: string | undefined;
   sku: string;
   item_name: string;
-  duration_days?: number;
+  duration_days?: number | undefined;
   tiers: PriceListTier[];
   description: string;
   mockups: PriceListMockup[];
@@ -71,10 +71,10 @@ export interface PriceListDetailItemInput {
 }
 
 export interface PriceListFormInput {
-  code?: string;
+  code?: string | undefined;
   customer_id: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   status: PriceListStatus;
   items: PriceListDetailItemInput[];
 }

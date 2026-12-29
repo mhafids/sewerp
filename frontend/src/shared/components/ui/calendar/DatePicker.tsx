@@ -5,12 +5,12 @@ import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { cn } from '@/shared/utils/cn';
 
 export interface DatePickerProps {
-  label?: string;
-  value?: Date;
-  minDate?: Date;
-  error?: string;
+  label?: string | undefined;
+  value?: Date | undefined;
+  minDate?: Date | undefined;
+  error?: string | undefined;
   onChange: (d: Date) => void;
-  class?: string;
+  class?: string | undefined;
 }
 
 export function DatePicker(props: DatePickerProps) {

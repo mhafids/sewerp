@@ -140,12 +140,12 @@ export const iamApi = {
     section_id: string;
     key: string;
     label: string;
-    mobile_label?: string;
+    mobile_label?: string | undefined;
     href: string;
-    icon?: string;
+    icon?: string | undefined;
     sort_order: number;
     is_active: boolean;
-    permission_id?: string;
+    permission_id?: string | undefined;
   }): Promise<Menu> {
     const res = await apiClient<Menu>(API_ENDPOINTS.MENUS, {
       method: 'POST',
@@ -160,12 +160,12 @@ export const iamApi = {
       section_id: string;
       key: string;
       label: string;
-      mobile_label?: string;
+      mobile_label?: string | undefined;
       href: string;
-      icon?: string;
+      icon?: string | undefined;
       sort_order: number;
       is_active: boolean;
-      permission_id?: string;
+      permission_id?: string | undefined;
     }
   ): Promise<Menu> {
     const res = await apiClient<Menu>(API_ENDPOINTS.MENU_DETAIL(id), {

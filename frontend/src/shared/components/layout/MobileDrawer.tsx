@@ -8,19 +8,21 @@ import { SidebarIcon } from './SidebarIcon';
 export interface MobileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  config?: SidebarNavInput;
-  brandTitle?: string;
-  userRoles?: string[];
-  showIcons?: boolean;
-  class?: string;
-  classNames?: {
-    backdrop?: string;
-    dialog?: string;
-    brand?: string;
-    sectionTitle?: string;
-    item?: string;
-    activeItem?: string;
-  };
+  config?: SidebarNavInput | undefined;
+  brandTitle?: string | undefined;
+  userRoles?: string[] | undefined;
+  showIcons?: boolean | undefined;
+  class?: string | undefined;
+  classNames?:
+    | {
+        backdrop?: string | undefined;
+        dialog?: string | undefined;
+        brand?: string | undefined;
+        sectionTitle?: string | undefined;
+        item?: string | undefined;
+        activeItem?: string | undefined;
+      }
+    | undefined;
 }
 
 export function MobileDrawer(props: MobileDrawerProps) {

@@ -4,17 +4,19 @@ import { cn } from '@/shared/utils/cn';
 export type InfiniteScrollSkeletonVariant = 'card' | 'list-item' | 'compact';
 
 export interface InfiniteScrollSkeletonProps {
-  count?: number;
-  variant?: InfiniteScrollSkeletonVariant;
-  layout?: 'list' | 'grid';
-  gridColsClass?: string;
-  gapClass?: string;
-  renderSkeleton?: (index: number) => JSX.Element;
-  class?: string;
-  classNames?: {
-    root?: string;
-    item?: string;
-  };
+  count?: number | undefined;
+  variant?: InfiniteScrollSkeletonVariant | undefined;
+  layout?: 'list' | 'grid' | undefined;
+  gridColsClass?: string | undefined;
+  gapClass?: string | undefined;
+  renderSkeleton?: ((index: number) => JSX.Element) | undefined;
+  class?: string | undefined;
+  classNames?:
+    | {
+        root?: string | undefined;
+        item?: string | undefined;
+      }
+    | undefined;
 }
 
 export function InfiniteScrollSkeleton(props: InfiniteScrollSkeletonProps) {

@@ -285,12 +285,12 @@ export function BelibayarPage() {
 // ---- Overview ---------------------------------------------------------------
 
 function OverviewTab(props: {
-  status?: { configured: boolean; environment: string; base_url: string; webhook_configured: boolean };
-  balance?: { available: number; pending: number; hold: number; currency: string };
+  status?: { configured: boolean; environment: string; base_url: string; webhook_configured: boolean } | undefined;
+  balance?: { available: number; pending: number; hold: number; currency: string } | undefined;
   balanceLoading: boolean;
   balanceError: unknown;
   onRetryBalance: () => void;
-  channels?: Array<{ code: string; name: string; method: string; logo_url?: string }>;
+  channels?: Array<{ code: string; name: string; method: string; logo_url?: string }> | undefined;
   channelsLoading: boolean;
   channelsError: unknown;
   onRetryChannels: () => void;
@@ -969,7 +969,7 @@ function QrPreview(props: { value: string }) {
 function WithdrawTab(props: {
   sandbox: boolean;
   live: boolean;
-  balance?: { available: number };
+  balance?: { available: number } | undefined;
   onRefresh: () => void;
 }) {
   let banksPromise: Promise<WithdrawBankGroups> | null = null;

@@ -17,9 +17,9 @@ export const qcService = {
     quantity_passed: number;
     quantity_failed: number;
     disposition: QcDisposition;
-    rework_target_stage?: string;
-    notes?: string;
-    defects?: DefectItem[];
+    rework_target_stage?: string | undefined;
+    notes?: string | undefined;
+    defects?: DefectItem[] | undefined;
   }): Promise<QcCheckResult> {
     const res = await apiClient<QcCheckResult>(API_ENDPOINTS.QC_CHECKS, {
       method: 'POST',

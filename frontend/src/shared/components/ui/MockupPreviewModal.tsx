@@ -5,7 +5,7 @@ import { AdaptiveSheetModal } from './modal';
 import { Button } from './Button';
 
 export interface MockupPreviewTarget {
-  asset_id?: string;
+  asset_id?: string | undefined;
   file_name: string;
   mime_type: 'image/webp' | 'application/pdf';
   url: string;

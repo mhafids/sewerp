@@ -195,7 +195,7 @@ function hasRoleAccess(allowedRoles: string[] | undefined, userRoles: string[] |
  */
 export function resolveSidebarConfig(
   input?: SidebarNavInput,
-  options?: { target?: 'desktop' | 'mobile'; userRoles?: string[] }
+  options?: { target?: 'desktop' | 'mobile' | undefined; userRoles?: string[] | undefined }
 ): ResolvedSidebarConfig {
   let parsed: unknown = input;
 

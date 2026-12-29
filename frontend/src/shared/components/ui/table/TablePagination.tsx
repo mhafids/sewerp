@@ -8,22 +8,24 @@ export interface TablePaginationProps {
   page: number;
   totalPages: number;
   onPageChange: (p: number) => void | Promise<void>;
-  totalItems?: number;
-  pageSize?: number;
-  pageSizeOptions?: number[];
-  onPageSizeChange?: (size: number) => void | Promise<void>;
-  showPageSizeSelector?: boolean;
-  pageSizeLabel?: string;
-  prevLabel?: string;
-  nextLabel?: string;
-  showPageNumbers?: boolean;
-  loading?: boolean;
-  class?: string;
-  classNames?: {
-    root?: string;
-    info?: string;
-    controls?: string;
-  };
+  totalItems?: number | undefined;
+  pageSize?: number | undefined;
+  pageSizeOptions?: number[] | undefined;
+  onPageSizeChange?: ((size: number) => void | Promise<void>) | undefined;
+  showPageSizeSelector?: boolean | undefined;
+  pageSizeLabel?: string | undefined;
+  prevLabel?: string | undefined;
+  nextLabel?: string | undefined;
+  showPageNumbers?: boolean | undefined;
+  loading?: boolean | undefined;
+  class?: string | undefined;
+  classNames?:
+    | {
+        root?: string | undefined;
+        info?: string | undefined;
+        controls?: string | undefined;
+      }
+    | undefined;
 }
 
 export function TablePagination(props: TablePaginationProps) {

@@ -2,18 +2,18 @@ import type { BiteshipTracking } from './biteship.types';
 
 export interface ShippingRateRequest {
   weight_grams: number;
-  length_cm?: number;
-  width_cm?: number;
-  height_cm?: number;
-  item_value?: number;
-  destination_postal_code?: number;
-  destination_area_id?: string;
-  destination_latitude?: number;
-  destination_longitude?: number;
-  kalog_destination_code?: string;
-  kalog_product_code?: string;
-  kalog_origin_code?: string;
-  service_ids?: string[];
+  length_cm?: number | undefined;
+  width_cm?: number | undefined;
+  height_cm?: number | undefined;
+  item_value?: number | undefined;
+  destination_postal_code?: number | undefined;
+  destination_area_id?: string | undefined;
+  destination_latitude?: number | undefined;
+  destination_longitude?: number | undefined;
+  kalog_destination_code?: string | undefined;
+  kalog_product_code?: string | undefined;
+  kalog_origin_code?: string | undefined;
+  service_ids?: string[] | undefined;
 }
 
 export interface ShippingRateItem {
@@ -49,7 +49,7 @@ export interface ShippingRatesResponse {
 
 export interface ShippingTrackingRequest {
   tracking_number: string;
-  courier_id?: string;
+  courier_id?: string | undefined;
 }
 
 export type ShippingTracking = BiteshipTracking;

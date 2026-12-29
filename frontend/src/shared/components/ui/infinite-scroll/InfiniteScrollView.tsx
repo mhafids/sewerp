@@ -54,11 +54,11 @@ export interface InfiniteScrollViewProps<T> {
   classNames?: InfiniteScrollClassNames;
 }
 
-function resolveError(err: unknown): { title: string; detail?: string } {
+function resolveError(err: unknown): { title: string; detail?: string | undefined } {
   if (typeof err === 'string') return { title: 'Gagal memuat data', detail: err };
   if (err instanceof Error) return { title: 'Gagal memuat data', detail: err.message };
   if (err && typeof err === 'object') {
-    const obj = err as { title?: string; detail?: string };
+    const obj = err as { title?: string | undefined; detail?: string | undefined };
     return { title: obj.title ?? 'Gagal memuat data', detail: obj.detail };
   }
   return { title: 'Gagal memuat data' };

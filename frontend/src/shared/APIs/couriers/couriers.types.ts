@@ -45,13 +45,13 @@ export interface Courier {
 }
 
 export interface CourierListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  type?: CourierServiceType | 'all';
-  status?: CourierStatus | 'all';
-  sort_by?: 'id' | 'code' | 'name' | 'type' | 'status' | 'updated_at';
-  sort_dir?: 'asc' | 'desc';
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  type?: CourierServiceType | 'all' | undefined;
+  status?: CourierStatus | 'all' | undefined;
+  sort_by?: 'id' | 'code' | 'name' | 'type' | 'status' | 'updated_at' | undefined;
+  sort_dir?: 'asc' | 'desc' | undefined;
 }
 
 export interface CourierShipmentPackage {
@@ -99,7 +99,7 @@ export interface CourierShipment {
 }
 
 export interface ShipmentReceiptPhoto {
-  asset_id?: string;
+  asset_id?: string | undefined;
   file_name: string;
   mime_type: 'image/webp';
   url: string;
@@ -112,15 +112,15 @@ export interface CourierShipmentListParams {
 }
 
 export interface ShipmentListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  date_from?: string;
-  date_to?: string;
-  order_number?: string;
-  courier_id?: string;
-  service_type?: CourierServiceType | 'all';
-  ongoing_only?: boolean;
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  date_from?: string | undefined;
+  date_to?: string | undefined;
+  order_number?: string | undefined;
+  courier_id?: string | undefined;
+  service_type?: CourierServiceType | 'all' | undefined;
+  ongoing_only?: boolean | undefined;
 }
 
 /** Peta jumlah pengiriman berjalan per courier_id. */
@@ -134,36 +134,36 @@ export interface CreateCourierServiceInput {
   code: string;
   name: string;
   service_type: CourierServiceType;
-  sla_min_days?: number;
-  sla_max_days?: number;
-  sla_label?: string;
-  status?: CourierStatus;
-  description?: string;
+  sla_min_days?: number | undefined;
+  sla_max_days?: number | undefined;
+  sla_label?: string | undefined;
+  status?: CourierStatus | undefined;
+  description?: string | undefined;
 }
 
 export type UpdateCourierServiceInput = CreateCourierServiceInput;
 
 export interface CreateShipmentPackageInput {
-  package_code?: string;
-  sub_tracking_number?: string;
+  package_code?: string | undefined;
+  sub_tracking_number?: string | undefined;
   contents_summary: string;
   quantity: number;
-  weight_grams?: number;
-  dimensions_cm?: string;
+  weight_grams?: number | undefined;
+  dimensions_cm?: string | undefined;
 }
 
 export interface CreateShipmentItemInput {
   delivery_method: DeliveryMethod;
-  courier_id?: string;
-  service_id?: string;
-  tracking_number?: string;
-  receipt_photos?: ShipmentReceiptPhoto[];
-  shipping_cost?: number;
+  courier_id?: string | undefined;
+  service_id?: string | undefined;
+  tracking_number?: string | undefined;
+  receipt_photos?: ShipmentReceiptPhoto[] | undefined;
+  shipping_cost?: number | undefined;
   recipient_name: string;
-  recipient_address?: string;
-  recipient_phone?: string;
+  recipient_address?: string | undefined;
+  recipient_phone?: string | undefined;
   destination: string;
-  notes?: string;
+  notes?: string | undefined;
   packages: CreateShipmentPackageInput[];
 }
 

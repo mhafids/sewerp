@@ -46,7 +46,7 @@ export interface OrderItemSizeRow {
 }
 
 export interface OrderItemSizeRowInput {
-  id?: string;
+  id?: string | undefined;
   size: OrderSizeOption;
   qty: number;
   unit_price: number;
@@ -70,14 +70,14 @@ export interface OrderDetailItem {
 }
 
 export interface OrderDetailItemInput {
-  id?: string;
-  price_list_item_id?: string;
-  sku?: string;
+  id?: string | undefined;
+  price_list_item_id?: string | undefined;
+  sku?: string | undefined;
   product_name: string;
   description: string;
   mockups: PriceListMockup[];
   per_item_surcharge_ids: string[];
-  duration_days?: number;
+  duration_days?: number | undefined;
   sizes: OrderItemSizeRowInput[];
 }
 
@@ -171,18 +171,18 @@ export interface OrderShippingPlan {
 
 export interface OrderShippingInput {
   customer_address_id: string;
-  weight_grams?: number;
-  length_cm?: number;
-  width_cm?: number;
-  height_cm?: number;
-  courier_id?: string;
-  service_id?: string;
-  biteship_quote_id?: string;
-  external_courier_code?: string;
-  external_service_code?: string;
-  destination_area_id?: string;
-  destination_latitude?: string;
-  destination_longitude?: string;
+  weight_grams?: number | undefined;
+  length_cm?: number | undefined;
+  width_cm?: number | undefined;
+  height_cm?: number | undefined;
+  courier_id?: string | undefined;
+  service_id?: string | undefined;
+  biteship_quote_id?: string | undefined;
+  external_courier_code?: string | undefined;
+  external_service_code?: string | undefined;
+  destination_area_id?: string | undefined;
+  destination_latitude?: string | undefined;
+  destination_longitude?: string | undefined;
 }
 
 export interface OrderRecord {
@@ -221,27 +221,27 @@ export interface OrderRecord {
 }
 
 export interface OrderListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  customer_ids?: string[];
-  status?: OrderWorkflowStatus | 'all';
-  archived?: 'active' | 'archived' | 'all';
-  has_price_list?: 'all' | 'yes' | 'no';
-  sort_by?: 'created_at' | 'name' | 'customer_name' | 'grand_total' | 'status';
-  sort_dir?: 'asc' | 'desc';
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  customer_ids?: string[] | undefined;
+  status?: OrderWorkflowStatus | 'all' | undefined;
+  archived?: 'active' | 'archived' | 'all' | undefined;
+  has_price_list?: 'all' | 'yes' | 'no' | undefined;
+  sort_by?: 'created_at' | 'name' | 'customer_name' | 'grand_total' | 'status' | undefined;
+  sort_dir?: 'asc' | 'desc' | undefined;
 }
 
 export interface OrderFormInput {
   customer_id: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   deadline: string;
-  price_list_id?: string;
+  price_list_id?: string | undefined;
   shipping_fee: number;
   per_order_surcharge_ids: string[];
   items: OrderDetailItemInput[];
-  shipping?: OrderShippingInput;
+  shipping?: OrderShippingInput | undefined;
 }
 
 export interface OrderQcCheckInput {
@@ -251,7 +251,7 @@ export interface OrderQcCheckInput {
 
 export interface OrderShipInput {
   courier_id: string;
-  service_id?: string;
+  service_id?: string | undefined;
   weight_grams: number;
   length_cm: number;
   width_cm: number;
@@ -262,10 +262,10 @@ export interface OrderShipInput {
 
 export interface OrderPaymentInput {
   scheme: OrderPaymentScheme;
-  dp_percent?: number;
+  dp_percent?: number | undefined;
   payment_gateway_id: string;
-  reference_no?: string;
-  gateway_reference?: string;
+  reference_no?: string | undefined;
+  gateway_reference?: string | undefined;
 }
 
 export interface OrderCalendarItem {

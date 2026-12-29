@@ -3,14 +3,21 @@ import { Button } from '@/shared/components/ui/Button';
 import { cn } from '@/shared/utils/cn';
 
 export interface EmptyStateProps {
-  icon?: JSX.Element;
+  icon?: JSX.Element | undefined;
   title: string;
-  description?: string;
-  actionLabel?: string;
-  onAction?: () => void;
-  secondaryAction?: JSX.Element;
-  class?: string;
-  classNames?: { root?: string; iconBox?: string; title?: string; description?: string };
+  description?: string | undefined;
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
+  secondaryAction?: JSX.Element | undefined;
+  class?: string | undefined;
+  classNames?:
+    | {
+        root?: string | undefined;
+        iconBox?: string | undefined;
+        title?: string | undefined;
+        description?: string | undefined;
+      }
+    | undefined;
 }
 
 export function EmptyState(props: EmptyStateProps) {

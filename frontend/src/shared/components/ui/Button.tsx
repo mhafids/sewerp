@@ -3,24 +3,27 @@ import { Loader2 } from 'lucide-solid';
 import { cn } from '@/shared/utils/cn';
 
 export interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success';
-  size?: 'floor' | 'md' | 'sm';
-  loading?: boolean;
-  fullWidth?: boolean;
-  leftIcon?: JSX.Element;
-  rightIcon?: JSX.Element;
-  unstyled?: boolean;
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' | undefined;
+  size?: 'floor' | 'md' | 'sm' | undefined;
+  loading?: boolean | undefined;
+  fullWidth?: boolean | undefined;
+  leftIcon?: JSX.Element | undefined;
+  rightIcon?: JSX.Element | undefined;
+  unstyled?: boolean | undefined;
   /**
    * Di viewport mobile (<md) teks label disembunyikan dan tombol menjadi persegi 48px
    * berisi ikon saja. Wajib menyertakan `aria-label` deskriptif agar tetap jelas bagi
    * pembaca layar (dan untuk menghindari tombol ikon tanpa makna).
    */
-  iconOnlyOnMobile?: boolean;
-  classNames?: { root?: string; icon?: string; label?: string; spinner?: string };
+  iconOnlyOnMobile?: boolean | undefined;
+  classNames?:
+    | { root?: string | undefined; icon?: string | undefined; label?: string | undefined; spinner?: string | undefined }
+    | undefined;
 }
 
 type ButtonAccessibilityProps =
-  { iconOnlyOnMobile: true; 'aria-label': string } | { iconOnlyOnMobile?: false; 'aria-label'?: string };
+  | { iconOnlyOnMobile: true; 'aria-label': string }
+  | { iconOnlyOnMobile?: false | undefined; 'aria-label'?: string | undefined };
 
 export type ButtonComponentProps = ButtonProps & ButtonAccessibilityProps;
 

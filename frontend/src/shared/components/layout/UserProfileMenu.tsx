@@ -13,12 +13,12 @@ export interface UserProfileMenuUser {
 }
 
 export interface UserProfileMenuProps {
-  user?: UserProfileMenuUser | null;
+  user?: UserProfileMenuUser | null | undefined;
   /** 'full' menampilkan avatar + nama + role (desktop), 'avatar' hanya avatar (mobile). */
-  variant?: 'full' | 'avatar';
-  onProfileClick?: () => void;
-  onSettingsClick?: () => void;
-  onLogout?: () => void;
+  variant?: 'full' | 'avatar' | undefined;
+  onProfileClick?: (() => void) | undefined;
+  onSettingsClick?: (() => void) | undefined;
+  onLogout?: (() => void) | undefined;
 }
 
 function getInitials(name?: string): string {

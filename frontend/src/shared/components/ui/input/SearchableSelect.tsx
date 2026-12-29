@@ -11,21 +11,21 @@ export interface SearchableSelectOption {
 }
 
 export interface SearchableSelectProps {
-  label?: string;
+  label?: string | undefined;
   value: string;
   options: SearchableSelectOption[];
-  placeholder?: string;
-  searchPlaceholder?: string;
-  emptyText?: string;
-  error?: string;
-  disabled?: boolean;
-  loading?: boolean;
+  placeholder?: string | undefined;
+  searchPlaceholder?: string | undefined;
+  emptyText?: string | undefined;
+  error?: string | undefined;
+  disabled?: boolean | undefined;
+  loading?: boolean | undefined;
   onChange: (value: string) => void;
-  onSearchChange?: (q: string) => void;
-  onBlur?: () => void;
-  clearable?: boolean;
-  class?: string;
-  ariaLabel?: string;
+  onSearchChange?: ((q: string) => void) | undefined;
+  onBlur?: (() => void) | undefined;
+  clearable?: boolean | undefined;
+  class?: string | undefined;
+  ariaLabel?: string | undefined;
 }
 
 export function SearchableSelect(props: SearchableSelectProps) {

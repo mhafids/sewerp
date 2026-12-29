@@ -14,21 +14,21 @@ export interface Surcharge {
 }
 
 export interface SurchargeListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  scope?: SurchargeScope | 'all';
-  status?: SurchargeStatus | 'all';
-  sort_by?: 'name' | 'id' | 'scope' | 'amount' | 'status' | 'created_at';
-  sort_dir?: 'asc' | 'desc';
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  scope?: SurchargeScope | 'all' | undefined;
+  status?: SurchargeStatus | 'all' | undefined;
+  sort_by?: 'name' | 'id' | 'scope' | 'amount' | 'status' | 'created_at' | undefined;
+  sort_dir?: 'asc' | 'desc' | undefined;
 }
 
 export interface SurchargeFormInput {
   name: string;
   scope: SurchargeScope;
   amount: number;
-  duration_days?: number;
-  description?: string;
+  duration_days?: number | undefined;
+  description?: string | undefined;
   status: SurchargeStatus;
 }
 

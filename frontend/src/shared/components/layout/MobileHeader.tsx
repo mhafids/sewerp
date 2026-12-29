@@ -6,14 +6,14 @@ import { UserProfileMenu, type UserProfileMenuUser } from './UserProfileMenu';
 
 export interface MobileHeaderProps {
   onOpenMenu: () => void;
-  onOpenNotif?: () => void;
-  notifOpen?: boolean;
-  notifTriggerRef?: (el: HTMLButtonElement) => void;
-  unreadCount?: number;
-  user?: UserProfileMenuUser | null;
-  onProfileClick?: () => void;
-  onSettingsClick?: () => void;
-  onLogout?: () => void;
+  onOpenNotif?: (() => void) | undefined;
+  notifOpen?: boolean | undefined;
+  notifTriggerRef?: ((el: HTMLButtonElement) => void) | undefined;
+  unreadCount?: number | undefined;
+  user?: UserProfileMenuUser | null | undefined;
+  onProfileClick?: (() => void) | undefined;
+  onSettingsClick?: (() => void) | undefined;
+  onLogout?: (() => void) | undefined;
 }
 
 export function MobileHeader(props: MobileHeaderProps) {

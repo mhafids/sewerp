@@ -96,7 +96,7 @@ export const authService = {
     password: string;
     full_name: string;
     email: string;
-    phone?: string;
+    phone?: string | undefined;
     role_ids: string[];
   }): Promise<UserProfile> {
     const res = await apiClient<UserProfile>(API_ENDPOINTS.USERS, {

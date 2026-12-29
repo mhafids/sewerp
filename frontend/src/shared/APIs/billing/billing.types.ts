@@ -62,24 +62,24 @@ export interface BillingOrderSummary {
 }
 
 export interface PaymentListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  status?: PaymentStatus | 'all';
-  method?: PaymentMethod | 'all';
-  order_id?: string;
-  date_from?: string;
-  date_to?: string;
-  sort_by?: 'payment_date' | 'amount' | 'status' | 'created_at';
-  sort_dir?: 'asc' | 'desc';
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  status?: PaymentStatus | 'all' | undefined;
+  method?: PaymentMethod | 'all' | undefined;
+  order_id?: string | undefined;
+  date_from?: string | undefined;
+  date_to?: string | undefined;
+  sort_by?: 'payment_date' | 'amount' | 'status' | 'created_at' | undefined;
+  sort_dir?: 'asc' | 'desc' | undefined;
 }
 
 export interface BillingOrderListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  payment_status?: 'all' | 'all_unpaid' | 'unpaid' | 'partial' | 'paid';
-  order_status?: string;
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  payment_status?: 'all' | 'all_unpaid' | 'unpaid' | 'partial' | 'paid' | undefined;
+  order_status?: string | undefined;
 }
 
 export type SumopodAuditEventType =
@@ -113,14 +113,14 @@ export interface SumopodAuditLogEntry {
   timestamp: string;
   event: SumopodAuditEventType;
   order_id: string;
-  payment_method_type_code?: SumopodQrisMethodCode;
-  amount?: number;
-  fee?: number;
-  net_amount?: number;
-  status?: string;
-  masked_payment_id?: string;
-  masked_link_url?: string;
-  actor_user_id?: string;
+  payment_method_type_code?: SumopodQrisMethodCode | undefined;
+  amount?: number | undefined;
+  fee?: number | undefined;
+  net_amount?: number | undefined;
+  status?: string | undefined;
+  masked_payment_id?: string | undefined;
+  masked_link_url?: string | undefined;
+  actor_user_id?: string | undefined;
   encrypted_payload: import('@/shared/utils/crypto').EncryptedEnvelope;
 }
 
@@ -137,10 +137,10 @@ export interface RecordPaymentInput {
   amount: number;
   payment_method: PaymentMethod;
   payment_date: string;
-  reference_number?: string;
-  proof_file_path?: string;
-  proof_asset_id?: string;
-  proof_photos?: PaymentProofPhoto[];
+  reference_number?: string | undefined;
+  proof_file_path?: string | undefined;
+  proof_asset_id?: string | undefined;
+  proof_photos?: PaymentProofPhoto[] | undefined;
 }
 
 export interface VoidPaymentInput {
@@ -179,10 +179,10 @@ export interface CreateBelibayarPaymentInput {
   order_id: string;
   gateway_id: string;
   amount: number;
-  expires_in_minutes?: number;
-  callback_url?: string;
-  success_return_url?: string;
-  cancel_return_url?: string;
+  expires_in_minutes?: number | undefined;
+  callback_url?: string | undefined;
+  success_return_url?: string | undefined;
+  cancel_return_url?: string | undefined;
 }
 
 export interface BelibayarTransaction {
@@ -230,16 +230,16 @@ export interface BelibayarTransactionListParams {
 }
 
 export interface CreateBelibayarPaymentLinkInput {
-  reference?: string;
+  reference?: string | undefined;
   amount: number;
-  channels_allowed?: string[];
-  description?: string;
-  customer_name?: string;
-  customer_email?: string;
-  customer_phone?: string;
-  expiry_minutes?: number;
-  success_url?: string;
-  failure_url?: string;
+  channels_allowed?: string[] | undefined;
+  description?: string | undefined;
+  customer_name?: string | undefined;
+  customer_email?: string | undefined;
+  customer_phone?: string | undefined;
+  expiry_minutes?: number | undefined;
+  success_url?: string | undefined;
+  failure_url?: string | undefined;
 }
 
 export interface BelibayarPaymentLink {
@@ -378,15 +378,15 @@ export interface PaymentGateway {
 }
 
 export interface PaymentGatewayListParams {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  channel_type?: PaymentGatewayChannel | 'all';
-  fee_type?: PaymentGatewayFeeType | 'all';
-  environment?: PaymentGatewayEnvironment | 'all';
-  status?: PaymentGatewayStatus | 'all';
-  sort_by?: 'name' | 'channel_type' | 'status' | 'updated_at';
-  sort_dir?: 'asc' | 'desc';
+  page?: number | undefined;
+  per_page?: number | undefined;
+  search?: string | undefined;
+  channel_type?: PaymentGatewayChannel | 'all' | undefined;
+  fee_type?: PaymentGatewayFeeType | 'all' | undefined;
+  environment?: PaymentGatewayEnvironment | 'all' | undefined;
+  status?: PaymentGatewayStatus | 'all' | undefined;
+  sort_by?: 'name' | 'channel_type' | 'status' | 'updated_at' | undefined;
+  sort_dir?: 'asc' | 'desc' | undefined;
 }
 
 export interface UpdatePaymentGatewayStatusInput {
@@ -395,8 +395,8 @@ export interface UpdatePaymentGatewayStatusInput {
 
 export interface UpdatePaymentGatewayFeeInput {
   fee_type: PaymentGatewayFeeType;
-  fee_flat?: number;
-  fee_percent?: number;
+  fee_flat?: number | undefined;
+  fee_percent?: number | undefined;
   fee_bearer: PaymentGatewayFeeBearer;
 }
 

@@ -1,10 +1,10 @@
 export interface ProblemDetails {
-  type?: string;
+  type?: string | undefined;
   title: string;
   status: number;
-  detail?: string;
-  code?: string;
-  invalid_params?: Array<{ name: string; reason: string }>;
+  detail?: string | undefined;
+  code?: string | undefined;
+  invalid_params?: Array<{ name: string; reason: string }> | undefined;
 }
 
 export interface PaginationMeta {

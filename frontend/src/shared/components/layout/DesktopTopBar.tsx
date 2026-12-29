@@ -7,17 +7,17 @@ import { UserProfileMenu, type UserProfileMenuUser } from './UserProfileMenu';
 export type DesktopTopBarUser = UserProfileMenuUser;
 
 export interface DesktopTopBarProps {
-  onOpenNotif?: () => void;
-  notifOpen?: boolean;
-  notifTriggerRef?: (el: HTMLButtonElement) => void;
-  unreadCount?: number;
-  user?: DesktopTopBarUser | null;
-  onProfileClick?: () => void;
-  onSettingsClick?: () => void;
-  onLogout?: () => void;
-  showSidebarTrigger?: boolean;
-  onShowSidebar?: () => void;
-  class?: string;
+  onOpenNotif?: (() => void) | undefined;
+  notifOpen?: boolean | undefined;
+  notifTriggerRef?: ((el: HTMLButtonElement) => void) | undefined;
+  unreadCount?: number | undefined;
+  user?: DesktopTopBarUser | null | undefined;
+  onProfileClick?: (() => void) | undefined;
+  onSettingsClick?: (() => void) | undefined;
+  onLogout?: (() => void) | undefined;
+  showSidebarTrigger?: boolean | undefined;
+  onShowSidebar?: (() => void) | undefined;
+  class?: string | undefined;
 }
 
 export function DesktopTopBar(props: DesktopTopBarProps) {

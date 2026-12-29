@@ -2,9 +2,9 @@ import { createSignal, splitProps, Show, type JSX } from 'solid-js';
 import { cn } from '@/shared/utils/cn';
 
 export interface TextareaProps extends JSX.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label?: string;
-  error?: string;
-  maxLength?: number;
+  label?: string | undefined;
+  error?: string | undefined;
+  maxLength?: number | undefined;
 }
 
 export function Textarea(props: TextareaProps) {

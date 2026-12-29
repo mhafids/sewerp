@@ -29,17 +29,17 @@ export interface BiteshipRateItemInput {
 }
 
 export interface BiteshipRateRequest {
-  order_id?: string;
+  order_id?: string | undefined;
   destination_postal_code: number;
-  destination_area_id?: string;
-  destination_latitude?: number;
-  destination_longitude?: number;
-  weight_grams?: number;
-  length_cm?: number;
-  width_cm?: number;
-  height_cm?: number;
+  destination_area_id?: string | undefined;
+  destination_latitude?: number | undefined;
+  destination_longitude?: number | undefined;
+  weight_grams?: number | undefined;
+  length_cm?: number | undefined;
+  width_cm?: number | undefined;
+  height_cm?: number | undefined;
   items: BiteshipRateItemInput[];
-  service_ids?: string[];
+  service_ids?: string[] | undefined;
 }
 
 export interface BiteshipRateOption {
@@ -74,23 +74,23 @@ export interface BiteshipRateQuote {
 
 export interface BiteshipCreateOrderInput {
   quote_id: string;
-  order_id?: string;
+  order_id?: string | undefined;
   courier_code: string;
   service_code: string;
   destination_contact_name: string;
   destination_contact_phone: string;
-  destination_contact_email?: string;
+  destination_contact_email?: string | undefined;
   destination_address: string;
-  destination_note?: string;
+  destination_note?: string | undefined;
   destination_postal_code: number;
-  destination_area_id?: string;
-  destination_latitude?: number;
-  destination_longitude?: number;
-  courier_insurance?: number;
-  delivery_type?: 'now' | 'scheduled';
-  delivery_date?: string;
-  delivery_time?: string;
-  order_note?: string;
+  destination_area_id?: string | undefined;
+  destination_latitude?: number | undefined;
+  destination_longitude?: number | undefined;
+  courier_insurance?: number | undefined;
+  delivery_type?: 'now' | 'scheduled' | undefined;
+  delivery_date?: string | undefined;
+  delivery_time?: string | undefined;
+  order_note?: string | undefined;
 }
 
 export interface BiteshipCreateOrderResponse {

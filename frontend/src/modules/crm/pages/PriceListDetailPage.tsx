@@ -86,7 +86,7 @@ export function PriceListDetailPage() {
   const sumAmount = (items: ResolvedSurcharge[]) => items.reduce((total, item) => total + item.amount, 0);
 
   const handlePreviewMockup = async (m: {
-    asset_id?: string;
+    asset_id?: string | undefined;
     file_name: string;
     mime_type: 'image/webp' | 'application/pdf';
     url: string;

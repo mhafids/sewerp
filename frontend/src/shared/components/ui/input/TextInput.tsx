@@ -3,12 +3,14 @@ import { Eye, EyeOff } from 'lucide-solid';
 import { cn } from '@/shared/utils/cn';
 
 export interface TextInputProps extends Omit<JSX.InputHTMLAttributes<HTMLInputElement>, 'prefix'> {
-  label?: string;
-  error?: string;
-  hint?: string;
-  prefix?: JSX.Element;
-  suffix?: JSX.Element;
-  classNames?: { root?: string; input?: string; label?: string; error?: string };
+  label?: string | undefined;
+  error?: string | undefined;
+  hint?: string | undefined;
+  prefix?: JSX.Element | undefined;
+  suffix?: JSX.Element | undefined;
+  classNames?:
+    | { root?: string | undefined; input?: string | undefined; label?: string | undefined; error?: string | undefined }
+    | undefined;
 }
 
 export function TextInput(props: TextInputProps) {

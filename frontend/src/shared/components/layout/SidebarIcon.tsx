@@ -45,8 +45,8 @@ const ICON_REGISTRY: Record<string, Component<{ class?: string }>> = {
 };
 
 export interface SidebarIconProps {
-  name?: SidebarIconName;
-  class?: string;
+  name?: SidebarIconName | undefined;
+  class?: string | undefined;
 }
 
 export function SidebarIcon(props: SidebarIconProps) {

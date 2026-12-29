@@ -4,9 +4,9 @@ import { cn } from '@/shared/utils/cn';
 
 export interface ModalHeaderProps {
   title: string;
-  description?: string;
+  description?: string | undefined;
   onClose: () => void;
-  class?: string;
+  class?: string | undefined;
 }
 
 export function ModalHeader(props: ModalHeaderProps) {

@@ -9,11 +9,11 @@ export const DENSITY_ROW_CLS: Record<DataTableDensity, string> = {
   spacious: 'h-16',
 };
 
-export function TableBody(props: { class?: string; children: JSX.Element }) {
+export function TableBody(props: { class?: string | undefined; children: JSX.Element }) {
   return <tbody class={cn('divide-y divide-matcha-100', props.class)}>{props.children}</tbody>;
 }
 
-export function TableFooter(props: { class?: string; children: JSX.Element }) {
+export function TableFooter(props: { class?: string | undefined; children: JSX.Element }) {
   return (
     <tfoot class={cn('bg-matcha-50/70 border-t border-matcha-200 font-semibold text-sm text-[#131B14]', props.class)}>
       {props.children}
@@ -22,11 +22,11 @@ export function TableFooter(props: { class?: string; children: JSX.Element }) {
 }
 
 export interface TrProps {
-  selected?: boolean;
-  striped?: boolean;
-  density?: DataTableDensity;
-  onClick?: () => void;
-  class?: string;
+  selected?: boolean | undefined;
+  striped?: boolean | undefined;
+  density?: DataTableDensity | undefined;
+  onClick?: (() => void) | undefined;
+  class?: string | undefined;
   children: JSX.Element;
 }
 
@@ -49,15 +49,15 @@ export function Tr(props: TrProps) {
 }
 
 export interface TdProps {
-  numeric?: boolean;
-  align?: 'left' | 'center' | 'right';
-  truncate?: boolean;
-  sticky?: 'left' | 'right';
-  width?: string;
-  minWidth?: string;
-  maxWidth?: string;
-  colSpan?: number;
-  class?: string;
+  numeric?: boolean | undefined;
+  align?: 'left' | 'center' | 'right' | undefined;
+  truncate?: boolean | undefined;
+  sticky?: 'left' | 'right' | undefined;
+  width?: string | undefined;
+  minWidth?: string | undefined;
+  maxWidth?: string | undefined;
+  colSpan?: number | undefined;
+  class?: string | undefined;
   children: JSX.Element;
 }
 

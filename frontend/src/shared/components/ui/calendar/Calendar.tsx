@@ -11,14 +11,14 @@ export interface DayState {
 }
 
 export interface CalendarProps {
-  mode?: 'single' | 'range' | 'multiple';
-  value?: Date | { start?: Date; end?: Date } | Date[];
-  minDate?: Date;
-  maxDate?: Date;
-  disabledDates?: Date[];
-  renderDay?: (date: Date, state: DayState) => JSX.Element;
+  mode?: 'single' | 'range' | 'multiple' | undefined;
+  value?: Date | { start?: Date; end?: Date } | Date[] | undefined;
+  minDate?: Date | undefined;
+  maxDate?: Date | undefined;
+  disabledDates?: Date[] | undefined;
+  renderDay?: ((date: Date, state: DayState) => JSX.Element) | undefined;
   onChange: (val: any) => void;
-  class?: string;
+  class?: string | undefined;
 }
 
 function startOfDay(d: Date): number {

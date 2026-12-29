@@ -8,11 +8,13 @@ export interface SelectOption {
 }
 
 export interface SelectProps extends JSX.SelectHTMLAttributes<HTMLSelectElement> {
-  label?: string;
+  label?: string | undefined;
   options: SelectOption[];
-  placeholder?: string;
-  error?: string;
-  classNames?: { root?: string; select?: string; label?: string; error?: string };
+  placeholder?: string | undefined;
+  error?: string | undefined;
+  classNames?:
+    | { root?: string | undefined; select?: string | undefined; label?: string | undefined; error?: string | undefined }
+    | undefined;
 }
 
 export function Select(props: SelectProps) {

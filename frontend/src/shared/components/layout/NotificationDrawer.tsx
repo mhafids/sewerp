@@ -4,11 +4,11 @@ import type { NotificationItem } from '@/shared/APIs/notifications';
 export interface NotificationDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  onMarkAllRead?: () => void;
-  onItemClick?: (item: NotificationItem) => void;
+  onMarkAllRead?: (() => void) | undefined;
+  onItemClick?: ((item: NotificationItem) => void) | undefined;
   ignoreOutsideRef?: () => HTMLElement | undefined;
-  notifications?: NotificationItem[];
-  isLoading?: boolean;
+  notifications?: NotificationItem[] | undefined;
+  isLoading?: boolean | undefined;
 }
 
 export function NotificationDrawer(props: NotificationDrawerProps) {

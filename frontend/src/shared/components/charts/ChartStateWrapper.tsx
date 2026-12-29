@@ -6,17 +6,17 @@ import { EmptyState } from '@/shared/components/feedback/EmptyState';
 import { Button } from '@/shared/components/ui/Button';
 
 export interface ChartStateWrapperProps {
-  title?: string;
-  loading?: boolean;
-  error?: string | boolean;
-  empty?: boolean;
-  emptyTitle?: string;
-  emptyDescription?: string;
-  onRetry?: () => void;
-  variant?: 'card' | 'bare';
-  unstyled?: boolean;
-  class?: string;
-  headerClass?: string;
+  title?: string | undefined;
+  loading?: boolean | undefined;
+  error?: string | boolean | undefined;
+  empty?: boolean | undefined;
+  emptyTitle?: string | undefined;
+  emptyDescription?: string | undefined;
+  onRetry?: (() => void) | undefined;
+  variant?: 'card' | 'bare' | undefined;
+  unstyled?: boolean | undefined;
+  class?: string | undefined;
+  headerClass?: string | undefined;
   children: JSX.Element;
 }
 

@@ -30,25 +30,27 @@ export function writeStoredSidebarCollapsed(collapsed: boolean, storageKey = SID
 }
 
 export interface DesktopSidebarProps {
-  class?: string;
-  config?: SidebarNavInput;
-  brandTitle?: string;
-  userRoles?: string[];
-  collapsed?: boolean;
-  defaultCollapsed?: boolean;
-  collapseMode?: 'rail' | 'hidden';
-  onToggleCollapse?: (collapsed: boolean) => void;
-  storageKey?: string;
-  classNames?: {
-    root?: string;
-    header?: string;
-    brand?: string;
-    toggleButton?: string;
-    nav?: string;
-    sectionTitle?: string;
-    item?: string;
-    activeItem?: string;
-  };
+  class?: string | undefined;
+  config?: SidebarNavInput | undefined;
+  brandTitle?: string | undefined;
+  userRoles?: string[] | undefined;
+  collapsed?: boolean | undefined;
+  defaultCollapsed?: boolean | undefined;
+  collapseMode?: 'rail' | 'hidden' | undefined;
+  onToggleCollapse?: ((collapsed: boolean) => void) | undefined;
+  storageKey?: string | undefined;
+  classNames?:
+    | {
+        root?: string | undefined;
+        header?: string | undefined;
+        brand?: string | undefined;
+        toggleButton?: string | undefined;
+        nav?: string | undefined;
+        sectionTitle?: string | undefined;
+        item?: string | undefined;
+        activeItem?: string | undefined;
+      }
+    | undefined;
 }
 
 export function DesktopSidebar(props: DesktopSidebarProps) {

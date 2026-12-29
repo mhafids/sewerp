@@ -5,8 +5,8 @@ export interface DefectItem {
   category: DefectCategory;
   quantity: number;
   severity: 'minor' | 'major' | 'critical';
-  notes?: string;
-  photo_path?: string;
+  notes?: string | undefined;
+  photo_path?: string | undefined;
 }
 
 export interface QcCheckResult {

@@ -30,14 +30,16 @@ export function generateIdempotencyKey(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-interface RequestOptions extends RequestInit {
-  requiresAuth?: boolean;
-  idempotent?: boolean;
-  params?: Record<string, string | number | boolean | undefined>;
-}
+type RequestOptions = Omit<RequestInit, 'headers' | 'body'> & {
+  headers?: HeadersInit | undefined;
+  body?: BodyInit | null | undefined;
+  requiresAuth?: boolean | undefined;
+  idempotent?: boolean | undefined;
+  params?: Record<string, string | number | boolean | undefined> | undefined;
+};
 
 export async function apiClient<T>(url: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
-  const { requiresAuth = true, idempotent = false, params, ...customConfig } = options;
+  const { requiresAuth = true, idempotent = false, params, body, ...customConfig } = options;
 
   let finalUrl = url;
   if (params) {
@@ -54,7 +56,7 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
   }
 
   const headers = new Headers(customConfig.headers || {});
-  if (!headers.has('Content-Type') && !(customConfig.body instanceof FormData)) {
+  if (!headers.has('Content-Type') && !(body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
 
@@ -68,10 +70,12 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
 
   let response: Response;
   try {
-    response = await fetch(finalUrl, {
+    const requestInit: RequestInit = {
       ...customConfig,
       headers,
-    });
+      ...(body !== undefined ? { body } : {}),
+    };
+    response = await fetch(finalUrl, requestInit);
   } catch {
     throw new ProblemDetailsException({
       title: 'Kesalahan Jaringan',
@@ -97,10 +101,12 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
     if (newToken) {
       headers.set('Authorization', `Bearer ${newToken}`);
       try {
-        const retryResponse = await fetch(finalUrl, {
+        const retryInit: RequestInit = {
           ...customConfig,
           headers,
-        });
+          ...(body !== undefined ? { body } : {}),
+        };
+        const retryResponse = await fetch(finalUrl, retryInit);
         return await handleResponse<T>(retryResponse);
       } catch (err) {
         if (err instanceof ProblemDetailsException) throw err;

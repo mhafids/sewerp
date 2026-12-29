@@ -111,7 +111,7 @@ export const offlineQueue = {
         try {
           await apiClient(item.endpoint, {
             method: item.method ?? 'POST',
-            body: item.payload === undefined ? undefined : JSON.stringify(item.payload),
+            ...(item.payload === undefined ? {} : { body: JSON.stringify(item.payload) }),
           });
         } catch {
           remaining.push(item);

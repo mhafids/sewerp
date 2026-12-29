@@ -7,9 +7,9 @@ import { resolveErrorMessage } from './utils';
 
 export interface DataTableErrorStateProps {
   error: unknown;
-  onRetry?: () => void;
-  lastFailedFetch?: () => Promise<void>;
-  classNames?: DataTableClassNames;
+  onRetry?: (() => void) | undefined;
+  lastFailedFetch?: (() => Promise<void>) | undefined;
+  classNames?: DataTableClassNames | undefined;
 }
 
 export function DataTableErrorState(props: DataTableErrorStateProps) {

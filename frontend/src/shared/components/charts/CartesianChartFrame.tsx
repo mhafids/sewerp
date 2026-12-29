@@ -17,17 +17,17 @@ export interface CartesianLayout {
 export interface CartesianChartFrameProps {
   width: number;
   height: number;
-  margins?: ChartMargins;
-  yMinValue?: number;
-  yMaxValue?: number;
+  margins?: ChartMargins | undefined;
+  yMinValue?: number | undefined;
+  yMaxValue?: number | undefined;
   dataMinY: number;
   dataMaxY: number;
   xLabels: string[];
-  culture?: string;
-  yAxisTickFormat?: (val: number) => string;
-  hideYAxis?: boolean;
-  hideXAxis?: boolean;
-  ariaLabel?: string;
+  culture?: string | undefined;
+  yAxisTickFormat?: ((val: number) => string) | undefined;
+  hideYAxis?: boolean | undefined;
+  hideXAxis?: boolean | undefined;
+  ariaLabel?: string | undefined;
   children: (layout: CartesianLayout) => JSX.Element;
 }
 

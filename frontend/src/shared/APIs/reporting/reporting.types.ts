@@ -91,17 +91,17 @@ export type ReportType = 'finance' | 'orders' | 'payments' | 'customers' | 'ship
 
 export interface ReportFilterParams {
   type: ReportType;
-  date_from?: string;
-  date_to?: string;
-  status?: string;
-  payment_status?: string;
-  method?: string;
-  customer_id?: string;
-  courier_id?: string;
-  search?: string;
-  margin_percent?: number;
-  page?: number;
-  per_page?: number;
+  date_from?: string | undefined;
+  date_to?: string | undefined;
+  status?: string | undefined;
+  payment_status?: string | undefined;
+  method?: string | undefined;
+  customer_id?: string | undefined;
+  courier_id?: string | undefined;
+  search?: string | undefined;
+  margin_percent?: number | undefined;
+  page?: number | undefined;
+  per_page?: number | undefined;
 }
 
 export interface ReportColumn {
