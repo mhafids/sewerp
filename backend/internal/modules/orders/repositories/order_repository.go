@@ -468,8 +468,8 @@ func (r OrderRepository) encryptOrderModel(o entities.Order) (OrderBunModel, err
 			}
 			return o.CreatedAt.Add(7 * 24 * time.Hour)
 		}(),
-		CreatedAt:               o.CreatedAt,
-		UpdatedAt:               o.UpdatedAt,
+		CreatedAt: o.CreatedAt,
+		UpdatedAt: o.UpdatedAt,
 	}, nil
 }
 

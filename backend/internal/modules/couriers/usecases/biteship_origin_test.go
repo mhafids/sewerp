@@ -91,7 +91,7 @@ func TestBuildBiteshipOriginSettingsIncomplete(t *testing.T) {
 		{
 			name: "missing phone and whatsapp",
 			settings: sitesettingsentities.SiteSettings{
-				CompanyName: "Toko Sewerp",
+				CompanyName:   "Toko Sewerp",
 				AddressStreet: "Jl. Kenanga 5", AddressPostalCode: "40123",
 			},
 		},

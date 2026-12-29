@@ -140,12 +140,16 @@ describe('offline queue positive and negative paths', () => {
   });
 
   it('surfaces storage write failures instead of silently dropping actions', async () => {
-    const setItemSpy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+    const storagePrototype = Object.getPrototypeOf(localStorage) as Storage;
+    const setItemSpy = vi.spyOn(storagePrototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
     });
-    await expect(offlineQueue.enqueue({ type: 'x', endpoint: '/x', payload: { a: 1 } })).rejects.toThrow(
-      'Gagal menyimpan antrean offline.'
-    );
-    setItemSpy.mockRestore();
+    try {
+      await expect(offlineQueue.enqueue({ type: 'x', endpoint: '/x', payload: { a: 1 } })).rejects.toThrow(
+        'Gagal menyimpan antrean offline.'
+      );
+    } finally {
+      setItemSpy.mockRestore();
+    }
   });
 });

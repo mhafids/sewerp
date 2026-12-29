@@ -78,19 +78,19 @@ func ToOrderResponse(o entities.Order) OrderResponse {
 			}
 			return o.CreatedAt.Add(7 * 24 * time.Hour).UTC().Format("2006-01-02")
 		}(),
-		Status:                  string(o.Status),
-		IsArchived:              o.IsArchived,
-		QCReady:                 o.QCReady,
-		PrevOrderID:             o.PrevOrderID.String(),
-		OrderHash:               o.OrderHash,
-		ChainValid:              o.ChainValid,
-		Shipment:                o.Shipment,
-		ShippingPlan:            o.ShippingPlan,
-		PaymentLogs:             paymentLogs,
-		StatusLogs:              statusLogs,
-		Blocks:                  blocks,
-		CreatedAt:               o.CreatedAt.UTC().Format(time.RFC3339),
-		UpdatedAt:               o.UpdatedAt.UTC().Format(time.RFC3339),
+		Status:       string(o.Status),
+		IsArchived:   o.IsArchived,
+		QCReady:      o.QCReady,
+		PrevOrderID:  o.PrevOrderID.String(),
+		OrderHash:    o.OrderHash,
+		ChainValid:   o.ChainValid,
+		Shipment:     o.Shipment,
+		ShippingPlan: o.ShippingPlan,
+		PaymentLogs:  paymentLogs,
+		StatusLogs:   statusLogs,
+		Blocks:       blocks,
+		CreatedAt:    o.CreatedAt.UTC().Format(time.RFC3339),
+		UpdatedAt:    o.UpdatedAt.UTC().Format(time.RFC3339),
 	}
 }
 
