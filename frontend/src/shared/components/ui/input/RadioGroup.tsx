@@ -19,10 +19,7 @@ export function RadioGroup(rawProps: RadioGroupProps) {
   const props = mergeProps({ variant: 'list' as const }, rawProps);
 
   return (
-    <div
-      role="radiogroup"
-      class={cn(props.variant === 'pill' ? 'flex flex-wrap gap-2' : 'space-y-1', props.class)}
-    >
+    <div role="radiogroup" class={cn(props.variant === 'pill' ? 'flex flex-wrap gap-2' : 'space-y-1', props.class)}>
       <For each={props.options}>
         {(opt) => (
           <label

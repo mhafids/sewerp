@@ -13,10 +13,9 @@ export const courierServiceTypeSchema = z.enum(
   { message: 'Tipe layanan kurir tidak valid' }
 );
 
-export const shipmentStatusSchema = z.enum(
-  ['processing', 'shipped', 'delivered'],
-  { message: 'Status pengiriman tidak valid' }
-);
+export const shipmentStatusSchema = z.enum(['processing', 'shipped', 'delivered'], {
+  message: 'Status pengiriman tidak valid',
+});
 
 export const shipmentReceiptPhotoSchema = z
   .object({
@@ -26,14 +25,17 @@ export const shipmentReceiptPhotoSchema = z
       message: 'Foto bukti resi harus berformat WEBP',
     }),
     url: z.string().min(1, 'URL foto bukti resi tidak valid').max(500),
-    size_bytes: z.number().int().min(0).max(10 * 1024 * 1024, 'Ukuran foto maksimal 10 MB'),
+    size_bytes: z
+      .number()
+      .int()
+      .min(0)
+      .max(10 * 1024 * 1024, 'Ukuran foto maksimal 10 MB'),
   })
   .strict();
 
-export const deliveryMethodSchema = z.enum(
-  ['third_party_courier', 'workshop_driver', 'self_pickup'],
-  { message: 'Metode pengiriman tidak valid' }
-);
+export const deliveryMethodSchema = z.enum(['third_party_courier', 'workshop_driver', 'self_pickup'], {
+  message: 'Metode pengiriman tidak valid',
+});
 
 export const updateCourierStatusPayloadSchema = z
   .object({
@@ -73,10 +75,7 @@ export const createShipmentItemPayloadSchema = z
     courier_id: z.string().uuid().optional(),
     service_id: z.string().uuid().optional(),
     tracking_number: z.string().trim().min(4).max(40).optional(),
-    receipt_photos: z
-      .array(shipmentReceiptPhotoSchema)
-      .max(5, 'Maksimal 5 foto bukti resi per pengiriman')
-      .optional(),
+    receipt_photos: z.array(shipmentReceiptPhotoSchema).max(5, 'Maksimal 5 foto bukti resi per pengiriman').optional(),
     shipping_cost: z.number().int().min(0).optional(),
     recipient_name: z.string().trim().min(1, 'Nama penerima wajib diisi').max(200),
     recipient_address: z.string().trim().max(500).optional(),
@@ -108,9 +107,7 @@ export const createShipmentItemPayloadSchema = z
 export const updateShipmentReceiptPayloadSchema = z
   .object({
     tracking_number: z.string().trim().min(4, 'Nomor resi minimal 4 karakter').max(40).optional(),
-    receipt_photos: z
-      .array(shipmentReceiptPhotoSchema)
-      .max(5, 'Maksimal 5 foto bukti resi per pengiriman'),
+    receipt_photos: z.array(shipmentReceiptPhotoSchema).max(5, 'Maksimal 5 foto bukti resi per pengiriman'),
   })
   .strict();
 

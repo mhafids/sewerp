@@ -38,14 +38,7 @@ describe('Print preferences', () => {
   });
 
   it('exposes A4, A5, 58mm, 80mm, label and 50x80mm paper options', () => {
-    expect(PRINT_PAPER_OPTIONS.map((opt) => opt.value)).toEqual([
-      'A4',
-      'A5',
-      '58mm',
-      '80mm',
-      'label',
-      '50x80mm',
-    ]);
+    expect(PRINT_PAPER_OPTIONS.map((opt) => opt.value)).toEqual(['A4', 'A5', '58mm', '80mm', 'label', '50x80mm']);
   });
 
   it('marks thermal sizes and forces black-and-white', () => {
@@ -61,16 +54,10 @@ describe('Print preferences', () => {
   });
 
   it('builds @page rules for roll and sheet paper', () => {
-    expect(buildPageStyle({ paperSize: '58mm', colorMode: 'mono' })).toBe(
-      '@page { size: 58mm auto; margin: 2mm; }'
-    );
+    expect(buildPageStyle({ paperSize: '58mm', colorMode: 'mono' })).toBe('@page { size: 58mm auto; margin: 2mm; }');
     expect(buildPageStyle({ paperSize: '80mm', colorMode: 'mono' })).toContain('80mm auto');
-    expect(buildPageStyle({ paperSize: 'label', colorMode: 'mono' })).toContain(
-      '100mm 150mm'
-    );
-    expect(buildPageStyle({ paperSize: '50x80mm', colorMode: 'mono' })).toBe(
-      '@page { size: 50mm 80mm; margin: 2mm; }'
-    );
+    expect(buildPageStyle({ paperSize: 'label', colorMode: 'mono' })).toContain('100mm 150mm');
+    expect(buildPageStyle({ paperSize: '50x80mm', colorMode: 'mono' })).toBe('@page { size: 50mm 80mm; margin: 2mm; }');
     expect(buildPageStyle({ paperSize: 'A4', colorMode: 'color' })).toContain('size: A4');
   });
 

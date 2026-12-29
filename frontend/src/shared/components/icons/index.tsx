@@ -72,9 +72,7 @@ import settingsFilled from '@fluentui/svg-icons/icons/settings_24_filled.svg?raw
 
 type IconProps = Omit<FluentIconProps, 'svg'>;
 
-const icon = (svg: string) => (props: IconProps) => (
-  <FluentIcon {...props} svg={svg} />
-);
+const icon = (svg: string) => (props: IconProps) => <FluentIcon {...props} svg={svg} />;
 
 /* Regular — kondisi default. */
 export const AlertCircle = icon(alertCircle);

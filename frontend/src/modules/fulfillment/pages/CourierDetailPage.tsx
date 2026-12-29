@@ -62,7 +62,9 @@ export function CourierDetailPage() {
     try {
       await updateBiteshipServiceStatusMutation.mutateAsync({ courierId: courierId(), serviceId: srv.id, status });
       await courierQuery.refetch();
-      toast.success(status === 'active' ? 'Kurir ditandai aktif di Biteship.' : 'Kurir ditandai belum aktif di Biteship.');
+      toast.success(
+        status === 'active' ? 'Kurir ditandai aktif di Biteship.' : 'Kurir ditandai belum aktif di Biteship.'
+      );
     } catch (err: any) {
       toast.error(err?.problem?.detail || 'Gagal mengubah status Biteship.');
     } finally {
@@ -157,9 +159,7 @@ export function CourierDetailPage() {
         status: nextStatus,
       });
       toast.success(
-        nextStatus === 'active'
-          ? `Layanan "${srv.name}" diaktifkan.`
-          : `Layanan "${srv.name}" dinonaktifkan.`
+        nextStatus === 'active' ? `Layanan "${srv.name}" diaktifkan.` : `Layanan "${srv.name}" dinonaktifkan.`
       );
     } catch {
       toast.error('Gagal memperbarui status layanan.');
@@ -180,11 +180,7 @@ export function CourierDetailPage() {
     setPendingStatus(true);
     try {
       await statusMutation.mutateAsync({ id: courierId(), input: { status: nextStatus } });
-      toast.success(
-        nextStatus === 'active'
-          ? `Kurir "${name}" diaktifkan.`
-          : `Kurir "${name}" dinonaktifkan.`
-      );
+      toast.success(nextStatus === 'active' ? `Kurir "${name}" diaktifkan.` : `Kurir "${name}" dinonaktifkan.`);
     } catch {
       toast.error('Gagal memperbarui status kurir.');
     } finally {
@@ -234,14 +230,9 @@ export function CourierDetailPage() {
       header: 'Layanan',
       width: '180px',
       cell: (row) => (
-        <Show
-          when={row.service_name || row.service_code}
-          fallback={<span class="text-xs text-[#5F6F62]">—</span>}
-        >
+        <Show when={row.service_name || row.service_code} fallback={<span class="text-xs text-[#5F6F62]">—</span>}>
           <div class="flex flex-col gap-1">
-            <span class="text-xs font-semibold text-[#131B14] truncate">
-              {row.service_name || row.service_code}
-            </span>
+            <span class="text-xs font-semibold text-[#131B14] truncate">{row.service_name || row.service_code}</span>
             <Show when={row.service_type}>
               <StatusBadge domain="courier_type" status={row.service_type!} />
             </Show>
@@ -275,9 +266,7 @@ export function CourierDetailPage() {
       header: 'Waktu Status',
       width: '190px',
       cell: (row) => (
-        <span class="text-sm text-[#5F6F62] whitespace-nowrap">
-          {formatDateTimeIndo(row.current_status_at)}
-        </span>
+        <span class="text-sm text-[#5F6F62] whitespace-nowrap">{formatDateTimeIndo(row.current_status_at)}</span>
       ),
     },
   ];
@@ -337,10 +326,7 @@ export function CourierDetailPage() {
               {/* Courier identity */}
               <div class="flex items-center gap-4 min-w-0">
                 <div class="w-14 h-14 rounded-2xl bg-matcha-100 text-matcha-700 font-bold text-lg flex items-center justify-center shrink-0 ring-1 ring-matcha-200">
-                  <Show
-                    when={courier().logo_url}
-                    fallback={courierInitials(courier().name)}
-                  >
+                  <Show when={courier().logo_url} fallback={courierInitials(courier().name)}>
                     <img
                       src={courier().logo_url}
                       alt={`Logo ${courier().name}`}
@@ -386,9 +372,7 @@ export function CourierDetailPage() {
                         variant={courier().status === 'active' ? 'outline' : 'primary'}
                         size="sm"
                         loading={pendingStatus()}
-                        onClick={() =>
-                          void handleToggleStatus(courier().status, courier().name)
-                        }
+                        onClick={() => void handleToggleStatus(courier().status, courier().name)}
                       >
                         {courier().status === 'active' ? 'Nonaktifkan' : 'Aktifkan'}
                       </Button>
@@ -402,9 +386,7 @@ export function CourierDetailPage() {
                 <div class="flex items-center gap-2">
                   <Truck class="w-5 h-5 text-matcha-600 shrink-0" />
                   <Heading level={2}>Paket Layanan Kurir</Heading>
-                  <span class="text-xs text-[#5F6F62]">
-                    ({courier().services?.length ?? 0} layanan)
-                  </span>
+                  <span class="text-xs text-[#5F6F62]">({courier().services?.length ?? 0} layanan)</span>
                 </div>
                 <Button size="sm" leftIcon={<Plus class="w-4 h-4" />} onClick={openCreateService}>
                   Tambah Layanan
@@ -434,7 +416,9 @@ export function CourierDetailPage() {
                     >
                       <div class="text-xs text-[#5F6F62] space-y-1">
                         <Show when={srv.sla_label}>
-                          <div>Perkiraan: <span class="font-medium text-[#131B14]">{srv.sla_label}</span></div>
+                          <div>
+                            Perkiraan: <span class="font-medium text-[#131B14]">{srv.sla_label}</span>
+                          </div>
                         </Show>
                         <Show when={srv.description}>
                           <p class="line-clamp-2">{srv.description}</p>
@@ -444,8 +428,14 @@ export function CourierDetailPage() {
                         <div class="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-2 space-y-1.5 text-xs">
                           <div class="flex items-center justify-between gap-2">
                             <span class="text-[#5F6F62]">Status Biteship</span>
-                            <span class={`font-semibold ${srv.external_status === 'active' ? 'text-emerald-700' : srv.external_status === 'inactive' ? 'text-rose-600' : 'text-amber-700'}`}>
-                              {srv.external_status === 'active' ? 'Aktif' : srv.external_status === 'inactive' ? 'Belum aktif' : 'Belum dicek'}
+                            <span
+                              class={`font-semibold ${srv.external_status === 'active' ? 'text-emerald-700' : srv.external_status === 'inactive' ? 'text-rose-600' : 'text-amber-700'}`}
+                            >
+                              {srv.external_status === 'active'
+                                ? 'Aktif'
+                                : srv.external_status === 'inactive'
+                                  ? 'Belum aktif'
+                                  : 'Belum dicek'}
                             </span>
                           </div>
                           <div class="flex flex-wrap gap-1.5">
@@ -499,9 +489,7 @@ export function CourierDetailPage() {
                 <div class="flex items-center gap-2">
                   <Package class="w-5 h-5 text-matcha-600 shrink-0" />
                   <Heading level={2}>Pengiriman Berjalan</Heading>
-                  <span class="text-xs text-[#5F6F62]">
-                    ({filteredShipments().length} pengiriman)
-                  </span>
+                  <span class="text-xs text-[#5F6F62]">({filteredShipments().length} pengiriman)</span>
                 </div>
                 <Show when={(courier().services?.length ?? 0) > 0}>
                   <Select
@@ -542,9 +530,7 @@ export function CourierDetailPage() {
                         <div class="text-xs text-[#5F6F62] mt-1 truncate">{row.recipient_name}</div>
                       </div>
                     }
-                    actions={
-                      <StatusBadge domain="shipment" status={row.current_status} />
-                    }
+                    actions={<StatusBadge domain="shipment" status={row.current_status} />}
                   >
                     <div class="flex items-center justify-between text-xs">
                       <span class="inline-flex items-center gap-1 text-[#5F6F62]">

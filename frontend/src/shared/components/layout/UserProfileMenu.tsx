@@ -22,10 +22,7 @@ export interface UserProfileMenuProps {
 }
 
 function getInitials(name?: string): string {
-  const parts = (name ?? '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '';
   if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
   return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
@@ -125,12 +122,8 @@ export function UserProfileMenu(props: UserProfileMenuProps) {
         </span>
         <Show when={variant() === 'full'}>
           <span class="text-left leading-tight max-w-[160px]">
-            <span class="block text-sm font-semibold text-[#131B14] truncate">
-              {displayName()}
-            </span>
-            <span class="block text-[11px] text-[#5F6F62] truncate uppercase font-mono">
-              {displayRole()}
-            </span>
+            <span class="block text-sm font-semibold text-[#131B14] truncate">{displayName()}</span>
+            <span class="block text-[11px] text-[#5F6F62] truncate uppercase font-mono">{displayRole()}</span>
           </span>
         </Show>
       </DropdownTrigger>
@@ -148,11 +141,7 @@ export function UserProfileMenu(props: UserProfileMenuProps) {
         <DropdownItem icon={<Settings class="w-4 h-4" />} onSelect={handleSettingsClick}>
           Pengaturan
         </DropdownItem>
-        <DropdownItem
-          tone="danger"
-          icon={<LogOut class="w-4 h-4" />}
-          onSelect={handleLogout}
-        >
+        <DropdownItem tone="danger" icon={<LogOut class="w-4 h-4" />} onSelect={handleLogout}>
           Keluar
         </DropdownItem>
       </DropdownMenu>

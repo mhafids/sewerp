@@ -58,26 +58,13 @@ export function Sparkline(rawProps: SparklineProps) {
                   const bw = Math.max(2, (props.width - 4) / vals.length - 2);
                   const bh = Math.max(2, (Math.max(0, val) / max) * (props.height - 4));
                   const xPos = 2 + idx() * ((props.width - 4) / vals.length);
-                  return (
-                    <rect
-                      x={xPos}
-                      y={props.height - 2 - bh}
-                      width={bw}
-                      height={bh}
-                      rx="1.5"
-                      fill={props.color}
-                    />
-                  );
+                  return <rect x={xPos} y={props.height - 2 - bh} width={bw} height={bh} rx="1.5" fill={props.color} />;
                 }}
               </For>
             }
           >
             <Show when={props.opaque}>
-              <path
-                d={buildAreaPath(points(), props.height - 2, false)}
-                fill={props.color}
-                fill-opacity="0.14"
-              />
+              <path d={buildAreaPath(points(), props.height - 2, false)} fill={props.color} fill-opacity="0.14" />
             </Show>
             <path
               d={buildPolylinePath(points(), false)}

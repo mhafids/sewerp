@@ -99,10 +99,7 @@ export function SettingsWebsitePage() {
     }
   });
 
-  const updateField = <K extends keyof UpdateSiteSettingsInput>(
-    key: K,
-    value: UpdateSiteSettingsInput[K]
-  ) => {
+  const updateField = <K extends keyof UpdateSiteSettingsInput>(key: K, value: UpdateSiteSettingsInput[K]) => {
     setDirty(true);
     setForm(key, value);
   };
@@ -127,9 +124,7 @@ export function SettingsWebsitePage() {
     try {
       const saved = await uploadMutation.mutateAsync({ variant, file });
       if (!dirty()) applyData(saved);
-      toast.success(
-        variant === 'square' ? 'Logo kotak berhasil diunggah.' : 'Logo lebar berhasil diunggah.'
-      );
+      toast.success(variant === 'square' ? 'Logo kotak berhasil diunggah.' : 'Logo lebar berhasil diunggah.');
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -182,10 +177,7 @@ export function SettingsWebsitePage() {
 
         <div class="grid grid-cols-2 gap-2">
           <div class="rounded-xl border border-slate-200 bg-white h-28 flex items-center justify-center p-2">
-            <Show
-              when={info()?.url}
-              fallback={<span class="text-[11px] text-slate-400">Belum ada logo</span>}
-            >
+            <Show when={info()?.url} fallback={<span class="text-[11px] text-slate-400">Belum ada logo</span>}>
               <img
                 src={info()!.url}
                 alt={`Pratinjau ${title} latar terang`}
@@ -194,10 +186,7 @@ export function SettingsWebsitePage() {
             </Show>
           </div>
           <div class="rounded-xl border border-slate-700 bg-slate-900 h-28 flex items-center justify-center p-2">
-            <Show
-              when={info()?.url}
-              fallback={<span class="text-[11px] text-slate-500">Belum ada logo</span>}
-            >
+            <Show when={info()?.url} fallback={<span class="text-[11px] text-slate-500">Belum ada logo</span>}>
               <img
                 src={info()!.url}
                 alt={`Pratinjau ${title} latar gelap`}
@@ -225,9 +214,7 @@ export function SettingsWebsitePage() {
             type="file"
             accept={LOGO_ACCEPTED_MIME.join(',')}
             class="hidden"
-            onChange={(e) =>
-              void handleLogoSelected(variant, e.currentTarget.files?.[0])
-            }
+            onChange={(e) => void handleLogoSelected(variant, e.currentTarget.files?.[0])}
           />
           <Button
             size="sm"
@@ -235,9 +222,7 @@ export function SettingsWebsitePage() {
             disabled={!canWrite() || isUploading()}
             loading={isUploading()}
             leftIcon={<Upload class="w-4 h-4" />}
-            onClick={() =>
-              (variant === 'square' ? squareInput : wideInput)?.click()
-            }
+            onClick={() => (variant === 'square' ? squareInput : wideInput)?.click()}
           >
             {info() ? 'Ganti Logo' : 'Unggah Logo'}
           </Button>
@@ -271,9 +256,7 @@ export function SettingsWebsitePage() {
               <Building2 class="w-6 h-6 text-matcha-600" />
               Pengaturan Website
             </Heading>
-            <Text variant="muted">
-              Identitas perusahaan, logo, kontak, dan catatan dokumen cetak.
-            </Text>
+            <Text variant="muted">Identitas perusahaan, logo, kontak, dan catatan dokumen cetak.</Text>
           </div>
           <Button
             variant="primary"
@@ -292,12 +275,7 @@ export function SettingsWebsitePage() {
             fallback={
               <div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
                 Gagal memuat pengaturan website. {errorMessage(query.error)}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  class="ml-2"
-                  onClick={() => void query.refetch()}
-                >
+                <Button size="sm" variant="outline" class="ml-2" onClick={() => void query.refetch()}>
                   Coba lagi
                 </Button>
               </div>

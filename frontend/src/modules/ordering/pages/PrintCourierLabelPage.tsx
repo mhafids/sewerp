@@ -28,14 +28,8 @@ export function PrintCourierLabelPage() {
   };
 
   return (
-    <PrintLayout
-      title={`LABEL KURIR ${(orderQuery.data?.code ?? '').toUpperCase()}`}
-      defaultPaperSize="label"
-    >
-      <Show
-        when={orderQuery.data}
-        fallback={<div class="p-6 text-sm text-slate-500">Memuat label kurir...</div>}
-      >
+    <PrintLayout title={`LABEL KURIR ${(orderQuery.data?.code ?? '').toUpperCase()}`} defaultPaperSize="label">
+      <Show when={orderQuery.data} fallback={<div class="p-6 text-sm text-slate-500">Memuat label kurir...</div>}>
         {(ord) => (
           <div class="border-2 border-slate-800 rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4 text-sm thermal:rounded-none thermal:p-1.5 thermal:space-y-2 thermal:text-[9px]">
             {/* Header: Pengirim (nama perusahaan tanpa logo & tanpa QR) */}
@@ -76,7 +70,8 @@ export function PrintCourierLabelPage() {
             </div>
 
             <div class="text-center font-mono text-xs thermal:text-[8px] break-words">
-              {ord().code.toUpperCase()} • {ord().items.length} item • {ord().items.reduce((n, it) => n + it.total_qty, 0)} pcs
+              {ord().code.toUpperCase()} • {ord().items.length} item •{' '}
+              {ord().items.reduce((n, it) => n + it.total_qty, 0)} pcs
             </div>
             <PrintFooterNote class="text-[9px] text-slate-500 thermal:text-[7px] text-center" />
           </div>

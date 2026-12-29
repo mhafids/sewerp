@@ -1,9 +1,6 @@
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import { Camera, Eye, Image as ImageIcon, Loader2, Upload, X } from 'lucide-solid';
-import {
-  createUploadShipmentReceiptMutation,
-  type ShipmentReceiptPhoto,
-} from '@/shared/APIs';
+import { createUploadShipmentReceiptMutation, type ShipmentReceiptPhoto } from '@/shared/APIs';
 import { toast } from '@/shared/components';
 import { processReceiptImageFile, revokeMockupUrl } from '@/shared/utils/imageToWebp';
 
@@ -103,10 +100,7 @@ export function ReceiptProofUploader(props: ReceiptProofUploaderProps) {
               : 'border-matcha-200 bg-white text-matcha-800 hover:bg-matcha-50 cursor-pointer'
           }`}
         >
-          <Show
-            when={!uploading()}
-            fallback={<Loader2 class="w-3.5 h-3.5 animate-spin" />}
-          >
+          <Show when={!uploading()} fallback={<Loader2 class="w-3.5 h-3.5 animate-spin" />}>
             <Upload class="w-3.5 h-3.5" />
           </Show>
           <span>{uploading() ? 'Mengunggah...' : 'Pilih Foto (Galeri)'}</span>

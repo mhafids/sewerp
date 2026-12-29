@@ -49,9 +49,7 @@ export function Legends(props: LegendsProps) {
 
     const current = props.selectedLegends ?? [];
     if (props.canSelectMultipleLegends) {
-      const next = current.includes(item.title)
-        ? current.filter((t) => t !== item.title)
-        : [...current, item.title];
+      const next = current.includes(item.title) ? current.filter((t) => t !== item.title) : [...current, item.title];
       props.onChange(next);
     } else {
       const next = current.includes(item.title) && current.length === 1 ? [] : [item.title];
@@ -106,9 +104,7 @@ export function Legends(props: LegendsProps) {
                     props.classNames?.swatch
                   )}
                 />
-                <span class={cn('text-[#435246] truncate max-w-[160px]', props.classNames?.label)}>
-                  {item.title}
-                </span>
+                <span class={cn('text-[#435246] truncate max-w-[160px]', props.classNames?.label)}>{item.title}</span>
               </button>
             );
           }}

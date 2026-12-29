@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { Modal } from '@/shared/components/ui/Modal';
+import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { MockupPreviewModal, type MockupPreviewTarget } from '@/shared/components';
@@ -91,11 +91,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
     return (c?.services ?? []).filter((s) => s.status === 'active');
   };
 
-  const updateShipmentField = <K extends keyof ShipmentDraft>(
-    idx: number,
-    key: K,
-    value: ShipmentDraft[K]
-  ) => {
+  const updateShipmentField = <K extends keyof ShipmentDraft>(idx: number, key: K, value: ShipmentDraft[K]) => {
     setShipments((prev) =>
       prev.map((item, i) => {
         if (i !== idx) return item;
@@ -120,9 +116,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
   const addPackage = (shipIdx: number) => {
     setShipments((prev) =>
       prev.map((s, i) =>
-        i === shipIdx
-          ? { ...s, packages: [...s.packages, createEmptyPackage(s.packages.length)] }
-          : s
+        i === shipIdx ? { ...s, packages: [...s.packages, createEmptyPackage(s.packages.length)] } : s
       )
     );
   };
@@ -130,9 +124,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
   const removePackage = (shipIdx: number, pkgIdx: number) => {
     setShipments((prev) =>
       prev.map((s, i) =>
-        i === shipIdx && s.packages.length > 1
-          ? { ...s, packages: s.packages.filter((_, pi) => pi !== pkgIdx) }
-          : s
+        i === shipIdx && s.packages.length > 1 ? { ...s, packages: s.packages.filter((_, pi) => pi !== pkgIdx) } : s
       )
     );
   };
@@ -155,12 +147,8 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
     );
   };
 
-  const totalShippingCost = createMemo(() =>
-    shipments().reduce((acc, s) => acc + (s.shipping_cost || 0), 0)
-  );
-  const totalPackagesCount = createMemo(() =>
-    shipments().reduce((acc, s) => acc + s.packages.length, 0)
-  );
+  const totalShippingCost = createMemo(() => shipments().reduce((acc, s) => acc + (s.shipping_cost || 0), 0));
+  const totalPackagesCount = createMemo(() => shipments().reduce((acc, s) => acc + s.packages.length, 0));
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
@@ -178,7 +166,10 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
           return;
         }
         if (s.receipt_photos.length < 1) {
-          toast.error('Validasi Gagal', `Pengiriman #${i + 1}: Minimal 1 foto bukti resi wajib diunggah untuk ekspedisi logistik.`);
+          toast.error(
+            'Validasi Gagal',
+            `Pengiriman #${i + 1}: Minimal 1 foto bukti resi wajib diunggah untuk ekspedisi logistik.`
+          );
           return;
         }
       }
@@ -204,15 +195,13 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
           recipient_address: s.recipient_address.trim() || undefined,
           recipient_phone: s.recipient_phone.trim() || undefined,
           destination: s.destination.trim(),
-          packages: s.packages.map(
-            (p): CreateShipmentPackageInput => ({
-              package_code: p.package_code.trim() || undefined,
-              contents_summary: p.contents_summary.trim(),
-              quantity: Math.max(1, p.quantity || 1),
-              weight_grams: Math.max(0, p.weight_grams || 0),
-              dimensions_cm: p.dimensions_cm.trim() || undefined,
-            })
-          ),
+          packages: s.packages.map((p): CreateShipmentPackageInput => ({
+            package_code: p.package_code.trim() || undefined,
+            contents_summary: p.contents_summary.trim(),
+            quantity: Math.max(1, p.quantity || 1),
+            weight_grams: Math.max(0, p.weight_grams || 0),
+            dimensions_cm: p.dimensions_cm.trim() || undefined,
+          })),
         })),
       });
 
@@ -230,12 +219,12 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
   };
 
   return (
-    <Modal
+    <AdaptiveSheetModal
       isOpen={props.isOpen}
       onClose={props.onClose}
       title="Penerbitan Pengiriman Multi-Paket & Surat Jalan"
       description="Syarat pengiriman: semua produk lolos pemeriksaan dan tagihan lunas."
-      maxWidth="2xl"
+      size="2xl"
     >
       <form onSubmit={handleSubmit} class="space-y-4 max-h-[75vh] overflow-y-auto pr-1">
         {/* Release Gate Checklist Box */}
@@ -246,15 +235,15 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
           </div>
           <div class={`flex items-center gap-2 font-semibold ${isPaid() ? 'text-emerald-700' : 'text-rose-600'}`}>
             {isPaid() ? <Check class="w-4 h-4" /> : <Lock class="w-4 h-4" />}
-            Pelunasan Tagihan 100% ({formatRupiah(props.order?.paid_amount || 0)} / {formatRupiah(props.order?.total_amount || 0)})
+            Pelunasan Tagihan 100% ({formatRupiah(props.order?.paid_amount || 0)} /{' '}
+            {formatRupiah(props.order?.total_amount || 0)})
           </div>
         </div>
 
         <div class="flex items-center justify-between">
           <div class="text-xs text-slate-600">
-            Total: <strong>{shipments().length}</strong> pengiriman &bull;{' '}
-            <strong>{totalPackagesCount()}</strong> koli &bull; Ongkir{' '}
-            <strong>{formatRupiah(totalShippingCost())}</strong>
+            Total: <strong>{shipments().length}</strong> pengiriman &bull; <strong>{totalPackagesCount()}</strong> koli
+            &bull; Ongkir <strong>{formatRupiah(totalShippingCost())}</strong>
           </div>
           <Button type="button" variant="secondary" size="sm" onClick={addShipment}>
             <Plus class="w-3.5 h-3.5 mr-1" /> Split Pengiriman
@@ -298,7 +287,9 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
                   type="number"
                   min="0"
                   value={ship.shipping_cost}
-                  onInput={(e) => updateShipmentField(sIdx(), 'shipping_cost', parseInt(e.currentTarget.value, 10) || 0)}
+                  onInput={(e) =>
+                    updateShipmentField(sIdx(), 'shipping_cost', parseInt(e.currentTarget.value, 10) || 0)
+                  }
                 />
               </div>
 
@@ -390,9 +381,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
 
               <div class="space-y-2 pt-2 border-t border-slate-100">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-700">
-                    Daftar Koli / Paket ({ship.packages.length})
-                  </span>
+                  <span class="text-xs font-semibold text-slate-700">Daftar Koli / Paket ({ship.packages.length})</span>
                   <Button type="button" variant="ghost" size="sm" onClick={() => addPackage(sIdx())}>
                     <Plus class="w-3.5 h-3.5 mr-1" /> Tambah Koli
                   </Button>
@@ -413,9 +402,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
                           label="Isi Paket *"
                           placeholder="Kaos Polo Navy (M-L)"
                           value={pkg.contents_summary}
-                          onInput={(e) =>
-                            updatePackageField(sIdx(), pIdx(), 'contents_summary', e.currentTarget.value)
-                          }
+                          onInput={(e) => updatePackageField(sIdx(), pIdx(), 'contents_summary', e.currentTarget.value)}
                           required
                         />
                       </div>
@@ -438,12 +425,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
                           min="0"
                           value={pkg.weight_grams}
                           onInput={(e) =>
-                            updatePackageField(
-                              sIdx(),
-                              pIdx(),
-                              'weight_grams',
-                              parseInt(e.currentTarget.value, 10) || 0
-                            )
+                            updatePackageField(sIdx(), pIdx(), 'weight_grams', parseInt(e.currentTarget.value, 10) || 0)
                           }
                         />
                       </div>
@@ -477,10 +459,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
           </Button>
         </div>
       </form>
-      <MockupPreviewModal
-        mockup={previewTarget()}
-        onClose={() => setPreviewTarget(null)}
-      />
-    </Modal>
+      <MockupPreviewModal mockup={previewTarget()} onClose={() => setPreviewTarget(null)} />
+    </AdaptiveSheetModal>
   );
 }

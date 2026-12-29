@@ -6,7 +6,15 @@ import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { useToast } from '@/shared/hooks/useToast';
 import { haptics } from '@/shared/utils/haptics';
-import { CheckCircle, AlertOctagon, Camera, ArrowLeft, Plus, Minus, Image as ImageIcon } from '@/shared/components/icons';
+import {
+  CheckCircle,
+  AlertOctagon,
+  Camera,
+  ArrowLeft,
+  Plus,
+  Minus,
+  Image as ImageIcon,
+} from '@/shared/components/icons';
 
 export function QCCheckPage() {
   const params = useParams();
@@ -56,7 +64,10 @@ export function QCCheckPage() {
     e.preventDefault();
     if (!isSumValid()) {
       haptics.warning();
-      toast.error('Gagal', `Jumlah Lolos (${passedQty()}) + Cacat (${failedQty()}) harus sama dengan Total (${totalBatch()}).`);
+      toast.error(
+        'Gagal',
+        `Jumlah Lolos (${passedQty()}) + Cacat (${failedQty()}) harus sama dengan Total (${totalBatch()}).`
+      );
       return;
     }
 
@@ -70,14 +81,17 @@ export function QCCheckPage() {
         disposition: failedQty() > 0 ? disposition() : 'passed',
         rework_target_stage: failedQty() > 0 ? 'sewing' : undefined,
         notes: notes(),
-        defects: failedQty() > 0 ? [
-          {
-            category: defectCategory(),
-            quantity: failedQty(),
-            severity: 'major',
-            notes: notes(),
-          },
-        ] : [],
+        defects:
+          failedQty() > 0
+            ? [
+                {
+                  category: defectCategory(),
+                  quantity: failedQty(),
+                  severity: 'major',
+                  notes: notes(),
+                },
+              ]
+            : [],
       });
 
       haptics.success();
@@ -110,20 +124,14 @@ export function QCCheckPage() {
       <form onSubmit={handleSubmit} class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
         {/* Total Batch Info */}
         <div class="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-          <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">
-            Total Batch Perintah Kerja:
-          </span>
-          <span class="font-mono font-black text-slate-900 text-lg">
-            {totalBatch()} Pcs
-          </span>
+          <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">Total Batch Perintah Kerja:</span>
+          <span class="font-mono font-black text-slate-900 text-lg">{totalBatch()} Pcs</span>
         </div>
 
         {/* Tally Counts */}
         <div class="grid grid-cols-2 gap-3 sm:gap-4">
           <div class="p-3.5 sm:p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
-            <label class="text-[11px] font-bold text-emerald-800 block uppercase">
-              Jumlah Lolos (Pass) *
-            </label>
+            <label class="text-[11px] font-bold text-emerald-800 block uppercase">Jumlah Lolos (Pass) *</label>
             <input
               type="number"
               min="0"
@@ -159,9 +167,7 @@ export function QCCheckPage() {
           </div>
 
           <div class="p-3.5 sm:p-4 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
-            <label class="text-[11px] font-bold text-rose-800 block uppercase">
-              Jumlah Cacat (Fail) *
-            </label>
+            <label class="text-[11px] font-bold text-rose-800 block uppercase">Jumlah Cacat (Fail) *</label>
             <input
               type="number"
               min="0"
@@ -216,9 +222,7 @@ export function QCCheckPage() {
 
         {failedQty() > 0 && (
           <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
-            <h3 class="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2">
-              Rincian Cacat & Disposisi
-            </h3>
+            <h3 class="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2">Rincian Cacat & Disposisi</h3>
 
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1.5">Kategori Cacat</label>
@@ -268,9 +272,7 @@ export function QCCheckPage() {
 
             {/* Mobile Camera Defect Photo Capture */}
             <div>
-              <label class="text-xs font-semibold text-slate-700 block mb-1.5">
-                Bukti Foto Cacat (Kamera HP)
-              </label>
+              <label class="text-xs font-semibold text-slate-700 block mb-1.5">Bukti Foto Cacat (Kamera HP)</label>
               <label class="flex items-center justify-center gap-2 h-12 bg-white border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl cursor-pointer text-xs font-bold text-slate-600 active:scale-95 transition">
                 <Camera class="w-4 h-4 text-indigo-600" />
                 <span>Ambil Foto via Kamera HP</span>
@@ -299,13 +301,7 @@ export function QCCheckPage() {
           </div>
         )}
 
-        <Button
-          type="submit"
-          size="floor"
-          class="w-full min-h-[48px]"
-          disabled={!isSumValid()}
-          loading={loading()}
-        >
+        <Button type="submit" size="floor" class="w-full min-h-[48px]" disabled={!isSumValid()} loading={loading()}>
           <CheckCircle class="w-5 h-5 mr-1.5" />
           Simpan & Validasi Hasil Pemeriksaan
         </Button>

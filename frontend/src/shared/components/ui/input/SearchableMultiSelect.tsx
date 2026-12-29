@@ -27,9 +27,7 @@ export function SearchableMultiSelect(props: SearchableMultiSelectProps) {
     const q = query().trim().toLowerCase();
     if (!q) return props.options;
     return props.options.filter(
-      (opt) =>
-        opt.label.toLowerCase().includes(q) ||
-        (opt.sublabel && opt.sublabel.toLowerCase().includes(q))
+      (opt) => opt.label.toLowerCase().includes(q) || (opt.sublabel && opt.sublabel.toLowerCase().includes(q))
     );
   });
 
@@ -64,9 +62,7 @@ export function SearchableMultiSelect(props: SearchableMultiSelectProps) {
 
   const toggleValue = (val: string) => {
     const current = props.values;
-    const next = current.includes(val)
-      ? current.filter((v) => v !== val)
-      : [...current, val];
+    const next = current.includes(val) ? current.filter((v) => v !== val) : [...current, val];
     props.onChange(next);
   };
 
@@ -87,12 +83,7 @@ export function SearchableMultiSelect(props: SearchableMultiSelectProps) {
         }}
         class="w-full h-11 md:h-10 px-3 rounded-xl md:rounded-lg border border-matcha-200 bg-white/90 text-left text-sm flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-matcha-500"
       >
-        <span
-          class={cn(
-            'truncate',
-            props.values.length > 0 ? 'text-[#131B14] font-medium' : 'text-[#435246]'
-          )}
-        >
+        <span class={cn('truncate', props.values.length > 0 ? 'text-[#131B14] font-medium' : 'text-[#435246]')}>
           {triggerLabel()}
         </span>
         <div class="flex items-center gap-1 shrink-0">
@@ -101,9 +92,7 @@ export function SearchableMultiSelect(props: SearchableMultiSelectProps) {
               {props.values.length}
             </span>
           </Show>
-          <ChevronDown
-            class={cn('w-4 h-4 text-[#5F6F62] transition-transform', open() && 'rotate-180')}
-          />
+          <ChevronDown class={cn('w-4 h-4 text-[#5F6F62] transition-transform', open() && 'rotate-180')} />
         </div>
       </button>
 
@@ -121,12 +110,7 @@ export function SearchableMultiSelect(props: SearchableMultiSelectProps) {
                 class="w-full min-w-0 bg-transparent text-xs text-[#131B14] focus:outline-none"
               />
               <Show when={query()}>
-                <button
-                  type="button"
-                  aria-label="Hapus pencarian"
-                  onClick={() => setQuery('')}
-                  class="text-[#5F6F62]"
-                >
+                <button type="button" aria-label="Hapus pencarian" onClick={() => setQuery('')} class="text-[#5F6F62]">
                   <X class="w-3.5 h-3.5" />
                 </button>
               </Show>
@@ -171,9 +155,7 @@ export function SearchableMultiSelect(props: SearchableMultiSelectProps) {
                       <span
                         class={cn(
                           'w-4 h-4 rounded border flex items-center justify-center shrink-0',
-                          checked()
-                            ? 'bg-matcha-600 border-matcha-600 text-white'
-                            : 'border-matcha-300 bg-white'
+                          checked() ? 'bg-matcha-600 border-matcha-600 text-white' : 'border-matcha-300 bg-white'
                         )}
                       >
                         <Show when={checked()}>

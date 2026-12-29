@@ -51,9 +51,9 @@ export function OrderListPage() {
 
   const pagination = useStandardPagination({ storageKey: 'sewerp:orders:page-size' });
   const { page, setPage, perPage } = pagination;
-  const [sortBy, setSortBy] = createSignal<
-    'created_at' | 'name' | 'customer_name' | 'grand_total' | 'status'
-  >('created_at');
+  const [sortBy, setSortBy] = createSignal<'created_at' | 'name' | 'customer_name' | 'grand_total' | 'status'>(
+    'created_at'
+  );
   const [sortDir, setSortDir] = createSignal<'asc' | 'desc'>('desc');
   const [search, setSearch] = createSignal('');
   const [selectedCustomerIds, setSelectedCustomerIds] = createSignal<string[]>([]);
@@ -97,10 +97,10 @@ export function OrderListPage() {
   const hasActiveFilters = () =>
     Boolean(
       search().trim() ||
-        selectedCustomerIds().length > 0 ||
-        statusFilter() !== 'all' ||
-        archivedFilter() !== 'active' ||
-        priceListFilter() !== 'all'
+      selectedCustomerIds().length > 0 ||
+      statusFilter() !== 'all' ||
+      archivedFilter() !== 'active' ||
+      priceListFilter() !== 'all'
     );
 
   const resetFilters = () => {
@@ -123,26 +123,45 @@ export function OrderListPage() {
     if (selectedCustomerIds().length > 0) {
       chips.push({
         label: `Pelanggan (${selectedCustomerIds().length})`,
-        onRemove: () => { setSelectedCustomerIds([]); setPage(1); },
+        onRemove: () => {
+          setSelectedCustomerIds([]);
+          setPage(1);
+        },
       });
     }
     if (statusFilter() !== 'all') {
-      const label = {
-        draft: 'Draf', 'waiting-payment': 'Menunggu Pembayaran', process: 'Diproses',
-        shipment: 'Pengiriman', completed: 'Selesai',
-      }[statusFilter() as string] ?? statusFilter();
-      chips.push({ label: `Status: ${label}`, onRemove: () => { setStatusFilter('all'); setPage(1); } });
+      const label =
+        {
+          draft: 'Draf',
+          'waiting-payment': 'Menunggu Pembayaran',
+          process: 'Diproses',
+          shipment: 'Pengiriman',
+          completed: 'Selesai',
+        }[statusFilter() as string] ?? statusFilter();
+      chips.push({
+        label: `Status: ${label}`,
+        onRemove: () => {
+          setStatusFilter('all');
+          setPage(1);
+        },
+      });
     }
     if (archivedFilter() !== 'active') {
       chips.push({
         label: archivedFilter() === 'archived' ? 'Diarsipkan' : 'Semua Data',
-        onRemove: () => { setArchivedFilter('active'); setPage(1); },
+        onRemove: () => {
+          setArchivedFilter('active');
+          setPage(1);
+        },
       });
     }
     if (priceListFilter() !== 'all') {
       chips.push({
         label: priceListFilter() === 'yes' ? 'Pakai Daftar Harga' : 'Tanpa Daftar Harga',
-        onRemove: () => { setPriceListFilter('all'); setPage(1); },
+        onRemove: () => {
+          setPriceListFilter('all');
+          setPage(1);
+        },
       });
     }
     return chips;
@@ -155,9 +174,7 @@ export function OrderListPage() {
     try {
       await archiveMutation.mutateAsync({ id: target.id, archived: willArchive });
       toast.success(
-        willArchive
-          ? `Pesanan "${target.name}" berhasil diarsipkan.`
-          : `Pesanan "${target.name}" berhasil dipulihkan.`
+        willArchive ? `Pesanan "${target.name}" berhasil diarsipkan.` : `Pesanan "${target.name}" berhasil dipulihkan.`
       );
       setArchiveTarget(null);
     } catch (err) {
@@ -210,9 +227,7 @@ export function OrderListPage() {
         <div class="min-w-0">
           <div class="font-semibold text-[#131B14] truncate max-w-[240px]">{row.name}</div>
           <Show when={row.price_list_name}>
-            <div class="text-xs text-[#5F6F62] truncate max-w-[240px]">
-              PL: {row.price_list_name}
-            </div>
+            <div class="text-xs text-[#5F6F62] truncate max-w-[240px]">PL: {row.price_list_name}</div>
           </Show>
         </div>
       ),
@@ -250,27 +265,20 @@ export function OrderListPage() {
       sortable: true,
       numeric: true,
       cell: (row) => (
-        <span class="text-sm font-mono tabular-nums font-semibold text-[#131B14]">
-          {formatRupiah(row.grand_total)}
-        </span>
+        <span class="text-sm font-mono tabular-nums font-semibold text-[#131B14]">{formatRupiah(row.grand_total)}</span>
       ),
     },
     {
       key: 'deadline',
       header: 'Deadline',
-      cell: (row) => (
-        <span class="text-xs font-medium text-[#131B14]">
-          {formatDateIndo(row.deadline)}
-        </span>
-      ),
+      cell: (row) => <span class="text-xs font-medium text-[#131B14]">{formatDateIndo(row.deadline)}</span>,
     },
     {
       key: 'status',
       header: 'Status',
       sortable: true,
       cell: (row) => {
-        const payStatus =
-          row.paid_amount <= 0 ? 'unpaid' : row.paid_amount >= row.grand_total ? 'paid' : 'dp';
+        const payStatus = row.paid_amount <= 0 ? 'unpaid' : row.paid_amount >= row.grand_total ? 'paid' : 'dp';
         return (
           <div class="flex flex-wrap items-center gap-1.5">
             <StatusBadge domain="order" status={row.status} />
@@ -291,74 +299,65 @@ export function OrderListPage() {
       cell: (row) => {
         const isDraft = row.status === 'draft';
         return (
-          <div
-            class="inline-flex items-center justify-end gap-1.5"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div class="inline-flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
             <Show when={isDraft}>
               <Can permission="ordering.order.process">
-              <Button
-                variant="primary"
-                size="sm"
-                aria-label={`Process ${row.name}`}
-                leftIcon={<ArrowRightCircle class="w-3.5 h-3.5" />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setProcessTarget(row);
-                }}
-              >
-                Process
-              </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  aria-label={`Process ${row.name}`}
+                  leftIcon={<ArrowRightCircle class="w-3.5 h-3.5" />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setProcessTarget(row);
+                  }}
+                >
+                  Process
+                </Button>
               </Can>
               <Can permission="ordering.order.update">
-              <Button
-                variant="outline"
-                size="sm"
-                aria-label={`Edit ${row.name}`}
-                leftIcon={<Edit3 class="w-3.5 h-3.5" />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/orders/${row.id}/edit`);
-                }}
-              >
-                Edit
-              </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Edit ${row.name}`}
+                  leftIcon={<Edit3 class="w-3.5 h-3.5" />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/orders/${row.id}/edit`);
+                  }}
+                >
+                  Edit
+                </Button>
               </Can>
             </Show>
             <Can permission="ordering.order.archive">
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={row.is_archived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
-              leftIcon={
-                row.is_archived ? (
-                  <ArchiveRestore class="w-3.5 h-3.5" />
-                ) : (
-                  <Archive class="w-3.5 h-3.5" />
-                )
-              }
-              onClick={(e) => {
-                e.stopPropagation();
-                setArchiveTarget(row);
-              }}
-            >
-              {row.is_archived ? 'Pulihkan' : 'Archive'}
-            </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={row.is_archived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
+                leftIcon={row.is_archived ? <ArchiveRestore class="w-3.5 h-3.5" /> : <Archive class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setArchiveTarget(row);
+                }}
+              >
+                {row.is_archived ? 'Pulihkan' : 'Archive'}
+              </Button>
             </Can>
             <Show when={isDraft}>
               <Can permission="ordering.order.delete">
-              <Button
-                variant="danger"
-                size="sm"
-                aria-label={`Hapus ${row.name}`}
-                leftIcon={<Trash2 class="w-3.5 h-3.5" />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDeleteTarget(row);
-                }}
-              >
-                Hapus
-              </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  aria-label={`Hapus ${row.name}`}
+                  leftIcon={<Trash2 class="w-3.5 h-3.5" />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeleteTarget(row);
+                  }}
+                >
+                  Hapus
+                </Button>
               </Can>
             </Show>
           </div>
@@ -433,7 +432,16 @@ export function OrderListPage() {
               <div class="flex items-center gap-2">
                 <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
               </div>
-              <FilterChipList chips={filterChips()} onClearAll={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setArchivedFilter('active'); setPriceListFilter('all'); setPage(1); }} />
+              <FilterChipList
+                chips={filterChips()}
+                onClearAll={() => {
+                  setSelectedCustomerIds([]);
+                  setStatusFilter('all');
+                  setArchivedFilter('active');
+                  setPriceListFilter('all');
+                  setPage(1);
+                }}
+              />
             </div>
           }
           toolbar={
@@ -500,7 +508,13 @@ export function OrderListPage() {
                   variant="ghost"
                   size="sm"
                   leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
-                  onClick={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setArchivedFilter('active'); setPriceListFilter('all'); setPage(1); }}
+                  onClick={() => {
+                    setSelectedCustomerIds([]);
+                    setStatusFilter('all');
+                    setArchivedFilter('active');
+                    setPriceListFilter('all');
+                    setPage(1);
+                  }}
                 >
                   Reset
                 </Button>
@@ -545,11 +559,7 @@ export function OrderListPage() {
                           <StatusBadge
                             domain="order_payment"
                             status={
-                              row.paid_amount <= 0
-                                ? 'unpaid'
-                                : row.paid_amount >= row.grand_total
-                                ? 'paid'
-                                : 'dp'
+                              row.paid_amount <= 0 ? 'unpaid' : row.paid_amount >= row.grand_total ? 'paid' : 'dp'
                             }
                           />
                         </Show>
@@ -562,77 +572,70 @@ export function OrderListPage() {
                 }
                 footer={
                   <Show when={isFieldVisible('actions')}>
-                    <div
-                      class="flex flex-wrap items-center justify-end gap-1.5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div class="flex flex-wrap items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <Show when={isDraft}>
                         <Can permission="ordering.order.process">
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          class="flex-1 min-w-[120px]"
-                          leftIcon={<ArrowRightCircle class="w-3.5 h-3.5" />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setProcessTarget(row);
-                          }}
-                        >
-                          Process
-                        </Button>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            class="flex-1 min-w-[120px]"
+                            leftIcon={<ArrowRightCircle class="w-3.5 h-3.5" />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setProcessTarget(row);
+                            }}
+                          >
+                            Process
+                          </Button>
                         </Can>
                         <Can permission="ordering.order.update">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          iconOnlyOnMobile
-                          aria-label={`Edit ${row.name}`}
-                          leftIcon={<Edit3 class="w-3.5 h-3.5" />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/orders/${row.id}/edit`);
-                          }}
-                        >
-                          Edit
-                        </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            iconOnlyOnMobile
+                            aria-label={`Edit ${row.name}`}
+                            leftIcon={<Edit3 class="w-3.5 h-3.5" />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/orders/${row.id}/edit`);
+                            }}
+                          >
+                            Edit
+                          </Button>
                         </Can>
                       </Show>
                       <Can permission="ordering.order.archive">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        iconOnlyOnMobile
-                        aria-label={row.is_archived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
-                        leftIcon={
-                          row.is_archived ? (
-                            <ArchiveRestore class="w-3.5 h-3.5" />
-                          ) : (
-                            <Archive class="w-3.5 h-3.5" />
-                          )
-                        }
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setArchiveTarget(row);
-                        }}
-                      >
-                        {row.is_archived ? 'Pulihkan' : 'Archive'}
-                      </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconOnlyOnMobile
+                          aria-label={row.is_archived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
+                          leftIcon={
+                            row.is_archived ? <ArchiveRestore class="w-3.5 h-3.5" /> : <Archive class="w-3.5 h-3.5" />
+                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setArchiveTarget(row);
+                          }}
+                        >
+                          {row.is_archived ? 'Pulihkan' : 'Archive'}
+                        </Button>
                       </Can>
                       <Show when={isDraft}>
                         <Can permission="ordering.order.delete">
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          iconOnlyOnMobile
-                          aria-label={`Hapus ${row.name}`}
-                          leftIcon={<Trash2 class="w-3.5 h-3.5" />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDeleteTarget(row);
-                          }}
-                        >
-                          Hapus
-                        </Button>
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            iconOnlyOnMobile
+                            aria-label={`Hapus ${row.name}`}
+                            leftIcon={<Trash2 class="w-3.5 h-3.5" />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteTarget(row);
+                            }}
+                          >
+                            Hapus
+                          </Button>
                         </Can>
                       </Show>
                     </div>
@@ -642,8 +645,7 @@ export function OrderListPage() {
                 <div class="space-y-1.5 text-xs text-[#435246]">
                   <Show when={isFieldVisible('customer_name')}>
                     <div class="font-medium text-[#131B14] truncate">
-                      {row.customer_name}{' '}
-                      <span class="text-[#5F6F62] font-mono">({row.customer_code})</span>
+                      {row.customer_name} <span class="text-[#5F6F62] font-mono">({row.customer_code})</span>
                     </div>
                   </Show>
                   <div class="flex items-center justify-between gap-2">
@@ -729,13 +731,7 @@ export function OrderListPage() {
           </Button>
           <Button
             variant="primary"
-            leftIcon={
-              archiveTarget()?.is_archived ? (
-                <ArchiveRestore class="w-4 h-4" />
-              ) : (
-                <Archive class="w-4 h-4" />
-              )
-            }
+            leftIcon={archiveTarget()?.is_archived ? <ArchiveRestore class="w-4 h-4" /> : <Archive class="w-4 h-4" />}
             loading={archiveMutation.isPending}
             onClick={() => void handleConfirmArchive()}
           >
@@ -754,8 +750,7 @@ export function OrderListPage() {
         <ModalBody class="p-0">
           <Text variant="body">
             Peringatan: Apakah Anda yakin ingin menghapus order{' '}
-            <strong class="text-[#131B14]">{deleteTarget()?.name}</strong>? Tindakan ini tidak
-            dapat dibatalkan.
+            <strong class="text-[#131B14]">{deleteTarget()?.name}</strong>? Tindakan ini tidak dapat dibatalkan.
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
@@ -782,13 +777,22 @@ export function OrderListPage() {
         isOpen={filterOpen()}
         onClose={() => setFilterOpen(false)}
         activeCount={filterCount()}
-        onReset={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setArchivedFilter('active'); setPriceListFilter('all'); setPage(1); }}
+        onReset={() => {
+          setSelectedCustomerIds([]);
+          setStatusFilter('all');
+          setArchivedFilter('active');
+          setPriceListFilter('all');
+          setPage(1);
+        }}
       >
         <FilterSection title="Status Pesanan">
           <Select
             aria-label="Filter Status"
             value={statusFilter()}
-            onChange={(e) => { setStatusFilter(e.currentTarget.value as OrderWorkflowStatus | 'all'); setPage(1); }}
+            onChange={(e) => {
+              setStatusFilter(e.currentTarget.value as OrderWorkflowStatus | 'all');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Status' },
               { value: 'draft', label: 'Draf' },
@@ -806,7 +810,10 @@ export function OrderListPage() {
             searchPlaceholder="Cari pelanggan..."
             values={selectedCustomerIds()}
             options={customerFilterOptions()}
-            onChange={(vals) => { setSelectedCustomerIds(vals); setPage(1); }}
+            onChange={(vals) => {
+              setSelectedCustomerIds(vals);
+              setPage(1);
+            }}
             class="w-full"
           />
         </FilterSection>
@@ -814,7 +821,10 @@ export function OrderListPage() {
           <Select
             aria-label="Filter Arsip"
             value={archivedFilter()}
-            onChange={(e) => { setArchivedFilter(e.currentTarget.value as 'active' | 'archived' | 'all'); setPage(1); }}
+            onChange={(e) => {
+              setArchivedFilter(e.currentTarget.value as 'active' | 'archived' | 'all');
+              setPage(1);
+            }}
             options={[
               { value: 'active', label: 'Aktif' },
               { value: 'archived', label: 'Diarsipkan' },
@@ -826,7 +836,10 @@ export function OrderListPage() {
           <Select
             aria-label="Filter Daftar Harga"
             value={priceListFilter()}
-            onChange={(e) => { setPriceListFilter(e.currentTarget.value as 'all' | 'yes' | 'no'); setPage(1); }}
+            onChange={(e) => {
+              setPriceListFilter(e.currentTarget.value as 'all' | 'yes' | 'no');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Tipe' },
               { value: 'yes', label: 'Pakai Daftar Harga' },

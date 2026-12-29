@@ -10,8 +10,8 @@
       "  footer={${3:undefined}}",
       ">",
       "  $0",
-      "</AdaptiveCard>"
-    ]
+      "</AdaptiveCard>",
+    ],
   },
   "SewERP AdaptiveSheetModal": {
     "scope": "typescriptreact",
@@ -34,8 +34,8 @@
       "      Simpan",
       "    </Button>",
       "  </ModalFooter>",
-      "</AdaptiveSheetModal>"
-    ]
+      "</AdaptiveSheetModal>",
+    ],
   },
   "SewERP Button": {
     "scope": "typescriptreact",
@@ -49,8 +49,8 @@
       "  onClick={${4:handleClick}}",
       ">",
       "  ${5:Simpan}",
-      "</Button>"
-    ]
+      "</Button>",
+    ],
   },
   "SewERP DataTable + Pagination": {
     "scope": "typescriptreact",
@@ -73,16 +73,14 @@
       "//   columns={columns}",
       "//   loading={${5:query.isPending}}",
       "//   pagination={pagination.tableProps(${5:query.data?.meta})}",
-      "// />"
-    ]
+      "// />",
+    ],
   },
   "SewERP Toast": {
     "scope": "typescript,typescriptreact",
     "prefix": "swtoast",
     "description": "Trigger SewERP toast notification",
-    "body": [
-      "toast.${1|success,error,warning,info|}('${2:Berhasil disimpan.}');"
-    ]
+    "body": ["toast.${1|success,error,warning,info|}('${2:Berhasil disimpan.}');"],
   },
   "SewERP Acrylic Container": {
     "scope": "typescriptreact",
@@ -91,7 +89,7 @@
     "body": [
       "<div class=\"${1|acrylic-card,acrylic-chrome,acrylic-overlay,acrylic-tint-matcha,acrylic-tint-sakura|} rounded-2xl p-4\">",
       "  $0",
-      "</div>"
-    ]
-  }
+      "</div>",
+    ],
+  },
 }

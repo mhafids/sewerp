@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { Modal } from '@/shared/components/ui/Modal';
+import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { useToast } from '@/shared/hooks/useToast';
@@ -54,12 +54,7 @@ export function CustomerModal(props: CustomerModalProps) {
   };
 
   return (
-    <Modal
-      isOpen={props.isOpen}
-      onClose={props.onClose}
-      title="Tambah Pelanggan Baru"
-      maxWidth="lg"
-    >
+    <AdaptiveSheetModal isOpen={props.isOpen} onClose={props.onClose} title="Tambah Pelanggan Baru" size="lg">
       <form onSubmit={handleSubmit} class="space-y-4">
         <Input
           label="Nama Pelanggan / Perusahaan / Komunitas *"
@@ -88,9 +83,7 @@ export function CustomerModal(props: CustomerModalProps) {
         </div>
 
         <div>
-          <label class="text-sm font-medium text-slate-700 block mb-1.5">
-            Alamat Pengiriman
-          </label>
+          <label class="text-sm font-medium text-slate-700 block mb-1.5">Alamat Pengiriman</label>
           <textarea
             class="w-full h-20 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 transition"
             placeholder="Jl. Sukajadi No. 123, Bandung, Jawa Barat (Kode Pos 40162)"
@@ -115,6 +108,6 @@ export function CustomerModal(props: CustomerModalProps) {
           </Button>
         </div>
       </form>
-    </Modal>
+    </AdaptiveSheetModal>
   );
 }

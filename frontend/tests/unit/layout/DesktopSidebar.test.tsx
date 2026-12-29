@@ -1,29 +1,59 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, fireEvent, screen } from '@solidjs/testing-library';
 import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router';
-import {
-  DesktopSidebar,
-  AppShell,
-  SIDEBAR_COLLAPSED_STORAGE_KEY,
-} from '@/shared/components/layout';
+import { DesktopSidebar, AppShell, SIDEBAR_COLLAPSED_STORAGE_KEY } from '@/shared/components/layout';
+import { SiteSettingsProvider } from '@/shared/contexts/SiteSettingsContext';
+import { DEFAULT_SIDEBAR_CONFIG } from '@/shared/constants';
+import { clearSession, setSessionUser } from '@/modules/auth/stores/session.store';
+
+vi.mock('@/shared/APIs/site-settings/site-settings.api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/shared/APIs/site-settings/site-settings.api')>();
+  return {
+    ...actual,
+    fetchPublicSiteSettings: vi.fn(async () => ({
+      company_name: 'SewERP',
+      logos: {},
+    })),
+  };
+});
 
 function renderWithRouter(ui: () => any, initialPath = '/orders') {
   const history = createMemoryHistory();
   history.set({ value: initialPath });
   return render(() => (
-    <MemoryRouter history={history}>
-      <Route path="*" component={ui} />
-    </MemoryRouter>
+    <SiteSettingsProvider>
+      <MemoryRouter history={history}>
+        <Route path="*" component={ui} />
+      </MemoryRouter>
+    </SiteSettingsProvider>
   ));
 }
 
 describe('DesktopSidebar & AppShell fixed collapsible rail', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    setSessionUser(
+      {
+        id: 'u-1',
+        email: 'user@example.test',
+        full_name: 'User Test',
+        avatar_url: '',
+        status: 'active',
+        is_owner: true,
+        roles: [{ id: 'r1', slug: 'owner', name: 'Owner', is_owner: true }],
+        permissions: [],
+        created_at: '2026-01-01T00:00:00Z',
+      },
+      'test-token'
+    );
+  });
+
+  afterEach(() => {
+    clearSession();
   });
 
   it('renders fixed left expanded sidebar by default with active menu highlight', () => {
-    renderWithRouter(() => <DesktopSidebar />);
+    renderWithRouter(() => <DesktopSidebar config={DEFAULT_SIDEBAR_CONFIG} />);
 
     const aside = screen.getByLabelText('Navigasi Utama Desktop');
     expect(aside).toHaveClass('fixed', 'inset-y-0', 'left-0', 'w-60');
@@ -39,7 +69,7 @@ describe('DesktopSidebar & AppShell fixed collapsible rail', () => {
   });
 
   it('collapses to 72px icon rail on burger click, hides labels, keeps icons & active menu, and persists', async () => {
-    renderWithRouter(() => <DesktopSidebar />);
+    renderWithRouter(() => <DesktopSidebar config={DEFAULT_SIDEBAR_CONFIG} />);
 
     const toggleBtn = screen.getByRole('button', { name: 'Sembunyikan Sidebar' });
     await fireEvent.click(toggleBtn);
@@ -67,7 +97,7 @@ describe('DesktopSidebar & AppShell fixed collapsible rail', () => {
 
   it('hydrates collapsed state from localStorage on mount', () => {
     window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, 'true');
-    renderWithRouter(() => <DesktopSidebar />);
+    renderWithRouter(() => <DesktopSidebar config={DEFAULT_SIDEBAR_CONFIG} />);
 
     const aside = screen.getByLabelText('Navigasi Utama Desktop');
     expect(aside).toHaveClass('w-[72px]');
@@ -76,7 +106,7 @@ describe('DesktopSidebar & AppShell fixed collapsible rail', () => {
 
   it('supports collapseMode="hidden" with smooth slide-out and AppShell topbar trigger', async () => {
     const { container } = renderWithRouter(() => (
-      <AppShell sidebarCollapseMode="hidden">
+      <AppShell sidebarConfig={DEFAULT_SIDEBAR_CONFIG} sidebarCollapseMode="hidden">
         <div>Konten Utama</div>
       </AppShell>
     ));
@@ -99,7 +129,7 @@ describe('DesktopSidebar & AppShell fixed collapsible rail', () => {
 
   it('synchronizes AppShell main content padding when sidebar is toggled', async () => {
     const { container } = renderWithRouter(() => (
-      <AppShell>
+      <AppShell sidebarConfig={DEFAULT_SIDEBAR_CONFIG}>
         <div>Konten Utama</div>
       </AppShell>
     ));

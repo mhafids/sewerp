@@ -87,12 +87,14 @@ describe('Billing, Belibayar & Payment Gateway — Positive, Negative & Security
       fee: 300,
       netAmount: 49700,
     });
-    expect(
-      calculateGatewayFee(50000, { fee_type: 'percentage', fee_flat: 0, fee_percent: 0.7 })
-    ).toEqual({ fee: 350, netAmount: 49650 });
-    expect(
-      calculateGatewayFee(50000, { fee_type: 'mixed', fee_flat: 300, fee_percent: 0.7 })
-    ).toEqual({ fee: 650, netAmount: 49350 });
+    expect(calculateGatewayFee(50000, { fee_type: 'percentage', fee_flat: 0, fee_percent: 0.7 })).toEqual({
+      fee: 350,
+      netAmount: 49650,
+    });
+    expect(calculateGatewayFee(50000, { fee_type: 'mixed', fee_flat: 300, fee_percent: 0.7 })).toEqual({
+      fee: 650,
+      netAmount: 49350,
+    });
   });
 
   it('creates a Belibayar payment through the backend endpoint', async () => {

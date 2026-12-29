@@ -23,7 +23,9 @@ export function Tab(props: TabProps) {
         : 'border-b-2 border-transparent text-[#435246] hover:text-matcha-700 rounded-none px-1';
     }
     if (v === 'segment') {
-      return isActive() ? 'bg-white text-matcha-800 shadow-sm rounded-lg' : 'text-[#435246] hover:text-matcha-800 rounded-lg';
+      return isActive()
+        ? 'bg-white text-matcha-800 shadow-sm rounded-lg'
+        : 'text-[#435246] hover:text-matcha-800 rounded-lg';
     }
     return isActive()
       ? 'bg-matcha-600 text-white rounded-full'

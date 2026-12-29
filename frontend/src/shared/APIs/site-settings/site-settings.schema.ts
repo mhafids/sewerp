@@ -1,11 +1,7 @@
 import { z } from 'zod';
 
 const optionalText = (max: number, label: string) =>
-  z
-    .string()
-    .trim()
-    .max(max, `${label} maksimal ${max} karakter`)
-    .default('');
+  z.string().trim().max(max, `${label} maksimal ${max} karakter`).default('');
 
 export const siteSettingsPayloadSchema = z
   .object({

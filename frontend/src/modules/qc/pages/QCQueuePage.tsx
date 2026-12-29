@@ -21,7 +21,7 @@ export function QCQueuePage() {
         </p>
       </div>
 
-      <Show when={!queue.loading} fallback={<ShimmerSkeleton rows={4} />}>
+      <Show when={!queue.loading} fallback={<ShimmerSkeleton count={4} variant="table-row" />}>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <For
             each={queue()}

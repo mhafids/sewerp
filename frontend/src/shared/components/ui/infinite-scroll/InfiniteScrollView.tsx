@@ -3,10 +3,7 @@ import { AlertTriangle, RefreshCw } from 'lucide-solid';
 import { EmptyState } from '@/shared/components/feedback/EmptyState';
 import { Button } from '@/shared/components/ui/Button';
 import { cn } from '@/shared/utils/cn';
-import {
-  InfiniteScrollSkeleton,
-  type InfiniteScrollSkeletonVariant,
-} from './InfiniteScrollSkeleton';
+import { InfiniteScrollSkeleton, type InfiniteScrollSkeletonVariant } from './InfiniteScrollSkeleton';
 
 export interface InfiniteScrollClassNames {
   root?: string;
@@ -78,13 +75,7 @@ export function InfiniteScrollView<T>(props: InfiniteScrollViewProps<T>) {
   const gapClass = () => props.gapClass ?? 'gap-3';
 
   const canTriggerLoadMore = () =>
-    Boolean(
-      props.hasMore &&
-        !props.loading &&
-        !props.loadingMore &&
-        !props.disabled &&
-        !props.error
-    );
+    Boolean(props.hasMore && !props.loading && !props.loadingMore && !props.disabled && !props.error);
 
   const setupObserver = () => {
     observer?.disconnect();
@@ -100,7 +91,7 @@ export function InfiniteScrollView<T>(props: InfiniteScrollViewProps<T>) {
         }
       },
       {
-        root: props.maxHeight ? containerEl ?? null : null,
+        root: props.maxHeight ? (containerEl ?? null) : null,
         rootMargin: `0px 0px ${margin} 0px`,
       }
     );
@@ -110,9 +101,9 @@ export function InfiniteScrollView<T>(props: InfiniteScrollViewProps<T>) {
   onMount(() => setupObserver());
 
   createEffect(() => {
-    props.maxHeight;
-    props.thresholdPx;
-    props.hasMore;
+    void props.maxHeight;
+    void props.thresholdPx;
+    void props.hasMore;
     setupObserver();
   });
 
@@ -137,12 +128,7 @@ export function InfiniteScrollView<T>(props: InfiniteScrollViewProps<T>) {
       role="region"
       aria-label={props.ariaLabel ?? 'Daftar gulir tak terbatas'}
       style={props.maxHeight ? { 'max-height': props.maxHeight } : undefined}
-      class={cn(
-        'min-w-0',
-        props.maxHeight && 'overflow-y-auto pr-1',
-        props.class,
-        props.classNames?.root
-      )}
+      class={cn('min-w-0', props.maxHeight && 'overflow-y-auto pr-1', props.class, props.classNames?.root)}
     >
       {props.header}
 
@@ -180,7 +166,12 @@ export function InfiniteScrollView<T>(props: InfiniteScrollViewProps<T>) {
                 </Show>
               </div>
               <Show when={props.onRetry}>
-                <Button variant="outline" size="sm" leftIcon={<RefreshCw class="w-3.5 h-3.5" />} onClick={props.onRetry}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<RefreshCw class="w-3.5 h-3.5" />}
+                  onClick={props.onRetry}
+                >
                   Coba Lagi
                 </Button>
               </Show>
@@ -191,12 +182,7 @@ export function InfiniteScrollView<T>(props: InfiniteScrollViewProps<T>) {
           <Show
             when={props.items.length > 0}
             fallback={
-              props.empty ?? (
-                <EmptyState
-                  title="Belum ada data"
-                  description="Data belum tersedia untuk ditampilkan."
-                />
-              )
+              props.empty ?? <EmptyState title="Belum ada data" description="Data belum tersedia untuk ditampilkan." />
             }
           >
             {/* State 4: Loaded Items */}
@@ -242,7 +228,12 @@ export function InfiniteScrollView<T>(props: InfiniteScrollViewProps<T>) {
                   <span>{resolveError(props.error).detail ?? resolveError(props.error).title}</span>
                 </div>
                 <Show when={props.onRetry}>
-                  <Button variant="outline" size="sm" leftIcon={<RefreshCw class="w-3.5 h-3.5" />} onClick={props.onRetry}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<RefreshCw class="w-3.5 h-3.5" />}
+                    onClick={props.onRetry}
+                  >
                     Coba Lagi
                   </Button>
                 </Show>
@@ -269,12 +260,7 @@ export function InfiniteScrollView<T>(props: InfiniteScrollViewProps<T>) {
 
             {/* End of List Message */}
             <Show when={!props.hasMore && !props.loadingMore && props.endMessage !== null}>
-              <div
-                class={cn(
-                  'py-3 text-center text-xs text-[#5F6F62]',
-                  props.classNames?.endMessage
-                )}
-              >
+              <div class={cn('py-3 text-center text-xs text-[#5F6F62]', props.classNames?.endMessage)}>
                 {props.endMessage ?? 'Semua data telah ditampilkan'}
               </div>
             </Show>

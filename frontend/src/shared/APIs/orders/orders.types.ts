@@ -2,12 +2,7 @@ import type { PaymentGateway, PaymentGatewayChannel } from '../billing/billing.t
 import type { ShipmentReceiptPhoto } from '../couriers/couriers.types';
 import type { PriceListMockup } from '../price-lists/price-lists.types';
 
-export type OrderWorkflowStatus =
-  | 'draft'
-  | 'waiting-payment'
-  | 'process'
-  | 'shipment'
-  | 'completed';
+export type OrderWorkflowStatus = 'draft' | 'waiting-payment' | 'process' | 'shipment' | 'completed';
 
 export type OrderPaymentScheme = 'cash' | 'dp';
 

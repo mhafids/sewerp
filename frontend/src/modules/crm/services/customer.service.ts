@@ -4,7 +4,11 @@ import { Customer, CreateCustomerInput } from '../types/customer.types';
 import { ApiResponse } from '@/shared/APIs/types';
 
 export const customerService = {
-  async listCustomers(params?: { search?: string; page?: number; per_page?: number }): Promise<ApiResponse<Customer[]>> {
+  async listCustomers(params?: {
+    search?: string;
+    page?: number;
+    per_page?: number;
+  }): Promise<ApiResponse<Customer[]>> {
     return apiClient<Customer[]>(API_ENDPOINTS.CUSTOMERS, {
       method: 'GET',
       params,

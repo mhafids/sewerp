@@ -6,13 +6,7 @@ import { ChartStateWrapper } from './ChartStateWrapper';
 import { CartesianChartFrame } from './CartesianChartFrame';
 import { ChartHoverCard } from './ChartHoverCard';
 import { Legends, type LegendsProps } from './Legends';
-import type {
-  BaseChartProps,
-  CalloutRenderer,
-  ChartCalloutData,
-  ChartLegendItem,
-  LineChartData,
-} from './types';
+import type { BaseChartProps, CalloutRenderer, ChartCalloutData, ChartLegendItem, LineChartData } from './types';
 
 export interface AreaChartProps extends BaseChartProps<'root' | 'svg' | 'legend'> {
   data: LineChartData;
@@ -26,10 +20,7 @@ export interface AreaChartProps extends BaseChartProps<'root' | 'svg' | 'legend'
 }
 
 export function AreaChart(rawProps: AreaChartProps) {
-  const props = mergeProps(
-    { height: 260, mode: 'layered' as const, smooth: true, culture: 'id-ID' },
-    rawProps
-  );
+  const props = mergeProps({ height: 260, mode: 'layered' as const, smooth: true, culture: 'id-ID' }, rawProps);
   const { setRef, width } = useChartContainer(() => props.width);
   const [selectedLegends, setSelectedLegends] = createSignal<string[]>([]);
   const [hoveredIdx, setHoveredIdx] = createSignal<number | null>(null);
@@ -47,9 +38,7 @@ export function AreaChart(rawProps: AreaChartProps) {
   const xLabels = createMemo(() => {
     const first = seriesList()[0];
     if (!first) return [];
-    return first.data.map((d) =>
-      d.x instanceof Date ? d.x.toLocaleDateString(props.culture) : String(d.x)
-    );
+    return first.data.map((d) => (d.x instanceof Date ? d.x.toLocaleDateString(props.culture) : String(d.x)));
   });
 
   const dataExtent = createMemo(() => {
@@ -170,10 +159,7 @@ export function AreaChart(rawProps: AreaChartProps) {
 
                     return (
                       <g>
-                        <path
-                          d={buildAreaPath(pts(), baselineY, props.smooth)}
-                          fill={`url(#sw-area-grad-${sIdx()})`}
-                        />
+                        <path d={buildAreaPath(pts(), baselineY, props.smooth)} fill={`url(#sw-area-grad-${sIdx()})`} />
                         <path
                           d={buildPolylinePath(pts(), props.smooth)}
                           fill="none"

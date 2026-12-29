@@ -18,9 +18,5 @@ export {
   type TrProps,
   type TdProps,
 } from './TableBody';
-export {
-  TablePagination,
-  DEFAULT_PAGE_SIZE_OPTIONS,
-  type TablePaginationProps,
-} from './TablePagination';
+export { TablePagination, DEFAULT_PAGE_SIZE_OPTIONS, type TablePaginationProps } from './TablePagination';
 export { TableSkeleton, type TableSkeletonProps, type TableSkeletonColumn } from './TableSkeleton';

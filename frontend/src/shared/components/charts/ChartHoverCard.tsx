@@ -37,10 +37,7 @@ export function ChartHoverCard(props: ChartHoverCardProps) {
             props.class
           )}
         >
-          <Show
-            when={!props.renderCustom}
-            fallback={props.renderCustom!(callout())}
-          >
+          <Show when={!props.renderCustom} fallback={props.renderCustom!(callout())}>
             <Show when={callout().xLabel}>
               <div class="font-semibold text-[#131B14] pb-1 mb-1 border-b border-matcha-100 truncate">
                 {callout().xLabel}
@@ -52,16 +49,11 @@ export function ChartHoverCard(props: ChartHoverCardProps) {
                   <div class="flex items-center justify-between gap-3">
                     <span class="flex items-center gap-1.5 text-[#435246] truncate">
                       <Show when={item.color}>
-                        <span
-                          class="w-2 h-2 rounded-full shrink-0"
-                          style={{ 'background-color': item.color }}
-                        />
+                        <span class="w-2 h-2 rounded-full shrink-0" style={{ 'background-color': item.color }} />
                       </Show>
                       <span class="truncate">{item.legend}</span>
                     </span>
-                    <span class="font-mono tabular-nums font-semibold text-[#131B14] shrink-0">
-                      {item.value}
-                    </span>
+                    <span class="font-mono tabular-nums font-semibold text-[#131B14] shrink-0">{item.value}</span>
                   </div>
                 )}
               </For>

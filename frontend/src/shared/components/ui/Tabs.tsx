@@ -16,7 +16,12 @@ interface TabsProps {
 
 export function Tabs(props: TabsProps) {
   return (
-    <div class={clsx('flex items-center gap-1 overflow-x-auto border-b border-slate-200 pb-px scrollbar-none', props.class)}>
+    <div
+      class={clsx(
+        'flex items-center gap-1 overflow-x-auto border-b border-slate-200 pb-px scrollbar-none',
+        props.class
+      )}
+    >
       <For each={props.tabs}>
         {(tab) => {
           const isActive = () => props.activeTab === tab.id;
@@ -36,9 +41,7 @@ export function Tabs(props: TabsProps) {
                 <span
                   class={clsx(
                     'px-2 py-0.5 text-xs rounded-full font-semibold',
-                    isActive()
-                      ? 'bg-indigo-100 text-indigo-700'
-                      : 'bg-slate-100 text-slate-600'
+                    isActive() ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'
                   )}
                 >
                   {tab.count}

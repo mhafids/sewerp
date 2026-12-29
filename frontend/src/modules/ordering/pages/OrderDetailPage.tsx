@@ -153,7 +153,10 @@ export function OrderDetailPage() {
         service_code: plan.external_service_code,
         destination_contact_name: plan.recipient_name || ord.customer_name,
         destination_contact_phone: plan.recipient_phone || '0000000000',
-        destination_address: [plan.address_street, plan.address_city, plan.address_province, plan.address_postal_code].filter(Boolean).join(', ') || 'Alamat customer',
+        destination_address:
+          [plan.address_street, plan.address_city, plan.address_province, plan.address_postal_code]
+            .filter(Boolean)
+            .join(', ') || 'Alamat customer',
         destination_postal_code: Number(plan.address_postal_code || 0),
         destination_area_id: plan.destination_area_id,
         destination_latitude: plan.destination_latitude ? Number(plan.destination_latitude) : undefined,
@@ -189,9 +192,7 @@ export function OrderDetailPage() {
     const ord = detailQuery.data;
     if (!ord) return false;
     return ord.items.some(
-      (item) =>
-        item.per_item_surcharge_ids.length > 0 ||
-        item.sizes.some((sz) => sz.per_size_surcharge_ids.length > 0)
+      (item) => item.per_item_surcharge_ids.length > 0 || item.sizes.some((sz) => sz.per_size_surcharge_ids.length > 0)
     );
   });
 
@@ -274,9 +275,7 @@ export function OrderDetailPage() {
     try {
       await archiveMutation.mutateAsync({ id: ord.id, archived: willArchive });
       setConfirmArchiveOpen(false);
-      toast.success(
-        willArchive ? 'Order berhasil diarsipkan.' : 'Order berhasil dipulihkan.'
-      );
+      toast.success(willArchive ? 'Order berhasil diarsipkan.' : 'Order berhasil dipulihkan.');
     } catch (err) {
       if (err instanceof ProblemDetailsException) toast.fromProblemDetails(err.problem);
       else toast.error('Gagal memperbarui status arsip.');
@@ -444,40 +443,40 @@ export function OrderDetailPage() {
                 {/* Edit — hanya draft */}
                 <Show when={ord().status === 'draft'}>
                   <Can permission="ordering.order.update">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    iconOnlyOnMobile
-                    aria-label={`Edit order ${ord().code}`}
-                    leftIcon={<Edit3 class="w-4 h-4" />}
-                    onClick={() => navigate(`/orders/${ord().id}/edit`)}
-                  >
-                    Edit
-                  </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      iconOnlyOnMobile
+                      aria-label={`Edit order ${ord().code}`}
+                      leftIcon={<Edit3 class="w-4 h-4" />}
+                      onClick={() => navigate(`/orders/${ord().id}/edit`)}
+                    >
+                      Edit
+                    </Button>
                   </Can>
                   <Can permission="ordering.order.process">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    leftIcon={<ArrowRightCircle class="w-4 h-4" />}
-                    onClick={() => setConfirmProcessOpen(true)}
-                  >
-                    Process
-                  </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      leftIcon={<ArrowRightCircle class="w-4 h-4" />}
+                      onClick={() => setConfirmProcessOpen(true)}
+                    >
+                      Process
+                    </Button>
                   </Can>
                 </Show>
 
                 {/* Tombol Bayar — muncul di semua status non-draft jika belum lunas */}
                 <Show when={ord().status !== 'draft' && !isPaidFull()}>
                   <Can permission="ordering.order.pay">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    leftIcon={<CreditCard class="w-4 h-4" />}
-                    onClick={() => navigate(`/orders/${ord().id}/payment`)}
-                  >
-                    Bayar
-                  </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      leftIcon={<CreditCard class="w-4 h-4" />}
+                      onClick={() => navigate(`/orders/${ord().id}/payment`)}
+                    >
+                      Bayar
+                    </Button>
                   </Can>
                 </Show>
 
@@ -528,41 +527,41 @@ export function OrderDetailPage() {
                   </Button>
                   <Show when={!ord().qc_ready}>
                     <Can permission="ordering.order.qc">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      leftIcon={<ClipboardCheck class="w-4 h-4" />}
-                      onClick={() => setQcModalOpen(true)}
-                    >
-                      Sudah Diproses
-                    </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        leftIcon={<ClipboardCheck class="w-4 h-4" />}
+                        onClick={() => setQcModalOpen(true)}
+                      >
+                        Sudah Diproses
+                      </Button>
                     </Can>
                   </Show>
                   <Can permission="ordering.order.ship">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={!ord().qc_ready}
-                    leftIcon={<Truck class="w-4 h-4" />}
-                    onClick={() => openShipModal()}
-                  >
-                    Kirim
-                  </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={!ord().qc_ready}
+                      leftIcon={<Truck class="w-4 h-4" />}
+                      onClick={() => openShipModal()}
+                    >
+                      Kirim
+                    </Button>
                   </Can>
                 </Show>
 
                 {/* Tombol Complete — status shipment (disabled jika belum lunas) */}
                 <Show when={ord().status === 'shipment'}>
                   <Can permission="ordering.order.complete">
-                  <Button
-                    variant="success"
-                    size="sm"
-                    disabled={!isPaidFull()}
-                    leftIcon={<CheckCircle2 class="w-4 h-4" />}
-                    onClick={() => setCompleteModalOpen(true)}
-                  >
-                    Complete
-                  </Button>
+                    <Button
+                      variant="success"
+                      size="sm"
+                      disabled={!isPaidFull()}
+                      leftIcon={<CheckCircle2 class="w-4 h-4" />}
+                      onClick={() => setCompleteModalOpen(true)}
+                    >
+                      Complete
+                    </Button>
                   </Can>
                 </Show>
 
@@ -570,34 +569,24 @@ export function OrderDetailPage() {
                   variant="ghost"
                   size="md"
                   iconOnlyOnMobile
-                  aria-label={
-                    ord().is_archived
-                      ? `Pulihkan order ${ord().code}`
-                      : `Arsipkan order ${ord().code}`
-                  }
-                  leftIcon={
-                    ord().is_archived ? (
-                      <ArchiveRestore class="w-4 h-4" />
-                    ) : (
-                      <Archive class="w-4 h-4" />
-                    )
-                  }
+                  aria-label={ord().is_archived ? `Pulihkan order ${ord().code}` : `Arsipkan order ${ord().code}`}
+                  leftIcon={ord().is_archived ? <ArchiveRestore class="w-4 h-4" /> : <Archive class="w-4 h-4" />}
                   onClick={() => setConfirmArchiveOpen(true)}
                 >
                   {ord().is_archived ? 'Pulihkan' : 'Archive'}
                 </Button>
                 <Show when={ord().status === 'draft'}>
                   <Can permission="ordering.order.delete">
-                  <Button
-                    variant="danger"
-                    size="md"
-                    iconOnlyOnMobile
-                    aria-label={`Hapus order ${ord().code}`}
-                    leftIcon={<Trash2 class="w-4 h-4" />}
-                    onClick={() => setConfirmDeleteOpen(true)}
-                  >
-                    Delete
-                  </Button>
+                    <Button
+                      variant="danger"
+                      size="md"
+                      iconOnlyOnMobile
+                      aria-label={`Hapus order ${ord().code}`}
+                      leftIcon={<Trash2 class="w-4 h-4" />}
+                      onClick={() => setConfirmDeleteOpen(true)}
+                    >
+                      Delete
+                    </Button>
                   </Can>
                 </Show>
               </div>
@@ -605,10 +594,7 @@ export function OrderDetailPage() {
           </Show>
         </div>
 
-        <Show
-          when={!detailQuery.isPending}
-          fallback={<ShimmerSkeleton variant="card" count={3} />}
-        >
+        <Show when={!detailQuery.isPending} fallback={<ShimmerSkeleton variant="card" count={3} />}>
           <Show
             when={detailQuery.data}
             fallback={
@@ -629,8 +615,7 @@ export function OrderDetailPage() {
                 }
                 return st;
               };
-              const currentStepIdx = () =>
-                WORKFLOW_STEPS.findIndex((s) => s.key === normalizedStatus());
+              const currentStepIdx = () => WORKFLOW_STEPS.findIndex((s) => s.key === normalizedStatus());
 
               return (
                 <div class="space-y-5">
@@ -641,19 +626,19 @@ export function OrderDetailPage() {
                         <AlertTriangle class="w-4 h-4 shrink-0" />
                         <span>
                           Pembayaran DP belum lunas (sisa{' '}
-                          <strong class="font-mono">{formatRupiah(remainingAmount())}</strong>).
-                          Tombol <strong>Complete</strong> dinonaktifkan hingga tagihan lunas 100%.
+                          <strong class="font-mono">{formatRupiah(remainingAmount())}</strong>). Tombol{' '}
+                          <strong>Complete</strong> dinonaktifkan hingga tagihan lunas 100%.
                         </span>
                       </div>
                       <Can permission="ordering.order.pay">
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        leftIcon={<CreditCard class="w-4 h-4" />}
-                        onClick={() => navigate(`/orders/${ord().id}/payment`)}
-                      >
-                        Bayar
-                      </Button>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          leftIcon={<CreditCard class="w-4 h-4" />}
+                          onClick={() => navigate(`/orders/${ord().id}/payment`)}
+                        >
+                          Bayar
+                        </Button>
                       </Can>
                     </div>
                   </Show>
@@ -671,8 +656,8 @@ export function OrderDetailPage() {
                                 isCurrent()
                                   ? 'bg-matcha-100 border-matcha-400 text-matcha-900'
                                   : isDone()
-                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                                  : 'bg-slate-50 border-slate-200 text-slate-400'
+                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                                    : 'bg-slate-50 border-slate-200 text-slate-400'
                               }`}
                             >
                               {isDone() ? '✓ ' : isCurrent() ? '● ' : ''}
@@ -706,26 +691,20 @@ export function OrderDetailPage() {
                               <Users class="w-3.5 h-3.5 text-matcha-600" />
                               <span>Pelanggan</span>
                             </div>
-                            <div class="font-semibold text-sm text-[#131B14]">
-                              {ord().customer_name}
-                            </div>
+                            <div class="font-semibold text-sm text-[#131B14]">{ord().customer_name}</div>
                             <MonoCode code={ord().customer_code} class="text-xs" />
                           </div>
 
                           <Show when={ord().price_list_name}>
                             <div class="text-xs text-[#435246]">
-                              Price List:{' '}
-                              <strong class="text-[#131B14]">{ord().price_list_name}</strong>
+                              Price List: <strong class="text-[#131B14]">{ord().price_list_name}</strong>
                             </div>
                           </Show>
 
                           <Show when={ord().status === 'process'}>
                             <div class="flex items-center justify-between text-xs pt-1">
                               <span class="text-[#5F6F62]">Status QC</span>
-                              <StatusBadge
-                                domain="order_qc"
-                                status={ord().qc_ready ? 'ready' : 'pending'}
-                              />
+                              <StatusBadge domain="order_qc" status={ord().qc_ready ? 'ready' : 'pending'} />
                             </div>
                           </Show>
 
@@ -753,15 +732,11 @@ export function OrderDetailPage() {
                         <div class="space-y-2 text-sm">
                           <div class="flex justify-between text-[#5F6F62]">
                             <span>Deadline</span>
-                            <span class="font-semibold text-[#131B14]">
-                              {formatDateIndo(ord().deadline)}
-                            </span>
+                            <span class="font-semibold text-[#131B14]">{formatDateIndo(ord().deadline)}</span>
                           </div>
                           <div class="flex justify-between text-[#5F6F62]">
                             <span>Mulai</span>
-                            <span class="font-mono">
-                              {ord().start_date ? formatDateIndo(ord().start_date) : '-'}
-                            </span>
+                            <span class="font-mono">{ord().start_date ? formatDateIndo(ord().start_date) : '-'}</span>
                           </div>
                           <div class="flex justify-between text-[#5F6F62]">
                             <span>Target Selesai</span>
@@ -791,12 +766,8 @@ export function OrderDetailPage() {
                                 {(p) => (
                                   <div class="rounded-lg border border-matcha-200 p-2 text-xs space-y-0.5">
                                     <div class="flex justify-between gap-2">
-                                      <span class="text-[#5F6F62]">
-                                        {formatDateTimeIndo(p.paused_at)}
-                                      </span>
-                                      <span class="font-semibold">
-                                        {p.resumed_at ? 'Dilanjutkan' : 'Sedang Jeda'}
-                                      </span>
+                                      <span class="text-[#5F6F62]">{formatDateTimeIndo(p.paused_at)}</span>
+                                      <span class="font-semibold">{p.resumed_at ? 'Dilanjutkan' : 'Sedang Jeda'}</span>
                                     </div>
                                     <div class="text-[#435246]">{p.reason}</div>
                                   </div>
@@ -827,9 +798,7 @@ export function OrderDetailPage() {
                           </Show>
                           <div class="flex justify-between text-[#5F6F62]">
                             <span>Biaya Tambahan per Pesanan</span>
-                            <span class="font-mono">
-                              +{formatRupiah(ord().total_per_order_surcharges)}
-                            </span>
+                            <span class="font-mono">+{formatRupiah(ord().total_per_order_surcharges)}</span>
                           </div>
                           <div class="flex justify-between text-[#5F6F62]">
                             <span>Ongkos Kirim</span>
@@ -854,17 +823,13 @@ export function OrderDetailPage() {
                     {/* Right Column: Items, Shipment, Payment Log, Status Log */}
                     <div class="xl:col-span-8 space-y-5">
                       {/* Items */}
-                      <AdaptiveCard
-                        header={<Heading level={2}>Rincian Item ({ord().items.length})</Heading>}
-                      >
+                      <AdaptiveCard header={<Heading level={2}>Rincian Item ({ord().items.length})</Heading>}>
                         <div class="space-y-4">
                           <For each={ord().items}>
                             {(item, idx) => (
                               <div
                                 class={
-                                  idx() > 0
-                                    ? 'pt-4 border-t border-dashed border-matcha-200 space-y-3'
-                                    : 'space-y-3'
+                                  idx() > 0 ? 'pt-4 border-t border-dashed border-matcha-200 space-y-3' : 'space-y-3'
                                 }
                               >
                                 <div class="flex flex-wrap items-start justify-between gap-2">
@@ -873,21 +838,15 @@ export function OrderDetailPage() {
                                       <Show when={item.sku}>
                                         <MonoCode code={item.sku!} class="text-xs" />
                                       </Show>
-                                      <span class="font-semibold text-base text-[#131B14]">
-                                        {item.product_name}
-                                      </span>
+                                      <span class="font-semibold text-base text-[#131B14]">{item.product_name}</span>
                                     </div>
                                     <Text variant="caption" class="mt-0.5">
                                       {item.description}
                                     </Text>
                                   </div>
                                   <div class="text-right">
-                                    <div class="font-mono font-bold text-matcha-800">
-                                      {formatRupiah(item.subtotal)}
-                                    </div>
-                                    <div class="text-xs text-[#5F6F62]">
-                                      {item.total_qty} pcs
-                                    </div>
+                                    <div class="font-mono font-bold text-matcha-800">{formatRupiah(item.subtotal)}</div>
+                                    <div class="text-xs text-[#5F6F62]">{item.total_qty} pcs</div>
                                   </div>
                                 </div>
 
@@ -915,9 +874,7 @@ export function OrderDetailPage() {
                                             </span>
                                           </Show>
                                         </div>
-                                        <span class="font-mono font-semibold">
-                                          {formatRupiah(sz.subtotal)}
-                                        </span>
+                                        <span class="font-mono font-semibold">{formatRupiah(sz.subtotal)}</span>
                                       </div>
                                     )}
                                   </For>
@@ -1028,16 +985,12 @@ export function OrderDetailPage() {
                       <Show when={ord().status !== 'draft'}>
                         <AdaptiveCard
                           header={
-                            <Heading level={2}>
-                              Log Status Pembayaran Lengkap ({ord().payment_logs.length})
-                            </Heading>
+                            <Heading level={2}>Log Status Pembayaran Lengkap ({ord().payment_logs.length})</Heading>
                           }
                         >
                           <Show
                             when={ord().payment_logs.length > 0}
-                            fallback={
-                              <Text variant="caption">Belum ada transaksi pembayaran tercatat.</Text>
-                            }
+                            fallback={<Text variant="caption">Belum ada transaksi pembayaran tercatat.</Text>}
                           >
                             <div class="space-y-2.5">
                               <For each={ord().payment_logs}>
@@ -1058,9 +1011,7 @@ export function OrderDetailPage() {
                                       </div>
                                     </div>
                                     <div class="text-right">
-                                      <div class="font-mono font-bold text-emerald-700">
-                                        {formatRupiah(log.amount)}
-                                      </div>
+                                      <div class="font-mono font-bold text-emerald-700">{formatRupiah(log.amount)}</div>
                                       <StatusBadge domain="order_payment" status={log.status} />
                                     </div>
                                   </div>
@@ -1073,20 +1024,14 @@ export function OrderDetailPage() {
 
                       {/* Log Status Order Lengkap */}
                       <AdaptiveCard
-                        header={
-                          <Heading level={2}>
-                            Log Status Order Lengkap ({ord().status_logs.length})
-                          </Heading>
-                        }
+                        header={<Heading level={2}>Log Status Order Lengkap ({ord().status_logs.length})</Heading>}
                       >
                         <div class="space-y-2.5">
                           <For each={ord().status_logs}>
                             {(log) => (
                               <div class="p-3 rounded-xl border border-slate-200 bg-white/80 flex flex-wrap items-start justify-between gap-2 text-xs">
                                 <div class="space-y-0.5">
-                                  <div class="font-semibold text-[#131B14]">
-                                    {log.action_label}
-                                  </div>
+                                  <div class="font-semibold text-[#131B14]">{log.action_label}</div>
                                   <Show when={log.note}>
                                     <div class="text-[#435246]">{log.note}</div>
                                   </Show>
@@ -1123,11 +1068,7 @@ export function OrderDetailPage() {
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            leftIcon={<RotateCcw class="w-4 h-4" />}
-            onClick={() => setConfirmProcessOpen(false)}
-          >
+          <Button variant="ghost" leftIcon={<RotateCcw class="w-4 h-4" />} onClick={() => setConfirmProcessOpen(false)}>
             Batal
           </Button>
           <Button
@@ -1150,8 +1091,8 @@ export function OrderDetailPage() {
       >
         <ModalBody class="p-0">
           <Text variant="body">
-            Apakah seluruh barang pada order <strong>{detailQuery.data?.name}</strong> sudah
-            selesai diproduksi, lolos QC, dan siap untuk dikirim?
+            Apakah seluruh barang pada order <strong>{detailQuery.data?.name}</strong> sudah selesai diproduksi, lolos
+            QC, dan siap untuk dikirim?
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
@@ -1185,7 +1126,10 @@ export function OrderDetailPage() {
           <Show when={detailQuery.data?.shipping_plan?.biteship_quote_id}>
             <div class="rounded-xl border border-matcha-200 bg-matcha-50/40 p-3 flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs text-[#435246]">
-                Kurir sudah dipilih di draft: <strong>{detailQuery.data?.shipping_plan?.courier_name} — {detailQuery.data?.shipping_plan?.service_name}</strong>
+                Kurir sudah dipilih di draft:{' '}
+                <strong>
+                  {detailQuery.data?.shipping_plan?.courier_name} — {detailQuery.data?.shipping_plan?.service_name}
+                </strong>
               </div>
               <Button
                 type="button"
@@ -1205,8 +1149,7 @@ export function OrderDetailPage() {
               onChange={(e) => {
                 const nextId = e.currentTarget.value;
                 setCourierId(nextId);
-                const firstSrv =
-                  activeCouriers().find((c) => c.id === nextId)?.services?.[0]?.id ?? '';
+                const firstSrv = activeCouriers().find((c) => c.id === nextId)?.services?.[0]?.id ?? '';
                 setServiceId(firstSrv);
               }}
               options={[
@@ -1274,9 +1217,7 @@ export function OrderDetailPage() {
 
           <div class="space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-medium text-[#435246]">
-                Bukti Foto Resi / Paket * (Min 1, Maks 5)
-              </span>
+              <span class="font-medium text-[#435246]">Bukti Foto Resi / Paket * (Min 1, Maks 5)</span>
               <span class="font-mono text-[#5F6F62]">{receiptPhotos().length} / 5</span>
             </div>
             <label class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-matcha-200 bg-white text-xs font-semibold text-matcha-800 hover:bg-matcha-50 cursor-pointer">
@@ -1314,9 +1255,7 @@ export function OrderDetailPage() {
                       <button
                         type="button"
                         aria-label="Hapus foto resi"
-                        onClick={() =>
-                          setReceiptPhotos((prev) => prev.filter((_, i) => i !== pIdx()))
-                        }
+                        onClick={() => setReceiptPhotos((prev) => prev.filter((_, i) => i !== pIdx()))}
                         class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center"
                       >
                         <X class="w-3 h-3" />
@@ -1357,9 +1296,7 @@ export function OrderDetailPage() {
         size="sm"
       >
         <div class="space-y-3">
-          <Text variant="body">
-            Order akan dijeda. Sisa hari kerja dilanjutkan dari tanggal order dilanjutkan.
-          </Text>
+          <Text variant="body">Order akan dijeda. Sisa hari kerja dilanjutkan dari tanggal order dilanjutkan.</Text>
           <TextInput
             label="Alasan Jeda *"
             placeholder="Contoh: menunggu konfirmasi bahan dari customer"
@@ -1371,11 +1308,7 @@ export function OrderDetailPage() {
           </Text>
         </div>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            leftIcon={<RotateCcw class="w-4 h-4" />}
-            onClick={() => setPauseModalOpen(false)}
-          >
+          <Button variant="ghost" leftIcon={<RotateCcw class="w-4 h-4" />} onClick={() => setPauseModalOpen(false)}>
             Batal
           </Button>
           <Button
@@ -1398,16 +1331,11 @@ export function OrderDetailPage() {
       >
         <ModalBody class="p-0">
           <Text variant="body">
-            Tandai order <strong>{detailQuery.data?.name}</strong> sebagai{' '}
-            <strong>Selesai</strong>?
+            Tandai order <strong>{detailQuery.data?.name}</strong> sebagai <strong>Selesai</strong>?
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            leftIcon={<RotateCcw class="w-4 h-4" />}
-            onClick={() => setCompleteModalOpen(false)}
-          >
+          <Button variant="ghost" leftIcon={<RotateCcw class="w-4 h-4" />} onClick={() => setCompleteModalOpen(false)}>
             Batal
           </Button>
           <Button
@@ -1436,22 +1364,12 @@ export function OrderDetailPage() {
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            leftIcon={<RotateCcw class="w-4 h-4" />}
-            onClick={() => setConfirmArchiveOpen(false)}
-          >
+          <Button variant="ghost" leftIcon={<RotateCcw class="w-4 h-4" />} onClick={() => setConfirmArchiveOpen(false)}>
             Batal
           </Button>
           <Button
             variant="primary"
-            leftIcon={
-              detailQuery.data?.is_archived ? (
-                <ArchiveRestore class="w-4 h-4" />
-              ) : (
-                <Archive class="w-4 h-4" />
-              )
-            }
+            leftIcon={detailQuery.data?.is_archived ? <ArchiveRestore class="w-4 h-4" /> : <Archive class="w-4 h-4" />}
             loading={archiveMutation.isPending}
             onClick={() => void handleToggleArchive()}
           >
@@ -1469,16 +1387,12 @@ export function OrderDetailPage() {
       >
         <ModalBody class="p-0">
           <Text variant="body">
-            Peringatan: Apakah Anda yakin ingin menghapus order{' '}
-            <strong>{detailQuery.data?.name}</strong>? Tindakan ini tidak dapat dibatalkan.
+            Peringatan: Apakah Anda yakin ingin menghapus order <strong>{detailQuery.data?.name}</strong>? Tindakan ini
+            tidak dapat dibatalkan.
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            leftIcon={<RotateCcw class="w-4 h-4" />}
-            onClick={() => setConfirmDeleteOpen(false)}
-          >
+          <Button variant="ghost" leftIcon={<RotateCcw class="w-4 h-4" />} onClick={() => setConfirmDeleteOpen(false)}>
             Batal
           </Button>
           <Button
@@ -1492,10 +1406,7 @@ export function OrderDetailPage() {
         </ModalFooter>
       </AdaptiveSheetModal>
 
-      <MockupPreviewModal
-        mockup={previewMockup()}
-        onClose={() => setPreviewMockup(null)}
-      />
+      <MockupPreviewModal mockup={previewMockup()} onClose={() => setPreviewMockup(null)} />
     </AppShell>
   );
 }

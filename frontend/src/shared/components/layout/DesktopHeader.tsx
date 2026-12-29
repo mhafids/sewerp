@@ -30,9 +30,7 @@ export function DesktopHeader() {
           </div>
           <div class="hidden sm:block text-left text-xs">
             <div class="font-semibold text-slate-800">{user()?.full_name}</div>
-            <div class="text-[10px] text-slate-400 uppercase font-mono">
-              {user()?.roles?.[0]?.name || 'Pengguna'}
-            </div>
+            <div class="text-[10px] text-slate-400 uppercase font-mono">{user()?.roles?.[0]?.name || 'Pengguna'}</div>
           </div>
         </a>
 

@@ -121,15 +121,7 @@ export function GaugeChart(rawProps: GaugeChartProps) {
               </For>
 
               {/* Needle */}
-              <line
-                x1={cx}
-                y1={cy}
-                x2={nx()}
-                y2={ny()}
-                stroke="#131B14"
-                stroke-width="2.5"
-                stroke-linecap="round"
-              />
+              <line x1={cx} y1={cy} x2={nx()} y2={ny()} stroke="#131B14" stroke-width="2.5" stroke-linecap="round" />
               <circle cx={cx} cy={cy} r="4.5" fill="#131B14" />
 
               {/* Center Value */}

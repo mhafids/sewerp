@@ -82,6 +82,48 @@ export interface BillingOrderListParams {
   order_status?: string;
 }
 
+export type SumopodAuditEventType =
+  'qris_create' | 'qris_paid' | 'qris_expired' | 'qris_cancel' | 'qris_error' | (string & {});
+
+export type SumopodQrisMethodCode = string;
+
+export interface SumopodDecryptedAuditDetail {
+  payment_id?: string;
+  payment_link_url?: string;
+  reference_number?: string;
+  status?: string;
+  [key: string]: unknown;
+}
+
+export interface SumopodQrisPaymentResponse {
+  order_id: string;
+  status: string;
+  expires_at: string;
+  qr_content?: string;
+  qr_url?: string;
+  amount?: number;
+  fee?: number;
+  net_amount?: number;
+  payment_method_type_code?: SumopodQrisMethodCode;
+  [key: string]: unknown;
+}
+
+export interface SumopodAuditLogEntry {
+  log_id: string;
+  timestamp: string;
+  event: SumopodAuditEventType;
+  order_id: string;
+  payment_method_type_code?: SumopodQrisMethodCode;
+  amount?: number;
+  fee?: number;
+  net_amount?: number;
+  status?: string;
+  masked_payment_id?: string;
+  masked_link_url?: string;
+  actor_user_id?: string;
+  encrypted_payload: import('@/shared/utils/crypto').EncryptedEnvelope;
+}
+
 export interface PaymentProofPhoto {
   asset_id: string;
   file_name: string;
@@ -145,13 +187,7 @@ export interface CreateBelibayarPaymentInput {
 
 export interface BelibayarTransaction {
   id: string;
-  kind:
-    | 'payment'
-    | 'static_qris_payment'
-    | 'payment_link'
-    | 'withdrawal'
-    | 'withdrawal_inquiry'
-    | 'sandbox_simulation';
+  kind: 'payment' | 'static_qris_payment' | 'payment_link' | 'withdrawal' | 'withdrawal_inquiry' | 'sandbox_simulation';
   reference: string;
   provider_id: string;
   payment_id?: string;
@@ -313,13 +349,7 @@ export interface WithdrawResult {
 export type PaymentGatewayStatus = 'active' | 'inactive';
 export type PaymentGatewayEnvironment = 'sandbox' | 'production';
 export type PaymentGatewayChannel =
-  | 'virtual_account'
-  | 'ewallet'
-  | 'qris'
-  | 'bank_transfer'
-  | 'retail_outlet'
-  | 'credit_card'
-  | 'cash';
+  'virtual_account' | 'ewallet' | 'qris' | 'bank_transfer' | 'retail_outlet' | 'credit_card' | 'cash';
 export type PaymentGatewayFeeType = 'none' | 'flat' | 'percentage' | 'mixed';
 export type PaymentGatewayFeeBearer = 'customer' | 'merchant';
 
@@ -369,7 +399,6 @@ export interface UpdatePaymentGatewayFeeInput {
   fee_percent?: number;
   fee_bearer: PaymentGatewayFeeBearer;
 }
-
 
 export interface PaymentGatewayAccount {
   id: string;

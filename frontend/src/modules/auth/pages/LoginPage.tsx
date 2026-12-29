@@ -46,11 +46,7 @@ export function LoginPage() {
             }
           >
             {(url) => (
-              <img
-                src={url()}
-                alt={site.companyName()}
-                class="mx-auto mb-3 max-w-[220px] max-h-20 object-contain"
-              />
+              <img src={url()} alt={site.companyName()} class="mx-auto mb-3 max-w-[220px] max-h-20 object-contain" />
             )}
           </Show>
           <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{site.companyName()}</h1>
@@ -66,7 +62,6 @@ export function LoginPage() {
         <Show when={ready()} fallback={<div class="h-24 animate-pulse bg-slate-100 rounded-xl" />}>
           <LoginForm />
         </Show>
-
       </div>
     </div>
   );

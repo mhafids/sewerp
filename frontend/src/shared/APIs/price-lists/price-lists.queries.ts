@@ -12,11 +12,7 @@ import {
   updatePriceList,
   uploadPriceListMockup,
 } from './price-lists.api';
-import type {
-  CreatePriceListInput,
-  PriceListListParams,
-  UpdatePriceListInput,
-} from './price-lists.types';
+import type { CreatePriceListInput, PriceListListParams, UpdatePriceListInput } from './price-lists.types';
 
 export const PRICE_LISTS_QUERY_KEYS = {
   all: ['crm', 'price-lists'] as const,
@@ -29,10 +25,7 @@ export const PRICE_LISTS_QUERY_KEYS = {
   detail: (id: string) => ['crm', 'price-lists', 'detail', id] as const,
 };
 
-export function createPriceListsQuery(
-  params?: () => PriceListListParams | undefined,
-  customClient?: QueryClient
-) {
+export function createPriceListsQuery(params?: () => PriceListListParams | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -46,10 +39,7 @@ export function createPriceListsQuery(
   );
 }
 
-export function createPriceListDetailQuery(
-  id: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createPriceListDetailQuery(id: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -75,10 +65,7 @@ export function createAvailablePriceListCustomersQuery(customClient?: QueryClien
   );
 }
 
-export function createPriceListCustomerSearchQuery(
-  q: () => string,
-  customClient?: QueryClient
-) {
+export function createPriceListCustomerSearchQuery(q: () => string, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -116,9 +103,7 @@ export function createCreatePriceListMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: (
-        payload: { input: CreatePriceListInput; idempotencyKey?: string } | CreatePriceListInput
-      ) => {
+      mutationFn: (payload: { input: CreatePriceListInput; idempotencyKey?: string } | CreatePriceListInput) => {
         if ('input' in payload) {
           return createPriceList(payload.input, payload.idempotencyKey);
         }
@@ -159,8 +144,7 @@ export function createArchivePriceListMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({ id, archived = true }: { id: string; archived?: boolean }) =>
-        archivePriceList(id, archived),
+      mutationFn: ({ id, archived = true }: { id: string; archived?: boolean }) => archivePriceList(id, archived),
       onSuccess: (updated) => {
         client.setQueryData(PRICE_LISTS_QUERY_KEYS.detail(updated.id), updated);
         void client.invalidateQueries({ queryKey: PRICE_LISTS_QUERY_KEYS.all });

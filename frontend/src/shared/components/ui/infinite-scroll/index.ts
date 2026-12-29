@@ -1,8 +1,4 @@
-export {
-  InfiniteScrollView,
-  type InfiniteScrollViewProps,
-  type InfiniteScrollClassNames,
-} from './InfiniteScrollView';
+export { InfiniteScrollView, type InfiniteScrollViewProps, type InfiniteScrollClassNames } from './InfiniteScrollView';
 export {
   InfiniteScrollSkeleton,
   type InfiniteScrollSkeletonProps,

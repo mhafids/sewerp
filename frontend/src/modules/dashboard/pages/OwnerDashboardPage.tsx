@@ -12,11 +12,7 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-solid';
-import {
-  createDashboardReportQuery,
-  createNotificationsQuery,
-  type DashboardPeriod,
-} from '@/shared/APIs';
+import { createDashboardReportQuery, createNotificationsQuery, type DashboardPeriod } from '@/shared/APIs';
 import {
   AdaptiveCard,
   AppShell,
@@ -171,15 +167,9 @@ export function OwnerDashboardPage() {
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <Tabs
-              value={period()}
-              onChange={(v) => setPeriod(v as DashboardPeriod)}
-              variant="pill"
-            >
+            <Tabs value={period()} onChange={(v) => setPeriod(v as DashboardPeriod)} variant="pill">
               <TabList>
-                <For each={PERIOD_OPTIONS}>
-                  {(opt) => <Tab value={opt.value}>{opt.label}</Tab>}
-                </For>
+                <For each={PERIOD_OPTIONS}>{(opt) => <Tab value={opt.value}>{opt.label}</Tab>}</For>
               </TabList>
             </Tabs>
 
@@ -305,9 +295,7 @@ export function OwnerDashboardPage() {
                 >
                   <div class="text-xs font-semibold text-[#5F6F62] uppercase">{st.label}</div>
                   <div class="text-2xl font-black font-mono text-[#131B14] mt-1">{st.count}</div>
-                  <div class="text-xs font-mono text-[#5F6F62] mt-0.5 truncate">
-                    {formatRupiah(st.amount)}
-                  </div>
+                  <div class="text-xs font-mono text-[#5F6F62] mt-0.5 truncate">{formatRupiah(st.amount)}</div>
                 </div>
               )}
             </For>
@@ -413,9 +401,7 @@ export function OwnerDashboardPage() {
                               ? ' (Hari ini)'
                               : ''}
                         </span>
-                        <span class="font-mono font-semibold text-[#131B14]">
-                          {formatRupiah(ord.remaining)}
-                        </span>
+                        <span class="font-mono font-semibold text-[#131B14]">{formatRupiah(ord.remaining)}</span>
                       </div>
                     </div>
                   )}

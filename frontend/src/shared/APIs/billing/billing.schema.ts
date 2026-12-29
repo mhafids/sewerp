@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { STANDARD_PAGE_SIZE_OPTIONS } from '@/shared/hooks/useStandardPagination';
 
+// Control characters are intentionally rejected in user-provided billing fields.
+// eslint-disable-next-line no-control-regex
 const CONTROL_CHAR_REGEX = /[\x00-\x1F\x7F]/;
 const XSS_PATTERN_REGEX = /<\s*script|javascript:|onerror\s*=|onload\s*=/i;
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -9,11 +11,7 @@ function isValidCalendarDate(dateStr: string): boolean {
   if (!ISO_DATE_REGEX.test(dateStr)) return false;
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
-  return (
-    dt.getUTCFullYear() === y &&
-    dt.getUTCMonth() === m - 1 &&
-    dt.getUTCDate() === d
-  );
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
 export const safeTextSchema = (label: string, min = 0, max = 200) =>
@@ -26,16 +24,7 @@ export const safeTextSchema = (label: string, min = 0, max = 200) =>
     .refine((val) => !XSS_PATTERN_REGEX.test(val), `${label} mengandung pola skrip tidak diizinkan`);
 
 export const paymentMethodSchema = z.enum(
-  [
-    'manual_transfer',
-    'bank_transfer',
-    'cash',
-    'qris',
-    'virtual_account',
-    'ewallet',
-    'retail_outlet',
-    'credit_card',
-  ],
+  ['manual_transfer', 'bank_transfer', 'cash', 'qris', 'virtual_account', 'ewallet', 'retail_outlet', 'credit_card'],
   { message: 'Metode pembayaran tidak valid' }
 );
 
@@ -64,10 +53,7 @@ export const recordPaymentPayloadSchema = z
       .min(1, 'Nominal pembayaran minimal Rp 1')
       .max(1_000_000_000, 'Nominal pembayaran melebihi batas maksimum'),
     payment_method: paymentMethodSchema,
-    payment_date: z
-      .string()
-      .trim()
-      .refine(isValidCalendarDate, 'Format tanggal pembayaran tidak valid (YYYY-MM-DD)'),
+    payment_date: z.string().trim().refine(isValidCalendarDate, 'Format tanggal pembayaran tidak valid (YYYY-MM-DD)'),
     reference_number: safeTextSchema('Nomor referensi', 0, 100).optional(),
     proof_file_path: z.string().trim().max(500).optional(),
     proof_asset_id: z.string().trim().max(120).optional(),
@@ -75,8 +61,7 @@ export const recordPaymentPayloadSchema = z
   })
   .strict()
   .superRefine((data, ctx) => {
-    const isManualTransfer =
-      data.payment_method === 'manual_transfer' || data.payment_method === 'bank_transfer';
+    const isManualTransfer = data.payment_method === 'manual_transfer' || data.payment_method === 'bank_transfer';
     if (!isManualTransfer) return;
 
     const photoCount = data.proof_photos?.length ?? (data.proof_file_path ? 1 : 0);
@@ -125,10 +110,7 @@ export const updatePaymentGatewayFeePayloadSchema = z
     if ((data.fee_type === 'flat' || data.fee_type === 'mixed') && data.fee_flat === undefined) {
       ctx.addIssue({ code: 'custom', path: ['fee_flat'], message: 'Nominal fee wajib diisi' });
     }
-    if (
-      (data.fee_type === 'percentage' || data.fee_type === 'mixed') &&
-      data.fee_percent === undefined
-    ) {
+    if ((data.fee_type === 'percentage' || data.fee_type === 'mixed') && data.fee_percent === undefined) {
       ctx.addIssue({ code: 'custom', path: ['fee_percent'], message: 'Persentase fee wajib diisi' });
     }
   });

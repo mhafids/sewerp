@@ -83,8 +83,7 @@ export function CekOngkirPage() {
     return opts.origins.find((o) => o.code === opts.default_origin)?.label ?? opts.default_origin;
   });
 
-  const effectiveKalogProduct = () =>
-    kalogProductCode() || kalogOptionsQuery.data?.default_product || '';
+  const effectiveKalogProduct = () => kalogProductCode() || kalogOptionsQuery.data?.default_product || '';
 
   const kalogWeightKg = createMemo(() => {
     const grams = Number(weightGrams());
@@ -312,9 +311,7 @@ export function CekOngkirPage() {
                     when={kalogOptionsQuery.data}
                     fallback={
                       <div class="text-xs text-[#5F6F62]">
-                        {kalogOptionsQuery.isError
-                          ? 'Gagal memuat layanan KALOG.'
-                          : 'Memuat layanan KALOG...'}
+                        {kalogOptionsQuery.isError ? 'Gagal memuat layanan KALOG.' : 'Memuat layanan KALOG...'}
                       </div>
                     }
                   >
@@ -370,9 +367,7 @@ export function CekOngkirPage() {
                   header={
                     <div>
                       <Heading level={2}>Hasil Cek Ongkir</Heading>
-                      <Text variant="muted">
-                        {res().items.length} layanan ditemukan, diurutkan dari termurah.
-                      </Text>
+                      <Text variant="muted">{res().items.length} layanan ditemukan, diurutkan dari termurah.</Text>
                     </div>
                   }
                 >
@@ -429,9 +424,7 @@ export function CekOngkirPage() {
                                   </div>
                                   <div class="text-xs text-[#5F6F62] mt-0.5">
                                     {item.duration || item.description || 'Estimasi sesuai kurir'}
-                                    <Show when={item.weight_kg}>
-                                      {' '}· {item.weight_kg} kg
-                                    </Show>
+                                    <Show when={item.weight_kg}> · {item.weight_kg} kg</Show>
                                   </div>
                                 </div>
                                 <div class="font-mono font-bold text-base text-matcha-800 whitespace-nowrap">
@@ -451,9 +444,7 @@ export function CekOngkirPage() {
 
                     <Show when={disclaimers().length > 0}>
                       <div class="space-y-1 rounded-xl bg-matcha-50/40 p-3">
-                        <For each={disclaimers()}>
-                          {(d) => <p class="text-[11px] text-[#5F6F62]">{d}</p>}
-                        </For>
+                        <For each={disclaimers()}>{(d) => <p class="text-[11px] text-[#5F6F62]">{d}</p>}</For>
                       </div>
                     </Show>
                   </div>

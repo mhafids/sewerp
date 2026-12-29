@@ -1,10 +1,7 @@
 import { apiClient } from '../client';
 import { API_ENDPOINTS } from '../endpoints';
 import { ProblemDetailsException, type ApiResponse } from '../types';
-import {
-  createCustomerPayloadSchema,
-  updateCustomerPayloadSchema,
-} from './customers.schema';
+import { createCustomerPayloadSchema, updateCustomerPayloadSchema } from './customers.schema';
 import type {
   CreateCustomerInput,
   Customer,
@@ -55,10 +52,7 @@ export async function fetchCustomerById(id: string): Promise<Customer | null> {
   }
 }
 
-export async function createCustomer(
-  input: CreateCustomerInput,
-  idempotencyKey?: string
-): Promise<Customer> {
+export async function createCustomer(input: CreateCustomerInput, idempotencyKey?: string): Promise<Customer> {
   const parsed = createCustomerPayloadSchema.safeParse(input);
   if (!parsed.success) {
     throw new ProblemDetailsException({

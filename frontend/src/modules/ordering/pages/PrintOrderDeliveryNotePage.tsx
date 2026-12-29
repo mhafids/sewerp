@@ -11,10 +11,7 @@ export function PrintOrderDeliveryNotePage() {
 
   return (
     <PrintLayout title={`DELIVERY NOTE ${(orderQuery.data?.code ?? '').toUpperCase()}`}>
-      <Show
-        when={orderQuery.data}
-        fallback={<div class="p-6 text-sm text-slate-500">Memuat delivery note...</div>}
-      >
+      <Show when={orderQuery.data} fallback={<div class="p-6 text-sm text-slate-500">Memuat delivery note...</div>}>
         {(ord) => (
           <div class="space-y-4 sm:space-y-5 thermal:space-y-2">
             <PrintLetterhead />
@@ -27,41 +24,39 @@ export function PrintOrderDeliveryNotePage() {
               <div class="text-left sm:text-right print:text-right thermal:text-left">
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Kode Pesanan / Surat Jalan</div>
                 <div class="font-mono font-bold text-base uppercase thermal:text-sm">{ord().code}</div>
-                <div class="text-xs text-slate-500 mt-1 thermal:mt-0">
-                  Tanggal: {formatDateIndo(ord().updated_at)}
-                </div>
+                <div class="text-xs text-slate-500 mt-1 thermal:mt-0">Tanggal: {formatDateIndo(ord().updated_at)}</div>
               </div>
             </div>
 
             <div class="overflow-x-auto print:overflow-visible">
-            <table class="w-full text-left border-collapse border border-slate-400 text-[11px] sm:text-sm thermal:text-[8px] thermal:leading-tight">
-              <thead>
-                <tr class="bg-slate-100 text-[11px] sm:text-xs font-bold uppercase thermal:text-[8px]">
-                  <th class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">No</th>
-                  <th class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">Nama Produk</th>
-                  <th class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">Rincian Ukuran</th>
-                  <th class="border border-slate-400 p-1.5 sm:p-2 text-center thermal:p-1">Jumlah</th>
-                </tr>
-              </thead>
-              <tbody>
-                <For each={ord().items}>
-                  {(item, idx) => (
-                    <tr>
-                      <td class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">{idx() + 1}</td>
-                      <td class="border border-slate-400 p-1.5 sm:p-2 font-semibold thermal:p-1">
-                        {item.product_name}
-                      </td>
-                      <td class="border border-slate-400 p-1.5 sm:p-2 text-[11px] sm:text-xs thermal:text-[8px] thermal:p-1">
-                        {item.sizes.map((s) => `${s.size}: ${s.qty}`).join(', ')}
-                      </td>
-                      <td class="border border-slate-400 p-1.5 sm:p-2 text-center font-bold thermal:p-1">
-                        {item.total_qty}
-                      </td>
-                    </tr>
-                  )}
-                </For>
-              </tbody>
-            </table>
+              <table class="w-full text-left border-collapse border border-slate-400 text-[11px] sm:text-sm thermal:text-[8px] thermal:leading-tight">
+                <thead>
+                  <tr class="bg-slate-100 text-[11px] sm:text-xs font-bold uppercase thermal:text-[8px]">
+                    <th class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">No</th>
+                    <th class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">Nama Produk</th>
+                    <th class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">Rincian Ukuran</th>
+                    <th class="border border-slate-400 p-1.5 sm:p-2 text-center thermal:p-1">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <For each={ord().items}>
+                    {(item, idx) => (
+                      <tr>
+                        <td class="border border-slate-400 p-1.5 sm:p-2 thermal:p-1">{idx() + 1}</td>
+                        <td class="border border-slate-400 p-1.5 sm:p-2 font-semibold thermal:p-1">
+                          {item.product_name}
+                        </td>
+                        <td class="border border-slate-400 p-1.5 sm:p-2 text-[11px] sm:text-xs thermal:text-[8px] thermal:p-1">
+                          {item.sizes.map((s) => `${s.size}: ${s.qty}`).join(', ')}
+                        </td>
+                        <td class="border border-slate-400 p-1.5 sm:p-2 text-center font-bold thermal:p-1">
+                          {item.total_qty}
+                        </td>
+                      </tr>
+                    )}
+                  </For>
+                </tbody>
+              </table>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-4 sm:gap-6 pt-6 sm:pt-10 text-center text-xs thermal:grid-cols-1 thermal:gap-3 thermal:pt-3">

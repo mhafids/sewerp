@@ -2,8 +2,7 @@ import { splitProps } from 'solid-js';
 import { TextInput, type TextInputProps } from './TextInput';
 import { parseRupiahInput } from '@/shared/utils/currency';
 
-export interface RupiahInputProps
-  extends Omit<TextInputProps, 'type' | 'value' | 'onInput' | 'prefix'> {
+export interface RupiahInputProps extends Omit<TextInputProps, 'type' | 'value' | 'onInput' | 'prefix'> {
   value: number;
   onValueChange: (value: number) => void;
 }

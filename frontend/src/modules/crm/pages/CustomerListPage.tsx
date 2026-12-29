@@ -88,12 +88,7 @@ export function CustomerListPage() {
   const isFieldVisible = (key: string) => !hiddenColumns().includes(key);
 
   const hasActiveFilters = () =>
-    Boolean(
-      search().trim() ||
-        statusFilter() !== 'all' ||
-        categoryFilter() !== 'all' ||
-        addressFilter() !== 'all'
-    );
+    Boolean(search().trim() || statusFilter() !== 'all' || categoryFilter() !== 'all' || addressFilter() !== 'all');
 
   const resetFilters = () => {
     setSearch('');
@@ -104,24 +99,40 @@ export function CustomerListPage() {
   };
 
   const filterCount = () =>
-    (statusFilter() !== 'all' ? 1 : 0) +
-    (categoryFilter() !== 'all' ? 1 : 0) +
-    (addressFilter() !== 'all' ? 1 : 0);
+    (statusFilter() !== 'all' ? 1 : 0) + (categoryFilter() !== 'all' ? 1 : 0) + (addressFilter() !== 'all' ? 1 : 0);
 
   const filterChips = () => {
     const chips: { label: string; onRemove: () => void }[] = [];
     if (statusFilter() !== 'all') {
-      const label = { active: 'Aktif', archived: 'Diarsipkan', blacklisted: 'Daftar Hitam' }[statusFilter() as string] ?? statusFilter();
-      chips.push({ label: `Status: ${label}`, onRemove: () => { setStatusFilter('all'); setPage(1); } });
+      const label =
+        { active: 'Aktif', archived: 'Diarsipkan', blacklisted: 'Daftar Hitam' }[statusFilter() as string] ??
+        statusFilter();
+      chips.push({
+        label: `Status: ${label}`,
+        onRemove: () => {
+          setStatusFilter('all');
+          setPage(1);
+        },
+      });
     }
     if (categoryFilter() !== 'all') {
-      const label = { b2b: 'B2B', community: 'Komunitas', retail: 'Ritel' }[categoryFilter() as string] ?? categoryFilter();
-      chips.push({ label: `Kategori: ${label}`, onRemove: () => { setCategoryFilter('all'); setPage(1); } });
+      const label =
+        { b2b: 'B2B', community: 'Komunitas', retail: 'Ritel' }[categoryFilter() as string] ?? categoryFilter();
+      chips.push({
+        label: `Kategori: ${label}`,
+        onRemove: () => {
+          setCategoryFilter('all');
+          setPage(1);
+        },
+      });
     }
     if (addressFilter() !== 'all') {
       chips.push({
         label: addressFilter() === 'multi' ? 'Multi Alamat' : 'Alamat Tunggal',
-        onRemove: () => { setAddressFilter('all'); setPage(1); },
+        onRemove: () => {
+          setAddressFilter('all');
+          setPage(1);
+        },
       });
     }
     return chips;
@@ -193,11 +204,7 @@ export function CustomerListPage() {
       key: 'email',
       header: 'Email',
       sortable: true,
-      cell: (row) => (
-        <span class="text-sm text-[#435246] truncate block max-w-[200px]">
-          {row.email || '-'}
-        </span>
-      ),
+      cell: (row) => <span class="text-sm text-[#435246] truncate block max-w-[200px]">{row.email || '-'}</span>,
     },
     {
       key: 'category',
@@ -260,52 +267,46 @@ export function CustomerListPage() {
         return (
           <div class="inline-flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
             <Can permission="crm.customer.update">
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={`Edit ${row.name}`}
-              leftIcon={<Edit3 class="w-3.5 h-3.5" />}
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(`/customers/${row.id}/edit`);
-              }}
-            >
-              Edit
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={`Edit ${row.name}`}
+                leftIcon={<Edit3 class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/customers/${row.id}/edit`);
+                }}
+              >
+                Edit
+              </Button>
             </Can>
             <Can permission="crm.customer.update">
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={isArchived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
-              leftIcon={
-                isArchived ? (
-                  <ArchiveRestore class="w-3.5 h-3.5" />
-                ) : (
-                  <Archive class="w-3.5 h-3.5" />
-                )
-              }
-              onClick={(e) => {
-                e.stopPropagation();
-                setArchiveTarget(row);
-              }}
-            >
-              {isArchived ? 'Pulihkan' : 'Archive'}
-            </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={isArchived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
+                leftIcon={isArchived ? <ArchiveRestore class="w-3.5 h-3.5" /> : <Archive class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setArchiveTarget(row);
+                }}
+              >
+                {isArchived ? 'Pulihkan' : 'Archive'}
+              </Button>
             </Can>
             <Can permission="crm.customer.delete">
-            <Button
-              variant="danger"
-              size="sm"
-              aria-label={`Hapus ${row.name}`}
-              leftIcon={<Trash2 class="w-3.5 h-3.5" />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setDeleteTarget(row);
-              }}
-            >
-              Delete
-            </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                aria-label={`Hapus ${row.name}`}
+                leftIcon={<Trash2 class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeleteTarget(row);
+                }}
+              >
+                Delete
+              </Button>
             </Can>
           </div>
         );
@@ -384,7 +385,15 @@ export function CustomerListPage() {
           mobileToolbar={
             <div class="space-y-2">
               <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
-              <FilterChipList chips={filterChips()} onClearAll={() => { setStatusFilter('all'); setCategoryFilter('all'); setAddressFilter('all'); setPage(1); }} />
+              <FilterChipList
+                chips={filterChips()}
+                onClearAll={() => {
+                  setStatusFilter('all');
+                  setCategoryFilter('all');
+                  setAddressFilter('all');
+                  setPage(1);
+                }}
+              />
             </div>
           }
           toolbar={
@@ -392,7 +401,10 @@ export function CustomerListPage() {
               <Select
                 aria-label="Filter Status"
                 value={statusFilter()}
-                onChange={(e) => { setStatusFilter(e.currentTarget.value as CustomerStatus | 'all'); setPage(1); }}
+                onChange={(e) => {
+                  setStatusFilter(e.currentTarget.value as CustomerStatus | 'all');
+                  setPage(1);
+                }}
                 options={[
                   { value: 'all', label: 'Semua Status' },
                   { value: 'active', label: 'Aktif' },
@@ -404,7 +416,10 @@ export function CustomerListPage() {
               <Select
                 aria-label="Filter Kategori"
                 value={categoryFilter()}
-                onChange={(e) => { setCategoryFilter(e.currentTarget.value as CustomerCategory | 'all'); setPage(1); }}
+                onChange={(e) => {
+                  setCategoryFilter(e.currentTarget.value as CustomerCategory | 'all');
+                  setPage(1);
+                }}
                 options={[
                   { value: 'all', label: 'Semua Kategori' },
                   { value: 'b2b', label: 'B2B' },
@@ -416,7 +431,10 @@ export function CustomerListPage() {
               <Select
                 aria-label="Filter Alamat"
                 value={addressFilter()}
-                onChange={(e) => { setAddressFilter(e.currentTarget.value as CustomerAddressFilter); setPage(1); }}
+                onChange={(e) => {
+                  setAddressFilter(e.currentTarget.value as CustomerAddressFilter);
+                  setPage(1);
+                }}
                 options={[
                   { value: 'all', label: 'Semua Alamat' },
                   { value: 'multi', label: 'Multi Alamat (>1)' },
@@ -425,7 +443,17 @@ export function CustomerListPage() {
                 class="w-40"
               />
               <Show when={filterCount() > 0}>
-                <Button variant="ghost" size="sm" leftIcon={<RotateCcw class="w-3.5 h-3.5" />} onClick={() => { setStatusFilter('all'); setCategoryFilter('all'); setAddressFilter('all'); setPage(1); }}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
+                  onClick={() => {
+                    setStatusFilter('all');
+                    setCategoryFilter('all');
+                    setAddressFilter('all');
+                    setPage(1);
+                  }}
+                >
                   Reset
                 </Button>
               </Show>
@@ -465,60 +493,53 @@ export function CustomerListPage() {
                 }
                 footer={
                   <Show when={isFieldVisible('actions')}>
-                    <div
-                      class="flex flex-wrap items-center justify-end gap-1.5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div class="flex flex-wrap items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <Can permission="crm.customer.update">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        iconOnlyOnMobile
-                        aria-label={`Edit ${row.name}`}
-                        leftIcon={<Edit3 class="w-3.5 h-3.5" />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/customers/${row.id}/edit`);
-                        }}
-                      >
-                        Edit
-                      </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          iconOnlyOnMobile
+                          aria-label={`Edit ${row.name}`}
+                          leftIcon={<Edit3 class="w-3.5 h-3.5" />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/customers/${row.id}/edit`);
+                          }}
+                        >
+                          Edit
+                        </Button>
                       </Can>
                       <Can permission="crm.customer.update">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        iconOnlyOnMobile
-                        aria-label={isArchived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
-                        leftIcon={
-                          isArchived ? (
-                            <ArchiveRestore class="w-3.5 h-3.5" />
-                          ) : (
-                            <Archive class="w-3.5 h-3.5" />
-                          )
-                        }
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setArchiveTarget(row);
-                        }}
-                      >
-                        {isArchived ? 'Pulihkan' : 'Archive'}
-                      </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconOnlyOnMobile
+                          aria-label={isArchived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
+                          leftIcon={
+                            isArchived ? <ArchiveRestore class="w-3.5 h-3.5" /> : <Archive class="w-3.5 h-3.5" />
+                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setArchiveTarget(row);
+                          }}
+                        >
+                          {isArchived ? 'Pulihkan' : 'Archive'}
+                        </Button>
                       </Can>
                       <Can permission="crm.customer.delete">
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        iconOnlyOnMobile
-                        aria-label={`Hapus ${row.name}`}
-                        leftIcon={<Trash2 class="w-3.5 h-3.5" />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDeleteTarget(row);
-                        }}
-                      >
-                        Delete
-                      </Button>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          iconOnlyOnMobile
+                          aria-label={`Hapus ${row.name}`}
+                          leftIcon={<Trash2 class="w-3.5 h-3.5" />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(row);
+                          }}
+                        >
+                          Delete
+                        </Button>
                       </Can>
                     </div>
                   </Show>
@@ -552,9 +573,7 @@ export function CustomerListPage() {
                       </span>
                     </Show>
                     <Show when={isFieldVisible('addressCount')}>
-                      <span class="text-[#5F6F62] tabular-nums">
-                        {row.addresses.length} alamat
-                      </span>
+                      <span class="text-[#5F6F62] tabular-nums">{row.addresses.length} alamat</span>
                     </Show>
                   </div>
                 </div>
@@ -568,11 +587,7 @@ export function CustomerListPage() {
       <AdaptiveSheetModal
         isOpen={Boolean(archiveTarget())}
         onClose={() => setArchiveTarget(null)}
-        title={
-          archiveTarget()?.status === 'archived'
-            ? 'Pulihkan Pelanggan'
-            : 'Arsipkan Pelanggan'
-        }
+        title={archiveTarget()?.status === 'archived' ? 'Pulihkan Pelanggan' : 'Arsipkan Pelanggan'}
         size="sm"
       >
         <ModalBody class="p-0">
@@ -583,18 +598,10 @@ export function CustomerListPage() {
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            onClick={() => setArchiveTarget(null)}
-            disabled={archiveMutation.isPending}
-          >
+          <Button variant="ghost" onClick={() => setArchiveTarget(null)} disabled={archiveMutation.isPending}>
             Batal
           </Button>
-          <Button
-            variant="primary"
-            loading={archiveMutation.isPending}
-            onClick={() => void handleConfirmArchive()}
-          >
+          <Button variant="primary" loading={archiveMutation.isPending} onClick={() => void handleConfirmArchive()}>
             {archiveTarget()?.status === 'archived' ? 'Pulihkan' : 'Ya, Arsipkan'}
           </Button>
         </ModalFooter>
@@ -609,24 +616,15 @@ export function CustomerListPage() {
       >
         <ModalBody class="p-0">
           <Text variant="body">
-            Apakah Anda yakin ingin menghapus pelanggan{' '}
-            <strong class="text-[#131B14]">{deleteTarget()?.name}</strong>? Tindakan ini tidak
-            dapat dibatalkan.
+            Apakah Anda yakin ingin menghapus pelanggan <strong class="text-[#131B14]">{deleteTarget()?.name}</strong>?
+            Tindakan ini tidak dapat dibatalkan.
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            onClick={() => setDeleteTarget(null)}
-            disabled={deleteMutation.isPending}
-          >
+          <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={deleteMutation.isPending}>
             Batal
           </Button>
-          <Button
-            variant="danger"
-            loading={deleteMutation.isPending}
-            onClick={() => void handleConfirmDelete()}
-          >
+          <Button variant="danger" loading={deleteMutation.isPending} onClick={() => void handleConfirmDelete()}>
             Hapus Permanen
           </Button>
         </ModalFooter>
@@ -636,13 +634,21 @@ export function CustomerListPage() {
         isOpen={filterOpen()}
         onClose={() => setFilterOpen(false)}
         activeCount={filterCount()}
-        onReset={() => { setStatusFilter('all'); setCategoryFilter('all'); setAddressFilter('all'); setPage(1); }}
+        onReset={() => {
+          setStatusFilter('all');
+          setCategoryFilter('all');
+          setAddressFilter('all');
+          setPage(1);
+        }}
       >
         <FilterSection title="Status">
           <Select
             aria-label="Filter Status"
             value={statusFilter()}
-            onChange={(e) => { setStatusFilter(e.currentTarget.value as CustomerStatus | 'all'); setPage(1); }}
+            onChange={(e) => {
+              setStatusFilter(e.currentTarget.value as CustomerStatus | 'all');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Status' },
               { value: 'active', label: 'Aktif' },
@@ -655,7 +661,10 @@ export function CustomerListPage() {
           <Select
             aria-label="Filter Kategori"
             value={categoryFilter()}
-            onChange={(e) => { setCategoryFilter(e.currentTarget.value as CustomerCategory | 'all'); setPage(1); }}
+            onChange={(e) => {
+              setCategoryFilter(e.currentTarget.value as CustomerCategory | 'all');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Kategori' },
               { value: 'b2b', label: 'B2B' },
@@ -668,7 +677,10 @@ export function CustomerListPage() {
           <Select
             aria-label="Filter Alamat"
             value={addressFilter()}
-            onChange={(e) => { setAddressFilter(e.currentTarget.value as CustomerAddressFilter); setPage(1); }}
+            onChange={(e) => {
+              setAddressFilter(e.currentTarget.value as CustomerAddressFilter);
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Alamat' },
               { value: 'multi', label: 'Multi Alamat (>1)' },

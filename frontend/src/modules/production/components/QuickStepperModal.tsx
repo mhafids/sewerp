@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { Modal } from '@/shared/components/ui/Modal';
+import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { ProductionJob, StageName } from '../types/production.types';
 import { productionService } from '../services/production.service';
@@ -24,10 +24,14 @@ export function QuickStepperModal(props: QuickStepperModalProps) {
 
   const getNextStage = (stage: StageName): StageName => {
     switch (stage) {
-      case 'cutting': return 'embellishment';
-      case 'embellishment': return 'sewing';
-      case 'sewing': return 'finishing';
-      case 'finishing': return 'finishing';
+      case 'cutting':
+        return 'embellishment';
+      case 'embellishment':
+        return 'sewing';
+      case 'sewing':
+        return 'finishing';
+      case 'finishing':
+        return 'finishing';
     }
   };
 
@@ -65,12 +69,11 @@ export function QuickStepperModal(props: QuickStepperModalProps) {
   };
 
   return (
-    <Modal
+    <AdaptiveSheetModal
       isOpen={props.isOpen}
       onClose={props.onClose}
-      title="Catat Jumlah Selesai"
-      description={`Perintah Kerja #${props.job?.spk_number} &bull; Sisa Pekerjaan: ${remainingQty()} Pcs`}
-      maxWidth="md"
+      title={`Catat Jumlah Selesai — Perintah Kerja #${props.job?.spk_number ?? '-'} • Sisa: ${remainingQty()} Pcs`}
+      size="md"
     >
       <form onSubmit={handleSubmit} class="space-y-5">
         <div class="text-center p-4 bg-slate-50 rounded-2xl border border-slate-200">
@@ -111,6 +114,6 @@ export function QuickStepperModal(props: QuickStepperModalProps) {
           </Button>
         </div>
       </form>
-    </Modal>
+    </AdaptiveSheetModal>
   );
 }

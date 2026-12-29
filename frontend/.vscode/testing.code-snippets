@@ -14,8 +14,8 @@
       "  it('${3:rejects unknown keys via .strict()}', () => {",
       "    $0",
       "  });",
-      "});"
-    ]
+      "});",
+    ],
   },
   "SewERP Solid Testing Library Screen": {
     "scope": "typescriptreact",
@@ -57,17 +57,13 @@
       "    renderWithProviders('${1:/path}');",
       "    $0",
       "  });",
-      "});"
-    ]
+      "});",
+    ],
   },
   "Vitest it block": {
     "scope": "typescript,typescriptreact",
     "prefix": "swit",
     "description": "Async Vitest it(...) block",
-    "body": [
-      "it('${1:should behave as expected}', async () => {",
-      "  $0",
-      "});"
-    ]
-  }
+    "body": ["it('${1:should behave as expected}', async () => {", "  $0", "});"],
+  },
 }

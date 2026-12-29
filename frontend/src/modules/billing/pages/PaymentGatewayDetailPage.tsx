@@ -188,8 +188,7 @@ export function PaymentGatewayDetailPage() {
         input: {
           fee_type: feeType(),
           fee_flat: feeType() === 'flat' || feeType() === 'mixed' ? feeFlat() : undefined,
-          fee_percent:
-            feeType() === 'percentage' || feeType() === 'mixed' ? feePercent() : undefined,
+          fee_percent: feeType() === 'percentage' || feeType() === 'mixed' ? feePercent() : undefined,
           fee_bearer: feeBearer(),
         },
       });
@@ -206,9 +205,7 @@ export function PaymentGatewayDetailPage() {
     try {
       await statusMutation.mutateAsync({ id: params.id, input: { status: nextStatus } });
       toast.success(
-        nextStatus === 'active'
-          ? `Payment gateway "${name}" diaktifkan.`
-          : `Payment gateway "${name}" dinonaktifkan.`
+        nextStatus === 'active' ? `Payment gateway "${name}" diaktifkan.` : `Payment gateway "${name}" dinonaktifkan.`
       );
     } catch {
       toast.error('Gagal memperbarui status pembayaran online.');
@@ -243,12 +240,7 @@ export function PaymentGatewayDetailPage() {
                 >
                   Kelola Belibayar
                 </Button>
-                <Button
-                  variant="outline"
-                  size="md"
-                  leftIcon={<Pencil class="w-4 h-4" />}
-                  onClick={openFeeModal}
-                >
+                <Button variant="outline" size="md" leftIcon={<Pencil class="w-4 h-4" />} onClick={openFeeModal}>
                   Atur Biaya
                 </Button>
                 <Button
@@ -264,10 +256,7 @@ export function PaymentGatewayDetailPage() {
           </Show>
         </div>
 
-        <Show
-          when={!detailQuery.isPending}
-          fallback={<ShimmerSkeleton variant="card" count={2} />}
-        >
+        <Show when={!detailQuery.isPending} fallback={<ShimmerSkeleton variant="card" count={2} />}>
           <Show
             when={detailQuery.data}
             fallback={
@@ -301,10 +290,7 @@ export function PaymentGatewayDetailPage() {
                       <Heading level={1} class="flex items-center gap-2 flex-wrap">
                         <span>{gw().name}</span>
                         <StatusBadge domain="gateway_channel" status={gw().channel_type} />
-                        <StatusBadge
-                          domain="gateway_env"
-                          status={isProdReady() ? 'production' : 'sandbox'}
-                        />
+                        <StatusBadge domain="gateway_env" status={isProdReady() ? 'production' : 'sandbox'} />
                         <StatusBadge domain="payment_gateway" status={gw().status} />
                       </Heading>
                       <Text variant="caption" class="mt-0.5">
@@ -322,9 +308,8 @@ export function PaymentGatewayDetailPage() {
                         <div>
                           <div class="font-bold">Mode Uji Aktif</div>
                           <p class="text-xs mt-0.5 text-amber-800">
-                            Saat ini masih memakai mode uji (kunci
-                            berawalan <code>byr_test_</code>). Isi kunci akses aktif dan minta penyedia mendaftarkan
-                            IP server sebelum dipakai.
+                            Saat ini masih memakai mode uji (kunci berawalan <code>byr_test_</code>). Isi kunci akses
+                            aktif dan minta penyedia mendaftarkan IP server sebelum dipakai.
                           </p>
                         </div>
                       </div>
@@ -334,9 +319,7 @@ export function PaymentGatewayDetailPage() {
                       <CheckCircle2 class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                       <div>
                         <div class="font-bold">Siap Dipakai</div>
-                        <p class="text-xs mt-0.5 text-emerald-800">
-                          Sudah siap dipakai untuk pembayaran.
-                        </p>
+                        <p class="text-xs mt-0.5 text-emerald-800">Sudah siap dipakai untuk pembayaran.</p>
                       </div>
                     </div>
                   </Show>
@@ -361,9 +344,7 @@ export function PaymentGatewayDetailPage() {
                         </div>
                         <div>
                           <Text variant="caption">Lama Pencairan</Text>
-                          <div class="mt-1 font-medium text-[#131B14]">
-                            {gw().settlement_sla || '-'}
-                          </div>
+                          <div class="mt-1 font-medium text-[#131B14]">{gw().settlement_sla || '-'}</div>
                         </div>
                         <div>
                           <Text variant="caption">Status Aktif</Text>
@@ -373,9 +354,7 @@ export function PaymentGatewayDetailPage() {
                         </div>
                         <div>
                           <Text variant="caption">Terakhir Diperbarui</Text>
-                          <div class="mt-1 text-xs text-[#435246]">
-                            {formatDateTimeIndo(gw().updated_at)}
-                          </div>
+                          <div class="mt-1 text-xs text-[#435246]">{formatDateTimeIndo(gw().updated_at)}</div>
                         </div>
                       </div>
                       <Show when={gw().description}>
@@ -399,9 +378,7 @@ export function PaymentGatewayDetailPage() {
                           <div class="grid grid-cols-2 gap-4">
                             <div>
                               <Text variant="caption">Struktur Biaya</Text>
-                              <div class="mt-1 font-mono font-bold text-[#131B14]">
-                                {formatGatewayFeeLabel(gw())}
-                              </div>
+                              <div class="mt-1 font-mono font-bold text-[#131B14]">{formatGatewayFeeLabel(gw())}</div>
                             </div>
                             <div>
                               <Text variant="caption">Yang Menanggung Biaya</Text>
@@ -412,34 +389,26 @@ export function PaymentGatewayDetailPage() {
                             <Show when={gw().min_amount !== undefined}>
                               <div>
                                 <Text variant="caption">Minimum Transaksi</Text>
-                                <div class="mt-1 font-mono text-[#131B14]">
-                                  {formatRupiah(gw().min_amount!)}
-                                </div>
+                                <div class="mt-1 font-mono text-[#131B14]">{formatRupiah(gw().min_amount!)}</div>
                               </div>
                             </Show>
                             <Show when={gw().max_amount !== undefined}>
                               <div>
                                 <Text variant="caption">Maksimum Transaksi</Text>
-                                <div class="mt-1 font-mono text-[#131B14]">
-                                  {formatRupiah(gw().max_amount!)}
-                                </div>
+                                <div class="mt-1 font-mono text-[#131B14]">{formatRupiah(gw().max_amount!)}</div>
                               </div>
                             </Show>
                           </div>
 
                           <div class="p-3.5 rounded-xl bg-matcha-50/70 border border-matcha-200 text-xs space-y-1">
-                            <div class="font-semibold text-[#131B14]">
-                              Simulasi Transaksi Rp 50.000:
-                            </div>
+                            <div class="font-semibold text-[#131B14]">Simulasi Transaksi Rp 50.000:</div>
                             <div class="flex justify-between font-mono">
                               <span>Biaya Pembayaran:</span>
                               <span class="text-amber-700 font-bold">{formatRupiah(sim().fee)}</span>
                             </div>
                             <div class="flex justify-between font-mono">
                               <span>Dana Diterima (Bersih):</span>
-                              <span class="text-emerald-700 font-bold">
-                                {formatRupiah(sim().netAmount)}
-                              </span>
+                              <span class="text-emerald-700 font-bold">{formatRupiah(sim().netAmount)}</span>
                             </div>
                           </div>
                         </div>
@@ -448,15 +417,13 @@ export function PaymentGatewayDetailPage() {
                   </div>
 
                   <Show
-                    when={
-                      gw().provider.toLowerCase() === 'manual transfer' &&
-                      gw().channel_type === 'bank_transfer'
-                    }
+                    when={gw().provider.toLowerCase() === 'manual transfer' && gw().channel_type === 'bank_transfer'}
                   >
                     <AdaptiveCard title="Rekening Pembayaran">
                       <div class="space-y-4">
                         <p class="text-xs text-[#5F6F62]">
-                          Bisa banyak rekening, tetapi hanya satu yang menjadi rekening utama di seluruh transfer manual.
+                          Bisa banyak rekening, tetapi hanya satu yang menjadi rekening utama di seluruh transfer
+                          manual.
                         </p>
                         <Show
                           when={(accountsQuery.data ?? []).length > 0}
@@ -485,7 +452,11 @@ export function PaymentGatewayDetailPage() {
                                     </div>
                                     <div class="flex flex-wrap gap-1.5">
                                       <Show when={!acc.is_primary}>
-                                        <Button size="sm" variant="outline" onClick={() => void toggleAccountPrimary(acc)}>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() => void toggleAccountPrimary(acc)}
+                                        >
                                           Jadikan Utama
                                         </Button>
                                       </Show>
@@ -550,7 +521,9 @@ export function PaymentGatewayDetailPage() {
                           </div>
                           <div class="flex flex-wrap justify-end gap-2">
                             <Show when={editingAccountId()}>
-                              <Button size="sm" variant="ghost" onClick={resetAccountForm}>Batal</Button>
+                              <Button size="sm" variant="ghost" onClick={resetAccountForm}>
+                                Batal
+                              </Button>
                             </Show>
                             <Button
                               size="sm"
@@ -573,12 +546,7 @@ export function PaymentGatewayDetailPage() {
         </Show>
       </div>
 
-      <AdaptiveSheetModal
-        isOpen={feeOpen()}
-        onClose={() => setFeeOpen(false)}
-        title="Atur Biaya Layanan"
-        size="sm"
-      >
+      <AdaptiveSheetModal isOpen={feeOpen()} onClose={() => setFeeOpen(false)} title="Atur Biaya Layanan" size="sm">
         <ModalBody class="p-0 space-y-4">
           <Select
             label="Tipe Biaya"
@@ -612,8 +580,8 @@ export function PaymentGatewayDetailPage() {
             ]}
           />
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
-            Biaya disimpan sebagai snapshot per transaksi. Biaya aktual dari provider dicatat
-            terpisah pada ledger Belibayar.
+            Biaya disimpan sebagai snapshot per transaksi. Biaya aktual dari provider dicatat terpisah pada ledger
+            Belibayar.
           </div>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">

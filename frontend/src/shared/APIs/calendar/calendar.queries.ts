@@ -1,11 +1,6 @@
 import { createMutation, createQuery, type QueryClient } from '@tanstack/solid-query';
 import { resolveQueryClient } from '../queryClient';
-import {
-  fetchHolidays,
-  fetchWeekendDays,
-  syncHolidays,
-  updateWeekendDays,
-} from './calendar.api';
+import { fetchHolidays, fetchWeekendDays, syncHolidays, updateWeekendDays } from './calendar.api';
 
 export const CALENDAR_QUERY_KEYS = {
   holidays: (year?: number) => ['calendar', 'holidays', year ?? 'all'] as const,

@@ -1,5 +1,5 @@
 import { createSignal, For } from 'solid-js';
-import { Modal } from '@/shared/components/ui/Modal';
+import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { useToast } from '@/shared/hooks/useToast';
@@ -66,12 +66,12 @@ export function UserCreateModal(props: UserCreateModalProps) {
   };
 
   return (
-    <Modal
+    <AdaptiveSheetModal
       isOpen={props.isOpen}
       onClose={props.onClose}
       title="Tambah Akun Baru"
       description="Buat akun untuk admin, operator, atau pemeriksa kualitas."
-      maxWidth="md"
+      size="md"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
         <Input
@@ -118,9 +118,7 @@ export function UserCreateModal(props: UserCreateModalProps) {
         </div>
 
         <div>
-          <label class="text-xs font-semibold text-slate-700 block mb-1.5">
-            Peran Pengguna *
-          </label>
+          <label class="text-xs font-semibold text-slate-700 block mb-1.5">Peran Pengguna *</label>
           <div class="space-y-2">
             <For each={availableRoles}>
               {(r) => (
@@ -147,6 +145,6 @@ export function UserCreateModal(props: UserCreateModalProps) {
           </Button>
         </div>
       </form>
-    </Modal>
+    </AdaptiveSheetModal>
   );
 }

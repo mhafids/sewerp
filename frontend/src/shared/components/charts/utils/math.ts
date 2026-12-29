@@ -15,7 +15,10 @@ export function safeNumber(value: unknown, fallback = 0): number {
 export function formatChartNumber(value: number, culture = 'id-ID', compact = false): string {
   const n = safeNumber(value, 0);
   try {
-    return new Intl.NumberFormat(culture, compact ? { notation: 'compact', maximumFractionDigits: 1 } : undefined).format(n);
+    return new Intl.NumberFormat(
+      culture,
+      compact ? { notation: 'compact', maximumFractionDigits: 1 } : undefined
+    ).format(n);
   } catch {
     return String(n);
   }

@@ -11,10 +11,7 @@ export function PrintSpkPage() {
 
   return (
     <PrintLayout title={`Perintah Kerja ${(orderQuery.data?.code ?? '').toUpperCase()}`}>
-      <Show
-        when={orderQuery.data}
-        fallback={<div class="p-6 text-sm text-slate-500">Memuat Perintah Kerja...</div>}
-      >
+      <Show when={orderQuery.data} fallback={<div class="p-6 text-sm text-slate-500">Memuat Perintah Kerja...</div>}>
         {(ord) => (
           <div class="space-y-4 sm:space-y-5 thermal:space-y-2">
             <PrintLetterhead />
@@ -25,18 +22,14 @@ export function PrintSpkPage() {
                 <div class="text-xs font-mono text-slate-600">{ord().customer_code}</div>
               </div>
               <div>
-                <span class="text-xs text-slate-500 block thermal:text-[9px]">
-                  Target Selesai
-                </span>
-                <strong class="text-base text-rose-700 thermal:text-sm">
-                  {formatDateIndo(ord().deadline)}
-                </strong>
+                <span class="text-xs text-slate-500 block thermal:text-[9px]">Target Selesai</span>
+                <strong class="text-base text-rose-700 thermal:text-sm">{formatDateIndo(ord().deadline)}</strong>
               </div>
               <div class="sm:col-span-2 print:col-span-2 thermal:col-span-1 min-w-0 break-words">
-                <span class="text-xs text-slate-500 block thermal:text-[9px]">
-                  Catatan Produksi
-                </span>
-                <p class="italic text-xs sm:text-sm thermal:text-[9px]">{ord().description || 'Tidak ada catatan khusus.'}</p>
+                <span class="text-xs text-slate-500 block thermal:text-[9px]">Catatan Produksi</span>
+                <p class="italic text-xs sm:text-sm thermal:text-[9px]">
+                  {ord().description || 'Tidak ada catatan khusus.'}
+                </p>
               </div>
             </div>
 
@@ -57,28 +50,26 @@ export function PrintSpkPage() {
                   </Show>
 
                   <div class="overflow-x-auto print:overflow-visible">
-                  <table class="w-full text-center border-collapse border border-slate-400 text-xs sm:text-sm thermal:text-[8px]">
-                    <thead>
-                      <tr class="bg-slate-200 thermal:bg-transparent">
-                        <For each={item.sizes}>
-                          {(size) => (
-                            <th class="border border-slate-400 px-1.5 py-1.5 thermal:p-1">{size.size}</th>
-                          )}
-                        </For>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <For each={item.sizes}>
-                          {(size) => (
-                            <td class="border border-slate-400 px-1.5 py-1.5 sm:py-2 font-bold text-sm sm:text-base thermal:text-xs thermal:p-1">
-                              {size.qty}
-                            </td>
-                          )}
-                        </For>
-                      </tr>
-                    </tbody>
-                  </table>
+                    <table class="w-full text-center border-collapse border border-slate-400 text-xs sm:text-sm thermal:text-[8px]">
+                      <thead>
+                        <tr class="bg-slate-200 thermal:bg-transparent">
+                          <For each={item.sizes}>
+                            {(size) => <th class="border border-slate-400 px-1.5 py-1.5 thermal:p-1">{size.size}</th>}
+                          </For>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <For each={item.sizes}>
+                            {(size) => (
+                              <td class="border border-slate-400 px-1.5 py-1.5 sm:py-2 font-bold text-sm sm:text-base thermal:text-xs thermal:p-1">
+                                {size.qty}
+                              </td>
+                            )}
+                          </For>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               )}

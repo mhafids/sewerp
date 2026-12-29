@@ -75,9 +75,7 @@ export function MockupPreviewModal(props: MockupPreviewModalProps) {
                       >
                         Zoom Out
                       </Button>
-                      <span class="px-2 text-xs font-mono font-semibold tabular-nums text-[#131B14]">
-                        {zoom()}%
-                      </span>
+                      <span class="px-2 text-xs font-mono font-semibold tabular-nums text-[#131B14]">{zoom()}%</span>
                       <Button
                         type="button"
                         variant="outline"
@@ -166,11 +164,7 @@ export function MockupPreviewModal(props: MockupPreviewModalProps) {
                 </div>
 
                 <div class="w-full h-[70vh] overflow-y-auto rounded-xl border border-matcha-200 bg-white">
-                  <iframe
-                    src={item().url}
-                    title={item().file_name}
-                    class="w-full h-full min-h-[65vh] border-0"
-                  />
+                  <iframe src={item().url} title={item().file_name} class="w-full h-full min-h-[65vh] border-0" />
                 </div>
               </div>
             </Show>

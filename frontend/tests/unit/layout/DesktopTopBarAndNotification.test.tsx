@@ -1,9 +1,22 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { createSignal } from 'solid-js';
 import { render, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { AppShell, DesktopTopBar, NotificationDrawer } from '@/shared/components/layout';
+import { SiteSettingsProvider } from '@/shared/contexts/SiteSettingsContext';
+import { clearSession, setSessionUser } from '@/modules/auth/stores/session.store';
+
+vi.mock('@/shared/APIs/site-settings/site-settings.api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/shared/APIs/site-settings/site-settings.api')>();
+  return {
+    ...actual,
+    fetchPublicSiteSettings: vi.fn(async () => ({
+      company_name: 'SewERP',
+      logos: {},
+    })),
+  };
+});
 
 // Mock API notifikasi (dulu: in-memory store; sekarang: backend sungguhan).
 // Mock di level LEAF (notifications.api.ts) supaya notifications.queries.ts —
@@ -35,11 +48,34 @@ function renderWithRouter(ui: () => any, initialPath = '/orders') {
   const history = createMemoryHistory();
   history.set({ value: initialPath });
   return render(() => (
-    <MemoryRouter history={history}>
-      <Route path="*" component={ui} />
-    </MemoryRouter>
+    <SiteSettingsProvider>
+      <MemoryRouter history={history}>
+        <Route path="*" component={ui} />
+      </MemoryRouter>
+    </SiteSettingsProvider>
   ));
 }
+
+beforeEach(() => {
+  setSessionUser(
+    {
+      id: 'u-1',
+      email: 'user@example.test',
+      full_name: 'User Test',
+      avatar_url: '',
+      status: 'active',
+      is_owner: true,
+      roles: [{ id: 'r1', slug: 'owner', name: 'Owner', is_owner: true }],
+      permissions: [],
+      created_at: '2026-01-01T00:00:00Z',
+    },
+    'test-token'
+  );
+});
+
+afterEach(() => {
+  clearSession();
+});
 
 describe('DesktopTopBar', () => {
   it('removes the search trigger and renders notification bell + user profile with circular avatar', async () => {
@@ -123,9 +159,7 @@ describe('DesktopTopBar', () => {
     expect(screen.getByTestId('notif-unread-badge')).toHaveTextContent('99');
     unmount99();
 
-    renderWithRouter(() => (
-      <DesktopTopBar user={{ full_name: 'Siti Rahma', roles: ['owner'] }} unreadCount={120} />
-    ));
+    renderWithRouter(() => <DesktopTopBar user={{ full_name: 'Siti Rahma', roles: ['owner'] }} unreadCount={120} />);
     expect(screen.getByTestId('notif-unread-badge')).toHaveTextContent('99+');
     expect(screen.getByRole('button', { name: 'Notifikasi (99+ belum dibaca)' })).toBeInTheDocument();
   });
@@ -173,7 +207,7 @@ describe('NotificationDrawer & AppShell integration', () => {
       </AppShell>
     ));
 
-    const bellBtn = screen.getByRole('button', { name: 'Notifikasi' });
+    const bellBtn = screen.getAllByRole('button', { name: 'Notifikasi' }).at(-1)!;
     expect(screen.queryByRole('region', { name: 'Notifikasi' })).not.toBeInTheDocument();
 
     // Open
@@ -206,14 +240,14 @@ describe('NotificationDrawer & AppShell integration', () => {
       );
     });
 
-    expect(screen.getByTestId('notif-unread-badge')).toHaveTextContent('4');
+    expect(screen.getAllByTestId('notif-unread-badge')[0]).toHaveTextContent('4');
 
-    const bellBtn = screen.getByRole('button', { name: 'Notifikasi (4 belum dibaca)' });
+    const bellBtn = screen.getAllByRole('button', { name: 'Notifikasi (4 belum dibaca)' }).at(-1)!;
     await fireEvent.click(bellBtn);
     await fireEvent.click(screen.getByRole('button', { name: 'Tandai semua dibaca' }));
 
-    expect(screen.queryByTestId('notif-unread-badge')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Notifikasi' })).toBeInTheDocument();
+    expect(screen.queryAllByTestId('notif-unread-badge')).toHaveLength(0);
+    expect(screen.getAllByRole('button', { name: 'Notifikasi' }).length).toBeGreaterThan(0);
   });
 
   it('loads notifications via @tanstack/solid-query in AppShell and clears unread badge on mark all read', async () => {
@@ -230,18 +264,18 @@ describe('NotificationDrawer & AppShell integration', () => {
     ));
 
     await waitFor(() => {
-      expect(screen.getByTestId('notif-unread-badge')).toHaveTextContent('3');
+      expect(screen.getAllByTestId('notif-unread-badge')[0]).toHaveTextContent('3');
     });
 
-    const bellBtn = screen.getByRole('button', { name: 'Notifikasi (3 belum dibaca)' });
+    const bellBtn = screen.getAllByRole('button', { name: 'Notifikasi (3 belum dibaca)' }).at(-1)!;
     await fireEvent.click(bellBtn);
     expect(screen.getByText('SPK #1ZTI8TUUYR Siap QC')).toBeInTheDocument();
 
     await fireEvent.click(screen.getByRole('button', { name: 'Tandai semua dibaca' }));
 
     await waitFor(() => {
-      expect(screen.queryByTestId('notif-unread-badge')).not.toBeInTheDocument();
+      expect(screen.queryAllByTestId('notif-unread-badge')).toHaveLength(0);
     });
-    expect(screen.getByRole('button', { name: 'Notifikasi' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Notifikasi' }).length).toBeGreaterThan(0);
   });
 });

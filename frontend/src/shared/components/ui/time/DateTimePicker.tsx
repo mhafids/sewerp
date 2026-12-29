@@ -10,11 +10,7 @@ export interface DateTimePickerProps {
 export function DateTimePicker(props: DateTimePickerProps) {
   return (
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
-      <DatePicker
-        label="Tanggal"
-        value={props.date}
-        onChange={(d) => props.onChange({ date: d, time: props.time })}
-      />
+      <DatePicker label="Tanggal" value={props.date} onChange={(d) => props.onChange({ date: d, time: props.time })} />
       <TimePicker
         label="Waktu (WIB)"
         value={props.time}

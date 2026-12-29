@@ -24,23 +24,12 @@ export function ChartStateWrapper(props: ChartStateWrapperProps) {
   const isCard = () => props.variant !== 'bare' && !props.unstyled;
 
   return (
-    <section
-      class={cn(
-        isCard() && 'acrylic-card rounded-2xl p-4 min-w-0',
-        !isCard() && 'min-w-0',
-        props.class
-      )}
-    >
+    <section class={cn(isCard() && 'acrylic-card rounded-2xl p-4 min-w-0', !isCard() && 'min-w-0', props.class)}>
       <Show when={props.title}>
-        <h3 class={cn('text-sm font-semibold text-[#131B14] mb-3 truncate', props.headerClass)}>
-          {props.title}
-        </h3>
+        <h3 class={cn('text-sm font-semibold text-[#131B14] mb-3 truncate', props.headerClass)}>{props.title}</h3>
       </Show>
 
-      <Show
-        when={!props.loading}
-        fallback={<ShimmerSkeleton variant="card" count={1} height="220px" />}
-      >
+      <Show when={!props.loading} fallback={<ShimmerSkeleton variant="card" count={1} height="220px" />}>
         <Show
           when={!props.error}
           fallback={

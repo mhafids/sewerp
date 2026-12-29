@@ -41,13 +41,20 @@ export function DatePicker(props: DatePickerProps) {
           props.error ? 'border-rose-500' : 'border-matcha-200'
         )}
       >
-        <span class="tabular-nums truncate">{props.value ? props.value.toLocaleDateString('id-ID') : 'Pilih tanggal'}</span>
+        <span class="tabular-nums truncate">
+          {props.value ? props.value.toLocaleDateString('id-ID') : 'Pilih tanggal'}
+        </span>
         <CalIcon class="w-4 h-4 text-[#5F6F62] shrink-0" />
       </button>
       <Show when={props.error}>
         <p class="text-xs font-medium text-rose-600">{props.error}</p>
       </Show>
-      <AdaptiveSheetModal isOpen={open()} onClose={() => setOpen(false)} title={props.label ?? 'Pilih Tanggal'} size="sm">
+      <AdaptiveSheetModal
+        isOpen={open()}
+        onClose={() => setOpen(false)}
+        title={props.label ?? 'Pilih Tanggal'}
+        size="sm"
+      >
         <div class="flex flex-wrap gap-1.5 mb-2">
           <button
             type="button"

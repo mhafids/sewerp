@@ -1,10 +1,6 @@
 import { apiClient, generateIdempotencyKey } from '../client';
 import { API_ENDPOINTS } from '../endpoints';
-import type {
-  AssetAccessLinkResponse,
-  AssetUploadResponse,
-  UploadKeyResponse,
-} from '../price-lists/price-lists.api';
+import type { AssetAccessLinkResponse, AssetUploadResponse, UploadKeyResponse } from '../price-lists/price-lists.api';
 import { ProblemDetailsException, type ApiResponse } from '../types';
 import {
   belibayarLinkPayloadSchema,
@@ -70,9 +66,7 @@ function sanitizePerPage(perPage?: number): number | undefined {
   return parsed.success ? parsed.data : 10;
 }
 
-export async function fetchPayments(
-  params?: PaymentListParams
-): Promise<ApiResponse<PaymentRecord[]>> {
+export async function fetchPayments(params?: PaymentListParams): Promise<ApiResponse<PaymentRecord[]>> {
   return apiClient<PaymentRecord[]>(API_ENDPOINTS.PAYMENTS, {
     method: 'GET',
     params: {
@@ -100,10 +94,7 @@ export async function fetchPaymentById(id: string): Promise<PaymentRecord | null
     if (err instanceof ProblemDetailsException && err.problem.status === 404) {
       return null;
     }
-    if (
-      err instanceof ProblemDetailsException &&
-      (err.problem.status === 405 || err.problem.status === 501)
-    ) {
+    if (err instanceof ProblemDetailsException && (err.problem.status === 405 || err.problem.status === 501)) {
       const list = await fetchPayments({ page: 1, per_page: 100 });
       return list.data.find((p) => p.id === id) ?? null;
     }
@@ -111,23 +102,15 @@ export async function fetchPaymentById(id: string): Promise<PaymentRecord | null
   }
 }
 
-export async function fetchBillingOrders(
-  params?: BillingOrderListParams
-): Promise<ApiResponse<BillingOrderSummary[]>> {
+export async function fetchBillingOrders(params?: BillingOrderListParams): Promise<ApiResponse<BillingOrderSummary[]>> {
   return apiClient<BillingOrderSummary[]>(API_ENDPOINTS.ORDERS, {
     method: 'GET',
     params: {
       page: params?.page,
       per_page: sanitizePerPage(params?.per_page),
       search: params?.search?.trim() || undefined,
-      status:
-        params?.order_status && params.order_status !== 'all'
-          ? params.order_status
-          : undefined,
-      payment_status:
-        params?.payment_status && params.payment_status !== 'all'
-          ? params.payment_status
-          : undefined,
+      status: params?.order_status && params.order_status !== 'all' ? params.order_status : undefined,
+      payment_status: params?.payment_status && params.payment_status !== 'all' ? params.payment_status : undefined,
     },
   });
 }
@@ -146,10 +129,7 @@ export async function fetchBillingOrderById(orderId: string): Promise<BillingOrd
   }
 }
 
-export async function uploadPaymentProof(
-  file: File,
-  idempotencyKey?: string
-): Promise<PaymentProofPhoto> {
+export async function uploadPaymentProof(file: File, idempotencyKey?: string): Promise<PaymentProofPhoto> {
   const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'] as const;
   const mime = (allowedMimes as readonly string[]).includes(file.type)
     ? (file.type as PaymentProofPhoto['mime_type'])
@@ -198,10 +178,7 @@ export async function resolvePaymentProofAccessUrl(assetId: string): Promise<str
   }
 }
 
-export async function recordPayment(
-  input: RecordPaymentInput,
-  idempotencyKey?: string
-): Promise<{ id: string }> {
+export async function recordPayment(input: RecordPaymentInput, idempotencyKey?: string): Promise<{ id: string }> {
   const parsed = recordPaymentPayloadSchema.safeParse(input);
   if (!parsed.success) {
     throwValidationError('Validasi Pembayaran Gagal', parsed.error.issues, 'payment');
@@ -263,10 +240,7 @@ export async function fetchBelibayarBalance(): Promise<BelibayarBalance> {
 }
 
 export async function fetchBelibayarChannels(): Promise<BelibayarChannel[]> {
-  const res = await apiClient<{ channels: BelibayarChannel[] }>(
-    API_ENDPOINTS.BELIBAYAR_CHANNELS,
-    { method: 'GET' }
-  );
+  const res = await apiClient<{ channels: BelibayarChannel[] }>(API_ENDPOINTS.BELIBAYAR_CHANNELS, { method: 'GET' });
   return res.data.channels;
 }
 
@@ -306,10 +280,7 @@ export async function fetchBelibayarPaymentStatus(id: string): Promise<PaymentRe
   return res.data;
 }
 
-export async function cancelBelibayarPayment(
-  id: string,
-  reason?: string
-): Promise<PaymentRecord> {
+export async function cancelBelibayarPayment(id: string, reason?: string): Promise<PaymentRecord> {
   const res = await apiClient<PaymentRecord>(API_ENDPOINTS.BELIBAYAR_PAYMENT_CANCEL(id), {
     method: 'POST',
     body: JSON.stringify({ reason: reason || '' }),
@@ -317,10 +288,7 @@ export async function cancelBelibayarPayment(
   return res.data;
 }
 
-export async function simulateBelibayarPayment(
-  id: string,
-  action: 'success' | 'expire'
-): Promise<PaymentRecord> {
+export async function simulateBelibayarPayment(id: string, action: 'success' | 'expire'): Promise<PaymentRecord> {
   const res = await apiClient<PaymentRecord>(API_ENDPOINTS.BELIBAYAR_PAYMENT_SIMULATE(id), {
     method: 'POST',
     body: JSON.stringify({ action }),
@@ -328,9 +296,7 @@ export async function simulateBelibayarPayment(
   return res.data;
 }
 
-export async function fetchPendingBelibayarPayment(
-  orderId: string
-): Promise<PaymentRecord | null> {
+export async function fetchPendingBelibayarPayment(orderId: string): Promise<PaymentRecord | null> {
   try {
     const res = await apiClient<PaymentRecord>(API_ENDPOINTS.BELIBAYAR_PENDING_PAYMENT(orderId), {
       method: 'GET',
@@ -391,21 +357,17 @@ export async function fetchBelibayarPaymentLinks(params?: {
 }
 
 export async function refreshBelibayarPaymentLink(id: string): Promise<BelibayarPaymentLink> {
-  const res = await apiClient<BelibayarPaymentLink>(
-    API_ENDPOINTS.BELIBAYAR_PAYMENT_LINK_STATUS(id),
-    { method: 'POST' }
-  );
+  const res = await apiClient<BelibayarPaymentLink>(API_ENDPOINTS.BELIBAYAR_PAYMENT_LINK_STATUS(id), {
+    method: 'POST',
+  });
   return res.data;
 }
 
-export async function cancelBelibayarPaymentLink(
-  id: string,
-  reason?: string
-): Promise<BelibayarPaymentLink> {
-  const res = await apiClient<BelibayarPaymentLink>(
-    API_ENDPOINTS.BELIBAYAR_PAYMENT_LINK_CANCEL(id),
-    { method: 'POST', body: JSON.stringify({ reason: reason || '' }) }
-  );
+export async function cancelBelibayarPaymentLink(id: string, reason?: string): Promise<BelibayarPaymentLink> {
+  const res = await apiClient<BelibayarPaymentLink>(API_ENDPOINTS.BELIBAYAR_PAYMENT_LINK_CANCEL(id), {
+    method: 'POST',
+    body: JSON.stringify({ reason: reason || '' }),
+  });
   return res.data;
 }
 
@@ -437,46 +399,34 @@ export async function fetchBelibayarStaticQR(params?: {
   });
 }
 
-export async function fetchBelibayarStaticQRDetail(
-  id: string
-): Promise<BelibayarStaticQRDetail> {
-  const res = await apiClient<BelibayarStaticQRDetail>(
-    API_ENDPOINTS.BELIBAYAR_STATIC_QRIS_DETAIL(id),
-    { method: 'GET' }
-  );
+export async function fetchBelibayarStaticQRDetail(id: string): Promise<BelibayarStaticQRDetail> {
+  const res = await apiClient<BelibayarStaticQRDetail>(API_ENDPOINTS.BELIBAYAR_STATIC_QRIS_DETAIL(id), {
+    method: 'GET',
+  });
   return res.data;
 }
 
 export async function deactivateBelibayarStaticQR(id: string): Promise<BelibayarStaticQR> {
-  const res = await apiClient<BelibayarStaticQR>(
-    API_ENDPOINTS.BELIBAYAR_STATIC_QRIS_DEACTIVATE(id),
-    { method: 'POST' }
-  );
+  const res = await apiClient<BelibayarStaticQR>(API_ENDPOINTS.BELIBAYAR_STATIC_QRIS_DEACTIVATE(id), {
+    method: 'POST',
+  });
   return res.data;
 }
 
-export async function simulateBelibayarStaticQR(
-  id: string,
-  amount: number
-): Promise<Record<string, unknown>> {
-  const res = await apiClient<Record<string, unknown>>(
-    API_ENDPOINTS.BELIBAYAR_STATIC_QRIS_SIMULATE(id),
-    { method: 'POST', body: JSON.stringify({ amount }) }
-  );
+export async function simulateBelibayarStaticQR(id: string, amount: number): Promise<Record<string, unknown>> {
+  const res = await apiClient<Record<string, unknown>>(API_ENDPOINTS.BELIBAYAR_STATIC_QRIS_SIMULATE(id), {
+    method: 'POST',
+    body: JSON.stringify({ amount }),
+  });
   return res.data;
 }
 
 export async function fetchBelibayarWithdrawBanks(): Promise<WithdrawBankGroups> {
-  const res = await apiClient<WithdrawBankGroups>(
-    API_ENDPOINTS.BELIBAYAR_WITHDRAW_BANKS,
-    { method: 'GET' }
-  );
+  const res = await apiClient<WithdrawBankGroups>(API_ENDPOINTS.BELIBAYAR_WITHDRAW_BANKS, { method: 'GET' });
   return res.data;
 }
 
-export async function belibayarWithdrawInquiry(
-  input: WithdrawInquiryInput
-): Promise<WithdrawInquiryResult> {
+export async function belibayarWithdrawInquiry(input: WithdrawInquiryInput): Promise<WithdrawInquiryResult> {
   const res = await apiClient<WithdrawInquiryResult>(API_ENDPOINTS.BELIBAYAR_WITHDRAW_INQUIRY, {
     method: 'POST',
     body: JSON.stringify(input),
@@ -493,29 +443,20 @@ export async function belibayarWithdraw(input: WithdrawInput): Promise<WithdrawR
 }
 
 export async function fetchBelibayarWithdrawStatus(reference: string): Promise<WithdrawResult> {
-  const res = await apiClient<WithdrawResult>(
-    API_ENDPOINTS.BELIBAYAR_WITHDRAW_STATUS(reference),
-    { method: 'GET' }
-  );
+  const res = await apiClient<WithdrawResult>(API_ENDPOINTS.BELIBAYAR_WITHDRAW_STATUS(reference), { method: 'GET' });
   return res.data;
 }
 
-export async function fetchPaymentGateways(
-  params?: PaymentGatewayListParams
-): Promise<ApiResponse<PaymentGateway[]>> {
+export async function fetchPaymentGateways(params?: PaymentGatewayListParams): Promise<ApiResponse<PaymentGateway[]>> {
   return apiClient<PaymentGateway[]>(API_ENDPOINTS.PAYMENT_GATEWAYS, {
     method: 'GET',
     params: {
       page: params?.page,
       per_page: sanitizePerPage(params?.per_page),
       search: params?.search?.trim() || undefined,
-      channel_type:
-        params?.channel_type && params.channel_type !== 'all'
-          ? params.channel_type
-          : undefined,
+      channel_type: params?.channel_type && params.channel_type !== 'all' ? params.channel_type : undefined,
       fee_type: params?.fee_type && params.fee_type !== 'all' ? params.fee_type : undefined,
-      environment:
-        params?.environment && params.environment !== 'all' ? params.environment : undefined,
+      environment: params?.environment && params.environment !== 'all' ? params.environment : undefined,
       status: params?.status && params.status !== 'all' ? params.status : undefined,
       sort_by: params?.sort_by,
       sort_dir: params?.sort_dir,
@@ -567,7 +508,6 @@ export async function updatePaymentGatewayFee(
   return res.data;
 }
 
-
 export async function fetchManualTransferAccounts(): Promise<PaymentGatewayAccount[]> {
   const res = await apiClient<PaymentGatewayAccount[]>(API_ENDPOINTS.MANUAL_TRANSFER_ACCOUNTS, {
     method: 'GET',
@@ -577,10 +517,9 @@ export async function fetchManualTransferAccounts(): Promise<PaymentGatewayAccou
 }
 
 export async function fetchGatewayAccounts(gatewayId: string): Promise<PaymentGatewayAccount[]> {
-  const res = await apiClient<PaymentGatewayAccount[]>(
-    API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNTS(gatewayId),
-    { method: 'GET' }
-  );
+  const res = await apiClient<PaymentGatewayAccount[]>(API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNTS(gatewayId), {
+    method: 'GET',
+  });
   return res.data;
 }
 
@@ -588,10 +527,10 @@ export async function createGatewayAccount(
   gatewayId: string,
   input: CreatePaymentGatewayAccountInput
 ): Promise<PaymentGatewayAccount> {
-  const res = await apiClient<PaymentGatewayAccount>(
-    API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNTS(gatewayId),
-    { method: 'POST', body: JSON.stringify(input) }
-  );
+  const res = await apiClient<PaymentGatewayAccount>(API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNTS(gatewayId), {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
   return res.data;
 }
 
@@ -600,10 +539,10 @@ export async function updateGatewayAccount(
   accountId: string,
   input: UpdatePaymentGatewayAccountInput
 ): Promise<PaymentGatewayAccount> {
-  const res = await apiClient<PaymentGatewayAccount>(
-    API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNT(gatewayId, accountId),
-    { method: 'PATCH', body: JSON.stringify(input) }
-  );
+  const res = await apiClient<PaymentGatewayAccount>(API_ENDPOINTS.PAYMENT_GATEWAY_ACCOUNT(gatewayId, accountId), {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
   return res.data;
 }
 

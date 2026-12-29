@@ -36,8 +36,10 @@ export interface DataTableMobileCardContext {
   toggleExpand: () => void;
 }
 
-export interface DataTablePaginationConfig
-  extends Omit<Partial<TablePaginationProps>, 'page' | 'totalPages' | 'onPageChange' | 'onPageSizeChange'> {
+export interface DataTablePaginationConfig extends Omit<
+  Partial<TablePaginationProps>,
+  'page' | 'totalPages' | 'onPageChange' | 'onPageSizeChange'
+> {
   page?: number;
   defaultPage?: number;
   pageSize?: number;
@@ -90,6 +92,8 @@ export interface DataTableProps<T> {
   loadMoreSkeletonRows?: number;
   renderSkeleton?: () => JSX.Element;
   empty?: JSX.Element;
+  emptyTitle?: string;
+  emptyDescription?: string;
   error?: string | { title?: string; detail?: string } | Error | null;
   onRetry?: () => void;
   renderError?: (err: unknown) => JSX.Element;

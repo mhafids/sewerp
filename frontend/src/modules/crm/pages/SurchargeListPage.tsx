@@ -62,11 +62,7 @@ export function SurchargeListPage() {
     const willArchive = s.status !== 'archived';
     try {
       await archiveMutation.mutateAsync({ id: s.id, archived: willArchive });
-      toast.success(
-        willArchive
-          ? `Biaya tambahan "${s.name}" diarsipkan.`
-          : `Biaya tambahan "${s.name}" dipulihkan.`
-      );
+      toast.success(willArchive ? `Biaya tambahan "${s.name}" diarsipkan.` : `Biaya tambahan "${s.name}" dipulihkan.`);
     } catch {
       toast.error('Gagal memperbarui status arsip.');
     }
@@ -84,18 +80,31 @@ export function SurchargeListPage() {
     }
   };
 
-  const hasActiveFilters = () =>
-    Boolean(search().trim() || scopeFilter() !== 'all' || statusFilter() !== 'all');
+  const hasActiveFilters = () => Boolean(search().trim() || scopeFilter() !== 'all' || statusFilter() !== 'all');
 
   const filterCount = () => (scopeFilter() !== 'all' ? 1 : 0) + (statusFilter() !== 'all' ? 1 : 0);
   const filterChips = () => {
     const chips: { label: string; onRemove: () => void }[] = [];
     if (scopeFilter() !== 'all') {
-      const label = { per_size: 'Per Ukuran', per_order: 'Per Pesanan', per_item: 'Per Produk' }[scopeFilter() as string] ?? scopeFilter();
-      chips.push({ label: `Cakupan: ${label}`, onRemove: () => { setScopeFilter('all'); setPage(1); } });
+      const label =
+        { per_size: 'Per Ukuran', per_order: 'Per Pesanan', per_item: 'Per Produk' }[scopeFilter() as string] ??
+        scopeFilter();
+      chips.push({
+        label: `Cakupan: ${label}`,
+        onRemove: () => {
+          setScopeFilter('all');
+          setPage(1);
+        },
+      });
     }
     if (statusFilter() !== 'all') {
-      chips.push({ label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Diarsipkan'}`, onRemove: () => { setStatusFilter('all'); setPage(1); } });
+      chips.push({
+        label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Diarsipkan'}`,
+        onRemove: () => {
+          setStatusFilter('all');
+          setPage(1);
+        },
+      });
     }
     return chips;
   };
@@ -123,9 +132,7 @@ export function SurchargeListPage() {
       header: 'Nominal',
       numeric: true,
       cell: (row) => (
-        <span class="font-mono font-semibold tabular-nums text-[#131B14]">
-          {formatRupiah(row.amount)}
-        </span>
+        <span class="font-mono font-semibold tabular-nums text-[#131B14]">{formatRupiah(row.amount)}</span>
       ),
     },
     {
@@ -140,33 +147,24 @@ export function SurchargeListPage() {
       cell: (row) => {
         const isArchived = row.status === 'archived';
         return (
-          <div
-            class="inline-flex items-center justify-end gap-1.5"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div class="inline-flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
             <Can permission="crm.surcharge.update">
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Edit3 class="w-3.5 h-3.5" />}
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(`/surcharges/${row.id}/edit`);
-              }}
-            >
-              Edit
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Edit3 class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/surcharges/${row.id}/edit`);
+                }}
+              >
+                Edit
+              </Button>
             </Can>
             <Button
               variant="ghost"
               size="sm"
-              leftIcon={
-                isArchived ? (
-                  <ArchiveRestore class="w-3.5 h-3.5" />
-                ) : (
-                  <Archive class="w-3.5 h-3.5" />
-                )
-              }
+              leftIcon={isArchived ? <ArchiveRestore class="w-3.5 h-3.5" /> : <Archive class="w-3.5 h-3.5" />}
               onClick={(e) => {
                 e.stopPropagation();
                 void handleToggleArchive(row);
@@ -175,17 +173,17 @@ export function SurchargeListPage() {
               {isArchived ? 'Pulihkan' : 'Archive'}
             </Button>
             <Can permission="crm.surcharge.delete">
-            <Button
-              variant="danger"
-              size="sm"
-              leftIcon={<Trash2 class="w-3.5 h-3.5" />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setDeleteTarget(row);
-              }}
-            >
-              Delete
-            </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                leftIcon={<Trash2 class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeleteTarget(row);
+                }}
+              >
+                Delete
+              </Button>
             </Can>
           </div>
         );
@@ -254,7 +252,14 @@ export function SurchargeListPage() {
           mobileToolbar={
             <div class="space-y-2">
               <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
-              <FilterChipList chips={filterChips()} onClearAll={() => { setScopeFilter('all'); setStatusFilter('all'); setPage(1); }} />
+              <FilterChipList
+                chips={filterChips()}
+                onClearAll={() => {
+                  setScopeFilter('all');
+                  setStatusFilter('all');
+                  setPage(1);
+                }}
+              />
             </div>
           }
           toolbar={
@@ -262,7 +267,10 @@ export function SurchargeListPage() {
               <Select
                 aria-label="Filter Cakupan"
                 value={scopeFilter()}
-                onChange={(e) => { setScopeFilter(e.currentTarget.value as SurchargeScope | 'all'); setPage(1); }}
+                onChange={(e) => {
+                  setScopeFilter(e.currentTarget.value as SurchargeScope | 'all');
+                  setPage(1);
+                }}
                 options={[
                   { value: 'all', label: 'Semua Cakupan' },
                   { value: 'per_size', label: 'Per Ukuran' },
@@ -274,7 +282,10 @@ export function SurchargeListPage() {
               <Select
                 aria-label="Filter Status"
                 value={statusFilter()}
-                onChange={(e) => { setStatusFilter(e.currentTarget.value as SurchargeStatus | 'all'); setPage(1); }}
+                onChange={(e) => {
+                  setStatusFilter(e.currentTarget.value as SurchargeStatus | 'all');
+                  setPage(1);
+                }}
                 options={[
                   { value: 'all', label: 'Semua Status' },
                   { value: 'active', label: 'Aktif' },
@@ -283,7 +294,18 @@ export function SurchargeListPage() {
                 class="w-36"
               />
               <Show when={filterCount() > 0}>
-                <Button variant="ghost" size="sm" leftIcon={<RotateCcw class="w-3.5 h-3.5" />} onClick={() => { setScopeFilter('all'); setStatusFilter('all'); setPage(1); }}>Reset</Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
+                  onClick={() => {
+                    setScopeFilter('all');
+                    setStatusFilter('all');
+                    setPage(1);
+                  }}
+                >
+                  Reset
+                </Button>
               </Show>
             </div>
           }
@@ -309,48 +331,43 @@ export function SurchargeListPage() {
                 </div>
               }
               footer={
-                <div
-                  class="flex items-center justify-end gap-1.5"
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <div class="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                   <Can permission="crm.surcharge.update">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    iconOnlyOnMobile
-                    aria-label={`Edit ${row.name}`}
-                    leftIcon={<Edit3 class="w-3.5 h-3.5" />}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/surcharges/${row.id}/edit`);
-                    }}
-                  >
-                    Edit
-                  </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      iconOnlyOnMobile
+                      aria-label={`Edit ${row.name}`}
+                      leftIcon={<Edit3 class="w-3.5 h-3.5" />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/surcharges/${row.id}/edit`);
+                      }}
+                    >
+                      Edit
+                    </Button>
                   </Can>
                   <Can permission="crm.surcharge.delete">
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    iconOnlyOnMobile
-                    aria-label={`Hapus ${row.name}`}
-                    leftIcon={<Trash2 class="w-3.5 h-3.5" />}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDeleteTarget(row);
-                    }}
-                  >
-                    Delete
-                  </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      iconOnlyOnMobile
+                      aria-label={`Hapus ${row.name}`}
+                      leftIcon={<Trash2 class="w-3.5 h-3.5" />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteTarget(row);
+                      }}
+                    >
+                      Delete
+                    </Button>
                   </Can>
                 </div>
               }
             >
               <div class="flex items-center justify-between text-xs">
                 <StatusBadge domain="surcharge_scope" status={row.scope} />
-                <span class="font-mono font-semibold text-[#131B14]">
-                  {formatRupiah(row.amount)}
-                </span>
+                <span class="font-mono font-semibold text-[#131B14]">{formatRupiah(row.amount)}</span>
               </div>
             </AdaptiveCard>
           )}
@@ -374,11 +391,7 @@ export function SurchargeListPage() {
           <Button variant="ghost" onClick={() => setDeleteTarget(null)}>
             Batal
           </Button>
-          <Button
-            variant="danger"
-            loading={deleteMutation.isPending}
-            onClick={() => void handleConfirmDelete()}
-          >
+          <Button variant="danger" loading={deleteMutation.isPending} onClick={() => void handleConfirmDelete()}>
             Hapus Permanen
           </Button>
         </ModalFooter>
@@ -388,13 +401,20 @@ export function SurchargeListPage() {
         isOpen={filterOpen()}
         onClose={() => setFilterOpen(false)}
         activeCount={filterCount()}
-        onReset={() => { setScopeFilter('all'); setStatusFilter('all'); setPage(1); }}
+        onReset={() => {
+          setScopeFilter('all');
+          setStatusFilter('all');
+          setPage(1);
+        }}
       >
         <FilterSection title="Cakupan">
           <Select
             aria-label="Filter Cakupan"
             value={scopeFilter()}
-            onChange={(e) => { setScopeFilter(e.currentTarget.value as SurchargeScope | 'all'); setPage(1); }}
+            onChange={(e) => {
+              setScopeFilter(e.currentTarget.value as SurchargeScope | 'all');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Cakupan' },
               { value: 'per_size', label: 'Per Ukuran' },
@@ -407,7 +427,10 @@ export function SurchargeListPage() {
           <Select
             aria-label="Filter Status"
             value={statusFilter()}
-            onChange={(e) => { setStatusFilter(e.currentTarget.value as SurchargeStatus | 'all'); setPage(1); }}
+            onChange={(e) => {
+              setStatusFilter(e.currentTarget.value as SurchargeStatus | 'all');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Status' },
               { value: 'active', label: 'Aktif' },

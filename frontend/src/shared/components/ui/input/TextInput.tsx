@@ -12,9 +12,18 @@ export interface TextInputProps extends Omit<JSX.InputHTMLAttributes<HTMLInputEl
 }
 
 export function TextInput(props: TextInputProps) {
-  const [local, rest] = splitProps(props, ['label', 'error', 'hint', 'prefix', 'suffix', 'type', 'class', 'classNames']);
+  const [local, rest] = splitProps(props, [
+    'label',
+    'error',
+    'hint',
+    'prefix',
+    'suffix',
+    'type',
+    'class',
+    'classNames',
+  ]);
   const [showPwd, setShowPwd] = createSignal(false);
-  const inputType = () => (local.type === 'password' && showPwd() ? 'text' : local.type ?? 'text');
+  const inputType = () => (local.type === 'password' && showPwd() ? 'text' : (local.type ?? 'text'));
 
   return (
     <div class={cn('space-y-1.5 min-w-0', local.class, local.classNames?.root)}>

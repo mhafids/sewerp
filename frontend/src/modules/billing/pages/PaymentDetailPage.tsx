@@ -1,16 +1,7 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createEffect, createSignal, For, Show } from 'solid-js';
 import { useNavigate, useParams } from '@solidjs/router';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  CreditCard,
-  ExternalLink,
-  Printer,
-  ShieldAlert,
-  Wallet,
-  XCircle,
-} from 'lucide-solid';
+import { ArrowLeft, CheckCircle2, CreditCard, ExternalLink, Printer, ShieldAlert, Wallet, XCircle } from 'lucide-solid';
 import {
   createBillingOrderDetailQuery,
   createPaymentDetailQuery,
@@ -202,10 +193,7 @@ export function PaymentDetailPage() {
           </Show>
         </div>
 
-        <Show
-          when={!detailQuery.isPending}
-          fallback={<ShimmerSkeleton variant="card" count={2} />}
-        >
+        <Show when={!detailQuery.isPending} fallback={<ShimmerSkeleton variant="card" count={2} />}>
           <Show
             when={detailQuery.data}
             fallback={
@@ -231,18 +219,14 @@ export function PaymentDetailPage() {
                             <StatusBadge domain="gateway_status" status={p().gateway_status!} />
                           </Show>
                         </div>
-                        <span class="text-xs text-[#5F6F62]">
-                          Dicatat {formatDateTimeIndo(p().created_at)}
-                        </span>
+                        <span class="text-xs text-[#5F6F62]">Dicatat {formatDateTimeIndo(p().created_at)}</span>
                       </div>
                     }
                   >
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
                       <div>
                         <Text variant="caption">Nominal Pembayaran</Text>
-                        <div class="mt-1 text-xl font-mono font-bold text-emerald-700">
-                          {formatRupiah(p().amount)}
-                        </div>
+                        <div class="mt-1 text-xl font-mono font-bold text-emerald-700">{formatRupiah(p().amount)}</div>
                       </div>
                       <div>
                         <Text variant="caption">Metode Bayar</Text>
@@ -252,9 +236,7 @@ export function PaymentDetailPage() {
                       </div>
                       <div>
                         <Text variant="caption">Tanggal Bayar</Text>
-                        <div class="mt-1 text-sm font-medium text-[#131B14]">
-                          {formatDateIndo(p().payment_date)}
-                        </div>
+                        <div class="mt-1 text-sm font-medium text-[#131B14]">{formatDateIndo(p().payment_date)}</div>
                       </div>
                       <div>
                         <Text variant="caption">Nomor Referensi</Text>
@@ -265,9 +247,7 @@ export function PaymentDetailPage() {
                       <Show when={(p().gateway_fee ?? 0) > 0}>
                         <div>
                           <Text variant="caption">Biaya Pembayaran</Text>
-                          <div class="mt-1 text-sm font-mono text-amber-700">
-                            {formatRupiah(p().gateway_fee!)}
-                          </div>
+                          <div class="mt-1 text-sm font-mono text-amber-700">{formatRupiah(p().gateway_fee!)}</div>
                         </div>
                         <div>
                           <Text variant="caption">Dana Diterima (Bersih)</Text>
@@ -290,9 +270,7 @@ export function PaymentDetailPage() {
                     <Show
                       when={proofUrl()}
                       fallback={
-                        <Text variant="caption">
-                          Tidak ada foto bukti pembayaran terlampir untuk transaksi ini.
-                        </Text>
+                        <Text variant="caption">Tidak ada foto bukti pembayaran terlampir untuk transaksi ini.</Text>
                       }
                     >
                       {(url) => (
@@ -306,16 +284,12 @@ export function PaymentDetailPage() {
                       )}
                     </Show>
                   </AdaptiveCard>
-
                 </div>
 
                 {/* Right Column: Order Summary & Sibling Payments */}
                 <div class="space-y-5">
                   <AdaptiveCard title="Ringkasan Tagihan Pesanan">
-                    <Show
-                      when={orderQuery.data}
-                      fallback={<ShimmerSkeleton variant="text" count={4} />}
-                    >
+                    <Show when={orderQuery.data} fallback={<ShimmerSkeleton variant="text" count={4} />}>
                       {(ord) => (
                         <div class="space-y-2.5 text-sm">
                           <div class="flex justify-between">
@@ -338,9 +312,7 @@ export function PaymentDetailPage() {
                           </div>
                           <div class="flex justify-between pt-2 border-t border-matcha-200">
                             <span class="font-semibold text-[#131B14]">Sisa Kekurangan</span>
-                            <span class="font-mono font-bold text-rose-700">
-                              {formatRupiah(orderRemaining())}
-                            </span>
+                            <span class="font-mono font-bold text-rose-700">{formatRupiah(orderRemaining())}</span>
                           </div>
                         </div>
                       )}
@@ -363,9 +335,7 @@ export function PaymentDetailPage() {
                               <div class="font-mono font-semibold text-xs text-[#131B14]">
                                 {formatRupiah(sp.amount)}
                               </div>
-                              <div class="text-[11px] text-[#5F6F62]">
-                                {formatDateIndo(sp.payment_date)}
-                              </div>
+                              <div class="text-[11px] text-[#5F6F62]">{formatDateIndo(sp.payment_date)}</div>
                             </div>
                             <StatusBadge domain="payment_record" status={sp.status} />
                           </button>
@@ -390,8 +360,8 @@ export function PaymentDetailPage() {
         <ModalBody>
           <Text variant="body">
             Pastikan mutasi dana sebesar{' '}
-            <strong class="font-mono">{formatRupiah(detailQuery.data?.amount ?? 0)}</strong> sudah
-            diterima sebelum memverifikasi.
+            <strong class="font-mono">{formatRupiah(detailQuery.data?.amount ?? 0)}</strong> sudah diterima sebelum
+            memverifikasi.
           </Text>
         </ModalBody>
         <ModalFooter>
@@ -399,24 +369,15 @@ export function PaymentDetailPage() {
             Batal
           </Button>
           <Can permission="billing.payment.verify">
-          <Button
-            variant="primary"
-            loading={verifyMutation.isPending}
-            onClick={() => void handleConfirmVerify()}
-          >
-            Ya, Verifikasi
-          </Button>
+            <Button variant="primary" loading={verifyMutation.isPending} onClick={() => void handleConfirmVerify()}>
+              Ya, Verifikasi
+            </Button>
           </Can>
         </ModalFooter>
       </AdaptiveSheetModal>
 
       {/* Void Modal */}
-      <AdaptiveSheetModal
-        isOpen={voidOpen()}
-        onClose={() => setVoidOpen(false)}
-        title="Batalkan Pembayaran"
-        size="sm"
-      >
+      <AdaptiveSheetModal isOpen={voidOpen()} onClose={() => setVoidOpen(false)} title="Batalkan Pembayaran" size="sm">
         <ModalBody class="space-y-3">
           <div class="flex items-start gap-2 p-3 rounded-xl bg-rose-50 text-rose-800 text-xs">
             <ShieldAlert class="w-4 h-4 shrink-0 mt-0.5" />
@@ -438,13 +399,9 @@ export function PaymentDetailPage() {
             Tutup
           </Button>
           <Can permission="billing.payment.void">
-          <Button
-            variant="danger"
-            loading={voidMutation.isPending}
-            onClick={() => void handleConfirmVoid()}
-          >
-            Batalkan Transaksi
-          </Button>
+            <Button variant="danger" loading={voidMutation.isPending} onClick={() => void handleConfirmVoid()}>
+              Batalkan Transaksi
+            </Button>
           </Can>
         </ModalFooter>
       </AdaptiveSheetModal>

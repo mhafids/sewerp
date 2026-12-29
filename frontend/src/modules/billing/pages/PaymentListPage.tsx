@@ -1,16 +1,7 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import {
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  Eye,
-  Plus,
-  RefreshCw,
-  RotateCcw,
-  Wallet,
-} from 'lucide-solid';
+import { CheckCircle2, Clock, CreditCard, Eye, Plus, RefreshCw, RotateCcw, Wallet } from 'lucide-solid';
 import {
   createBillingOrdersQuery,
   createPaymentsQuery,
@@ -73,7 +64,9 @@ export function PaymentListPage() {
   // Tab 2: Unpaid / Pending Orders state
   const orderPagination = useStandardPagination({ storageKey: 'sewerp:payments:orders:page-size' });
   const [orderSearch, setOrderSearch] = createSignal('');
-  const [orderPayStatusFilter, setOrderPayStatusFilter] = createSignal<'all' | 'all_unpaid' | 'unpaid' | 'partial' | 'paid'>('all');
+  const [orderPayStatusFilter, setOrderPayStatusFilter] = createSignal<
+    'all' | 'all_unpaid' | 'unpaid' | 'partial' | 'paid'
+  >('all');
   const [orderStatusFilter, setOrderStatusFilter] = createSignal<string>('all');
   const [orderHiddenColumns, setOrderHiddenColumns] = createSignal<string[]>([]);
 
@@ -101,11 +94,7 @@ export function PaymentListPage() {
 
   const hasTxFilters = () =>
     Boolean(
-      txSearch().trim() ||
-        txStatusFilter() !== 'all' ||
-        txMethodFilter() !== 'all' ||
-        txDateFrom() ||
-        txDateTo()
+      txSearch().trim() || txStatusFilter() !== 'all' || txMethodFilter() !== 'all' || txDateFrom() || txDateTo()
     );
 
   const resetTxFilters = () => {
@@ -118,11 +107,7 @@ export function PaymentListPage() {
   };
 
   const hasOrderFilters = () =>
-    Boolean(
-      orderSearch().trim() ||
-        orderPayStatusFilter() !== 'all' ||
-        orderStatusFilter() !== 'all'
-    );
+    Boolean(orderSearch().trim() || orderPayStatusFilter() !== 'all' || orderStatusFilter() !== 'all');
 
   const resetOrderFilters = () => {
     setOrderSearch('');
@@ -133,18 +118,57 @@ export function PaymentListPage() {
 
   const filterCount = () =>
     activeTab() === 'transactions'
-      ? (txStatusFilter() !== 'all' ? 1 : 0) + (txMethodFilter() !== 'all' ? 1 : 0) + (txDateFrom() ? 1 : 0) + (txDateTo() ? 1 : 0)
+      ? (txStatusFilter() !== 'all' ? 1 : 0) +
+        (txMethodFilter() !== 'all' ? 1 : 0) +
+        (txDateFrom() ? 1 : 0) +
+        (txDateTo() ? 1 : 0)
       : (orderPayStatusFilter() !== 'all' ? 1 : 0) + (orderStatusFilter() !== 'all' ? 1 : 0);
 
   const filterChips = () => {
     const chips: { label: string; onRemove: () => void }[] = [];
     if (activeTab() === 'transactions') {
-      if (txStatusFilter() !== 'all') chips.push({ label: `Status: ${txStatusFilter()}`, onRemove: () => { setTxStatusFilter('all'); txPagination.resetPage(); } });
-      if (txMethodFilter() !== 'all') chips.push({ label: `Metode: ${txMethodFilter()}`, onRemove: () => { setTxMethodFilter('all'); txPagination.resetPage(); } });
-      if (txDateFrom() || txDateTo()) chips.push({ label: `${txDateFrom() || '...'} s/d ${txDateTo() || '...'}`, onRemove: () => { setTxDateFrom(''); setTxDateTo(''); txPagination.resetPage(); } });
+      if (txStatusFilter() !== 'all')
+        chips.push({
+          label: `Status: ${txStatusFilter()}`,
+          onRemove: () => {
+            setTxStatusFilter('all');
+            txPagination.resetPage();
+          },
+        });
+      if (txMethodFilter() !== 'all')
+        chips.push({
+          label: `Metode: ${txMethodFilter()}`,
+          onRemove: () => {
+            setTxMethodFilter('all');
+            txPagination.resetPage();
+          },
+        });
+      if (txDateFrom() || txDateTo())
+        chips.push({
+          label: `${txDateFrom() || '...'} s/d ${txDateTo() || '...'}`,
+          onRemove: () => {
+            setTxDateFrom('');
+            setTxDateTo('');
+            txPagination.resetPage();
+          },
+        });
     } else {
-      if (orderPayStatusFilter() !== 'all') chips.push({ label: `Status Bayar: ${orderPayStatusFilter()}`, onRemove: () => { setOrderPayStatusFilter('all'); orderPagination.resetPage(); } });
-      if (orderStatusFilter() !== 'all') chips.push({ label: `Status Pesanan: ${orderStatusFilter()}`, onRemove: () => { setOrderStatusFilter('all'); orderPagination.resetPage(); } });
+      if (orderPayStatusFilter() !== 'all')
+        chips.push({
+          label: `Status Bayar: ${orderPayStatusFilter()}`,
+          onRemove: () => {
+            setOrderPayStatusFilter('all');
+            orderPagination.resetPage();
+          },
+        });
+      if (orderStatusFilter() !== 'all')
+        chips.push({
+          label: `Status Pesanan: ${orderStatusFilter()}`,
+          onRemove: () => {
+            setOrderStatusFilter('all');
+            orderPagination.resetPage();
+          },
+        });
     }
     return chips;
   };
@@ -170,20 +194,14 @@ export function PaymentListPage() {
       key: 'payment_date',
       header: 'Tanggal',
       width: '130px',
-      cell: (row) => (
-        <span class="text-sm text-[#435246] whitespace-nowrap">
-          {formatDateIndo(row.payment_date)}
-        </span>
-      ),
+      cell: (row) => <span class="text-sm text-[#435246] whitespace-nowrap">{formatDateIndo(row.payment_date)}</span>,
     },
     {
       key: 'customer_name',
       header: 'Pelanggan & Pesanan',
       cell: (row) => (
         <div class="min-w-0">
-          <div class="font-semibold text-[#131B14] truncate">
-            {row.customer_name || 'Pelanggan'}
-          </div>
+          <div class="font-semibold text-[#131B14] truncate">{row.customer_name || 'Pelanggan'}</div>
           <div class="text-xs text-[#5F6F62] truncate">
             <a
               href={`/orders/${row.order_id}`}
@@ -206,13 +224,9 @@ export function PaymentListPage() {
       numeric: true,
       cell: (row) => (
         <div class="text-right">
-          <div class="font-mono font-bold tabular-nums text-emerald-700">
-            {formatRupiah(row.amount)}
-          </div>
+          <div class="font-mono font-bold tabular-nums text-emerald-700">{formatRupiah(row.amount)}</div>
           <Show when={(row.gateway_fee ?? 0) > 0}>
-            <div class="text-[11px] text-[#5F6F62] font-mono">
-              Fee {formatRupiah(row.gateway_fee!)}
-            </div>
+            <div class="text-[11px] text-[#5F6F62] font-mono">Fee {formatRupiah(row.gateway_fee!)}</div>
           </Show>
         </div>
       ),
@@ -236,34 +250,23 @@ export function PaymentListPage() {
       header: 'Aksi',
       align: 'right',
       cell: (row) => (
-        <div
-          class="inline-flex items-center justify-end gap-1.5"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate(`/payments/${row.id}`)}
-          >
+        <div class="inline-flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <Button variant="outline" size="sm" onClick={() => navigate(`/payments/${row.id}`)}>
             Detail
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => window.open(`/orders/${row.order_id}/print/nota`, '_blank')}
-          >
+          <Button variant="ghost" size="sm" onClick={() => window.open(`/orders/${row.order_id}/print/nota`, '_blank')}>
             Nota
           </Button>
           <Show when={isOwner() && row.status === 'recorded'}>
             <Can permission="billing.payment.verify">
-            <Button
-              variant="primary"
-              size="sm"
-              leftIcon={<CheckCircle2 class="w-3.5 h-3.5" />}
-              onClick={() => setVerifyTarget(row)}
-            >
-              Verifikasi
-            </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon={<CheckCircle2 class="w-3.5 h-3.5" />}
+                onClick={() => setVerifyTarget(row)}
+              >
+                Verifikasi
+              </Button>
             </Can>
           </Show>
         </div>
@@ -319,11 +322,7 @@ export function PaymentListPage() {
       numeric: true,
       cell: (row) => {
         const remaining = Math.max(0, row.total_amount - row.paid_amount);
-        return (
-          <span class="font-mono font-bold tabular-nums text-rose-700">
-            {formatRupiah(remaining)}
-          </span>
-        );
+        return <span class="font-mono font-bold tabular-nums text-rose-700">{formatRupiah(remaining)}</span>;
       },
     },
     {
@@ -337,11 +336,7 @@ export function PaymentListPage() {
       align: 'right',
       cell: (row) => (
         <div class="inline-flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate(`/payments/orders/${row.id}`)}
-          >
+          <Button variant="outline" size="sm" onClick={() => navigate(`/payments/orders/${row.id}`)}>
             Detail
           </Button>
           <Show when={row.payment_status !== 'paid'}>
@@ -385,11 +380,7 @@ export function PaymentListPage() {
           </Can>
         </div>
 
-        <Tabs
-          value={activeTab()}
-          onChange={(v) => setActiveTab(v as 'transactions' | 'unpaid')}
-          variant="pill"
-        >
+        <Tabs value={activeTab()} onChange={(v) => setActiveTab(v as 'transactions' | 'unpaid')} variant="pill">
           <TabList>
             <Tab value="transactions">Riwayat Transaksi</Tab>
             <Tab value="unpaid">Tagihan &amp; Pesanan</Tab>
@@ -417,7 +408,12 @@ export function PaymentListPage() {
               mobileToolbar={
                 <div class="space-y-2">
                   <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
-                  <FilterChipList chips={filterChips()} onClearAll={() => { resetTxFilters(); }} />
+                  <FilterChipList
+                    chips={filterChips()}
+                    onClearAll={() => {
+                      resetTxFilters();
+                    }}
+                  />
                 </div>
               }
               toolbar={
@@ -518,21 +514,19 @@ export function PaymentListPage() {
                     <span class="text-xs text-[#5F6F62]">
                       {METHOD_LABELS[row.payment_method] ?? row.payment_method}
                     </span>
-                    <span class="font-mono font-bold text-emerald-700">
-                      {formatRupiah(row.amount)}
-                    </span>
+                    <span class="font-mono font-bold text-emerald-700">{formatRupiah(row.amount)}</span>
                   </div>
                   <Show when={isOwner() && row.status === 'recorded'}>
                     <div class="mt-3 flex justify-end" onClick={(e) => e.stopPropagation()}>
                       <Can permission="billing.payment.verify">
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        leftIcon={<CheckCircle2 class="w-3.5 h-3.5" />}
-                        onClick={() => setVerifyTarget(row)}
-                      >
-                        Verifikasi
-                      </Button>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          leftIcon={<CheckCircle2 class="w-3.5 h-3.5" />}
+                          onClick={() => setVerifyTarget(row)}
+                        >
+                          Verifikasi
+                        </Button>
                       </Can>
                     </div>
                   </Show>
@@ -563,7 +557,12 @@ export function PaymentListPage() {
               mobileToolbar={
                 <div class="space-y-2">
                   <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
-                  <FilterChipList chips={filterChips()} onClearAll={() => { resetOrderFilters(); }} />
+                  <FilterChipList
+                    chips={filterChips()}
+                    onClearAll={() => {
+                      resetOrderFilters();
+                    }}
+                  />
                 </div>
               }
               toolbar={
@@ -631,9 +630,7 @@ export function PaymentListPage() {
                     header={
                       <div class="flex items-start justify-between gap-2 w-full">
                         <div class="min-w-0">
-                          <div class="font-semibold text-sm text-[#131B14] truncate">
-                            {row.customer_name_snapshot}
-                          </div>
+                          <div class="font-semibold text-sm text-[#131B14] truncate">{row.customer_name_snapshot}</div>
                           <div class="text-xs text-[#5F6F62]">Pesanan #{row.order_number}</div>
                         </div>
                         <StatusBadge domain="payment" status={row.payment_status} />
@@ -643,15 +640,11 @@ export function PaymentListPage() {
                     <div class="grid grid-cols-2 gap-2 text-xs">
                       <div>
                         <span class="text-[#5F6F62] block">Total Tagihan</span>
-                        <span class="font-mono font-semibold text-[#131B14]">
-                          {formatRupiah(row.total_amount)}
-                        </span>
+                        <span class="font-mono font-semibold text-[#131B14]">{formatRupiah(row.total_amount)}</span>
                       </div>
                       <div>
                         <span class="text-[#5F6F62] block">Sisa Kekurangan</span>
-                        <span class="font-mono font-bold text-rose-700">
-                          {formatRupiah(remaining)}
-                        </span>
+                        <span class="font-mono font-bold text-rose-700">{formatRupiah(remaining)}</span>
                       </div>
                     </div>
                     <div class="mt-3 flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -685,19 +678,24 @@ export function PaymentListPage() {
         </Tabs>
       </div>
 
-
       <MobileFilterSheet
         isOpen={filterOpen()}
         onClose={() => setFilterOpen(false)}
         activeCount={filterCount()}
-        onReset={() => { if (activeTab() === 'transactions') resetTxFilters(); else resetOrderFilters(); }}
+        onReset={() => {
+          if (activeTab() === 'transactions') resetTxFilters();
+          else resetOrderFilters();
+        }}
       >
         <Show when={activeTab() === 'transactions'}>
           <FilterSection title="Status Verifikasi">
             <Select
               aria-label="Filter Status Verifikasi"
               value={txStatusFilter()}
-              onChange={(e) => { setTxStatusFilter(e.currentTarget.value as PaymentStatus | 'all'); txPagination.resetPage(); }}
+              onChange={(e) => {
+                setTxStatusFilter(e.currentTarget.value as PaymentStatus | 'all');
+                txPagination.resetPage();
+              }}
               options={[
                 { value: 'all', label: 'Semua Status' },
                 { value: 'recorded', label: 'Menunggu (Tercatat)' },
@@ -710,7 +708,10 @@ export function PaymentListPage() {
             <Select
               aria-label="Filter Metode Pembayaran"
               value={txMethodFilter()}
-              onChange={(e) => { setTxMethodFilter(e.currentTarget.value as PaymentMethod | 'all'); txPagination.resetPage(); }}
+              onChange={(e) => {
+                setTxMethodFilter(e.currentTarget.value as PaymentMethod | 'all');
+                txPagination.resetPage();
+              }}
               options={[
                 { value: 'all', label: 'Semua Metode' },
                 { value: 'manual_transfer', label: 'Transfer Manual' },
@@ -721,8 +722,26 @@ export function PaymentListPage() {
           </FilterSection>
           <FilterSection title="Tanggal">
             <div class="grid grid-cols-2 gap-2">
-              <input type="date" value={txDateFrom()} max={txDateTo() || undefined} onInput={(e) => { setTxDateFrom(e.currentTarget.value); txPagination.resetPage(); }} class="h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
-              <input type="date" value={txDateTo()} min={txDateFrom() || undefined} onInput={(e) => { setTxDateTo(e.currentTarget.value); txPagination.resetPage(); }} class="h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+              <input
+                type="date"
+                value={txDateFrom()}
+                max={txDateTo() || undefined}
+                onInput={(e) => {
+                  setTxDateFrom(e.currentTarget.value);
+                  txPagination.resetPage();
+                }}
+                class="h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+              />
+              <input
+                type="date"
+                value={txDateTo()}
+                min={txDateFrom() || undefined}
+                onInput={(e) => {
+                  setTxDateTo(e.currentTarget.value);
+                  txPagination.resetPage();
+                }}
+                class="h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+              />
             </div>
           </FilterSection>
         </Show>
@@ -731,7 +750,10 @@ export function PaymentListPage() {
             <Select
               aria-label="Filter Status Pembayaran"
               value={orderPayStatusFilter()}
-              onChange={(e) => { setOrderPayStatusFilter(e.currentTarget.value as 'all' | 'all_unpaid' | 'unpaid' | 'partial' | 'paid'); orderPagination.resetPage(); }}
+              onChange={(e) => {
+                setOrderPayStatusFilter(e.currentTarget.value as 'all' | 'all_unpaid' | 'unpaid' | 'partial' | 'paid');
+                orderPagination.resetPage();
+              }}
               options={[
                 { value: 'all', label: 'Semua Status Bayar' },
                 { value: 'all_unpaid', label: 'Belum Lunas & Sebagian' },
@@ -745,7 +767,10 @@ export function PaymentListPage() {
             <Select
               aria-label="Filter Status Pesanan"
               value={orderStatusFilter()}
-              onChange={(e) => { setOrderStatusFilter(e.currentTarget.value); orderPagination.resetPage(); }}
+              onChange={(e) => {
+                setOrderStatusFilter(e.currentTarget.value);
+                orderPagination.resetPage();
+              }}
               options={[
                 { value: 'all', label: 'Semua Status Pesanan' },
                 { value: 'waiting-payment', label: 'Menunggu Pembayaran' },
@@ -769,19 +794,15 @@ export function PaymentListPage() {
         <ModalBody>
           <Text variant="body">
             Verifikasi mutasi pembayaran sebesar{' '}
-            <strong class="font-mono">{formatRupiah(verifyTarget()?.amount ?? 0)}</strong> untuk
-            Order <strong>#{verifyTarget()?.order_number || verifyTarget()?.order_id}</strong>?
+            <strong class="font-mono">{formatRupiah(verifyTarget()?.amount ?? 0)}</strong> untuk Order{' '}
+            <strong>#{verifyTarget()?.order_number || verifyTarget()?.order_id}</strong>?
           </Text>
         </ModalBody>
         <ModalFooter>
           <Button variant="outline" onClick={() => setVerifyTarget(null)}>
             Batal
           </Button>
-          <Button
-            variant="primary"
-            loading={verifyMutation.isPending}
-            onClick={() => void handleConfirmVerify()}
-          >
+          <Button variant="primary" loading={verifyMutation.isPending} onClick={() => void handleConfirmVerify()}>
             Ya, Verifikasi
           </Button>
         </ModalFooter>

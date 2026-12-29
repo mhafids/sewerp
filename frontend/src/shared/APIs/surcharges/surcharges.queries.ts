@@ -25,10 +25,7 @@ export const SURCHARGES_QUERY_KEYS = {
   detail: (id: string) => ['crm', 'surcharges', 'detail', id] as const,
 };
 
-export function createSurchargesQuery(
-  params?: () => SurchargeListParams | undefined,
-  customClient?: QueryClient
-) {
+export function createSurchargesQuery(params?: () => SurchargeListParams | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -61,10 +58,7 @@ export function createSurchargeLookupQuery(
   );
 }
 
-export function createSurchargeDetailQuery(
-  id: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createSurchargeDetailQuery(id: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -83,9 +77,7 @@ export function createCreateSurchargeMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: (
-        payload: { input: CreateSurchargeInput; idempotencyKey?: string } | CreateSurchargeInput
-      ) => {
+      mutationFn: (payload: { input: CreateSurchargeInput; idempotencyKey?: string } | CreateSurchargeInput) => {
         if ('input' in payload) {
           return createSurcharge(payload.input, payload.idempotencyKey);
         }
@@ -126,8 +118,7 @@ export function createArchiveSurchargeMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({ id, archived = true }: { id: string; archived?: boolean }) =>
-        archiveSurcharge(id, archived),
+      mutationFn: ({ id, archived = true }: { id: string; archived?: boolean }) => archiveSurcharge(id, archived),
       onSuccess: (updated) => {
         client.setQueryData(SURCHARGES_QUERY_KEYS.detail(updated.id), updated);
         void client.invalidateQueries({ queryKey: SURCHARGES_QUERY_KEYS.all });

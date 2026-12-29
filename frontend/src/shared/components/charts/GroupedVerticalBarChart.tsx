@@ -109,10 +109,7 @@ export function GroupedVerticalBarChart(rawProps: GroupedVerticalBarChartProps) 
           ariaLabel={props.chartTitle ?? 'Grafik batang berkelompok'}
         >
           {(layout) => {
-            const groupBand = bandScale(groups().length, [
-              layout.margins.left,
-              layout.margins.left + layout.plotWidth,
-            ]);
+            const groupBand = bandScale(groups().length, [layout.margins.left, layout.margins.left + layout.plotWidth]);
             const baselineY = layout.margins.top + layout.plotHeight;
             const sel = () => selectedLegends();
 
@@ -135,10 +132,7 @@ export function GroupedVerticalBarChart(rawProps: GroupedVerticalBarChartProps) 
                         : Math.min(24, subBand().bandwidth);
 
                     return (
-                      <g
-                        onMouseEnter={() => setHoveredGroupIdx(gIdx())}
-                        onMouseLeave={() => setHoveredGroupIdx(null)}
-                      >
+                      <g onMouseEnter={() => setHoveredGroupIdx(gIdx())} onMouseLeave={() => setHoveredGroupIdx(null)}>
                         <For each={activeSeries()}>
                           {(s, sIdx) => {
                             const barTop = () => layout.yScale(safeNumber(s.data, 0));

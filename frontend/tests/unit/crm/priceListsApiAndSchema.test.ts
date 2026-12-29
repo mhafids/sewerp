@@ -130,7 +130,12 @@ describe('Price Lists & Surcharges Zod Strict Schema & Constant API', () => {
           item_name: 'Item Tier',
           tiers: [] as { min_qty: number; unit_price: number }[],
           description: 'Deskripsi tier',
-          mockups: [] as { file_name: string; mime_type: 'image/webp' | 'application/pdf'; url: string; size_bytes: number }[],
+          mockups: [] as {
+            file_name: string;
+            mime_type: 'image/webp' | 'application/pdf';
+            url: string;
+            size_bytes: number;
+          }[],
           surcharge_ids: [] as string[],
         },
       ],
@@ -150,9 +155,7 @@ describe('Price Lists & Surcharges Zod Strict Schema & Constant API', () => {
     });
     expect(overlapping.success).toBe(false);
     if (!overlapping.success) {
-      expect(
-        overlapping.error.issues.some((issue) => issue.message.includes('tumpang tindih'))
-      ).toBe(true);
+      expect(overlapping.error.issues.some((issue) => issue.message.includes('tumpang tindih'))).toBe(true);
     }
 
     const missingBaseTier = priceListFormSchema.safeParse({
@@ -166,9 +169,7 @@ describe('Price Lists & Surcharges Zod Strict Schema & Constant API', () => {
     });
     expect(missingBaseTier.success).toBe(false);
     if (!missingBaseTier.success) {
-      expect(
-        missingBaseTier.error.issues.some((issue) => issue.message.includes('min. qty 1'))
-      ).toBe(true);
+      expect(missingBaseTier.error.issues.some((issue) => issue.message.includes('min. qty 1'))).toBe(true);
     }
 
     const valid = priceListFormSchema.safeParse({

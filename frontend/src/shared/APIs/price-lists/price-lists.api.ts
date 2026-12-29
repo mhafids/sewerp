@@ -3,10 +3,7 @@ import { API_ENDPOINTS } from '../endpoints';
 import { searchCustomersLookup } from '../customers/customers.api';
 import type { CustomerLookupItem } from '../customers/customers.types';
 import { ProblemDetailsException, type ApiResponse } from '../types';
-import {
-  createPriceListPayloadSchema,
-  updatePriceListPayloadSchema,
-} from './price-lists.schema';
+import { createPriceListPayloadSchema, updatePriceListPayloadSchema } from './price-lists.schema';
 import type {
   AvailablePriceListCustomer,
   CreatePriceListInput,
@@ -63,10 +60,7 @@ export interface AssetAccessLinkResponse {
  * 1) Request single-use upload_key with TTL
  * 2) Upload multipart/form-data with Idempotency-Key (UUIDv7)
  */
-export async function uploadPriceListMockup(
-  formData: FormData,
-  idempotencyKey?: string
-): Promise<PriceListMockup> {
+export async function uploadPriceListMockup(formData: FormData, idempotencyKey?: string): Promise<PriceListMockup> {
   const entry = formData.get('file');
   if (!(entry instanceof File)) {
     throw new ProblemDetailsException({
@@ -81,8 +75,8 @@ export async function uploadPriceListMockup(
   const declaredMime = isPdf
     ? 'application/pdf'
     : entry.type && entry.type.startsWith('image/')
-    ? entry.type
-    : 'image/webp';
+      ? entry.type
+      : 'image/webp';
 
   const keyRes = await apiClient<UploadKeyResponse>(API_ENDPOINTS.ASSET_UPLOAD_KEYS, {
     method: 'POST',
@@ -119,29 +113,21 @@ export async function createAssetAccessLink(
   assetId: string,
   action: 'view' | 'download'
 ): Promise<AssetAccessLinkResponse> {
-  const res = await apiClient<AssetAccessLinkResponse>(
-    API_ENDPOINTS.ASSET_ACCESS_LINKS(assetId),
-    {
-      method: 'POST',
-      body: JSON.stringify({ action }),
-    }
-  );
+  const res = await apiClient<AssetAccessLinkResponse>(API_ENDPOINTS.ASSET_ACCESS_LINKS(assetId), {
+    method: 'POST',
+    body: JSON.stringify({ action }),
+  });
   return res.data;
 }
 
-export async function fetchPriceLists(
-  params?: PriceListListParams
-): Promise<ApiResponse<PriceList[]>> {
+export async function fetchPriceLists(params?: PriceListListParams): Promise<ApiResponse<PriceList[]>> {
   return apiClient<PriceList[]>(API_ENDPOINTS.PRICE_LISTS, {
     method: 'GET',
     params: {
       page: params?.page,
       per_page: params?.per_page,
       search: params?.search?.trim() || undefined,
-      customer_ids:
-        params?.customer_ids && params.customer_ids.length > 0
-          ? params.customer_ids.join(',')
-          : undefined,
+      customer_ids: params?.customer_ids && params.customer_ids.length > 0 ? params.customer_ids.join(',') : undefined,
       status: params?.status,
       has_upcharge: params?.has_upcharge,
       sort_by: params?.sort_by,
@@ -150,10 +136,7 @@ export async function fetchPriceLists(
   });
 }
 
-export async function searchPriceListsLookup(
-  customerId: string,
-  q: string
-): Promise<PriceListLookupItem[]> {
+export async function searchPriceListsLookup(customerId: string, q: string): Promise<PriceListLookupItem[]> {
   const res = await apiClient<PriceListLookupItem[]>(API_ENDPOINTS.PRICE_LISTS_SEARCH, {
     method: 'GET',
     params: {
@@ -165,16 +148,13 @@ export async function searchPriceListsLookup(
 }
 
 export async function fetchAvailablePriceListCustomers(): Promise<AvailablePriceListCustomer[]> {
-  const res = await apiClient<AvailablePriceListCustomer[]>(
-    API_ENDPOINTS.PRICE_LISTS_AVAILABLE_CUSTOMERS,
-    { method: 'GET' }
-  );
+  const res = await apiClient<AvailablePriceListCustomer[]>(API_ENDPOINTS.PRICE_LISTS_AVAILABLE_CUSTOMERS, {
+    method: 'GET',
+  });
   return res.data;
 }
 
-export async function searchPriceListCustomerOptions(
-  q: string
-): Promise<CustomerLookupItem[]> {
+export async function searchPriceListCustomerOptions(q: string): Promise<CustomerLookupItem[]> {
   return searchCustomersLookup(q);
 }
 
@@ -192,10 +172,7 @@ export async function fetchPriceListById(id: string): Promise<PriceList | null> 
   }
 }
 
-export async function createPriceList(
-  input: CreatePriceListInput,
-  idempotencyKey?: string
-): Promise<PriceList> {
+export async function createPriceList(input: CreatePriceListInput, idempotencyKey?: string): Promise<PriceList> {
   const parsed = createPriceListPayloadSchema.safeParse(input);
   if (!parsed.success) {
     throw new ProblemDetailsException({

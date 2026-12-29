@@ -9,8 +9,8 @@
       "  lists: () => ['${2:domain}', '${3:resource}', 'list'] as const,",
       "  list: (params?: ${4:ListParams}) => ['${2:domain}', '${3:resource}', 'list', params ?? {}] as const,",
       "  detail: (id: string) => ['${2:domain}', '${3:resource}', 'detail', id] as const,",
-      "};"
-    ]
+      "};",
+    ],
   },
   "SewERP createQuery Wrapper": {
     "scope": "typescript,typescriptreact",
@@ -32,8 +32,8 @@
       "    },",
       "    () => client",
       "  );",
-      "}"
-    ]
+      "}",
+    ],
   },
   "SewERP createMutation Wrapper": {
     "scope": "typescript,typescriptreact",
@@ -51,8 +51,8 @@
       "    }),",
       "    () => client",
       "  );",
-      "}"
-    ]
+      "}",
+    ],
   },
   "SewERP apiClient GET": {
     "scope": "typescript,typescriptreact",
@@ -70,8 +70,8 @@
       "      search: params?.search?.trim() || undefined,",
       "    },",
       "  });",
-      "}"
-    ]
+      "}",
+    ],
   },
   "SewERP apiClient Idempotent Mutation": {
     "scope": "typescript,typescriptreact",
@@ -93,8 +93,8 @@
       "    body: JSON.stringify(parsed.data),",
       "  });",
       "  return res.data;",
-      "}"
-    ]
+      "}",
+    ],
   },
   "SewERP Zod Strict Schema": {
     "scope": "typescript,typescriptreact",
@@ -110,8 +110,8 @@
       "      .max(120, '${3:Nama} maksimal 120 karakter'),",
       "    $0",
       "  })",
-      "  .strict();"
-    ]
+      "  .strict();",
+    ],
   },
   "SewERP ProblemDetails Error Catch": {
     "scope": "typescript,typescriptreact",
@@ -126,7 +126,7 @@
       "    return;",
       "  }",
       "  toast.error('${1:Terjadi kesalahan saat memproses permintaan.}');",
-      "}"
-    ]
-  }
+      "}",
+    ],
+  },
 }

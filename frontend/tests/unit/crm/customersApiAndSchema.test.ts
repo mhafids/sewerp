@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   archiveCustomer,
   createCustomer,
@@ -10,10 +10,18 @@ import {
   resetCustomersStore,
   updateCustomer,
 } from '@/shared/APIs';
+import { installPriceListAndSurchargeFetchMock } from './mockPriceListFetch';
 
 describe('Customers Zod Strict Schema & Mock API', () => {
+  let restoreFetch: (() => void) | undefined;
+
   beforeEach(() => {
     resetCustomersStore();
+    restoreFetch = installPriceListAndSurchargeFetchMock();
+  });
+
+  afterEach(() => {
+    restoreFetch?.();
   });
 
   it('rejects unknown keys via .strict()', () => {

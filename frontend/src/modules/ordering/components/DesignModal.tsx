@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { Modal } from '@/shared/components/ui/Modal';
+import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { useToast } from '@/shared/hooks/useToast';
@@ -47,12 +47,12 @@ export function DesignModal(props: DesignModalProps) {
   };
 
   return (
-    <Modal
+    <AdaptiveSheetModal
       isOpen={props.isOpen}
       onClose={props.onClose}
       title="Unggah Desain & Bukti ACC WhatsApp"
       description="Produksi baru bisa dimulai setelah desain disetujui pelanggan."
-      maxWidth="lg"
+      size="lg"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
         <div>
@@ -103,6 +103,6 @@ export function DesignModal(props: DesignModalProps) {
           </Button>
         </div>
       </form>
-    </Modal>
+    </AdaptiveSheetModal>
   );
 }

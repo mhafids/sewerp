@@ -1,9 +1,5 @@
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import {
-  createCouriersQuery,
-  createShippingTrackingMutation,
-  type ShippingTracking,
-} from '@/shared/APIs';
+import { createCouriersQuery, createShippingTrackingMutation, type ShippingTracking } from '@/shared/APIs';
 import {
   AdaptiveCard,
   AppShell,
@@ -78,8 +74,7 @@ export function CekResiPage() {
       });
       setResult(res);
     } catch (err: any) {
-      const message =
-        err?.problem?.detail || err?.message || 'Gagal cek resi. Coba lagi beberapa saat.';
+      const message = err?.problem?.detail || err?.message || 'Gagal cek resi. Coba lagi beberapa saat.';
       setSubmitError(message);
       toast.error(message);
     }
@@ -94,8 +89,8 @@ export function CekResiPage() {
             <span>Cek Resi</span>
           </Heading>
           <Text variant="caption" class="mt-0.5">
-            Lacak resi Biteship dan KALOG. Resi yang sudah ada di pengiriman SewERP terdeteksi
-            otomatis; selain itu pilih kurir dulu agar hanya satu permintaan eksternal dilakukan.
+            Lacak resi Biteship dan KALOG. Resi yang sudah ada di pengiriman SewERP terdeteksi otomatis; selain itu
+            pilih kurir dulu agar hanya satu permintaan eksternal dilakukan.
           </Text>
         </div>
 
@@ -135,8 +130,7 @@ export function CekResiPage() {
                   <div class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
                     <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5" />
                     <span>
-                      Gagal memuat daftar kurir. Resi yang ada di SewERP tetap bisa dicek tanpa
-                      memilih kurir.
+                      Gagal memuat daftar kurir. Resi yang ada di SewERP tetap bisa dicek tanpa memilih kurir.
                     </span>
                   </div>
                 </Show>
@@ -204,14 +198,7 @@ export function CekResiPage() {
                         </div>
                       </div>
 
-                      <Show
-                        when={
-                          tr().driver_name ||
-                          tr().driver_phone ||
-                          tr().driver_plate_number ||
-                          tr().link
-                        }
-                      >
+                      <Show when={tr().driver_name || tr().driver_phone || tr().driver_plate_number || tr().link}>
                         <div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
                           <div class="text-sm font-semibold text-[#131B14] flex items-center gap-1.5">
                             <User class="w-4 h-4" /> Informasi Kurir
@@ -264,9 +251,7 @@ export function CekResiPage() {
                                     <div class="text-[#435246] mt-0.5">{ev.note}</div>
                                   </Show>
                                   <Show when={ev.updated_at}>
-                                    <div class="text-[11px] text-[#5F6F62] mt-0.5">
-                                      {ev.updated_at}
-                                    </div>
+                                    <div class="text-[11px] text-[#5F6F62] mt-0.5">{ev.updated_at}</div>
                                   </Show>
                                 </li>
                               )}

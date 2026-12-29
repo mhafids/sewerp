@@ -1,10 +1,6 @@
 import { createMutation, createQuery, type QueryClient } from '@tanstack/solid-query';
 import { resolveQueryClient } from '../queryClient';
-import {
-  fetchNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-} from './notifications.api';
+import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from './notifications.api';
 import type { NotificationsListPayload } from './notifications.types';
 
 export const NOTIFICATIONS_QUERY_KEY = ['shared', 'notifications'] as const;
@@ -34,9 +30,7 @@ export function createMarkNotificationReadMutation(customClient?: QueryClient) {
         client.setQueryData<NotificationsListPayload>(NOTIFICATIONS_QUERY_KEY, (prev) => {
           if (!prev) return { items: [], unread_count: data.unread_count };
           return {
-            items: prev.items.map((item) =>
-              item.id === id ? { ...item, read: true } : item
-            ),
+            items: prev.items.map((item) => (item.id === id ? { ...item, read: true } : item)),
             unread_count: data.unread_count,
           };
         });

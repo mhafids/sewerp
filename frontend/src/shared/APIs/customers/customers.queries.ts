@@ -8,11 +8,7 @@ import {
   fetchCustomers,
   updateCustomer,
 } from './customers.api';
-import type {
-  CreateCustomerInput,
-  CustomerListParams,
-  UpdateCustomerInput,
-} from './customers.types';
+import type { CreateCustomerInput, CustomerListParams, UpdateCustomerInput } from './customers.types';
 
 export const CUSTOMERS_QUERY_KEYS = {
   all: ['crm', 'customers'] as const,
@@ -22,10 +18,7 @@ export const CUSTOMERS_QUERY_KEYS = {
   detail: (id: string) => ['crm', 'customers', 'detail', id] as const,
 };
 
-export function createCustomersQuery(
-  params?: () => CustomerListParams | undefined,
-  customClient?: QueryClient
-) {
+export function createCustomersQuery(params?: () => CustomerListParams | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -39,10 +32,7 @@ export function createCustomersQuery(
   );
 }
 
-export function createCustomerDetailQuery(
-  id: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createCustomerDetailQuery(id: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -61,9 +51,7 @@ export function createCreateCustomerMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: (
-        payload: { input: CreateCustomerInput; idempotencyKey?: string } | CreateCustomerInput
-      ) => {
+      mutationFn: (payload: { input: CreateCustomerInput; idempotencyKey?: string } | CreateCustomerInput) => {
         if ('input' in payload) {
           return createCustomer(payload.input, payload.idempotencyKey);
         }
@@ -104,8 +92,7 @@ export function createArchiveCustomerMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({ id, archived = true }: { id: string; archived?: boolean }) =>
-        archiveCustomer(id, archived),
+      mutationFn: ({ id, archived = true }: { id: string; archived?: boolean }) => archiveCustomer(id, archived),
       onSuccess: (updated) => {
         client.setQueryData(CUSTOMERS_QUERY_KEYS.detail(updated.id), updated);
         void client.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEYS.all });

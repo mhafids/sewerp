@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  clearSession,
-  hasAnyPermission,
-  hasPermission,
-  setSessionUser,
-} from '@/modules/auth/stores/session.store';
+import { clearSession, hasAnyPermission, hasPermission, setSessionUser } from '@/modules/auth/stores/session.store';
 import { resolveSidebarConfig } from '@/shared/constants/navigation';
 
 function user(overrides: Partial<Parameters<typeof setSessionUser>[0]> = {}) {

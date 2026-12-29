@@ -20,8 +20,7 @@ export const API_ENDPOINTS = {
   MENUS: '/api/v1/iam/menus',
   MENU_DETAIL: (id: string) => `/api/v1/iam/menus/${id}`,
   MENU_ACTIONS: (id: string) => `/api/v1/iam/menus/${id}/actions`,
-  MENU_ACTION_DETAIL: (id: string, actionId: string) =>
-    `/api/v1/iam/menus/${id}/actions/${actionId}`,
+  MENU_ACTION_DETAIL: (id: string, actionId: string) => `/api/v1/iam/menus/${id}/actions/${actionId}`,
 
   // CRM
   CUSTOMERS: '/api/v1/crm/customers',
@@ -78,7 +77,8 @@ export const API_ENDPOINTS = {
   PAYMENT_GATEWAY_STATUS: (id: string) => `/api/v1/billing/payment-gateways/${id}/status`,
   PAYMENT_GATEWAY_FEE: (id: string) => `/api/v1/billing/payment-gateways/${id}/fee`,
   PAYMENT_GATEWAY_ACCOUNTS: (id: string) => `/api/v1/billing/payment-gateways/${id}/accounts`,
-  PAYMENT_GATEWAY_ACCOUNT: (id: string, accountId: string) => `/api/v1/billing/payment-gateways/${id}/accounts/${accountId}`,
+  PAYMENT_GATEWAY_ACCOUNT: (id: string, accountId: string) =>
+    `/api/v1/billing/payment-gateways/${id}/accounts/${accountId}`,
   MANUAL_TRANSFER_ACCOUNTS: '/api/v1/billing/payment-gateways/manual-transfer-accounts',
 
   // Belibayar Direct API
@@ -90,24 +90,18 @@ export const API_ENDPOINTS = {
   BELIBAYAR_PAYMENT_STATUS: (id: string) => `/api/v1/billing/belibayar/payments/${id}/status`,
   BELIBAYAR_PAYMENT_CANCEL: (id: string) => `/api/v1/billing/belibayar/payments/${id}/cancel`,
   BELIBAYAR_PAYMENT_SIMULATE: (id: string) => `/api/v1/billing/belibayar/payments/${id}/simulate`,
-  BELIBAYAR_PENDING_PAYMENT: (orderId: string) =>
-    `/api/v1/billing/belibayar/orders/${orderId}/pending`,
+  BELIBAYAR_PENDING_PAYMENT: (orderId: string) => `/api/v1/billing/belibayar/orders/${orderId}/pending`,
   BELIBAYAR_PAYMENT_LINKS: '/api/v1/billing/belibayar/payment-links/',
-  BELIBAYAR_PAYMENT_LINK_STATUS: (id: string) =>
-    `/api/v1/billing/belibayar/payment-links/${id}/status`,
-  BELIBAYAR_PAYMENT_LINK_CANCEL: (id: string) =>
-    `/api/v1/billing/belibayar/payment-links/${id}/cancel`,
+  BELIBAYAR_PAYMENT_LINK_STATUS: (id: string) => `/api/v1/billing/belibayar/payment-links/${id}/status`,
+  BELIBAYAR_PAYMENT_LINK_CANCEL: (id: string) => `/api/v1/billing/belibayar/payment-links/${id}/cancel`,
   BELIBAYAR_STATIC_QRIS: '/api/v1/billing/belibayar/qris-static/',
   BELIBAYAR_STATIC_QRIS_DETAIL: (id: string) => `/api/v1/billing/belibayar/qris-static/${id}`,
-  BELIBAYAR_STATIC_QRIS_DEACTIVATE: (id: string) =>
-    `/api/v1/billing/belibayar/qris-static/${id}/deactivate`,
-  BELIBAYAR_STATIC_QRIS_SIMULATE: (id: string) =>
-    `/api/v1/billing/belibayar/qris-static/${id}/simulate`,
+  BELIBAYAR_STATIC_QRIS_DEACTIVATE: (id: string) => `/api/v1/billing/belibayar/qris-static/${id}/deactivate`,
+  BELIBAYAR_STATIC_QRIS_SIMULATE: (id: string) => `/api/v1/billing/belibayar/qris-static/${id}/simulate`,
   BELIBAYAR_WITHDRAW_BANKS: '/api/v1/billing/belibayar/withdraw/banks',
   BELIBAYAR_WITHDRAW_INQUIRY: '/api/v1/billing/belibayar/withdraw/inquiry',
   BELIBAYAR_WITHDRAW: '/api/v1/billing/belibayar/withdraw',
-  BELIBAYAR_WITHDRAW_STATUS: (reference: string) =>
-    `/api/v1/billing/belibayar/withdraw/${reference}/status`,
+  BELIBAYAR_WITHDRAW_STATUS: (reference: string) => `/api/v1/billing/belibayar/withdraw/${reference}/status`,
   BELIBAYAR_TRANSACTIONS: '/api/v1/billing/belibayar/transactions',
   REFUNDS: '/api/v1/billing/refunds',
   PRINT_INVOICE: (orderId: string) => `/api/v1/billing/orders/${orderId}/print/invoice`,
@@ -127,8 +121,7 @@ export const API_ENDPOINTS = {
   COURIERS_ONGOING_COUNTS: '/api/v1/fulfillment/couriers/ongoing-counts',
   COURIER_STATUS: (id: string) => `/api/v1/fulfillment/couriers/${id}/status`,
   COURIER_SERVICES: (id: string) => `/api/v1/fulfillment/couriers/${id}/services`,
-  COURIER_SERVICE_DETAIL: (id: string, serviceId: string) =>
-    `/api/v1/fulfillment/couriers/${id}/services/${serviceId}`,
+  COURIER_SERVICE_DETAIL: (id: string, serviceId: string) => `/api/v1/fulfillment/couriers/${id}/services/${serviceId}`,
   COURIER_SERVICE_STATUS: (id: string, serviceId: string) =>
     `/api/v1/fulfillment/couriers/${id}/services/${serviceId}/status`,
   COURIER_SHIPMENTS: (id: string) => `/api/v1/fulfillment/couriers/${id}/shipments`,
@@ -166,8 +159,7 @@ export const API_ENDPOINTS = {
   AUDIT_LOGS: '/api/v1/supporting/audit-logs',
   SITE_SETTINGS_PUBLIC: '/api/v1/supporting/site-settings/public',
   SITE_SETTINGS: '/api/v1/supporting/site-settings/',
-  SITE_SETTINGS_LOGO: (variant: string) =>
-    `/api/v1/supporting/site-settings/logo/${variant}`,
+  SITE_SETTINGS_LOGO: (variant: string) => `/api/v1/supporting/site-settings/logo/${variant}`,
 
   // Reporting & Dashboard
   REPORTING_DASHBOARD: '/api/v1/reporting/dashboard',

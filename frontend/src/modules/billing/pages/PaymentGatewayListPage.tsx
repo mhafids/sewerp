@@ -68,21 +68,51 @@ export function PaymentGatewayListPage() {
   const hasActiveFilters = () =>
     Boolean(
       search().trim() ||
-        channelFilter() !== 'all' ||
-        feeTypeFilter() !== 'all' ||
-        envFilter() !== 'all' ||
-        statusFilter() !== 'all'
+      channelFilter() !== 'all' ||
+      feeTypeFilter() !== 'all' ||
+      envFilter() !== 'all' ||
+      statusFilter() !== 'all'
     );
 
   const filterCount = () =>
-    (channelFilter() !== 'all' ? 1 : 0) + (feeTypeFilter() !== 'all' ? 1 : 0) +
-    (envFilter() !== 'all' ? 1 : 0) + (statusFilter() !== 'all' ? 1 : 0);
+    (channelFilter() !== 'all' ? 1 : 0) +
+    (feeTypeFilter() !== 'all' ? 1 : 0) +
+    (envFilter() !== 'all' ? 1 : 0) +
+    (statusFilter() !== 'all' ? 1 : 0);
   const filterChips = () => {
     const chips: { label: string; onRemove: () => void }[] = [];
-    if (channelFilter() !== 'all') chips.push({ label: `Metode: ${channelFilter()}`, onRemove: () => { setChannelFilter('all'); pagination.resetPage(); } });
-    if (feeTypeFilter() !== 'all') chips.push({ label: `Biaya: ${feeTypeFilter()}`, onRemove: () => { setFeeTypeFilter('all'); pagination.resetPage(); } });
-    if (envFilter() !== 'all') chips.push({ label: envFilter() === 'sandbox' ? 'Mode Uji' : 'Siap Dipakai', onRemove: () => { setEnvFilter('all'); pagination.resetPage(); } });
-    if (statusFilter() !== 'all') chips.push({ label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Nonaktif'}`, onRemove: () => { setStatusFilter('all'); pagination.resetPage(); } });
+    if (channelFilter() !== 'all')
+      chips.push({
+        label: `Metode: ${channelFilter()}`,
+        onRemove: () => {
+          setChannelFilter('all');
+          pagination.resetPage();
+        },
+      });
+    if (feeTypeFilter() !== 'all')
+      chips.push({
+        label: `Biaya: ${feeTypeFilter()}`,
+        onRemove: () => {
+          setFeeTypeFilter('all');
+          pagination.resetPage();
+        },
+      });
+    if (envFilter() !== 'all')
+      chips.push({
+        label: envFilter() === 'sandbox' ? 'Mode Uji' : 'Siap Dipakai',
+        onRemove: () => {
+          setEnvFilter('all');
+          pagination.resetPage();
+        },
+      });
+    if (statusFilter() !== 'all')
+      chips.push({
+        label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Nonaktif'}`,
+        onRemove: () => {
+          setStatusFilter('all');
+          pagination.resetPage();
+        },
+      });
     return chips;
   };
   const resetFilters = () => {
@@ -148,11 +178,7 @@ export function PaymentGatewayListPage() {
     {
       key: 'fee',
       header: 'Biaya (Fee)',
-      cell: (row) => (
-        <span class="text-xs font-mono font-semibold text-[#131B14]">
-          {formatGatewayFeeLabel(row)}
-        </span>
-      ),
+      cell: (row) => <span class="text-xs font-mono font-semibold text-[#131B14]">{formatGatewayFeeLabel(row)}</span>,
     },
     {
       key: 'environment',
@@ -174,11 +200,7 @@ export function PaymentGatewayListPage() {
       key: 'updated_at',
       header: 'Terakhir Diperbarui',
       sortable: true,
-      cell: (row) => (
-        <span class="text-sm text-[#5F6F62] whitespace-nowrap">
-          {formatDateTimeIndo(row.updated_at)}
-        </span>
-      ),
+      cell: (row) => <span class="text-sm text-[#5F6F62] whitespace-nowrap">{formatDateTimeIndo(row.updated_at)}</span>,
     },
     {
       key: 'actions',
@@ -189,17 +211,17 @@ export function PaymentGatewayListPage() {
         return (
           <div class="inline-flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
             <Can permission="billing.gateway.status">
-            <Button
-              variant={isActive ? 'outline' : 'primary'}
-              size="sm"
-              loading={pendingStatusId() === row.id}
-              onClick={(e) => {
-                e.stopPropagation();
-                void handleToggleStatus(row);
-              }}
-            >
-              {isActive ? 'Nonaktifkan' : 'Aktifkan'}
-            </Button>
+              <Button
+                variant={isActive ? 'outline' : 'primary'}
+                size="sm"
+                loading={pendingStatusId() === row.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void handleToggleStatus(row);
+                }}
+              >
+                {isActive ? 'Nonaktifkan' : 'Aktifkan'}
+              </Button>
             </Can>
           </div>
         );
@@ -246,9 +268,7 @@ export function PaymentGatewayListPage() {
           sortDir={sortDir()}
           onSort={(key) => {
             const allowed = ['name', 'channel_type', 'status', 'updated_at'] as const;
-            const nextKey = (allowed as readonly string[]).includes(key)
-              ? (key as (typeof allowed)[number])
-              : 'name';
+            const nextKey = (allowed as readonly string[]).includes(key) ? (key as (typeof allowed)[number]) : 'name';
             if (sortBy() === nextKey) {
               setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
             } else {
@@ -265,7 +285,12 @@ export function PaymentGatewayListPage() {
           mobileToolbar={
             <div class="space-y-2">
               <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
-              <FilterChipList chips={filterChips()} onClearAll={() => { resetFilters(); }} />
+              <FilterChipList
+                chips={filterChips()}
+                onClearAll={() => {
+                  resetFilters();
+                }}
+              />
             </div>
           }
           toolbar={
@@ -334,12 +359,7 @@ export function PaymentGatewayListPage() {
                 class="w-36"
               />
               <Show when={hasActiveFilters()}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
-                  onClick={resetFilters}
-                >
+                <Button variant="ghost" size="sm" leftIcon={<RotateCcw class="w-3.5 h-3.5" />} onClick={resetFilters}>
                   Reset
                 </Button>
               </Show>
@@ -372,33 +392,25 @@ export function PaymentGatewayListPage() {
                   domain="gateway_env"
                   status={row.is_prod_ready && row.environment === 'production' ? 'production' : 'sandbox'}
                 />
-                <span class="font-mono font-semibold text-[#131B14]">
-                  Fee: {formatGatewayFeeLabel(row)}
-                </span>
+                <span class="font-mono font-semibold text-[#131B14]">Fee: {formatGatewayFeeLabel(row)}</span>
               </div>
               <div class="mt-3 flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
                 <Can permission="billing.gateway.status">
-                <Button
-                  variant={row.status === 'active' ? 'outline' : 'primary'}
-                  size="sm"
-                  iconOnlyOnMobile
-                  aria-label={
-                    row.status === 'active'
-                      ? `Nonaktifkan gateway ${row.name}`
-                      : `Aktifkan gateway ${row.name}`
-                  }
-                  leftIcon={
-                    row.status === 'active' ? (
-                      <PowerOff class="w-3.5 h-3.5" />
-                    ) : (
-                      <Power class="w-3.5 h-3.5" />
-                    )
-                  }
-                  loading={pendingStatusId() === row.id}
-                  onClick={() => void handleToggleStatus(row)}
-                >
-                  {row.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'}
-                </Button>
+                  <Button
+                    variant={row.status === 'active' ? 'outline' : 'primary'}
+                    size="sm"
+                    iconOnlyOnMobile
+                    aria-label={
+                      row.status === 'active' ? `Nonaktifkan gateway ${row.name}` : `Aktifkan gateway ${row.name}`
+                    }
+                    leftIcon={
+                      row.status === 'active' ? <PowerOff class="w-3.5 h-3.5" /> : <Power class="w-3.5 h-3.5" />
+                    }
+                    loading={pendingStatusId() === row.id}
+                    onClick={() => void handleToggleStatus(row)}
+                  >
+                    {row.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'}
+                  </Button>
                 </Can>
               </div>
             </AdaptiveCard>
@@ -416,7 +428,10 @@ export function PaymentGatewayListPage() {
           <Select
             aria-label="Filter Metode"
             value={channelFilter()}
-            onChange={(e) => { setChannelFilter(e.currentTarget.value as PaymentGatewayChannel | 'all'); pagination.resetPage(); }}
+            onChange={(e) => {
+              setChannelFilter(e.currentTarget.value as PaymentGatewayChannel | 'all');
+              pagination.resetPage();
+            }}
             options={[
               { value: 'all', label: 'Semua Metode' },
               { value: 'qris', label: 'QRIS' },
@@ -433,7 +448,10 @@ export function PaymentGatewayListPage() {
           <Select
             aria-label="Filter Tipe Biaya"
             value={feeTypeFilter()}
-            onChange={(e) => { setFeeTypeFilter(e.currentTarget.value as PaymentGatewayFeeType | 'all'); pagination.resetPage(); }}
+            onChange={(e) => {
+              setFeeTypeFilter(e.currentTarget.value as PaymentGatewayFeeType | 'all');
+              pagination.resetPage();
+            }}
             options={[
               { value: 'all', label: 'Semua Biaya' },
               { value: 'none', label: 'Gratis' },
@@ -447,7 +465,10 @@ export function PaymentGatewayListPage() {
           <Select
             aria-label="Filter Mode"
             value={envFilter()}
-            onChange={(e) => { setEnvFilter(e.currentTarget.value as PaymentGatewayEnvironment | 'all'); pagination.resetPage(); }}
+            onChange={(e) => {
+              setEnvFilter(e.currentTarget.value as PaymentGatewayEnvironment | 'all');
+              pagination.resetPage();
+            }}
             options={[
               { value: 'all', label: 'Semua Mode' },
               { value: 'sandbox', label: 'Mode Uji' },
@@ -459,7 +480,10 @@ export function PaymentGatewayListPage() {
           <Select
             aria-label="Filter Status"
             value={statusFilter()}
-            onChange={(e) => { setStatusFilter(e.currentTarget.value as PaymentGatewayStatus | 'all'); pagination.resetPage(); }}
+            onChange={(e) => {
+              setStatusFilter(e.currentTarget.value as PaymentGatewayStatus | 'all');
+              pagination.resetPage();
+            }}
             options={[
               { value: 'all', label: 'Semua Status' },
               { value: 'active', label: 'Aktif' },

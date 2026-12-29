@@ -1,12 +1,5 @@
 export type OrderStatus =
-  | 'draft'
-  | 'confirmed'
-  | 'in_production'
-  | 'qc_in_progress'
-  | 'ready_to_ship'
-  | 'shipped'
-  | 'delivered'
-  | 'cancelled';
+  'draft' | 'confirmed' | 'in_production' | 'qc_in_progress' | 'ready_to_ship' | 'shipped' | 'delivered' | 'cancelled';
 
 export type PaymentSummaryStatus = 'unpaid' | 'partial' | 'paid' | 'refunded';
 

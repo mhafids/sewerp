@@ -19,8 +19,8 @@
       "      {local.children}",
       "    </div>",
       "  );",
-      "}"
-    ]
+      "}",
+    ],
   },
   "SolidJS Minimal Component": {
     "scope": "typescriptreact",
@@ -37,8 +37,8 @@
       "      $0",
       "    </div>",
       "  );",
-      "}"
-    ]
+      "}",
+    ],
   },
   "SewERP Module Page": {
     "scope": "typescriptreact",
@@ -66,44 +66,34 @@
       "      </div>",
       "    </AppShell>",
       "  );",
-      "}"
-    ]
+      "}",
+    ],
   },
   "SolidJS createSignal": {
     "scope": "typescript,typescriptreact",
     "prefix": "ssig",
     "description": "SolidJS createSignal hook",
-    "body": [
-      "const [${1:state}, set${1/(.*)/${1:/capitalize}/}] = createSignal<${2:string}>(${3:''});"
-    ]
+    "body": ["const [${1:state}, set${1/(.*)/${1:/capitalize}/}] = createSignal<${2:string}>(${3:''});"],
   },
   "SolidJS createMemo": {
     "scope": "typescript,typescriptreact",
     "prefix": "smemo",
     "description": "SolidJS createMemo derived signal",
-    "body": [
-      "const ${1:derived} = createMemo(() => {",
-      "  return ${2:null};",
-      "});"
-    ]
+    "body": ["const ${1:derived} = createMemo(() => {", "  return ${2:null};", "});"],
   },
   "SolidJS createEffect": {
     "scope": "typescript,typescriptreact",
     "prefix": "seff",
     "description": "SolidJS createEffect reactive side effect",
-    "body": [
-      "createEffect(() => {",
-      "  $0",
-      "});"
-    ]
+    "body": ["createEffect(() => {", "  $0", "});"],
   },
   "SolidJS createResource": {
     "scope": "typescript,typescriptreact",
     "prefix": "sres",
     "description": "SolidJS createResource async fetcher",
     "body": [
-      "const [${1:data}, { refetch: refetch${1/(.*)/${1:/capitalize}/} }] = createResource(${2:source}, ${3:fetcher});"
-    ]
+      "const [${1:data}, { refetch: refetch${1/(.*)/${1:/capitalize}/} }] = createResource(${2:source}, ${3:fetcher});",
+    ],
   },
   "SolidJS createStore": {
     "scope": "typescript,typescriptreact",
@@ -120,49 +110,31 @@
       "  ${4:isLoading: false,}",
       "});",
       "",
-      "export { ${3:state}, set${3/(.*)/${1:/capitalize}/} };"
-    ]
+      "export { ${3:state}, set${3/(.*)/${1:/capitalize}/} };",
+    ],
   },
   "SolidJS splitProps": {
     "scope": "typescriptreact",
     "prefix": "sprops",
     "description": "SolidJS splitProps helper",
-    "body": [
-      "const [local, rest] = splitProps(props, ['${1:class}', '${2:children}']);"
-    ]
+    "body": ["const [local, rest] = splitProps(props, ['${1:class}', '${2:children}']);"],
   },
   "SolidJS Show": {
     "scope": "typescriptreact",
     "prefix": "sshow",
     "description": "SolidJS <Show> control flow",
-    "body": [
-      "<Show when={${1:condition}} fallback={${2:null}}>",
-      "  $0",
-      "</Show>"
-    ]
+    "body": ["<Show when={${1:condition}} fallback={${2:null}}>", "  $0", "</Show>"],
   },
   "SolidJS For": {
     "scope": "typescriptreact",
     "prefix": "sfor",
     "description": "SolidJS <For> list control flow",
-    "body": [
-      "<For each={${1:items}}>",
-      "  {(${2:item}, ${3:index}) => (",
-      "    $0",
-      "  )}",
-      "</For>"
-    ]
+    "body": ["<For each={${1:items}}>", "  {(${2:item}, ${3:index}) => (", "    $0", "  )}", "</For>"],
   },
   "SolidJS Switch Match": {
     "scope": "typescriptreact",
     "prefix": "sswitch",
     "description": "SolidJS <Switch> / <Match> control flow",
-    "body": [
-      "<Switch fallback={${1:null}}>",
-      "  <Match when={${2:condition}}>",
-      "    $0",
-      "  </Match>",
-      "</Switch>"
-    ]
-  }
+    "body": ["<Switch fallback={${1:null}}>", "  <Match when={${2:condition}}>", "    $0", "  </Match>", "</Switch>"],
+  },
 }

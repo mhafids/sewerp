@@ -26,8 +26,8 @@ const LARGE_DETAIL_ITEMS: PriceListDetailItem[] = Array.from({ length: 14 }, (_,
       idx === 0
         ? 'Kaos Combed 30s Reguler'
         : idx === 1
-        ? 'Polo Lacoste CVC 24s'
-        : `Seragam Kerja Custom Batch #${idx + 1}`,
+          ? 'Polo Lacoste CVC 24s'
+          : `Seragam Kerja Custom Batch #${idx + 1}`,
     duration_days: 0,
     tiers: [
       { min_qty: 1, unit_price: basePrice },
@@ -52,15 +52,15 @@ const LARGE_DETAIL_ITEMS: PriceListDetailItem[] = Array.from({ length: 14 }, (_,
             },
           ]
         : idx % 3 === 1
-        ? [
-            {
-              file_name: `spec-sheet-${idx + 1}.pdf`,
-              mime_type: 'application/pdf',
-              url: SAMPLE_PDF_DATA_URL,
-              size_bytes: 128400,
-            },
-          ]
-        : [],
+          ? [
+              {
+                file_name: `spec-sheet-${idx + 1}.pdf`,
+                mime_type: 'application/pdf',
+                url: SAMPLE_PDF_DATA_URL,
+                size_bytes: 128400,
+              },
+            ]
+          : [],
     surcharge_ids:
       idx % 2 === 0
         ? [
@@ -186,7 +186,4 @@ const GENERATED_PRICE_LISTS: PriceList[] = Array.from({ length: 23 }, (_, idx) =
   };
 });
 
-export const INITIAL_PRICE_LISTS: readonly PriceList[] = [
-  ...BASE_PRICE_LISTS,
-  ...GENERATED_PRICE_LISTS,
-];
+export const INITIAL_PRICE_LISTS: readonly PriceList[] = [...BASE_PRICE_LISTS, ...GENERATED_PRICE_LISTS];

@@ -52,11 +52,7 @@ export const orderService = {
     });
   },
 
-  async uploadDesign(
-    orderId: string,
-    itemId: string,
-    formData: FormData
-  ): Promise<any> {
+  async uploadDesign(orderId: string, itemId: string, formData: FormData): Promise<any> {
     const res = await apiClient(API_ENDPOINTS.ORDER_DESIGNS(orderId, itemId), {
       method: 'POST',
       body: formData,

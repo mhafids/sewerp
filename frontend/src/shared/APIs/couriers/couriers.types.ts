@@ -1,12 +1,5 @@
 export type CourierType = 'regular' | 'cargo' | 'instant' | 'rail' | 'aggregator';
-export type CourierServiceType =
-  | 'regular'
-  | 'economy'
-  | 'next_day'
-  | 'same_day'
-  | 'instant'
-  | 'cargo'
-  | 'rail';
+export type CourierServiceType = 'regular' | 'economy' | 'next_day' | 'same_day' | 'instant' | 'cargo' | 'rail';
 export type CourierStatus = 'active' | 'inactive';
 export type DeliveryMethod = 'third_party_courier' | 'workshop_driver' | 'self_pickup';
 
@@ -88,6 +81,7 @@ export interface CourierShipment {
   service_type?: CourierServiceType;
   delivery_method?: DeliveryMethod;
   shipping_cost?: number;
+  order_id?: string;
   /** 10-char Base36 Crockford (tanpa '#'). */
   order_number: string;
   recipient_name: string;
@@ -147,7 +141,7 @@ export interface CreateCourierServiceInput {
   description?: string;
 }
 
-export interface UpdateCourierServiceInput extends CreateCourierServiceInput {}
+export type UpdateCourierServiceInput = CreateCourierServiceInput;
 
 export interface CreateShipmentPackageInput {
   package_code?: string;

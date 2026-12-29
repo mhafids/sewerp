@@ -42,9 +42,7 @@ export function PrintDeliveryNotePage() {
                 </p>
               </div>
               <div class="text-left sm:text-right print:text-right thermal:text-left min-w-0 break-words">
-                <span class="text-xs text-slate-500 block thermal:text-[9px]">
-                  Ekspedisi / Layanan
-                </span>
+                <span class="text-xs text-slate-500 block thermal:text-[9px]">Ekspedisi / Layanan</span>
                 <strong class="text-base text-slate-900 thermal:text-sm">
                   {ship().courier_name || ship().delivery_method}
                   {ship().service_name ? ` — ${ship().service_name}` : ''}
@@ -57,52 +55,48 @@ export function PrintDeliveryNotePage() {
 
             {/* Packing Item Table */}
             <div class="overflow-x-auto print:overflow-visible">
-            <table class="w-full text-left border-collapse border border-slate-400 text-[11px] sm:text-sm thermal:text-[8px] thermal:leading-tight">
-              <thead>
-                <tr class="bg-slate-200 text-[11px] sm:text-xs font-bold uppercase thermal:text-[8px]">
-                  <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">No</th>
-                  <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">Kode Koli &amp; Isi Paket</th>
-                  <th class="border border-slate-400 p-1.5 sm:p-2.5 text-center thermal:p-1">Jumlah</th>
-                  <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">Berat &amp; Dimensi</th>
-                </tr>
-              </thead>
-              <tbody>
-                <For
-                  each={ship().packages ?? []}
-                  fallback={
-                    <tr>
-                      <td class="border border-slate-400 p-2.5 thermal:p-1">1</td>
-                      <td class="border border-slate-400 p-2.5 font-bold thermal:p-1">
-                        Paket Order #{ship().order_number}
-                      </td>
-                      <td class="border border-slate-400 p-2.5 text-center font-bold thermal:p-1">
-                        1 Koli
-                      </td>
-                      <td class="border border-slate-400 p-2.5 text-xs text-slate-600 thermal:p-1">-</td>
-                    </tr>
-                  }
-                >
-                  {(pkg, idx) => (
-                    <tr>
-                      <td class="border border-slate-400 p-2.5 thermal:p-1">{idx() + 1}</td>
-                      <td class="border border-slate-400 p-2.5 thermal:p-1">
-                        <div class="font-bold">{pkg.package_code || `KOLI-${pkg.package_number}`}</div>
-                        <div class="text-xs text-slate-700 thermal:text-[8px]">
-                          {pkg.contents_summary}
-                        </div>
-                      </td>
-                      <td class="border border-slate-400 p-2.5 text-center font-bold thermal:p-1">
-                        {pkg.quantity} Pcs
-                      </td>
-                      <td class="border border-slate-400 p-2.5 text-xs text-slate-600 thermal:p-1">
-                        {(pkg.weight_grams / 1000).toFixed(1)} kg
-                        {pkg.dimensions_cm ? ` • ${pkg.dimensions_cm} cm` : ''}
-                      </td>
-                    </tr>
-                  )}
-                </For>
-              </tbody>
-            </table>
+              <table class="w-full text-left border-collapse border border-slate-400 text-[11px] sm:text-sm thermal:text-[8px] thermal:leading-tight">
+                <thead>
+                  <tr class="bg-slate-200 text-[11px] sm:text-xs font-bold uppercase thermal:text-[8px]">
+                    <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">No</th>
+                    <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">Kode Koli &amp; Isi Paket</th>
+                    <th class="border border-slate-400 p-1.5 sm:p-2.5 text-center thermal:p-1">Jumlah</th>
+                    <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">Berat &amp; Dimensi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <For
+                    each={ship().packages ?? []}
+                    fallback={
+                      <tr>
+                        <td class="border border-slate-400 p-2.5 thermal:p-1">1</td>
+                        <td class="border border-slate-400 p-2.5 font-bold thermal:p-1">
+                          Paket Order #{ship().order_number}
+                        </td>
+                        <td class="border border-slate-400 p-2.5 text-center font-bold thermal:p-1">1 Koli</td>
+                        <td class="border border-slate-400 p-2.5 text-xs text-slate-600 thermal:p-1">-</td>
+                      </tr>
+                    }
+                  >
+                    {(pkg, idx) => (
+                      <tr>
+                        <td class="border border-slate-400 p-2.5 thermal:p-1">{idx() + 1}</td>
+                        <td class="border border-slate-400 p-2.5 thermal:p-1">
+                          <div class="font-bold">{pkg.package_code || `KOLI-${pkg.package_number}`}</div>
+                          <div class="text-xs text-slate-700 thermal:text-[8px]">{pkg.contents_summary}</div>
+                        </td>
+                        <td class="border border-slate-400 p-2.5 text-center font-bold thermal:p-1">
+                          {pkg.quantity} Pcs
+                        </td>
+                        <td class="border border-slate-400 p-2.5 text-xs text-slate-600 thermal:p-1">
+                          {(pkg.weight_grams / 1000).toFixed(1)} kg
+                          {pkg.dimensions_cm ? ` • ${pkg.dimensions_cm} cm` : ''}
+                        </td>
+                      </tr>
+                    )}
+                  </For>
+                </tbody>
+              </table>
             </div>
 
             {/* 3 Rangkap Signatures */}

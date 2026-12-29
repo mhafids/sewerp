@@ -6,12 +6,9 @@ import {
   type ShippingRatesResponse,
 } from '@/shared/APIs';
 
-function installFetchMock(
-  handler: (url: string, init?: RequestInit) => Response | Promise<Response>
-) {
+function installFetchMock(handler: (url: string, init?: RequestInit) => Response | Promise<Response>) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-    const url =
-      typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     return handler(url, init);
   });
 }
@@ -145,8 +142,6 @@ describe('Shipping tools API (Cek Ongkir & Cek Resi)', () => {
 
   it('wraps network failures as ProblemDetailsException', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
-    await expect(fetchShippingRates({ weight_grams: 1000 })).rejects.toBeInstanceOf(
-      ProblemDetailsException
-    );
+    await expect(fetchShippingRates({ weight_grams: 1000 })).rejects.toBeInstanceOf(ProblemDetailsException);
   });
 });

@@ -43,9 +43,7 @@ export function CalendarSettingsCard() {
 
   const toggleDay = (day: number) => {
     if (!canWrite()) return;
-    setSelected((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort((a, b) => a - b)
-    );
+    setSelected((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort((a, b) => a - b)));
   };
 
   const saveWeekend = async () => {
@@ -165,15 +163,11 @@ export function CalendarSettingsCard() {
                       h.type === 'cuti_bersama'
                         ? 'bg-amber-100 text-amber-800 border border-amber-300'
                         : h.type === 'custom'
-                        ? 'bg-slate-100 text-slate-600'
-                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                          ? 'bg-slate-100 text-slate-600'
+                          : 'bg-rose-50 text-rose-700 border border-rose-200'
                     }`}
                   >
-                    {h.type === 'cuti_bersama'
-                      ? 'Cuti Bersama'
-                      : h.type === 'custom'
-                      ? 'Khusus'
-                      : 'Libur Nasional'}
+                    {h.type === 'cuti_bersama' ? 'Cuti Bersama' : h.type === 'custom' ? 'Khusus' : 'Libur Nasional'}
                   </span>
                 </div>
               )}

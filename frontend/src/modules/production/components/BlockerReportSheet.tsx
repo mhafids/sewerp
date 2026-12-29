@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { Modal } from '@/shared/components/ui/Modal';
+import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { ProductionJob } from '../types/production.types';
 import { productionService } from '../services/production.service';
@@ -45,18 +45,10 @@ export function BlockerReportSheet(props: BlockerReportSheetProps) {
   };
 
   return (
-    <Modal
-      isOpen={props.isOpen}
-      onClose={props.onClose}
-      title="Lapor Kendala Produksi"
-      description="Perintah Kerja akan ditandai tertahan dan muncul peringatan di dasbor pimpinan"
-      maxWidth="md"
-    >
+    <AdaptiveSheetModal isOpen={props.isOpen} onClose={props.onClose} title="Lapor Kendala Produksi" size="md">
       <form onSubmit={handleSubmit} class="space-y-4">
         <div>
-          <label class="text-xs font-semibold text-slate-700 block mb-2">
-            Kategori Kendala *
-          </label>
+          <label class="text-xs font-semibold text-slate-700 block mb-2">Kategori Kendala *</label>
           <div class="space-y-2">
             {categories.map((c) => (
               <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition">
@@ -75,9 +67,7 @@ export function BlockerReportSheet(props: BlockerReportSheetProps) {
         </div>
 
         <div>
-          <label class="text-xs font-semibold text-slate-700 block mb-1.5">
-            Rincian Kendala *
-          </label>
+          <label class="text-xs font-semibold text-slate-700 block mb-1.5">Rincian Kendala *</label>
           <textarea
             class="w-full h-24 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-600 transition"
             placeholder="Contoh: Dinamo mesin obras meja 3 terbakar, perlu teknisi."
@@ -97,6 +87,6 @@ export function BlockerReportSheet(props: BlockerReportSheetProps) {
           </Button>
         </div>
       </form>
-    </Modal>
+    </AdaptiveSheetModal>
   );
 }

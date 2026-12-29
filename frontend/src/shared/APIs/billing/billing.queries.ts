@@ -55,8 +55,7 @@ export const BILLING_QUERY_KEYS = {
   orders: (params?: BillingOrderListParams) => ['billing', 'orders', params ?? {}] as const,
   orderDetail: (id: string) => ['billing', 'orders', 'detail', id] as const,
   gateways: () => ['billing', 'payment-gateways'] as const,
-  gatewayList: (params?: PaymentGatewayListParams) =>
-    ['billing', 'payment-gateways', 'list', params ?? {}] as const,
+  gatewayList: (params?: PaymentGatewayListParams) => ['billing', 'payment-gateways', 'list', params ?? {}] as const,
   gatewayDetail: (id: string) => ['billing', 'payment-gateways', 'detail', id] as const,
   gatewayAccounts: (id: string) => ['billing', 'payment-gateways', 'accounts', id] as const,
   manualTransferAccounts: () => ['billing', 'payment-gateways', 'manual-transfer-accounts'] as const,
@@ -69,14 +68,10 @@ export const BILLING_QUERY_KEYS = {
     ['billing', 'belibayar', 'payment-links', params ?? {}] as const,
   belibayarStaticQR: (params?: Record<string, unknown>) =>
     ['billing', 'belibayar', 'qris-static', params ?? {}] as const,
-  belibayarPendingPayment: (orderId: string) =>
-    ['billing', 'belibayar', 'pending', orderId] as const,
+  belibayarPendingPayment: (orderId: string) => ['billing', 'belibayar', 'pending', orderId] as const,
 };
 
-export function createPaymentsQuery(
-  params?: () => PaymentListParams | undefined,
-  customClient?: QueryClient
-) {
+export function createPaymentsQuery(params?: () => PaymentListParams | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -90,10 +85,7 @@ export function createPaymentsQuery(
   );
 }
 
-export function createPaymentDetailQuery(
-  id: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createPaymentDetailQuery(id: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -125,10 +117,7 @@ export function createBillingOrdersQuery(
   );
 }
 
-export function createBillingOrderDetailQuery(
-  id: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createBillingOrderDetailQuery(id: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -147,13 +136,8 @@ export function createRecordPaymentMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({
-        input,
-        idempotencyKey,
-      }: {
-        input: RecordPaymentInput;
-        idempotencyKey?: string;
-      }) => recordPayment(input, idempotencyKey),
+      mutationFn: ({ input, idempotencyKey }: { input: RecordPaymentInput; idempotencyKey?: string }) =>
+        recordPayment(input, idempotencyKey),
       onSuccess: () => {
         void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.all });
         void client.invalidateQueries({ queryKey: ORDERS_QUERY_KEYS.all });
@@ -288,10 +272,7 @@ export function createBelibayarStaticQRQuery(
   );
 }
 
-export function createPendingBelibayarPaymentQuery(
-  orderId: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createPendingBelibayarPaymentQuery(orderId: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -310,13 +291,8 @@ export function createBelibayarPaymentMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({
-        input,
-        idempotencyKey,
-      }: {
-        input: CreateBelibayarPaymentInput;
-        idempotencyKey?: string;
-      }) => createBelibayarPayment(input, idempotencyKey),
+      mutationFn: ({ input, idempotencyKey }: { input: CreateBelibayarPaymentInput; idempotencyKey?: string }) =>
+        createBelibayarPayment(input, idempotencyKey),
       onSuccess: () => {
         void client.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.all });
         void client.invalidateQueries({ queryKey: ORDERS_QUERY_KEYS.all });
@@ -402,10 +378,7 @@ export function createPaymentGatewaysQuery(
   );
 }
 
-export function createPaymentGatewayDetailQuery(
-  id: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createPaymentGatewayDetailQuery(id: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -449,7 +422,6 @@ export function createUpdatePaymentGatewayFeeMutation(customClient?: QueryClient
     () => client
   );
 }
-
 
 export function createManualTransferAccountsQuery(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);

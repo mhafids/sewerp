@@ -1,8 +1,4 @@
-import {
-  createBelibayarPayment,
-  fetchBelibayarPaymentStatus,
-  fetchPaymentGateways,
-} from '../billing/billing.api';
+import { createBelibayarPayment, fetchBelibayarPaymentStatus, fetchPaymentGateways } from '../billing/billing.api';
 import type { PaymentRecord } from '../billing/billing.types';
 import { apiClient } from '../client';
 import { searchActiveCouriers, uploadShipmentReceiptPhoto } from '../couriers/couriers.api';
@@ -21,12 +17,7 @@ import { fetchActiveSurchargesByScope } from '../surcharges/surcharges.api';
 import type { Surcharge, SurchargeScope } from '../surcharges/surcharges.types';
 import { ProblemDetailsException, type ApiResponse } from '../types';
 import { processMockupFile, processReceiptImageFile } from '@/shared/utils/imageToWebp';
-import {
-  orderFormSchema,
-  orderPaymentSchema,
-  orderQcCheckSchema,
-  orderShipSchema,
-} from './orders.schema';
+import { orderFormSchema, orderPaymentSchema, orderQcCheckSchema, orderShipSchema } from './orders.schema';
 import type {
   AvailableOrderCustomer,
   OrderCalendarResponse,
@@ -59,19 +50,14 @@ function throwZodValidation(
   });
 }
 
-export async function fetchOrders(
-  params?: OrderListParams
-): Promise<ApiResponse<OrderRecord[]>> {
+export async function fetchOrders(params?: OrderListParams): Promise<ApiResponse<OrderRecord[]>> {
   return apiClient<OrderRecord[]>(API_ENDPOINTS.ORDERS, {
     method: 'GET',
     params: {
       page: params?.page,
       per_page: params?.per_page,
       search: params?.search?.trim() || undefined,
-      customer_ids:
-        params?.customer_ids && params.customer_ids.length > 0
-          ? params.customer_ids.join(',')
-          : undefined,
+      customer_ids: params?.customer_ids && params.customer_ids.length > 0 ? params.customer_ids.join(',') : undefined,
       status: params?.status,
       archived: params?.archived,
       has_price_list: params?.has_price_list,
@@ -96,10 +82,7 @@ export async function fetchOrderById(id: string): Promise<OrderRecord | null> {
 }
 
 export async function fetchAvailableOrderCustomers(): Promise<AvailableOrderCustomer[]> {
-  const res = await apiClient<AvailableOrderCustomer[]>(
-    API_ENDPOINTS.ORDERS_AVAILABLE_CUSTOMERS,
-    { method: 'GET' }
-  );
+  const res = await apiClient<AvailableOrderCustomer[]>(API_ENDPOINTS.ORDERS_AVAILABLE_CUSTOMERS, { method: 'GET' });
   return res.data ?? [];
 }
 
@@ -111,9 +94,7 @@ export async function fetchCustomerPriceLists(customerId: string): Promise<Price
   if (!customerId) return [];
   const lookups = await searchPriceListsLookup(customerId, '');
   const details = await Promise.all(
-    lookups
-      .filter((item) => item.status === 'active')
-      .map((item) => fetchPriceListById(item.id))
+    lookups.filter((item) => item.status === 'active').map((item) => fetchPriceListById(item.id))
   );
   return details.filter((d): d is PriceList => Boolean(d));
 }
@@ -142,10 +123,7 @@ export async function uploadOrderReceiptPhoto(file: File): Promise<ShipmentRecei
   return uploadShipmentReceiptPhoto(processed.file);
 }
 
-export async function createOrder(
-  input: OrderFormInput,
-  idempotencyKey?: string
-): Promise<OrderRecord> {
+export async function createOrder(input: OrderFormInput, idempotencyKey?: string): Promise<OrderRecord> {
   const parsed = orderFormSchema.safeParse(input);
   if (!parsed.success) {
     throwZodValidation('Validasi Order Gagal', parsed.error.issues, 'order');
@@ -159,11 +137,7 @@ export async function createOrder(
   return res.data;
 }
 
-export async function updateOrder(
-  id: string,
-  input: OrderFormInput,
-  idempotencyKey?: string
-): Promise<OrderRecord> {
+export async function updateOrder(id: string, input: OrderFormInput, idempotencyKey?: string): Promise<OrderRecord> {
   const parsed = orderFormSchema.safeParse(input);
   if (!parsed.success) {
     throwZodValidation('Validasi Order Gagal', parsed.error.issues, 'order');
@@ -192,10 +166,7 @@ export async function deleteOrder(id: string): Promise<{ id: string }> {
   return res.data;
 }
 
-export async function processOrderToPayment(
-  id: string,
-  idempotencyKey?: string
-): Promise<OrderRecord> {
+export async function processOrderToPayment(id: string, idempotencyKey?: string): Promise<OrderRecord> {
   const res = await apiClient<OrderRecord>(API_ENDPOINTS.ORDER_PROCESS(id), {
     method: 'POST',
     idempotent: true,
@@ -216,11 +187,7 @@ export async function submitOrderQc(id: string, input: OrderQcCheckInput): Promi
   return res.data;
 }
 
-export async function shipOrder(
-  id: string,
-  input: OrderShipInput,
-  idempotencyKey?: string
-): Promise<OrderRecord> {
+export async function shipOrder(id: string, input: OrderShipInput, idempotencyKey?: string): Promise<OrderRecord> {
   const parsed = orderShipSchema.safeParse(input);
   if (!parsed.success) {
     throwZodValidation('Validasi Pengiriman Gagal', parsed.error.issues, 'shipment');
@@ -234,10 +201,7 @@ export async function shipOrder(
   return res.data;
 }
 
-export async function completeOrder(
-  id: string,
-  idempotencyKey?: string
-): Promise<OrderRecord> {
+export async function completeOrder(id: string, idempotencyKey?: string): Promise<OrderRecord> {
   const res = await apiClient<OrderRecord>(API_ENDPOINTS.ORDER_COMPLETE(id), {
     method: 'POST',
     idempotent: true,
@@ -262,17 +226,11 @@ export async function createOrderBelibayarPayment(
   });
 }
 
-export async function checkOrderBelibayarPaymentStatus(
-  paymentId: string
-): Promise<PaymentRecord> {
+export async function checkOrderBelibayarPaymentStatus(paymentId: string): Promise<PaymentRecord> {
   return fetchBelibayarPaymentStatus(paymentId);
 }
 
-export async function payOrder(
-  id: string,
-  input: OrderPaymentInput,
-  idempotencyKey?: string
-): Promise<OrderRecord> {
+export async function payOrder(id: string, input: OrderPaymentInput, idempotencyKey?: string): Promise<OrderRecord> {
   const parsed = orderPaymentSchema.safeParse(input);
   if (!parsed.success) {
     throwZodValidation('Validasi Pembayaran Gagal', parsed.error.issues, 'payment');
@@ -302,10 +260,7 @@ export async function resumeOrder(id: string): Promise<OrderRecord> {
   return res.data;
 }
 
-export async function fetchOrderCalendar(
-  year: number,
-  month: number
-): Promise<OrderCalendarResponse> {
+export async function fetchOrderCalendar(year: number, month: number): Promise<OrderCalendarResponse> {
   const res = await apiClient<OrderCalendarResponse>(API_ENDPOINTS.ORDERS_CALENDAR, {
     method: 'GET',
     params: { year, month },

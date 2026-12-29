@@ -122,79 +122,81 @@ export function AppShell(props: AppShellProps) {
 
   return (
     <Show when={isActive()} fallback={<AppShellLoading />}>
-    <div class="min-h-screen overflow-x-hidden acrylic-canvas flex flex-col md:flex-row">
-      <DesktopSidebar
-        config={effectiveSidebarConfig()}
-        brandTitle={site.companyName()}
-        userRoles={props.userRoles}
-        collapsed={isSidebarCollapsed()}
-        collapseMode={sidebarCollapseMode()}
-        onToggleCollapse={handleToggleSidebar}
-      />
-      <div
-        class={cn(
-          'flex-1 flex flex-col min-w-0 pt-14 md:pt-16 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none print:pl-0 print:pt-0',
-          sidebarCollapseMode() === 'hidden'
-            ? isSidebarCollapsed()
-              ? 'md:pl-0'
-              : 'md:pl-60'
-            : isSidebarCollapsed()
-            ? 'md:pl-[72px]'
-            : 'md:pl-60'
-        )}
-      >
-        <MobileHeader
-          onOpenMenu={() => setDrawerOpen(true)}
-          onOpenNotif={() => setNotifOpen((v) => !v)}
-          notifOpen={notifOpen()}
-          notifTriggerRef={(el) => (mobileNotifTriggerEl = el)}
-          unreadCount={effectiveUnreadCount()}
-          user={props.user}
-          onLogout={props.onLogout}
+      <div class="min-h-screen overflow-x-hidden acrylic-canvas flex flex-col md:flex-row">
+        <DesktopSidebar
+          config={effectiveSidebarConfig()}
+          brandTitle={site.companyName()}
+          userRoles={props.userRoles}
+          collapsed={isSidebarCollapsed()}
+          collapseMode={sidebarCollapseMode()}
+          onToggleCollapse={handleToggleSidebar}
         />
-        <DesktopTopBar
-          notifOpen={notifOpen()}
-          notifTriggerRef={(el) => (desktopNotifTriggerEl = el)}
-          onOpenNotif={() => setNotifOpen((v) => !v)}
-          unreadCount={effectiveUnreadCount()}
-          user={props.user}
-          onLogout={props.onLogout}
-          showSidebarTrigger={sidebarCollapseMode() === 'hidden' && isSidebarCollapsed()}
-          onShowSidebar={() => handleToggleSidebar(false)}
-          class={
+        <div
+          class={cn(
+            'flex-1 flex flex-col min-w-0 pt-14 md:pt-16 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none print:pl-0 print:pt-0',
             sidebarCollapseMode() === 'hidden'
               ? isSidebarCollapsed()
-                ? 'md:left-0'
-                : 'md:left-60'
+                ? 'md:pl-0'
+                : 'md:pl-60'
               : isSidebarCollapsed()
-              ? 'md:left-[72px]'
-              : 'md:left-60'
+                ? 'md:pl-[72px]'
+                : 'md:pl-60'
+          )}
+        >
+          <MobileHeader
+            onOpenMenu={() => setDrawerOpen(true)}
+            onOpenNotif={() => setNotifOpen((v) => !v)}
+            notifOpen={notifOpen()}
+            notifTriggerRef={(el) => (mobileNotifTriggerEl = el)}
+            unreadCount={effectiveUnreadCount()}
+            user={props.user}
+            onLogout={props.onLogout}
+          />
+          <DesktopTopBar
+            notifOpen={notifOpen()}
+            notifTriggerRef={(el) => (desktopNotifTriggerEl = el)}
+            onOpenNotif={() => setNotifOpen((v) => !v)}
+            unreadCount={effectiveUnreadCount()}
+            user={props.user}
+            onLogout={props.onLogout}
+            showSidebarTrigger={sidebarCollapseMode() === 'hidden' && isSidebarCollapsed()}
+            onShowSidebar={() => handleToggleSidebar(false)}
+            class={
+              sidebarCollapseMode() === 'hidden'
+                ? isSidebarCollapsed()
+                  ? 'md:left-0'
+                  : 'md:left-60'
+                : isSidebarCollapsed()
+                  ? 'md:left-[72px]'
+                  : 'md:left-60'
+            }
+          />
+          <main class="flex-1 p-4 md:p-6 min-w-0">{props.children}</main>
+        </div>
+        <MobileDrawer
+          isOpen={drawerOpen()}
+          onClose={() => setDrawerOpen(false)}
+          config={effectiveSidebarConfig()}
+          brandTitle={site.companyName()}
+          userRoles={props.userRoles}
+        />
+        <NotificationDrawer
+          isOpen={notifOpen()}
+          onClose={() => setNotifOpen(false)}
+          onMarkAllRead={handleMarkAllRead}
+          onItemClick={handleNotificationItemClick}
+          notifications={effectiveNotifications()}
+          isLoading={notificationsQuery.isPending}
+          ignoreOutsideRef={() =>
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(min-width: 768px)').matches
+              ? desktopNotifTriggerEl
+              : mobileNotifTriggerEl
           }
         />
-        <main class="flex-1 p-4 md:p-6 min-w-0">{props.children}</main>
+        <CommandPalette isOpen={cmdOpen()} onClose={() => setCmdOpen(false)} />
       </div>
-      <MobileDrawer
-        isOpen={drawerOpen()}
-        onClose={() => setDrawerOpen(false)}
-        config={effectiveSidebarConfig()}
-        brandTitle={site.companyName()}
-        userRoles={props.userRoles}
-      />
-      <NotificationDrawer
-        isOpen={notifOpen()}
-        onClose={() => setNotifOpen(false)}
-        onMarkAllRead={handleMarkAllRead}
-        onItemClick={handleNotificationItemClick}
-        notifications={effectiveNotifications()}
-        isLoading={notificationsQuery.isPending}
-        ignoreOutsideRef={() =>
-          typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches
-            ? desktopNotifTriggerEl
-            : mobileNotifTriggerEl
-        }
-      />
-      <CommandPalette isOpen={cmdOpen()} onClose={() => setCmdOpen(false)} />
-    </div>
     </Show>
   );
 }

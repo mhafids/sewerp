@@ -41,7 +41,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
         }
       },
       {
-        root: props.maxHeight ? scrollContainerEl ?? null : null,
+        root: props.maxHeight ? (scrollContainerEl ?? null) : null,
         rootMargin: `0px 0px ${margin} 0px`,
       }
     );
@@ -50,8 +50,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
 
   onMount(() => setupObserver());
   createEffect(() => {
-    props.infiniteScroll?.hasMore;
-    props.maxHeight;
+    void props.infiniteScroll?.hasMore;
+    void props.maxHeight;
     setupObserver();
   });
   onCleanup(() => observer?.disconnect());
@@ -99,8 +99,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
             fallback={
               props.empty ?? (
                 <EmptyState
-                  title="Belum ada data"
-                  description="Data belum tersedia atau tidak sesuai filter."
+                  title={props.emptyTitle ?? 'Belum ada data'}
+                  description={props.emptyDescription ?? 'Data belum tersedia atau tidak sesuai filter.'}
                   class={props.classNames?.empty}
                 />
               )
@@ -110,11 +110,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             <DataTableMobileList {...props} state={state} />
 
             {/* State 4B: Desktop Table (>= 768px) */}
-            <DataTableDesktop
-              {...props}
-              state={state}
-              onScrollContainerRef={(el) => (scrollContainerEl = el)}
-            />
+            <DataTableDesktop {...props} state={state} onScrollContainerRef={(el) => (scrollContainerEl = el)} />
 
             {/* Infinite Scroll Sentinel & End/Manual Controls */}
             <Show when={props.infiniteScroll}>
@@ -127,9 +123,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     </Button>
                   </Show>
                   <Show when={!cfg().hasMore && cfg().endMessage !== null}>
-                    <p class="text-xs text-[#5F6F62] py-2">
-                      {cfg().endMessage ?? 'Semua data telah ditampilkan'}
-                    </p>
+                    <p class="text-xs text-[#5F6F62] py-2">{cfg().endMessage ?? 'Semua data telah ditampilkan'}</p>
                   </Show>
                 </div>
               )}

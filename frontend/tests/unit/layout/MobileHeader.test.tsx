@@ -2,14 +2,25 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, screen } from '@solidjs/testing-library';
 import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router';
 import { MobileHeader } from '@/shared/components/layout';
+import { SiteSettingsProvider } from '@/shared/contexts/SiteSettingsContext';
+
+vi.mock('@/shared/APIs/site-settings/site-settings.api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/shared/APIs/site-settings/site-settings.api')>();
+  return {
+    ...actual,
+    fetchPublicSiteSettings: vi.fn(async () => ({ company_name: 'SewERP', logos: {} })),
+  };
+});
 
 function renderWithRouter(ui: () => any) {
   const history = createMemoryHistory();
   history.set({ value: '/' });
   return render(() => (
-    <MemoryRouter history={history}>
-      <Route path="*" component={ui} />
-    </MemoryRouter>
+    <SiteSettingsProvider>
+      <MemoryRouter history={history}>
+        <Route path="*" component={ui} />
+      </MemoryRouter>
+    </SiteSettingsProvider>
   ));
 }
 
@@ -27,9 +38,7 @@ describe('MobileHeader', () => {
     expect(screen.queryByText(/offline/i)).not.toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'Notifikasi' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /Menu Profil Pengguna Siti Rahma/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Menu Profil Pengguna Siti Rahma/i })).toBeInTheDocument();
   });
 
   it('menampilkan badge unread dan memanggil onOpenNotif saat lonceng diklik', () => {

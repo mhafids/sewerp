@@ -128,9 +128,7 @@ export function OrderPaymentPage() {
   const activePendingGateway = createMemo(() => {
     const ord = orderQuery.data;
     if (!ord) return null;
-    const pending = ord.payment_logs.filter(
-      (l) => l.status === 'pending' && l.gateway_status === 'pending'
-    );
+    const pending = ord.payment_logs.filter((l) => l.status === 'pending' && l.gateway_status === 'pending');
     if (pending.length === 0) return null;
     return pending[pending.length - 1];
   });
@@ -204,10 +202,7 @@ export function OrderPaymentPage() {
   const setDpFromNominal = (nominal: number) => {
     const ord = orderQuery.data;
     if (!ord || ord.grand_total <= 0) return;
-    const pct = Math.min(
-      maxInstallmentPct(),
-      Math.max(1, Math.round((nominal / ord.grand_total) * 100))
-    );
+    const pct = Math.min(maxInstallmentPct(), Math.max(1, Math.round((nominal / ord.grand_total) * 100)));
     setDpPercent(pct);
   };
 
@@ -273,8 +268,7 @@ export function OrderPaymentPage() {
         id: ord.id,
         input: {
           scheme: scheme(),
-          dp_percent:
-            scheme() === 'dp' ? Math.min(maxInstallmentPct(), dpPercent()) : undefined,
+          dp_percent: scheme() === 'dp' ? Math.min(maxInstallmentPct(), dpPercent()) : undefined,
           payment_gateway_id: gw.id,
           reference_no: referenceNo().trim() || undefined,
         },
@@ -337,10 +331,7 @@ export function OrderPaymentPage() {
   const handleDownloadQris = () => {
     const payment = gatewayPayment();
     if (!orderQuery.data || !payment || !qrCanvasRef) return;
-    triggerPngDownload(
-      qrCanvasRef.toDataURL('image/png'),
-      `QRIS-${orderQuery.data.code}.png`
-    );
+    triggerPngDownload(qrCanvasRef.toDataURL('image/png'), `QRIS-${orderQuery.data.code}.png`);
   };
 
   const handleCheckGatewayStatus = async (silent = false) => {
@@ -395,16 +386,12 @@ export function OrderPaymentPage() {
               <span>Pembayaran Pesanan</span>
             </Heading>
             <Text variant="caption">
-              Pilih metode pembayaran dan channel gateway. Biaya gateway ditampilkan sebelum
-              konfirmasi.
+              Pilih metode pembayaran dan channel gateway. Biaya gateway ditampilkan sebelum konfirmasi.
             </Text>
           </div>
         </div>
 
-        <Show
-          when={!orderQuery.isPending}
-          fallback={<ShimmerSkeleton variant="card" count={2} />}
-        >
+        <Show when={!orderQuery.isPending} fallback={<ShimmerSkeleton variant="card" count={2} />}>
           <Show
             when={orderQuery.data}
             fallback={
@@ -435,23 +422,18 @@ export function OrderPaymentPage() {
                             <div class="flex items-start gap-2 font-bold">
                               <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5" />
                               <span>
-                                Ada pembayaran{' '}
-                                {activePendingGateway()?.payment_gateway_name || 'gateway'} yang
-                                masih pending sebesar{' '}
-                                <strong class="font-mono">
-                                  {formatRupiah(activePendingGateway()?.amount ?? 0)}
-                                </strong>
-                                .
+                                Ada pembayaran {activePendingGateway()?.payment_gateway_name || 'gateway'} yang masih
+                                pending sebesar{' '}
+                                <strong class="font-mono">{formatRupiah(activePendingGateway()?.amount ?? 0)}</strong>.
                               </span>
                             </div>
                             <div class="text-xs text-amber-800">
-                              Pembayaran baru tidak dapat dibuat selama pembayaran pending ini
-                              belum selesai. Pilih: <strong>lanjutkan pembayaran</strong> atau{' '}
-                              <strong>batalkan</strong> terlebih dahulu.
+                              Pembayaran baru tidak dapat dibuat selama pembayaran pending ini belum selesai. Pilih:{' '}
+                              <strong>lanjutkan pembayaran</strong> atau <strong>batalkan</strong> terlebih dahulu.
                               <Show when={isPendingExpired()}>
                                 {' '}
-                                Instruksi ini sudah kedaluwarsa — melanjutkan akan membuat instruksi
-                                baru secara otomatis.
+                                Instruksi ini sudah kedaluwarsa — melanjutkan akan membuat instruksi baru secara
+                                otomatis.
                               </Show>
                             </div>
                           </div>
@@ -515,9 +497,7 @@ export function OrderPaymentPage() {
                         <Show when={scheme() === 'dp'}>
                           <div class="p-4 rounded-xl border border-matcha-200 bg-matcha-50/30 space-y-3">
                             <div class="text-xs font-semibold text-[#435246]">
-                              {isRemainingSettlement()
-                                ? 'Pilih Persentase Cicilan (%)'
-                                : 'Pilih Persentase DP (%)'}
+                              {isRemainingSettlement() ? 'Pilih Persentase Cicilan (%)' : 'Pilih Persentase DP (%)'}
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                               {[30, 50, 70].map((pct) => (
@@ -541,17 +521,15 @@ export function OrderPaymentPage() {
                             </div>
 
                             <div class="space-y-1.5">
-                              <div class="text-xs font-semibold text-[#435246]">
-                                Nominal Bayar (Rp)
-                              </div>
+                              <div class="text-xs font-semibold text-[#435246]">Nominal Bayar (Rp)</div>
                               <RupiahInput
                                 aria-label="Nominal Bayar DP"
                                 value={payAmount()}
                                 onValueChange={setDpFromNominal}
                               />
                               <div class="text-xs text-[#5F6F62]">
-                                Setara <strong>{dpPercent()}%</strong> dari Grand Total — dibulatkan
-                                mengikuti persentase, maksimal sisa tagihan.
+                                Setara <strong>{dpPercent()}%</strong> dari Grand Total — dibulatkan mengikuti
+                                persentase, maksimal sisa tagihan.
                               </div>
                             </div>
                           </div>
@@ -564,15 +542,12 @@ export function OrderPaymentPage() {
                         <For each={groupedGateways()}>
                           {(group) => (
                             <div class="space-y-2">
-                              <div class="text-xs font-bold uppercase tracking-wide text-[#5F6F62]">
-                                {group.label}
-                              </div>
+                              <div class="text-xs font-bold uppercase tracking-wide text-[#5F6F62]">{group.label}</div>
                               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <For each={group.items}>
                                   {(gw) => {
                                     const isSelected = () => selectedGatewayId() === gw.id;
-                                    const charged = () =>
-                                      gw.fee_bearer === 'customer' ? customerTotal().fee : 0;
+                                    const charged = () => (gw.fee_bearer === 'customer' ? customerTotal().fee : 0);
                                     return (
                                       <button
                                         type="button"
@@ -584,20 +559,13 @@ export function OrderPaymentPage() {
                                         }`}
                                       >
                                         <div class="flex items-center justify-between gap-2">
-                                          <span class="font-bold text-sm text-[#131B14]">
-                                            {gw.name}
-                                          </span>
-                                          <StatusBadge
-                                            domain="gateway_channel"
-                                            status={gw.channel_type}
-                                          />
+                                          <span class="font-bold text-sm text-[#131B14]">{gw.name}</span>
+                                          <StatusBadge domain="gateway_channel" status={gw.channel_type} />
                                         </div>
                                         <div class="text-xs text-[#5F6F62]">{gw.provider}</div>
                                         <div class="text-xs font-mono text-matcha-800">
                                           Fee: {formatGatewayFeeLabel(gw)}
-                                          {charged() > 0
-                                            ? ` (+${formatRupiah(charged())})`
-                                            : ' (ditanggung merchant)'}
+                                          {charged() > 0 ? ` (+${formatRupiah(charged())})` : ' (ditanggung merchant)'}
                                         </div>
                                       </button>
                                     );
@@ -638,9 +606,7 @@ export function OrderPaymentPage() {
                       </div>
                       <div class="flex justify-between text-[#5F6F62]">
                         <span>Biaya Tambahan per Pesanan</span>
-                        <span class="font-mono">
-                          +{formatRupiah(ord().total_per_order_surcharges)}
-                        </span>
+                        <span class="font-mono">+{formatRupiah(ord().total_per_order_surcharges)}</span>
                       </div>
                       <div class="flex justify-between text-[#5F6F62]">
                         <span>Ongkos Kirim</span>
@@ -670,9 +636,7 @@ export function OrderPaymentPage() {
                       </Show>
                       <div class="flex justify-between text-xs text-rose-700 font-semibold">
                         <span>Sisa Setelah Bayar</span>
-                        <span class="font-mono">
-                          {formatRupiah(Math.max(0, remainingBalance() - payAmount()))}
-                        </span>
+                        <span class="font-mono">{formatRupiah(Math.max(0, remainingBalance() - payAmount()))}</span>
                       </div>
                     </div>
                   </AdaptiveCard>
@@ -693,8 +657,8 @@ export function OrderPaymentPage() {
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2 text-xs text-amber-800">
             <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5" />
             <span>
-              <strong>Peringatan:</strong> Harap cek kembali nama bank, nomor rekening, dan atas
-              nama penerima sebelum melakukan transfer.
+              <strong>Peringatan:</strong> Harap cek kembali nama bank, nomor rekening, dan atas nama penerima sebelum
+              melakukan transfer.
             </span>
           </div>
 
@@ -702,7 +666,8 @@ export function OrderPaymentPage() {
             when={selectedGatewayAccounts().length > 0}
             fallback={
               <div class="p-4 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-800">
-                Rekening transfer manual untuk kurir ini belum diatur. Minta admin menambahkan rekening di Payment Gateway.
+                Rekening transfer manual untuk kurir ini belum diatur. Minta admin menambahkan rekening di Payment
+                Gateway.
               </div>
             }
           >
@@ -733,9 +698,7 @@ export function OrderPaymentPage() {
                     <div class="text-xs text-[#435246]">
                       Atas Nama: <strong>{acc.account_holder}</strong>
                     </div>
-                    <div class="text-[11px] text-[#5F6F62]">
-                      Nominal Transfer: {formatRupiah(payAmount())}
-                    </div>
+                    <div class="text-[11px] text-[#5F6F62]">Nominal Transfer: {formatRupiah(payAmount())}</div>
                   </button>
                 )}
               </For>
@@ -766,11 +729,7 @@ export function OrderPaymentPage() {
           />
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            leftIcon={<XCircle class="w-4 h-4" />}
-            onClick={() => setManualModalOpen(false)}
-          >
+          <Button variant="ghost" leftIcon={<XCircle class="w-4 h-4" />} onClick={() => setManualModalOpen(false)}>
             Batal
           </Button>
           <Button
@@ -815,10 +774,7 @@ export function OrderPaymentPage() {
                   </Show>
                 }
               >
-                <canvas
-                  ref={qrCanvasRef}
-                  class="border border-slate-200 rounded-lg p-2 bg-white"
-                />
+                <canvas ref={qrCanvasRef} class="border border-slate-200 rounded-lg p-2 bg-white" />
               </Show>
             </Show>
 
@@ -855,36 +811,26 @@ export function OrderPaymentPage() {
                 </div>
               </Show>
               <div class="text-xs text-[#5F6F62]">
-                Status:{' '}
-                <strong>{gatewayPayment()?.gateway_status ?? 'pending'}</strong>
+                Status: <strong>{gatewayPayment()?.gateway_status ?? 'pending'}</strong>
               </div>
             </div>
           </div>
 
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
-            Pembayaran diverifikasi otomatis lewat webhook Belibayar. Jika status belum berubah,
-            gunakan tombol <strong>Cek Pembayaran</strong>. Jangan menutup halaman sebelum
-            pembayaran selesai.
+            Pembayaran diverifikasi otomatis lewat webhook Belibayar. Jika status belum berubah, gunakan tombol{' '}
+            <strong>Cek Pembayaran</strong>. Jangan menutup halaman sebelum pembayaran selesai.
           </div>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
           <Show when={gatewayPayment()?.payment_link_url}>
-            <a
-              href={gatewayPayment()!.payment_link_url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={gatewayPayment()!.payment_link_url} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" leftIcon={<ExternalLink class="w-4 h-4" />}>
                 Buka Halaman Bayar
               </Button>
             </a>
           </Show>
           <Show when={gatewayPayment()?.qr_content}>
-            <Button
-              variant="outline"
-              leftIcon={<Download class="w-4 h-4" />}
-              onClick={handleDownloadQris}
-            >
+            <Button variant="outline" leftIcon={<Download class="w-4 h-4" />} onClick={handleDownloadQris}>
               Download QRIS
             </Button>
           </Show>
@@ -910,17 +856,13 @@ export function OrderPaymentPage() {
             <Banknote class="w-4 h-4 shrink-0 mt-0.5" />
             <span>
               <strong>Peringatan:</strong> Pastikan uang tunai sebesar{' '}
-              <strong class="font-mono">{formatRupiah(payAmount())}</strong> sudah diterima secara
-              langsung di tempat sebelum konfirmasi.
+              <strong class="font-mono">{formatRupiah(payAmount())}</strong> sudah diterima secara langsung di tempat
+              sebelum konfirmasi.
             </span>
           </div>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            leftIcon={<XCircle class="w-4 h-4" />}
-            onClick={() => setCashModalOpen(false)}
-          >
+          <Button variant="ghost" leftIcon={<XCircle class="w-4 h-4" />} onClick={() => setCashModalOpen(false)}>
             Batal
           </Button>
           <Button
@@ -945,8 +887,8 @@ export function OrderPaymentPage() {
             <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5" />
             <span>
               Pembayaran pending sebesar{' '}
-              <strong class="font-mono">{formatRupiah(activePendingGateway()?.amount ?? 0)}</strong>{' '}
-              akan dibatalkan. Setelah dibatalkan, Anda dapat membuat pembayaran baru.
+              <strong class="font-mono">{formatRupiah(activePendingGateway()?.amount ?? 0)}</strong> akan dibatalkan.
+              Setelah dibatalkan, Anda dapat membuat pembayaran baru.
             </span>
           </div>
           <TextInput
@@ -957,11 +899,7 @@ export function OrderPaymentPage() {
           />
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            leftIcon={<XCircle class="w-4 h-4" />}
-            onClick={() => setCancelModalOpen(false)}
-          >
+          <Button variant="ghost" leftIcon={<XCircle class="w-4 h-4" />} onClick={() => setCancelModalOpen(false)}>
             Kembali
           </Button>
           <Button

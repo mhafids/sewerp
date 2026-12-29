@@ -231,10 +231,10 @@ export function useDataTable<T>(props: DataTableProps<T>) {
   const showToolbar = () =>
     Boolean(
       props.toolbar ||
-        props.searchable ||
-        props.columnToggle ||
-        props.toolbarActions ||
-        (props.selectable && selectedRows().length > 0 && props.bulkActions)
+      props.searchable ||
+      props.columnToggle ||
+      props.toolbarActions ||
+      (props.selectable && selectedRows().length > 0 && props.bulkActions)
     );
 
   return {

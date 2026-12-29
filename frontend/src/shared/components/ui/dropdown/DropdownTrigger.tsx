@@ -18,7 +18,9 @@ export function DropdownTrigger(props: DropdownTriggerProps) {
       aria-haspopup="menu"
       aria-expanded={ctx.isOpen()}
       onClick={(e) => {
-        local.onClick?.(e);
+        if (typeof local.onClick === 'function') {
+          (local.onClick as (event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element }) => void)(e);
+        }
         if (!e.defaultPrevented) ctx.setOpen(!ctx.isOpen());
       }}
       class={cn('inline-flex items-center justify-center', local.class)}

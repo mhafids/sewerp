@@ -27,9 +27,7 @@ export async function markAllNotificationsRead(): Promise<MarkAllNotificationsRe
   const res = await apiClient<MarkAllNotificationsReadPayload>(API_ENDPOINTS.NOTIFICATIONS_READ_ALL, {
     method: 'PUT',
   });
-  return (
-    res.data ?? { updated_count: 0, unread_count: 0 }
-  );
+  return res.data ?? { updated_count: 0, unread_count: 0 };
 }
 
 export type { NotificationItem };

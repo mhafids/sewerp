@@ -38,12 +38,7 @@ export function SurchargeFormPage() {
 
   const isEditMode = createMemo(() => Boolean(params.id && detailQuery.data));
   const isNotFoundFallback = createMemo(() =>
-    Boolean(
-      params.id &&
-        !detailQuery.isPending &&
-        !detailQuery.isError &&
-        detailQuery.data === null
-    )
+    Boolean(params.id && !detailQuery.isPending && !detailQuery.isError && detailQuery.data === null)
   );
 
   const [name, setName] = createSignal('');
@@ -144,18 +139,12 @@ export function SurchargeFormPage() {
         </div>
 
         <Show when={isNotFoundFallback()}>
-          <div
-            role="status"
-            class="acrylic-tint-sakura rounded-2xl p-4 text-xs text-sakura-800 font-medium"
-          >
+          <div role="status" class="acrylic-tint-sakura rounded-2xl p-4 text-xs text-sakura-800 font-medium">
             Biaya tambahan dengan ID tersebut tidak tersedia. Formulir dialihkan ke mode Buat Baru.
           </div>
         </Show>
 
-        <Show
-          when={!(params.id && detailQuery.isPending)}
-          fallback={<ShimmerSkeleton variant="card" count={2} />}
-        >
+        <Show when={!(params.id && detailQuery.isPending)} fallback={<ShimmerSkeleton variant="card" count={2} />}>
           <form onSubmit={(e) => void handleSubmit(e)} noValidate class="space-y-5">
             <AdaptiveCard
               header={
@@ -231,23 +220,13 @@ export function SurchargeFormPage() {
             </AdaptiveCard>
 
             <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate('/surcharges')}
-                disabled={isSubmitting()}
-              >
+              <Button type="button" variant="outline" onClick={() => navigate('/surcharges')} disabled={isSubmitting()}>
                 Batal
               </Button>
               <Can anyOf={['crm.surcharge.create', 'crm.surcharge.update']}>
-              <Button
-                type="submit"
-                variant="primary"
-                loading={isSubmitting()}
-                leftIcon={<Save class="w-4 h-4" />}
-              >
-                {isEditMode() ? 'Simpan Perubahan' : 'Simpan Biaya tambahan'}
-              </Button>
+                <Button type="submit" variant="primary" loading={isSubmitting()} leftIcon={<Save class="w-4 h-4" />}>
+                  {isEditMode() ? 'Simpan Perubahan' : 'Simpan Biaya tambahan'}
+                </Button>
               </Can>
             </div>
           </form>

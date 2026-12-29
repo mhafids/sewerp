@@ -1,3 +1,4 @@
+/* eslint-disable solid/no-innerhtml -- SVG markup comes from trusted bundled @fluentui/svg-icons assets. */
 export type FluentIconProps = {
   /** SVG mentah dari @fluentui/svg-icons. */
   svg: string;
@@ -18,11 +19,7 @@ export function FluentIcon(props: FluentIconProps) {
       role={props.label ? 'img' : undefined}
       aria-label={props.label}
       aria-hidden={props.label ? undefined : 'true'}
-      style={
-        props.size
-          ? { width: `${props.size}px`, height: `${props.size}px` }
-          : undefined
-      }
+      style={props.size ? { width: `${props.size}px`, height: `${props.size}px` } : undefined}
       innerHTML={props.svg}
     />
   );

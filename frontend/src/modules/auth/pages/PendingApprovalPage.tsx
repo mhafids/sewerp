@@ -53,7 +53,8 @@ export function PendingApprovalPage() {
         <Text variant="muted">
           Akun Google Anda sudah terdaftar{''}
           <Show when={auth.user()?.email}>
-            {' '}sebagai <span class="font-semibold">{auth.user()?.email}</span>{' '}
+            {' '}
+            sebagai <span class="font-semibold">{auth.user()?.email}</span>{' '}
           </Show>
           dan sedang menunggu persetujuan akses. Anda bisa menutup halaman ini dan kembali nanti.
         </Text>

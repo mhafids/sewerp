@@ -28,9 +28,7 @@ export interface TablePaginationProps {
 
 export function TablePagination(props: TablePaginationProps) {
   const sizeOptions = createMemo(() =>
-    props.pageSizeOptions && props.pageSizeOptions.length > 0
-      ? props.pageSizeOptions
-      : [...DEFAULT_PAGE_SIZE_OPTIONS]
+    props.pageSizeOptions && props.pageSizeOptions.length > 0 ? props.pageSizeOptions : [...DEFAULT_PAGE_SIZE_OPTIONS]
   );
 
   const activePageSize = () => props.pageSize ?? sizeOptions()[0] ?? 10;
@@ -67,13 +65,7 @@ export function TablePagination(props: TablePaginationProps) {
   });
 
   return (
-    <div
-      class={cn(
-        'flex flex-wrap items-center justify-between gap-3 pt-3',
-        props.class,
-        props.classNames?.root
-      )}
-    >
+    <div class={cn('flex flex-wrap items-center justify-between gap-3 pt-3', props.class, props.classNames?.root)}>
       <div class={cn('flex flex-wrap items-center gap-3 text-xs text-[#5F6F62] tabular-nums', props.classNames?.info)}>
         <Show when={showSizeSelector()}>
           <label class="inline-flex items-center gap-1.5">
@@ -85,9 +77,7 @@ export function TablePagination(props: TablePaginationProps) {
               onChange={(e) => void props.onPageSizeChange?.(Number(e.currentTarget.value))}
               class="h-8 px-2 rounded-lg border border-matcha-200 bg-white text-xs font-medium text-[#131B14] focus:outline-none focus:ring-2 focus:ring-matcha-500 disabled:opacity-50"
             >
-              <For each={sizeOptions()}>
-                {(opt) => <option value={opt}>{opt}</option>}
-              </For>
+              <For each={sizeOptions()}>{(opt) => <option value={opt}>{opt}</option>}</For>
             </select>
             <span class="hidden sm:inline">data</span>
           </label>

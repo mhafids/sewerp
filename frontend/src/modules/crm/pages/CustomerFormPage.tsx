@@ -51,8 +51,8 @@ export function CustomerFormPage() {
   const updateMutation = createUpdateCustomerMutation();
 
   const isEditMode = createMemo(() => Boolean(params.id && detailQuery.data));
-  const isNotFoundFallback = createMemo(
-    () => Boolean(params.id && !detailQuery.isPending && !detailQuery.isError && detailQuery.data === null)
+  const isNotFoundFallback = createMemo(() =>
+    Boolean(params.id && !detailQuery.isPending && !detailQuery.isError && detailQuery.data === null)
   );
 
   const [name, setName] = createSignal('');
@@ -269,21 +269,14 @@ export function CustomerFormPage() {
         </div>
 
         <Show when={isNotFoundFallback()}>
-          <div
-            role="status"
-            class="acrylic-tint-sakura rounded-2xl p-4 flex items-center justify-between gap-3"
-          >
+          <div role="status" class="acrylic-tint-sakura rounded-2xl p-4 flex items-center justify-between gap-3">
             <Text variant="caption" class="text-sakura-800 font-medium">
-              Data pelanggan dengan ID tersebut tidak tersedia. Formulir dialihkan ke mode Buat
-              Pelanggan Baru.
+              Data pelanggan dengan ID tersebut tidak tersedia. Formulir dialihkan ke mode Buat Pelanggan Baru.
             </Text>
           </div>
         </Show>
 
-        <Show
-          when={!(params.id && detailQuery.isPending)}
-          fallback={<ShimmerSkeleton variant="card" count={3} />}
-        >
+        <Show when={!(params.id && detailQuery.isPending)} fallback={<ShimmerSkeleton variant="card" count={3} />}>
           <form onSubmit={(e) => void handleSubmit(e)} noValidate class="space-y-5">
             {/* Informasi Utama */}
             <AdaptiveCard
@@ -390,9 +383,7 @@ export function CustomerFormPage() {
                       <MapPin class="w-4 h-4 text-matcha-600" />
                       <span>Daftar Alamat ({addresses.length})</span>
                     </Heading>
-                    <Text variant="muted">
-                      Opsional; jika lebih dari 1 alamat, pilih satu sebagai alamat utama.
-                    </Text>
+                    <Text variant="muted">Opsional; jika lebih dari 1 alamat, pilih satu sebagai alamat utama.</Text>
                   </div>
                   <Button
                     type="button"
@@ -415,139 +406,117 @@ export function CustomerFormPage() {
                     </div>
                   }
                 >
-                <For each={addresses}>
-                  {(addr, idx) => (
-                    <div
-                      class={`rounded-2xl p-4 border transition-colors space-y-3 ${
-                        addr.is_default
-                          ? 'acrylic-tint-matcha border-matcha-300'
-                          : 'bg-white/70 border-matcha-200'
-                      }`}
-                    >
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                          <span class="text-xs font-semibold text-[#435246]">
-                            Alamat #{idx() + 1}
-                          </span>
-                          <Show when={addr.is_default}>
-                            <span class="inline-flex items-center gap-1 px-2.5 h-6 rounded-full text-xs font-semibold bg-matcha-600 text-white">
-                              <CheckCircle2 class="w-3 h-3" />
-                              Alamat Utama
-                            </span>
-                          </Show>
-                        </div>
+                  <For each={addresses}>
+                    {(addr, idx) => (
+                      <div
+                        class={`rounded-2xl p-4 border transition-colors space-y-3 ${
+                          addr.is_default ? 'acrylic-tint-matcha border-matcha-300' : 'bg-white/70 border-matcha-200'
+                        }`}
+                      >
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-[#435246]">Alamat #{idx() + 1}</span>
+                            <Show when={addr.is_default}>
+                              <span class="inline-flex items-center gap-1 px-2.5 h-6 rounded-full text-xs font-semibold bg-matcha-600 text-white">
+                                <CheckCircle2 class="w-3 h-3" />
+                                Alamat Utama
+                              </span>
+                            </Show>
+                          </div>
 
-                        <div class="flex items-center gap-2">
-                          <Show when={!addr.is_default}>
+                          <div class="flex items-center gap-2">
+                            <Show when={!addr.is_default}>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Star class="w-3.5 h-3.5" />}
+                                onClick={() => handleSetDefaultAddress(idx())}
+                              >
+                                Jadikan Utama
+                              </Button>
+                            </Show>
                             <Button
                               type="button"
-                              variant="outline"
+                              variant="ghost"
                               size="sm"
-                              leftIcon={<Star class="w-3.5 h-3.5" />}
-                              onClick={() => handleSetDefaultAddress(idx())}
+                              aria-label={`Hapus alamat ${idx() + 1}`}
+                              leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
+                              onClick={() => handleRemoveAddress(idx())}
                             >
-                              Jadikan Utama
+                              Hapus
                             </Button>
-                          </Show>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            aria-label={`Hapus alamat ${idx() + 1}`}
-                            leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
-                            onClick={() => handleRemoveAddress(idx())}
-                          >
-                            Hapus
-                          </Button>
+                          </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <TextInput
+                            label="Label Alamat *"
+                            placeholder="Kantor Pusat / Gudang / Rumah"
+                            value={addr.label}
+                            onInput={(e) => updateAddressField(idx(), 'label', e.currentTarget.value)}
+                            onBlur={() => validateSinglePath(`addresses.${idx()}.label`)}
+                            error={fieldErrors()[`addresses.${idx()}.label`]}
+                          />
+
+                          <TextInput
+                            label="Nama Penerima *"
+                            placeholder="Nama PIC penerima paket"
+                            value={addr.recipient_name}
+                            onInput={(e) => updateAddressField(idx(), 'recipient_name', e.currentTarget.value)}
+                            onBlur={() => validateSinglePath(`addresses.${idx()}.recipient_name`)}
+                            error={fieldErrors()[`addresses.${idx()}.recipient_name`]}
+                          />
+
+                          <TextInput
+                            label="No. HP Penerima *"
+                            placeholder="081234567890"
+                            value={addr.recipient_phone}
+                            onInput={(e) => updateAddressField(idx(), 'recipient_phone', e.currentTarget.value)}
+                            onBlur={() => validateSinglePath(`addresses.${idx()}.recipient_phone`)}
+                            error={fieldErrors()[`addresses.${idx()}.recipient_phone`]}
+                          />
+
+                          <TextInput
+                            label="Kode Pos *"
+                            placeholder="40162"
+                            value={addr.postal_code}
+                            onInput={(e) => updateAddressField(idx(), 'postal_code', e.currentTarget.value)}
+                            onBlur={() => validateSinglePath(`addresses.${idx()}.postal_code`)}
+                            error={fieldErrors()[`addresses.${idx()}.postal_code`]}
+                          />
+
+                          <Textarea
+                            label="Alamat Lengkap (Jalan / No / RT-RW) *"
+                            placeholder="Jl. Sukajadi No. 123, Kel. Pasteur"
+                            value={addr.street}
+                            onInput={(e) => updateAddressField(idx(), 'street', e.currentTarget.value)}
+                            onBlur={() => validateSinglePath(`addresses.${idx()}.street`)}
+                            error={fieldErrors()[`addresses.${idx()}.street`]}
+                            class="md:col-span-2"
+                          />
+
+                          <TextInput
+                            label="Kota / Kabupaten *"
+                            placeholder="Bandung"
+                            value={addr.city}
+                            onInput={(e) => updateAddressField(idx(), 'city', e.currentTarget.value)}
+                            onBlur={() => validateSinglePath(`addresses.${idx()}.city`)}
+                            error={fieldErrors()[`addresses.${idx()}.city`]}
+                          />
+
+                          <TextInput
+                            label="Provinsi *"
+                            placeholder="Jawa Barat"
+                            value={addr.province}
+                            onInput={(e) => updateAddressField(idx(), 'province', e.currentTarget.value)}
+                            onBlur={() => validateSinglePath(`addresses.${idx()}.province`)}
+                            error={fieldErrors()[`addresses.${idx()}.province`]}
+                          />
                         </div>
                       </div>
-
-                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <TextInput
-                          label="Label Alamat *"
-                          placeholder="Kantor Pusat / Gudang / Rumah"
-                          value={addr.label}
-                          onInput={(e) =>
-                            updateAddressField(idx(), 'label', e.currentTarget.value)
-                          }
-                          onBlur={() => validateSinglePath(`addresses.${idx()}.label`)}
-                          error={fieldErrors()[`addresses.${idx()}.label`]}
-                        />
-
-                        <TextInput
-                          label="Nama Penerima *"
-                          placeholder="Nama PIC penerima paket"
-                          value={addr.recipient_name}
-                          onInput={(e) =>
-                            updateAddressField(idx(), 'recipient_name', e.currentTarget.value)
-                          }
-                          onBlur={() =>
-                            validateSinglePath(`addresses.${idx()}.recipient_name`)
-                          }
-                          error={fieldErrors()[`addresses.${idx()}.recipient_name`]}
-                        />
-
-                        <TextInput
-                          label="No. HP Penerima *"
-                          placeholder="081234567890"
-                          value={addr.recipient_phone}
-                          onInput={(e) =>
-                            updateAddressField(idx(), 'recipient_phone', e.currentTarget.value)
-                          }
-                          onBlur={() =>
-                            validateSinglePath(`addresses.${idx()}.recipient_phone`)
-                          }
-                          error={fieldErrors()[`addresses.${idx()}.recipient_phone`]}
-                        />
-
-                        <TextInput
-                          label="Kode Pos *"
-                          placeholder="40162"
-                          value={addr.postal_code}
-                          onInput={(e) =>
-                            updateAddressField(idx(), 'postal_code', e.currentTarget.value)
-                          }
-                          onBlur={() => validateSinglePath(`addresses.${idx()}.postal_code`)}
-                          error={fieldErrors()[`addresses.${idx()}.postal_code`]}
-                        />
-
-                        <Textarea
-                          label="Alamat Lengkap (Jalan / No / RT-RW) *"
-                          placeholder="Jl. Sukajadi No. 123, Kel. Pasteur"
-                          value={addr.street}
-                          onInput={(e) =>
-                            updateAddressField(idx(), 'street', e.currentTarget.value)
-                          }
-                          onBlur={() => validateSinglePath(`addresses.${idx()}.street`)}
-                          error={fieldErrors()[`addresses.${idx()}.street`]}
-                          class="md:col-span-2"
-                        />
-
-                        <TextInput
-                          label="Kota / Kabupaten *"
-                          placeholder="Bandung"
-                          value={addr.city}
-                          onInput={(e) =>
-                            updateAddressField(idx(), 'city', e.currentTarget.value)
-                          }
-                          onBlur={() => validateSinglePath(`addresses.${idx()}.city`)}
-                          error={fieldErrors()[`addresses.${idx()}.city`]}
-                        />
-
-                        <TextInput
-                          label="Provinsi *"
-                          placeholder="Jawa Barat"
-                          value={addr.province}
-                          onInput={(e) =>
-                            updateAddressField(idx(), 'province', e.currentTarget.value)
-                          }
-                          onBlur={() => validateSinglePath(`addresses.${idx()}.province`)}
-                          error={fieldErrors()[`addresses.${idx()}.province`]}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </For>
+                    )}
+                  </For>
                 </Show>
 
                 <Show when={fieldErrors()['addresses']}>
@@ -560,23 +529,13 @@ export function CustomerFormPage() {
 
             {/* Footer Actions */}
             <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate('/customers')}
-                disabled={isSubmitting()}
-              >
+              <Button type="button" variant="outline" onClick={() => navigate('/customers')} disabled={isSubmitting()}>
                 Batal
               </Button>
               <Can anyOf={['crm.customer.create', 'crm.customer.update']}>
-              <Button
-                type="submit"
-                variant="primary"
-                loading={isSubmitting()}
-                leftIcon={<Save class="w-4 h-4" />}
-              >
-                {isEditMode() ? 'Simpan Perubahan' : 'Simpan Pelanggan'}
-              </Button>
+                <Button type="submit" variant="primary" loading={isSubmitting()} leftIcon={<Save class="w-4 h-4" />}>
+                  {isEditMode() ? 'Simpan Perubahan' : 'Simpan Pelanggan'}
+                </Button>
               </Can>
             </div>
           </form>

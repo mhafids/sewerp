@@ -39,9 +39,7 @@ export function UsersAdminPage() {
 
   const toggleRole = (role: Role) => {
     if (role.is_owner) return;
-    setSelectedRoles((prev) =>
-      prev.includes(role.id) ? prev.filter((id) => id !== role.id) : [...prev, role.id]
-    );
+    setSelectedRoles((prev) => (prev.includes(role.id) ? prev.filter((id) => id !== role.id) : [...prev, role.id]));
   };
 
   const run = async (action: () => Promise<unknown>, success: string) => {
@@ -84,7 +82,10 @@ export function UsersAdminPage() {
     const user = selected();
     if (!user) return;
     const next = user.status === 'active' ? 'suspended' : 'active';
-    void run(() => iamApi.updateUserStatus(user.id, next), next === 'active' ? 'Pengguna diaktifkan' : 'Pengguna ditangguhkan');
+    void run(
+      () => iamApi.updateUserStatus(user.id, next),
+      next === 'active' ? 'Pengguna diaktifkan' : 'Pengguna ditangguhkan'
+    );
   };
 
   const statusOptions = [
@@ -125,7 +126,16 @@ export function UsersAdminPage() {
               <MobileFilterButton count={status() !== 'all' ? 1 : 0} onClick={() => setFilterOpen(true)} />
             </div>
             <FilterChipList
-              chips={status() !== 'all' ? [{ label: `Status: ${statusOptions.find((o) => o.value === status())?.label ?? status()}`, onRemove: () => setStatus('all') }] : []}
+              chips={
+                status() !== 'all'
+                  ? [
+                      {
+                        label: `Status: ${statusOptions.find((o) => o.value === status())?.label ?? status()}`,
+                        onRemove: () => setStatus('all'),
+                      },
+                    ]
+                  : []
+              }
               onClearAll={() => setStatus('all')}
             />
             <div class="hidden md:flex flex-wrap items-center gap-2">
@@ -135,9 +145,7 @@ export function UsersAdminPage() {
                 onChange={(e) => setStatus(e.currentTarget.value)}
                 class="w-52"
               />
-              <span class="text-xs text-slate-500">
-                {users()?.meta.total ?? 0} pengguna
-              </span>
+              <span class="text-xs text-slate-500">{users()?.meta.total ?? 0} pengguna</span>
             </div>
           </div>
 
@@ -153,9 +161,16 @@ export function UsersAdminPage() {
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  <For each={users()?.data ?? []} fallback={
-                    <tr><td colspan="4" class="px-5 py-8 text-center text-slate-500">Belum ada pengguna.</td></tr>
-                  }>
+                  <For
+                    each={users()?.data ?? []}
+                    fallback={
+                      <tr>
+                        <td colspan="4" class="px-5 py-8 text-center text-slate-500">
+                          Belum ada pengguna.
+                        </td>
+                      </tr>
+                    }
+                  >
                     {(user) => (
                       <tr class="hover:bg-slate-50/80 transition-colors">
                         <td class="px-5 py-4">
@@ -180,8 +195,19 @@ export function UsersAdminPage() {
                         </td>
                         <td class="px-5 py-4">
                           <StatusBadge
-                            status={user.status === 'active' ? 'active' : user.status === 'pending' ? 'pending' : 'cancelled'}
-                            label={({pending:'Menunggu',active:'Aktif',rejected:'Ditolak',suspended:'Ditangguhkan'} as Record<string,string>)[user.status] ?? user.status}
+                            status={
+                              user.status === 'active' ? 'active' : user.status === 'pending' ? 'pending' : 'cancelled'
+                            }
+                            label={
+                              (
+                                {
+                                  pending: 'Menunggu',
+                                  active: 'Aktif',
+                                  rejected: 'Ditolak',
+                                  suspended: 'Ditangguhkan',
+                                } as Record<string, string>
+                              )[user.status] ?? user.status
+                            }
                           />
                         </td>
                         <td class="px-5 py-4 text-right">
@@ -206,11 +232,7 @@ export function UsersAdminPage() {
         onReset={() => setStatus('all')}
       >
         <FilterSection title="Status">
-          <Select
-            options={statusOptions}
-            value={status()}
-            onChange={(e) => setStatus(e.currentTarget.value)}
-          />
+          <Select options={statusOptions} value={status()} onChange={(e) => setStatus(e.currentTarget.value)} />
         </FilterSection>
       </MobileFilterSheet>
 
@@ -226,7 +248,19 @@ export function UsersAdminPage() {
               <div class="rounded-xl bg-slate-50 p-3">
                 <p class="font-semibold text-slate-900">{user().full_name || '-'}</p>
                 <p class="text-sm text-slate-500">{user().email}</p>
-                <p class="mt-1 text-xs text-slate-400">Status: {['pending','active','rejected','suspended'].includes(user().status) ? ({pending:'Menunggu',active:'Aktif',rejected:'Ditolak',suspended:'Ditangguhkan'} as Record<string,string>)[user().status] : user().status}</p>
+                <p class="mt-1 text-xs text-slate-400">
+                  Status:{' '}
+                  {['pending', 'active', 'rejected', 'suspended'].includes(user().status)
+                    ? (
+                        {
+                          pending: 'Menunggu',
+                          active: 'Aktif',
+                          rejected: 'Ditolak',
+                          suspended: 'Ditangguhkan',
+                        } as Record<string, string>
+                      )[user().status]
+                    : user().status}
+                </p>
               </div>
 
               <div>
@@ -261,7 +295,13 @@ export function UsersAdminPage() {
 
               <div class="flex flex-wrap justify-end gap-2 pt-4 border-t border-slate-100">
                 <Show when={user().status === 'pending'}>
-                  <Button variant="danger" size="sm" onClick={reject} loading={saving()} leftIcon={<X class="w-4 h-4" />}>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={reject}
+                    loading={saving()}
+                    leftIcon={<X class="w-4 h-4" />}
+                  >
                     Tolak
                   </Button>
                   <Button size="sm" onClick={approve} loading={saving()} leftIcon={<Check class="w-4 h-4" />}>
@@ -269,7 +309,13 @@ export function UsersAdminPage() {
                   </Button>
                 </Show>
                 <Show when={user().status !== 'pending'}>
-                  <Button variant="danger" size="sm" onClick={reject} loading={saving()} leftIcon={<X class="w-4 h-4" />}>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={reject}
+                    loading={saving()}
+                    leftIcon={<X class="w-4 h-4" />}
+                  >
                     Tolak
                   </Button>
                   <Button variant="outline" size="sm" onClick={toggleStatus} loading={saving()}>

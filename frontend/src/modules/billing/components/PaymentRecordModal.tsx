@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { Modal } from '@/shared/components/ui/Modal';
+import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { billingService } from '../services/billing.service';
@@ -92,12 +92,12 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
   };
 
   return (
-    <Modal
+    <AdaptiveSheetModal
       isOpen={props.isOpen}
       onClose={props.onClose}
       title={`Catat Pembayaran #${props.orderNumber}`}
       description="DP membuka produksi, pelunasan membuka pengiriman."
-      maxWidth="md"
+      size="md"
     >
       <form onSubmit={handleSubmit} class="space-y-4">
         {/* Ringkasan Saldo */}
@@ -119,23 +119,11 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
         {/* Quick Buttons */}
         <div class="flex gap-2">
           {props.paidAmount === 0 && (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              class="flex-1"
-              onClick={() => setAmount(dpAmount())}
-            >
+            <Button type="button" variant="secondary" size="sm" class="flex-1" onClick={() => setAmount(dpAmount())}>
               Bayar DP 50% ({formatRupiah(dpAmount())})
             </Button>
           )}
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            class="flex-1"
-            onClick={() => setAmount(remaining())}
-          >
+          <Button type="button" variant="secondary" size="sm" class="flex-1" onClick={() => setAmount(remaining())}>
             Lunasi Sisa ({formatRupiah(remaining())})
           </Button>
         </div>
@@ -212,6 +200,6 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
           </Button>
         </div>
       </form>
-    </Modal>
+    </AdaptiveSheetModal>
   );
 }

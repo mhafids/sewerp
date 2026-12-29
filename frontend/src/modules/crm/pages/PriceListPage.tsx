@@ -1,16 +1,7 @@
 import { Can } from '@/shared/components/guards/PermissionGuard';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import {
-  Archive,
-  ArchiveRestore,
-  Edit3,
-  Plus,
-  RefreshCw,
-  RotateCcw,
-  Tags,
-  Trash2,
-} from 'lucide-solid';
+import { Archive, ArchiveRestore, Edit3, Plus, RefreshCw, RotateCcw, Tags, Trash2 } from 'lucide-solid';
 import {
   createArchivePriceListMutation,
   createAvailablePriceListCustomersQuery,
@@ -46,9 +37,7 @@ export function PriceListPage() {
 
   const pagination = useStandardPagination({ storageKey: 'sewerp:price-lists:page-size' });
   const { page, setPage, perPage } = pagination;
-  const [sortBy, setSortBy] = createSignal<
-    'created_at' | 'name' | 'customer_name' | 'status'
-  >('created_at');
+  const [sortBy, setSortBy] = createSignal<'created_at' | 'name' | 'customer_name' | 'status'>('created_at');
   const [sortDir, setSortDir] = createSignal<'asc' | 'desc'>('desc');
   const [search, setSearch] = createSignal('');
   const [selectedCustomerIds, setSelectedCustomerIds] = createSignal<string[]>([]);
@@ -87,10 +76,7 @@ export function PriceListPage() {
 
   const hasActiveFilters = () =>
     Boolean(
-      search().trim() ||
-        selectedCustomerIds().length > 0 ||
-        statusFilter() !== 'all' ||
-        upchargeFilter() !== 'all'
+      search().trim() || selectedCustomerIds().length > 0 || statusFilter() !== 'all' || upchargeFilter() !== 'all'
     );
 
   const filterCount = () =>
@@ -101,13 +87,31 @@ export function PriceListPage() {
   const filterChips = () => {
     const chips: { label: string; onRemove: () => void }[] = [];
     if (selectedCustomerIds().length > 0) {
-      chips.push({ label: `Pelanggan (${selectedCustomerIds().length})`, onRemove: () => { setSelectedCustomerIds([]); setPage(1); } });
+      chips.push({
+        label: `Pelanggan (${selectedCustomerIds().length})`,
+        onRemove: () => {
+          setSelectedCustomerIds([]);
+          setPage(1);
+        },
+      });
     }
     if (statusFilter() !== 'all') {
-      chips.push({ label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Diarsipkan'}`, onRemove: () => { setStatusFilter('all'); setPage(1); } });
+      chips.push({
+        label: `Status: ${statusFilter() === 'active' ? 'Aktif' : 'Diarsipkan'}`,
+        onRemove: () => {
+          setStatusFilter('all');
+          setPage(1);
+        },
+      });
     }
     if (upchargeFilter() !== 'all') {
-      chips.push({ label: upchargeFilter() === 'yes' ? 'Ada Biaya Tambahan' : 'Tanpa Biaya Tambahan', onRemove: () => { setUpchargeFilter('all'); setPage(1); } });
+      chips.push({
+        label: upchargeFilter() === 'yes' ? 'Ada Biaya Tambahan' : 'Tanpa Biaya Tambahan',
+        onRemove: () => {
+          setUpchargeFilter('all');
+          setPage(1);
+        },
+      });
     }
     return chips;
   };
@@ -207,9 +211,7 @@ export function PriceListPage() {
       header: 'Rentang Harga',
       numeric: true,
       cell: (row) => (
-        <span class="text-sm font-mono tabular-nums font-medium text-[#131B14]">
-          {getPriceRangeText(row)}
-        </span>
+        <span class="text-sm font-mono tabular-nums font-medium text-[#131B14]">{getPriceRangeText(row)}</span>
       ),
     },
     {
@@ -225,57 +227,48 @@ export function PriceListPage() {
       cell: (row) => {
         const isArchived = row.status === 'archived';
         return (
-          <div
-            class="inline-flex items-center justify-end gap-1.5"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div class="inline-flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
             <Can permission="crm.pricelist.update">
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={`Edit ${row.name}`}
-              leftIcon={<Edit3 class="w-3.5 h-3.5" />}
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(`/price-lists/${row.id}/edit`);
-              }}
-            >
-              Edit
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={`Edit ${row.name}`}
+                leftIcon={<Edit3 class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/price-lists/${row.id}/edit`);
+                }}
+              >
+                Edit
+              </Button>
             </Can>
             <Can permission="crm.pricelist.update">
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={isArchived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
-              leftIcon={
-                isArchived ? (
-                  <ArchiveRestore class="w-3.5 h-3.5" />
-                ) : (
-                  <Archive class="w-3.5 h-3.5" />
-                )
-              }
-              onClick={(e) => {
-                e.stopPropagation();
-                setArchiveTarget(row);
-              }}
-            >
-              {isArchived ? 'Pulihkan' : 'Archive'}
-            </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={isArchived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
+                leftIcon={isArchived ? <ArchiveRestore class="w-3.5 h-3.5" /> : <Archive class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setArchiveTarget(row);
+                }}
+              >
+                {isArchived ? 'Pulihkan' : 'Archive'}
+              </Button>
             </Can>
             <Can permission="crm.pricelist.delete">
-            <Button
-              variant="danger"
-              size="sm"
-              aria-label={`Hapus ${row.name}`}
-              leftIcon={<Trash2 class="w-3.5 h-3.5" />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setDeleteTarget(row);
-              }}
-            >
-              Delete
-            </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                aria-label={`Hapus ${row.name}`}
+                leftIcon={<Trash2 class="w-3.5 h-3.5" />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeleteTarget(row);
+                }}
+              >
+                Delete
+              </Button>
             </Can>
           </div>
         );
@@ -347,7 +340,15 @@ export function PriceListPage() {
           mobileToolbar={
             <div class="space-y-2">
               <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
-              <FilterChipList chips={filterChips()} onClearAll={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setUpchargeFilter('all'); setPage(1); }} />
+              <FilterChipList
+                chips={filterChips()}
+                onClearAll={() => {
+                  setSelectedCustomerIds([]);
+                  setStatusFilter('all');
+                  setUpchargeFilter('all');
+                  setPage(1);
+                }}
+              />
             </div>
           }
           toolbar={
@@ -358,13 +359,19 @@ export function PriceListPage() {
                 searchPlaceholder="Cari pelanggan tersedia..."
                 values={selectedCustomerIds()}
                 options={customerFilterOptions()}
-                onChange={(vals) => { setSelectedCustomerIds(vals); setPage(1); }}
+                onChange={(vals) => {
+                  setSelectedCustomerIds(vals);
+                  setPage(1);
+                }}
                 class="w-48"
               />
               <Select
                 aria-label="Filter Status"
                 value={statusFilter()}
-                onChange={(e) => { setStatusFilter(e.currentTarget.value as PriceListStatus | 'all'); setPage(1); }}
+                onChange={(e) => {
+                  setStatusFilter(e.currentTarget.value as PriceListStatus | 'all');
+                  setPage(1);
+                }}
                 options={[
                   { value: 'all', label: 'Semua Status' },
                   { value: 'active', label: 'Aktif' },
@@ -375,7 +382,10 @@ export function PriceListPage() {
               <Select
                 aria-label="Filter Biaya Tambahan"
                 value={upchargeFilter()}
-                onChange={(e) => { setUpchargeFilter(e.currentTarget.value as 'all' | 'yes' | 'no'); setPage(1); }}
+                onChange={(e) => {
+                  setUpchargeFilter(e.currentTarget.value as 'all' | 'yes' | 'no');
+                  setPage(1);
+                }}
                 options={[
                   { value: 'all', label: 'Semua Biaya Tambahan' },
                   { value: 'yes', label: 'Ada Biaya Tambahan' },
@@ -384,7 +394,19 @@ export function PriceListPage() {
                 class="w-44"
               />
               <Show when={filterCount() > 0}>
-                <Button variant="ghost" size="sm" leftIcon={<RotateCcw class="w-3.5 h-3.5" />} onClick={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setUpchargeFilter('all'); setPage(1); }}>Reset</Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
+                  onClick={() => {
+                    setSelectedCustomerIds([]);
+                    setStatusFilter('all');
+                    setUpchargeFilter('all');
+                    setPage(1);
+                  }}
+                >
+                  Reset
+                </Button>
               </Show>
             </div>
           }
@@ -421,60 +443,53 @@ export function PriceListPage() {
                 }
                 footer={
                   <Show when={isFieldVisible('actions')}>
-                    <div
-                      class="flex flex-wrap items-center justify-end gap-1.5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div class="flex flex-wrap items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <Can permission="crm.pricelist.update">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        iconOnlyOnMobile
-                        aria-label={`Edit ${row.name}`}
-                        leftIcon={<Edit3 class="w-3.5 h-3.5" />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/price-lists/${row.id}/edit`);
-                        }}
-                      >
-                        Edit
-                      </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          iconOnlyOnMobile
+                          aria-label={`Edit ${row.name}`}
+                          leftIcon={<Edit3 class="w-3.5 h-3.5" />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/price-lists/${row.id}/edit`);
+                          }}
+                        >
+                          Edit
+                        </Button>
                       </Can>
                       <Can permission="crm.pricelist.update">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        iconOnlyOnMobile
-                        aria-label={isArchived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
-                        leftIcon={
-                          isArchived ? (
-                            <ArchiveRestore class="w-3.5 h-3.5" />
-                          ) : (
-                            <Archive class="w-3.5 h-3.5" />
-                          )
-                        }
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setArchiveTarget(row);
-                        }}
-                      >
-                        {isArchived ? 'Pulihkan' : 'Archive'}
-                      </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconOnlyOnMobile
+                          aria-label={isArchived ? `Pulihkan ${row.name}` : `Arsipkan ${row.name}`}
+                          leftIcon={
+                            isArchived ? <ArchiveRestore class="w-3.5 h-3.5" /> : <Archive class="w-3.5 h-3.5" />
+                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setArchiveTarget(row);
+                          }}
+                        >
+                          {isArchived ? 'Pulihkan' : 'Archive'}
+                        </Button>
                       </Can>
                       <Can permission="crm.pricelist.delete">
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        iconOnlyOnMobile
-                        aria-label={`Hapus ${row.name}`}
-                        leftIcon={<Trash2 class="w-3.5 h-3.5" />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDeleteTarget(row);
-                        }}
-                      >
-                        Delete
-                      </Button>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          iconOnlyOnMobile
+                          aria-label={`Hapus ${row.name}`}
+                          leftIcon={<Trash2 class="w-3.5 h-3.5" />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(row);
+                          }}
+                        >
+                          Delete
+                        </Button>
                       </Can>
                     </div>
                   </Show>
@@ -483,8 +498,7 @@ export function PriceListPage() {
                 <div class="space-y-1.5 text-xs text-[#435246]">
                   <Show when={isFieldVisible('customer_name')}>
                     <div class="font-medium text-[#131B14] truncate">
-                      {row.customer_name}{' '}
-                      <span class="text-[#5F6F62] font-mono">({row.customer_code})</span>
+                      {row.customer_name} <span class="text-[#5F6F62] font-mono">({row.customer_code})</span>
                     </div>
                   </Show>
                   <div class="flex items-center justify-between gap-2">
@@ -492,9 +506,7 @@ export function PriceListPage() {
                       <span class="text-[#5F6F62] tabular-nums">{row.items.length} item</span>
                     </Show>
                     <Show when={isFieldVisible('priceRange')}>
-                      <span class="font-mono font-semibold text-[#131B14] tabular-nums">
-                        {getPriceRangeText(row)}
-                      </span>
+                      <span class="font-mono font-semibold text-[#131B14] tabular-nums">{getPriceRangeText(row)}</span>
                     </Show>
                   </div>
                 </div>
@@ -508,11 +520,7 @@ export function PriceListPage() {
       <AdaptiveSheetModal
         isOpen={Boolean(archiveTarget())}
         onClose={() => setArchiveTarget(null)}
-        title={
-          archiveTarget()?.status === 'archived'
-            ? 'Pulihkan Daftar Harga'
-            : 'Arsipkan Daftar Harga'
-        }
+        title={archiveTarget()?.status === 'archived' ? 'Pulihkan Daftar Harga' : 'Arsipkan Daftar Harga'}
         size="sm"
       >
         <ModalBody class="p-0">
@@ -523,18 +531,10 @@ export function PriceListPage() {
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            onClick={() => setArchiveTarget(null)}
-            disabled={archiveMutation.isPending}
-          >
+          <Button variant="ghost" onClick={() => setArchiveTarget(null)} disabled={archiveMutation.isPending}>
             Batal
           </Button>
-          <Button
-            variant="primary"
-            loading={archiveMutation.isPending}
-            onClick={() => void handleConfirmArchive()}
-          >
+          <Button variant="primary" loading={archiveMutation.isPending} onClick={() => void handleConfirmArchive()}>
             {archiveTarget()?.status === 'archived' ? 'Pulihkan' : 'Ya, Arsipkan'}
           </Button>
         </ModalFooter>
@@ -550,23 +550,14 @@ export function PriceListPage() {
         <ModalBody class="p-0">
           <Text variant="body">
             Peringatan: Apakah Anda yakin ingin menghapus daftar harga{' '}
-            <strong class="text-[#131B14]">{deleteTarget()?.name}</strong>? Tindakan ini tidak
-            dapat dibatalkan.
+            <strong class="text-[#131B14]">{deleteTarget()?.name}</strong>? Tindakan ini tidak dapat dibatalkan.
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            onClick={() => setDeleteTarget(null)}
-            disabled={deleteMutation.isPending}
-          >
+          <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={deleteMutation.isPending}>
             Batal
           </Button>
-          <Button
-            variant="danger"
-            loading={deleteMutation.isPending}
-            onClick={() => void handleConfirmDelete()}
-          >
+          <Button variant="danger" loading={deleteMutation.isPending} onClick={() => void handleConfirmDelete()}>
             Hapus Permanen
           </Button>
         </ModalFooter>
@@ -576,7 +567,12 @@ export function PriceListPage() {
         isOpen={filterOpen()}
         onClose={() => setFilterOpen(false)}
         activeCount={filterCount()}
-        onReset={() => { setSelectedCustomerIds([]); setStatusFilter('all'); setUpchargeFilter('all'); setPage(1); }}
+        onReset={() => {
+          setSelectedCustomerIds([]);
+          setStatusFilter('all');
+          setUpchargeFilter('all');
+          setPage(1);
+        }}
       >
         <FilterSection title="Pelanggan">
           <SearchableMultiSelect
@@ -585,7 +581,10 @@ export function PriceListPage() {
             searchPlaceholder="Cari pelanggan..."
             values={selectedCustomerIds()}
             options={customerFilterOptions()}
-            onChange={(vals) => { setSelectedCustomerIds(vals); setPage(1); }}
+            onChange={(vals) => {
+              setSelectedCustomerIds(vals);
+              setPage(1);
+            }}
             class="w-full"
           />
         </FilterSection>
@@ -593,7 +592,10 @@ export function PriceListPage() {
           <Select
             aria-label="Filter Status"
             value={statusFilter()}
-            onChange={(e) => { setStatusFilter(e.currentTarget.value as PriceListStatus | 'all'); setPage(1); }}
+            onChange={(e) => {
+              setStatusFilter(e.currentTarget.value as PriceListStatus | 'all');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Status' },
               { value: 'active', label: 'Aktif' },
@@ -605,7 +607,10 @@ export function PriceListPage() {
           <Select
             aria-label="Filter Biaya Tambahan"
             value={upchargeFilter()}
-            onChange={(e) => { setUpchargeFilter(e.currentTarget.value as 'all' | 'yes' | 'no'); setPage(1); }}
+            onChange={(e) => {
+              setUpchargeFilter(e.currentTarget.value as 'all' | 'yes' | 'no');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Biaya Tambahan' },
               { value: 'yes', label: 'Ada Biaya Tambahan' },

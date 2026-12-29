@@ -26,13 +26,7 @@ export const orderSizeOptionSchema = z.enum(GARMENT_SIZE_VALUES, {
   message: 'Ukuran baju tidak valid',
 });
 
-export const orderWorkflowStatusSchema = z.enum([
-  'draft',
-  'waiting-payment',
-  'process',
-  'shipment',
-  'completed',
-]);
+export const orderWorkflowStatusSchema = z.enum(['draft', 'waiting-payment', 'process', 'shipment', 'completed']);
 
 export const orderReceiptPhotoSchema = z
   .object({
@@ -42,7 +36,11 @@ export const orderReceiptPhotoSchema = z
       message: 'Foto resi harus berformat WEBP',
     }),
     url: z.string().min(1, 'URL foto tidak valid'),
-    size_bytes: z.number().int().min(0).max(10 * 1024 * 1024, 'Ukuran foto maksimal 10 MB'),
+    size_bytes: z
+      .number()
+      .int()
+      .min(0)
+      .max(10 * 1024 * 1024, 'Ukuran foto maksimal 10 MB'),
   })
   .strict();
 
@@ -83,9 +81,7 @@ export const orderDetailItemSchema = z
       .trim()
       .min(2, 'Deskripsi produk minimal 2 karakter')
       .max(500, 'Deskripsi produk maksimal 500 karakter'),
-    mockups: z
-      .array(priceListMockupSchema)
-      .max(20, 'Maksimal 20 desain per produk'),
+    mockups: z.array(priceListMockupSchema).max(20, 'Maksimal 20 desain per produk'),
     per_item_surcharge_ids: z
       .array(z.string().min(1, 'ID biaya tambahan tidak valid'))
       .refine((ids) => new Set(ids).size === ids.length, {
@@ -121,19 +117,9 @@ export const orderDetailItemSchema = z
 export const orderFormSchema = z
   .object({
     customer_id: z.string().min(1, 'Customer wajib dipilih'),
-    name: z
-      .string()
-      .trim()
-      .min(2, 'Nama order minimal 2 karakter')
-      .max(120, 'Nama order maksimal 120 karakter'),
-    description: z
-      .string()
-      .trim()
-      .max(500, 'Deskripsi maksimal 500 karakter')
-      .optional(),
-    deadline: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal deadline wajib dipilih (YYYY-MM-DD)'),
+    name: z.string().trim().min(2, 'Nama order minimal 2 karakter').max(120, 'Nama order maksimal 120 karakter'),
+    description: z.string().trim().max(500, 'Deskripsi maksimal 500 karakter').optional(),
+    deadline: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal deadline wajib dipilih (YYYY-MM-DD)'),
     price_list_id: z.string().min(1).optional(),
     shipping_fee: z
       .number({ message: 'Ongkos kirim harus berupa angka' })
@@ -145,12 +131,10 @@ export const orderFormSchema = z
       .refine((ids) => new Set(ids).size === ids.length, {
         message: 'Tidak boleh ada biaya tambahan per pesanan yang duplikat',
       }),
-    items: z
-      .array(orderDetailItemSchema)
-      .min(1, 'Minimal 1 detail item order wajib diisi'),
+    items: z.array(orderDetailItemSchema).min(1, 'Minimal 1 detail item order wajib diisi'),
     shipping: z
       .object({
-        customer_address_id: z.string().min(1).optional(),
+        customer_address_id: z.string().min(1, 'Alamat pengiriman wajib dipilih'),
         weight_grams: z.number().int().min(100).max(10000000).optional(),
         length_cm: z.number().int().min(1).max(500).optional(),
         width_cm: z.number().int().min(1).max(500).optional(),

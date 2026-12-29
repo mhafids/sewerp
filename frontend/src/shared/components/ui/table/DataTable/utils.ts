@@ -15,7 +15,11 @@ export function resolveErrorMessage(err: unknown): { title: string; detail?: str
 }
 
 function cellValue<T>(row: T, col: ColumnDef<T>): unknown {
-  return col.accessorFn ? col.accessorFn(row) : col.accessorKey ? row[col.accessorKey] : (row as Record<string, unknown>)[col.key];
+  return col.accessorFn
+    ? col.accessorFn(row)
+    : col.accessorKey
+      ? row[col.accessorKey]
+      : (row as Record<string, unknown>)[col.key];
 }
 
 export function filterRows<T>(

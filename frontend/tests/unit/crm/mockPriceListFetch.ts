@@ -17,7 +17,12 @@ export function installPriceListAndSurchargeFetchMock() {
     })),
   }));
   let surcharges: Surcharge[] = INITIAL_SURCHARGES.map((s) => ({ ...s }));
+  let customers = INITIAL_CUSTOMERS.map((c) => ({
+    ...c,
+    addresses: c.addresses.map((a) => ({ ...a })),
+  }));
   const idempCache = new Map<string, { status: number; body: unknown }>();
+  let customerSeq = 0;
 
   const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
@@ -42,9 +47,103 @@ export function installPriceListAndSurchargeFetchMock() {
     if (path === '/api/v1/crm/customers/search' && method === 'GET') {
       const q = (url.searchParams.get('q') || '').toLowerCase();
       const filtered = q
-        ? INITIAL_CUSTOMERS.filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
-        : INITIAL_CUSTOMERS;
-      return jsonResp(200, { data: filtered.slice(0, 20) });
+        ? customers.filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
+        : customers;
+      return jsonResp(200, {
+        data: filtered.slice(0, 20).map((c) => ({
+          id: c.id,
+          code: c.code,
+          name: c.name,
+          phone: c.phone,
+          category: c.category,
+          status: c.status,
+        })),
+      });
+    }
+
+    // Customers list/create
+    if (path === '/api/v1/crm/customers') {
+      if (method === 'GET') {
+        let list = [...customers];
+        const q = (url.searchParams.get('search') || '').toLowerCase();
+        if (q)
+          list = list.filter(
+            (c) =>
+              c.name.toLowerCase().includes(q) ||
+              c.code.toLowerCase().includes(q) ||
+              c.addresses.some((a) => a.city.toLowerCase().includes(q) || a.province.toLowerCase().includes(q))
+          );
+        const status = url.searchParams.get('status');
+        if (status && status !== 'all') list = list.filter((c) => c.status === status);
+        const category = url.searchParams.get('category');
+        if (category && category !== 'all') list = list.filter((c) => c.category === category);
+        const addressType = url.searchParams.get('address_type');
+        if (addressType === 'multi') list = list.filter((c) => c.addresses.length > 1);
+        if (addressType === 'single') list = list.filter((c) => c.addresses.length === 1);
+        const page = Number(url.searchParams.get('page') || 1);
+        const perPage = Number(url.searchParams.get('per_page') || 20);
+        const start = (page - 1) * perPage;
+        return jsonResp(200, {
+          data: list.slice(start, start + perPage),
+          meta: {
+            page,
+            per_page: perPage,
+            total: list.length,
+            total_pages: Math.max(1, Math.ceil(list.length / perPage)),
+          },
+        });
+      }
+      if (method === 'POST') {
+        const input = JSON.parse(String(init?.body || '{}'));
+        customerSeq += 1;
+        const now = new Date().toISOString();
+        const created = {
+          ...input,
+          id: `cust-new-${customerSeq}`,
+          code: `CNEW${customerSeq}`,
+          addresses: (input.addresses || []).map((a: any, idx: number) => ({
+            ...a,
+            id: a.id || `addr-new-${customerSeq}-${idx + 1}`,
+          })),
+          created_at: now,
+          updated_at: now,
+        };
+        customers = [created, ...customers];
+        return jsonResp(201, { data: created });
+      }
+    }
+
+    // Customers detail/update/archive/delete
+    if (path.startsWith('/api/v1/crm/customers/')) {
+      const parts = path.split('/');
+      const id = parts[5];
+      const sub = parts[6];
+      const idx = customers.findIndex((c) => c.id === id);
+      if (idx === -1) return jsonResp(404, { title: 'Not Found', status: 404 });
+      if (method === 'GET') return jsonResp(200, { data: customers[idx] });
+      if (method === 'PUT') {
+        const input = JSON.parse(String(init?.body || '{}'));
+        const updated = {
+          ...customers[idx],
+          ...input,
+          addresses: (input.addresses || []).map((a: any, addrIdx: number) => ({
+            ...a,
+            id: a.id || `addr-upd-${customerSeq}-${addrIdx + 1}`,
+          })),
+          updated_at: new Date().toISOString(),
+        };
+        customers[idx] = updated;
+        return jsonResp(200, { data: updated });
+      }
+      if (method === 'PATCH' && sub === 'archive') {
+        const { archived } = JSON.parse(String(init?.body || '{}'));
+        customers[idx] = { ...customers[idx], status: archived ? 'archived' : 'active' };
+        return jsonResp(200, { data: customers[idx] });
+      }
+      if (method === 'DELETE') {
+        customers = customers.filter((c) => c.id !== id);
+        return jsonResp(200, { data: { id } });
+      }
     }
 
     // Assets upload-keys
@@ -111,7 +210,10 @@ export function installPriceListAndSurchargeFetchMock() {
       if (!cid) return jsonResp(422, { title: 'Validation Failed', status: 422, detail: 'customer_id is required' });
       const q = (url.searchParams.get('q') || '').toLowerCase();
       const filtered = priceLists.filter(
-        (pl) => pl.customer_id === cid && pl.status === 'active' && (!q || pl.name.toLowerCase().includes(q) || pl.code.toLowerCase().includes(q))
+        (pl) =>
+          pl.customer_id === cid &&
+          pl.status === 'active' &&
+          (!q || pl.name.toLowerCase().includes(q) || pl.code.toLowerCase().includes(q))
       );
       return jsonResp(200, { data: filtered.slice(0, 20) });
     }
@@ -128,7 +230,12 @@ export function installPriceListAndSurchargeFetchMock() {
       const start = (page - 1) * perPage;
       return jsonResp(200, {
         data: list.slice(start, start + perPage),
-        meta: { page, per_page: perPage, total: list.length, total_pages: Math.max(1, Math.ceil(list.length / perPage)) },
+        meta: {
+          page,
+          per_page: perPage,
+          total: list.length,
+          total_pages: Math.max(1, Math.ceil(list.length / perPage)),
+        },
       });
     }
 
@@ -188,7 +295,10 @@ export function installPriceListAndSurchargeFetchMock() {
       const scope = url.searchParams.get('scope');
       const q = (url.searchParams.get('q') || '').toLowerCase();
       const filtered = surcharges.filter(
-        (s) => s.status === 'active' && (!scope || scope === 'all' || s.scope === scope) && (!q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q))
+        (s) =>
+          s.status === 'active' &&
+          (!scope || scope === 'all' || s.scope === scope) &&
+          (!q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q))
       );
       return jsonResp(200, { data: filtered.slice(0, 20) });
     }

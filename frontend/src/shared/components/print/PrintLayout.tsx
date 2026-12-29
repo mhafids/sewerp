@@ -50,9 +50,7 @@ export function PrintLayout(rawProps: PrintLayoutProps) {
       <style>{pageStyle()}</style>
       <div class="min-h-screen bg-slate-100 p-2.5 sm:p-4 print:bg-white print:p-0">
         <div class="no-print max-w-4xl mx-auto mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <h1 class="text-base sm:text-lg font-bold text-[#131B14] min-w-0 break-words leading-snug">
-            {props.title}
-          </h1>
+          <h1 class="text-base sm:text-lg font-bold text-[#131B14] min-w-0 break-words leading-snug">{props.title}</h1>
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
             {props.actions}
             <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600">
@@ -104,7 +102,9 @@ export function PrintLayout(rawProps: PrintLayoutProps) {
           data-print-paper={paperSize()}
           class={cn(
             'print-page mx-auto bg-white text-black shadow-sm print:shadow-none max-w-full',
-            thermal() ? 'print-thermal rounded-sm px-2 py-2.5 sm:py-3 print:p-0' : 'print-sheet rounded-sm p-3 sm:p-6 print:p-0',
+            thermal()
+              ? 'print-thermal rounded-sm px-2 py-2.5 sm:py-3 print:p-0'
+              : 'print-sheet rounded-sm p-3 sm:p-6 print:p-0',
             !thermal() && effectiveColor() === 'mono' && 'print-mono',
             !thermal() && effectiveColor() === 'color' && 'print-color',
             props.class

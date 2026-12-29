@@ -78,13 +78,9 @@ export function CommandPalette() {
                       <div class="p-2 bg-slate-100 group-hover:bg-indigo-100 rounded-lg text-slate-600 group-hover:text-indigo-600">
                         <IconComponent class="w-4 h-4" />
                       </div>
-                      <span class="text-sm font-semibold text-slate-800 group-hover:text-indigo-900">
-                        {cmd.label}
-                      </span>
+                      <span class="text-sm font-semibold text-slate-800 group-hover:text-indigo-900">{cmd.label}</span>
                     </div>
-                    <span class="text-xs font-medium text-slate-400 group-hover:text-indigo-500">
-                      {cmd.category}
-                    </span>
+                    <span class="text-xs font-medium text-slate-400 group-hover:text-indigo-500">{cmd.category}</span>
                   </button>
                 );
               }}

@@ -56,7 +56,9 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
                 return (
                   <Th
                     sortable={col.sortable}
-                    sortDir={state.activeSortBy() === colId || state.activeSortBy() === col.key ? state.activeSortDir() : null}
+                    sortDir={
+                      state.activeSortBy() === colId || state.activeSortBy() === col.key ? state.activeSortDir() : null
+                    }
                     align={col.align ?? (col.numeric ? 'right' : 'left')}
                     width={col.width}
                     minWidth={col.minWidth}
@@ -133,8 +135,8 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
                           const v = col.accessorFn
                             ? col.accessorFn(row)
                             : col.accessorKey
-                            ? row[col.accessorKey]
-                            : (row as Record<string, unknown>)[col.key];
+                              ? row[col.accessorKey]
+                              : (row as Record<string, unknown>)[col.key];
                           return v == null ? '-' : String(v);
                         };
 

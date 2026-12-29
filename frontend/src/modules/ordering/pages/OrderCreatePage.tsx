@@ -88,9 +88,7 @@ export function OrderCreatePage() {
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2">
-              <label class="text-sm font-medium text-slate-700 block mb-1.5">
-                Pilih Pelanggan *
-              </label>
+              <label class="text-sm font-medium text-slate-700 block mb-1.5">Pilih Pelanggan *</label>
               <div class="flex gap-2">
                 <select
                   class="flex-1 h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600"
@@ -100,7 +98,11 @@ export function OrderCreatePage() {
                 >
                   <option value="">-- Pilih Pelanggan Terdaftar --</option>
                   <For each={customers()}>
-                    {(c) => <option value={c.id}>{c.name} ({c.phone || 'No phone'})</option>}
+                    {(c) => (
+                      <option value={c.id}>
+                        {c.name} ({c.phone || 'No phone'})
+                      </option>
+                    )}
                   </For>
                 </select>
                 <Button variant="secondary" type="button" onClick={() => setIsCustomerModalOpen(true)}>
@@ -228,7 +230,7 @@ export function OrderCreatePage() {
               </div>
             </div>
 
-            <Button type="submit" size="lg" loading={loading()}>
+            <Button type="submit" size="floor" loading={loading()}>
               Konfirmasi & Buat Pesanan
             </Button>
           </div>

@@ -41,16 +41,12 @@ export const COURIERS_QUERY_KEYS = {
   detail: (id: string) => ['fulfillment', 'couriers', 'detail', id] as const,
   shipments: (courierId: string, params?: CourierShipmentListParams) =>
     ['fulfillment', 'couriers', 'shipments', courierId, params ?? {}] as const,
-  allShipments: (params?: ShipmentListParams) =>
-    ['fulfillment', 'shipments', 'list', params ?? {}] as const,
+  allShipments: (params?: ShipmentListParams) => ['fulfillment', 'shipments', 'list', params ?? {}] as const,
   shipmentDetail: (id: string) => ['fulfillment', 'shipments', 'detail', id] as const,
   ongoingCounts: () => ['fulfillment', 'couriers', 'ongoing-counts'] as const,
 };
 
-export function createCouriersQuery(
-  params?: () => CourierListParams | undefined,
-  customClient?: QueryClient
-) {
+export function createCouriersQuery(params?: () => CourierListParams | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -64,10 +60,7 @@ export function createCouriersQuery(
   );
 }
 
-export function createCourierDetailQuery(
-  id: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createCourierDetailQuery(id: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -117,8 +110,7 @@ export function createUpdateCourierStatusMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({ id, input }: { id: string; input: UpdateCourierStatusInput }) =>
-        updateCourierStatus(id, input),
+      mutationFn: ({ id, input }: { id: string; input: UpdateCourierStatusInput }) => updateCourierStatus(id, input),
       onSuccess: (updated) => {
         client.setQueryData(COURIERS_QUERY_KEYS.detail(updated.id), updated);
         void client.invalidateQueries({ queryKey: COURIERS_QUERY_KEYS.all });
@@ -128,10 +120,7 @@ export function createUpdateCourierStatusMutation(customClient?: QueryClient) {
   );
 }
 
-export function createSearchActiveCouriersQuery(
-  q?: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createSearchActiveCouriersQuery(q?: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -186,15 +175,8 @@ export function createUpdateCourierServiceStatusMutation(customClient?: QueryCli
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({
-        courierId,
-        serviceId,
-        status,
-      }: {
-        courierId: string;
-        serviceId: string;
-        status: CourierStatus;
-      }) => updateCourierServiceStatus(courierId, serviceId, status),
+      mutationFn: ({ courierId, serviceId, status }: { courierId: string; serviceId: string; status: CourierStatus }) =>
+        updateCourierServiceStatus(courierId, serviceId, status),
       onSuccess: (_data, vars) => {
         void client.invalidateQueries({ queryKey: COURIERS_QUERY_KEYS.detail(vars.courierId) });
         void client.invalidateQueries({ queryKey: COURIERS_QUERY_KEYS.all });
@@ -204,10 +186,7 @@ export function createUpdateCourierServiceStatusMutation(customClient?: QueryCli
   );
 }
 
-export function createAllShipmentsQuery(
-  params?: () => ShipmentListParams | undefined,
-  customClient?: QueryClient
-) {
+export function createAllShipmentsQuery(params?: () => ShipmentListParams | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -221,10 +200,7 @@ export function createAllShipmentsQuery(
   );
 }
 
-export function createShipmentDetailQuery(
-  id: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createShipmentDetailQuery(id: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -297,13 +273,8 @@ export function createUpdateShipmentReceiptMutation(customClient?: QueryClient) 
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({
-        shipmentId,
-        input,
-      }: {
-        shipmentId: string;
-        input: UpdateShipmentReceiptInput;
-      }) => updateShipmentReceipt(shipmentId, input),
+      mutationFn: ({ shipmentId, input }: { shipmentId: string; input: UpdateShipmentReceiptInput }) =>
+        updateShipmentReceipt(shipmentId, input),
       onSuccess: () => {
         void client.invalidateQueries({ queryKey: ['fulfillment'] });
       },

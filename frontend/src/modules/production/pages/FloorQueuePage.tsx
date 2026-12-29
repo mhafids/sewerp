@@ -52,7 +52,7 @@ export function FloorQueuePage() {
       </div>
 
       {/* Task List */}
-      <Show when={!jobs.loading} fallback={<ShimmerSkeleton rows={4} />}>
+      <Show when={!jobs.loading} fallback={<ShimmerSkeleton count={4} variant="table-row" />}>
         <div class="space-y-4">
           <For
             each={jobs()}

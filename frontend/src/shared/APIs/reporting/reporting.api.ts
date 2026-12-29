@@ -1,11 +1,6 @@
 import { apiClient, getAccessToken } from '../client';
 import { API_ENDPOINTS } from '../endpoints';
-import type {
-  DashboardPeriod,
-  DashboardReport,
-  ReportFilterParams,
-  ReportPreviewResult,
-} from './reporting.types';
+import type { DashboardPeriod, DashboardReport, ReportFilterParams, ReportPreviewResult } from './reporting.types';
 
 export async function fetchDashboardReport(params?: {
   period?: DashboardPeriod;
@@ -23,9 +18,7 @@ export async function fetchDashboardReport(params?: {
   return res.data;
 }
 
-export async function fetchReportPreview(
-  params: ReportFilterParams
-): Promise<ReportPreviewResult> {
+export async function fetchReportPreview(params: ReportFilterParams): Promise<ReportPreviewResult> {
   const res = await apiClient<ReportPreviewResult>(API_ENDPOINTS.REPORTING_PREVIEW, {
     method: 'GET',
     params: {
@@ -33,10 +26,7 @@ export async function fetchReportPreview(
       date_from: params.date_from || undefined,
       date_to: params.date_to || undefined,
       status: params.status && params.status !== 'all' ? params.status : undefined,
-      payment_status:
-        params.payment_status && params.payment_status !== 'all'
-          ? params.payment_status
-          : undefined,
+      payment_status: params.payment_status && params.payment_status !== 'all' ? params.payment_status : undefined,
       method: params.method && params.method !== 'all' ? params.method : undefined,
       customer_id: params.customer_id || undefined,
       courier_id: params.courier_id || undefined,

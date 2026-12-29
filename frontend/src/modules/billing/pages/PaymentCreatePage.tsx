@@ -1,11 +1,6 @@
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { useNavigate, useSearchParams } from '@solidjs/router';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CreditCard,
-  Trash2,
-} from 'lucide-solid';
+import { AlertTriangle, ArrowLeft, CreditCard, Trash2 } from 'lucide-solid';
 import {
   createBillingOrderDetailQuery,
   createBillingOrdersQuery,
@@ -64,16 +59,12 @@ export function PaymentCreatePage() {
   // Semua payment order ini — dipakai menghitung sisa tagihan dengan rumus
   // yang sama seperti backend (sisa = total − Σ payment non-voided aktif).
   const orderPaymentsQuery = createPaymentsQuery(() =>
-    selectedOrderId()
-      ? { page: 1, per_page: 100, order_id: selectedOrderId() }
-      : undefined
+    selectedOrderId() ? { page: 1, per_page: 100, order_id: selectedOrderId() } : undefined
   );
 
   const activeOrderPayments = createMemo(() => {
     const items = orderPaymentsQuery.data?.data ?? [];
-    return items.filter(
-      (p) => !p.gateway_status || !['expired', 'cancelled'].includes(p.gateway_status)
-    );
+    return items.filter((p) => !p.gateway_status || !['expired', 'cancelled'].includes(p.gateway_status));
   });
 
   const selectedOrder = createMemo(() => {
@@ -112,8 +103,7 @@ export function PaymentCreatePage() {
     }))
   );
 
-  const isManualTransfer = () =>
-    method() === 'manual_transfer' || method() === 'bank_transfer';
+  const isManualTransfer = () => method() === 'manual_transfer' || method() === 'bank_transfer';
 
   const handleCaptureProof = async (file: File) => {
     if (proofPhotos().length >= 1) {
@@ -146,9 +136,7 @@ export function PaymentCreatePage() {
       return;
     }
     if (isManualTransfer() && proofPhotos().length !== 1) {
-      setProofError(
-        'Bukti transfer wajib diunggah minimal 1 foto (maksimal 1 foto) untuk Transfer Manual.'
-      );
+      setProofError('Bukti transfer wajib diunggah minimal 1 foto (maksimal 1 foto) untuk Transfer Manual.');
       toast.error('Unggah 1 foto bukti transfer terlebih dahulu.');
       return;
     }
@@ -198,8 +186,8 @@ export function PaymentCreatePage() {
               <span>Bayar Tagihan / Catat Pembayaran</span>
             </Heading>
             <Text variant="caption">
-              Catat pembayaran manual (transfer atau tunai). Untuk pembayaran online gunakan
-              halaman Pembayaran Order dengan channel Belibayar.
+              Catat pembayaran manual (transfer atau tunai). Untuk pembayaran online gunakan halaman Pembayaran Order
+              dengan channel Belibayar.
             </Text>
           </div>
         </div>
@@ -266,11 +254,7 @@ export function PaymentCreatePage() {
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <DatePicker
-                    label="Tanggal Pembayaran *"
-                    value={paymentDate()}
-                    onChange={setPaymentDate}
-                  />
+                  <DatePicker label="Tanggal Pembayaran *" value={paymentDate()} onChange={setPaymentDate} />
                   <TextInput
                     label="Nomor Referensi / Catatan"
                     placeholder="Contoh: TRF-BCA-98231"
@@ -282,9 +266,7 @@ export function PaymentCreatePage() {
                 <div class="space-y-2">
                   <label class="block text-sm font-medium text-[#435246]">
                     Bukti Pembayaran{' '}
-                    {isManualTransfer()
-                      ? '* (Wajib: minimal 1 foto, maksimal 1 foto)'
-                      : '(Opsional, maksimal 1 foto)'}
+                    {isManualTransfer() ? '* (Wajib: minimal 1 foto, maksimal 1 foto)' : '(Opsional, maksimal 1 foto)'}
                   </label>
                   <Show
                     when={proofPhotos().length === 0}
@@ -316,11 +298,7 @@ export function PaymentCreatePage() {
                     }
                   >
                     <FileCaptureInput
-                      label={
-                        uploadMutation.isPending
-                          ? 'Mengunggah foto...'
-                          : 'Ambil / Unggah Foto Bukti Pembayaran'
-                      }
+                      label={uploadMutation.isPending ? 'Mengunggah foto...' : 'Ambil / Unggah Foto Bukti Pembayaran'}
                       onCapture={(file) => void handleCaptureProof(file)}
                     />
                   </Show>
@@ -368,29 +346,21 @@ export function PaymentCreatePage() {
                     </div>
                     <div class="flex justify-between">
                       <span class="text-[#5F6F62]">Target DP (50%)</span>
-                      <span class="font-mono text-amber-700">
-                        {formatRupiah(ord().dp_target_amount)}
-                      </span>
+                      <span class="font-mono text-amber-700">{formatRupiah(ord().dp_target_amount)}</span>
                     </div>
                     <div class="flex justify-between">
                       <span class="text-[#5F6F62]">Terverifikasi Masuk</span>
-                      <span class="font-mono font-semibold text-emerald-700">
-                        {formatRupiah(ord().paid_amount)}
-                      </span>
+                      <span class="font-mono font-semibold text-emerald-700">{formatRupiah(ord().paid_amount)}</span>
                     </div>
                     <Show when={(ord().pending_amount ?? 0) > 0}>
                       <div class="flex justify-between text-xs text-amber-700">
                         <span>Menunggu Verifikasi</span>
-                        <span class="font-mono font-semibold">
-                          {formatRupiah(ord().pending_amount!)}
-                        </span>
+                        <span class="font-mono font-semibold">{formatRupiah(ord().pending_amount!)}</span>
                       </div>
                     </Show>
                     <div class="flex justify-between pt-2 border-t border-matcha-200">
                       <span class="font-semibold text-[#131B14]">Sisa Kekurangan</span>
-                      <span class="font-mono font-bold text-rose-700">
-                        {formatRupiah(remaining())}
-                      </span>
+                      <span class="font-mono font-bold text-rose-700">{formatRupiah(remaining())}</span>
                     </div>
                     <div class="flex justify-between text-xs pt-2 border-t border-matcha-200/70">
                       <span class="text-[#5F6F62]">Perkiraan Sisa Setelah Bayar</span>
@@ -407,8 +377,8 @@ export function PaymentCreatePage() {
               <div class="flex items-start gap-2 text-xs text-[#5F6F62]">
                 <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
                 <span>
-                  Pembayaran manual berstatus <strong>tercatat</strong> sampai diverifikasi. Bukti
-                  transfer wajib diunggah untuk metode transfer.
+                  Pembayaran manual berstatus <strong>tercatat</strong> sampai diverifikasi. Bukti transfer wajib
+                  diunggah untuk metode transfer.
                 </span>
               </div>
             </AdaptiveCard>

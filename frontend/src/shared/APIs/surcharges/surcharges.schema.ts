@@ -27,11 +27,7 @@ export const surchargeFormSchema = z
       .min(0, 'Durasi tidak boleh negatif')
       .max(3650, 'Durasi terlalu lama')
       .optional(),
-    description: z
-      .string()
-      .trim()
-      .max(300, 'Deskripsi maksimal 300 karakter')
-      .optional(),
+    description: z.string().trim().max(300, 'Deskripsi maksimal 300 karakter').optional(),
     status: surchargeStatusSchema,
   })
   .strict();

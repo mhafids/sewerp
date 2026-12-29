@@ -32,7 +32,13 @@ export function Heading(rawProps: HeadingProps) {
     <Dynamic
       component={local.as ?? `h${local.level}`}
       {...rest}
-      class={cn('tracking-tight min-w-0', LEVEL_CLS[local.level], TONE_CLS[local.tone], local.truncate && 'truncate', local.class)}
+      class={cn(
+        'tracking-tight min-w-0',
+        LEVEL_CLS[local.level],
+        TONE_CLS[local.tone],
+        local.truncate && 'truncate',
+        local.class
+      )}
     >
       {local.children}
     </Dynamic>

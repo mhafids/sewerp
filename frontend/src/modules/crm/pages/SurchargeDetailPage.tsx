@@ -40,9 +40,7 @@ export function SurchargeDetailPage() {
     try {
       await archiveMutation.mutateAsync({ id: srg.id, archived: willArchive });
       toast.success(
-        willArchive
-          ? `Biaya tambahan "${srg.name}" diarsipkan.`
-          : `Biaya tambahan "${srg.name}" dipulihkan.`
+        willArchive ? `Biaya tambahan "${srg.name}" diarsipkan.` : `Biaya tambahan "${srg.name}" dipulihkan.`
       );
     } catch (err) {
       if (err instanceof ProblemDetailsException) {
@@ -114,13 +112,7 @@ export function SurchargeDetailPage() {
                     iconOnlyOnMobile
                     aria-label={isArchived() ? `Pulihkan ${srg().name}` : `Arsipkan ${srg().name}`}
                     loading={archiveMutation.isPending}
-                    leftIcon={
-                      isArchived() ? (
-                        <ArchiveRestore class="w-4 h-4" />
-                      ) : (
-                        <Archive class="w-4 h-4" />
-                      )
-                    }
+                    leftIcon={isArchived() ? <ArchiveRestore class="w-4 h-4" /> : <Archive class="w-4 h-4" />}
                     onClick={() => void handleToggleArchive()}
                   >
                     {isArchived() ? 'Pulihkan' : 'Archive'}
@@ -141,10 +133,7 @@ export function SurchargeDetailPage() {
           </Show>
         </div>
 
-        <Show
-          when={!detailQuery.isPending}
-          fallback={<ShimmerSkeleton variant="card" count={1} />}
-        >
+        <Show when={!detailQuery.isPending} fallback={<ShimmerSkeleton variant="card" count={1} />}>
           <Show
             when={detailQuery.data}
             fallback={
@@ -209,23 +198,14 @@ export function SurchargeDetailPage() {
         <ModalBody class="p-0">
           <Text variant="body">
             Peringatan: Apakah Anda yakin ingin menghapus biaya tambahan{' '}
-            <strong class="text-[#131B14]">{detailQuery.data?.name}</strong>? Tindakan ini
-            tidak dapat dibatalkan.
+            <strong class="text-[#131B14]">{detailQuery.data?.name}</strong>? Tindakan ini tidak dapat dibatalkan.
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            onClick={() => setConfirmDeleteOpen(false)}
-            disabled={deleteMutation.isPending}
-          >
+          <Button variant="ghost" onClick={() => setConfirmDeleteOpen(false)} disabled={deleteMutation.isPending}>
             Batal
           </Button>
-          <Button
-            variant="danger"
-            loading={deleteMutation.isPending}
-            onClick={() => void handleConfirmDelete()}
-          >
+          <Button variant="danger" loading={deleteMutation.isPending} onClick={() => void handleConfirmDelete()}>
             Hapus Permanen
           </Button>
         </ModalFooter>

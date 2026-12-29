@@ -34,20 +34,13 @@ export function BarcodeSvg(props: BarcodeSvgProps) {
 
   return (
     <div class={`inline-flex flex-col items-center ${props.class || ''}`}>
-      <svg
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        class="overflow-visible"
-      >
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} class="overflow-visible">
         <rect width={width} height={height} fill="white" />
         {generateBars().map((b) => (
           <rect x={b.x} y="2" width={b.w} height={height - 4} fill="black" />
         ))}
       </svg>
-      <span class="text-[10px] font-mono tracking-widest text-slate-800 font-bold mt-0.5">
-        *{props.value}*
-      </span>
+      <span class="text-[10px] font-mono tracking-widest text-slate-800 font-bold mt-0.5">*{props.value}*</span>
     </div>
   );
 }

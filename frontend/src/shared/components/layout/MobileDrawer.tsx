@@ -92,9 +92,7 @@ export function MobileDrawer(props: MobileDrawerProps) {
               )}
             </Show>
             <Show when={!site.wideLogoUrl()}>
-              <span class="font-bold text-lg text-matcha-900">
-                {props.brandTitle ?? resolved().mobileBrandTitle}
-              </span>
+              <span class="font-bold text-lg text-matcha-900">{props.brandTitle ?? resolved().mobileBrandTitle}</span>
             </Show>
           </div>
           <For each={resolved().sections}>

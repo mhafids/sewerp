@@ -17,11 +17,16 @@ export function FloorTaskCard(props: FloorTaskCardProps) {
 
   const stageLabel = (stage: string) => {
     switch (stage) {
-      case 'cutting': return '1. POTONG (CUTTING)';
-      case 'embellishment': return '2. SABLON / BORDIR';
-      case 'sewing': return '3. JAHIT (SEWING)';
-      case 'finishing': return '4. FINISHING / GOSOK';
-      default: return stage.toUpperCase();
+      case 'cutting':
+        return '1. POTONG (CUTTING)';
+      case 'embellishment':
+        return '2. SABLON / BORDIR';
+      case 'sewing':
+        return '3. JAHIT (SEWING)';
+      case 'finishing':
+        return '4. FINISHING / GOSOK';
+      default:
+        return stage.toUpperCase();
     }
   };
 
@@ -49,8 +54,12 @@ export function FloorTaskCard(props: FloorTaskCardProps) {
       {/* Tahapan & Progress Bar */}
       <div class="space-y-2">
         <div class="flex justify-between text-xs font-semibold text-slate-600">
-          <span>Tahapan: <strong class="text-indigo-600">{stageLabel(props.job.current_stage)}</strong></span>
-          <span>{props.job.completed_quantity} / {props.job.target_quantity} Pcs ({percent()}%)</span>
+          <span>
+            Tahapan: <strong class="text-indigo-600">{stageLabel(props.job.current_stage)}</strong>
+          </span>
+          <span>
+            {props.job.completed_quantity} / {props.job.target_quantity} Pcs ({percent()}%)
+          </span>
         </div>
         <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
           <div
@@ -81,11 +90,7 @@ export function FloorTaskCard(props: FloorTaskCardProps) {
           Lapor Kendala
         </Button>
 
-        <Button
-          variant="primary"
-          size="floor"
-          onClick={() => props.onAdvanceClick(props.job)}
-        >
+        <Button variant="primary" size="floor" onClick={() => props.onAdvanceClick(props.job)}>
           <span>Catat Progres</span>
           <ArrowRight class="w-4 h-4 ml-1.5" />
         </Button>

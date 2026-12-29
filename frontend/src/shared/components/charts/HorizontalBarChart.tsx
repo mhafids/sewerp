@@ -71,9 +71,7 @@ export function HorizontalBarChart(rawProps: HorizontalBarChartProps) {
               <div class="space-y-1.5 min-w-0">
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <span class="font-medium text-[#131B14] truncate">{chart.chartTitle ?? primary()?.legend}</span>
-                  <span class="font-mono tabular-nums font-semibold text-[#435246] shrink-0">
-                    {rightText()}
-                  </span>
+                  <span class="font-mono tabular-nums font-semibold text-[#435246] shrink-0">{rightText()}</span>
                 </div>
                 <div
                   class="w-full rounded-full bg-matcha-100/70 overflow-hidden flex"
@@ -209,14 +207,7 @@ export function HorizontalBarChartWithAxis(rawProps: HorizontalBarChartWithAxisP
                   const xPos = () => xScale()(tick);
                   return (
                     <g>
-                      <line
-                        x1={xPos()}
-                        x2={xPos()}
-                        y1={m.top}
-                        y2={m.top + plotH()}
-                        stroke="#EAF3E6"
-                        stroke-width="1"
-                      />
+                      <line x1={xPos()} x2={xPos()} y1={m.top} y2={m.top + plotH()} stroke="#EAF3E6" stroke-width="1" />
                       <text
                         x={xPos()}
                         y={m.top + plotH() + 16}

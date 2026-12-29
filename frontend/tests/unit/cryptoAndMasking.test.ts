@@ -25,10 +25,7 @@ describe('AES-256-GCM Sensitive Data Encryption & Redaction', () => {
     expect(envelope.alg).toBe('AES-256-GCM');
     expect(envelope.ct).not.toContain('secret-uuid');
 
-    const decrypted = await decryptSensitiveJson<typeof secretPayload>(
-      envelope,
-      'sewerp:belibayar:audit'
-    );
+    const decrypted = await decryptSensitiveJson<typeof secretPayload>(envelope, 'sewerp:belibayar:audit');
     expect(decrypted).toEqual(secretPayload);
   });
 

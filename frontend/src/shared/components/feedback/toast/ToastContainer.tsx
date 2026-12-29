@@ -31,10 +31,7 @@ export const toast = {
   show: (tone: ToastData['tone'], message: string, opts: ToastOptions = {}) => {
     const id = nextId();
     const duration = opts.duration ?? 4000;
-    setToasts((prev) => [
-      ...prev,
-      { id, tone, message, actionLabel: opts.actionLabel, onAction: opts.onAction },
-    ]);
+    setToasts((prev) => [...prev, { id, tone, message, actionLabel: opts.actionLabel, onAction: opts.onAction }]);
     if (duration > 0) {
       setTimeout(() => toast.dismiss(id), duration);
     }

@@ -53,15 +53,11 @@ export function DataTableToolbar<T>(props: DataTableProps<T> & { state: DataTabl
                     return (
                       <DropdownItem onSelect={() => state.toggleColumnVisibility(colId)}>
                         <span class="flex items-center justify-between w-full gap-2">
-                          <span class="truncate">
-                            {typeof col.header === 'function' ? col.key : col.header}
-                          </span>
+                          <span class="truncate">{typeof col.header === 'function' ? col.key : col.header}</span>
                           <span
                             class={cn(
                               'w-4 h-4 rounded border flex items-center justify-center text-[10px]',
-                              isVisible()
-                                ? 'bg-matcha-600 border-matcha-600 text-white'
-                                : 'border-matcha-300 bg-white'
+                              isVisible() ? 'bg-matcha-600 border-matcha-600 text-white' : 'border-matcha-300 bg-white'
                             )}
                           >
                             {isVisible() ? '✓' : ''}

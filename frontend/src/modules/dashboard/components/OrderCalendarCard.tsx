@@ -12,8 +12,18 @@ import { useIsMobile } from '@/shared/hooks/useMediaQuery';
 import { formatDateIndo } from '@/shared/utils/date';
 
 const MONTH_NAMES = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
 ];
 const WEEKDAY_LABELS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
@@ -33,9 +43,7 @@ export function OrderCalendarCard() {
   const weekendQuery = createWeekendDaysQuery();
   const calendarQuery = createOrderCalendarQuery(year, month);
 
-  const holidayMap = createMemo(
-    () => new Map((holidaysQuery.data ?? []).map((h) => [h.date, h]))
-  );
+  const holidayMap = createMemo(() => new Map((holidaysQuery.data ?? []).map((h) => [h.date, h])));
   const weekendSet = createMemo(() => new Set(weekendQuery.data ?? [0, 6]));
 
   const cells = createMemo(() => {
@@ -123,8 +131,14 @@ export function OrderCalendarCard() {
   const shiftMonth = (delta: number) => {
     let y = year();
     let m = month() + delta;
-    if (m < 1) { m = 12; y -= 1; }
-    if (m > 12) { m = 1; y += 1; }
+    if (m < 1) {
+      m = 12;
+      y -= 1;
+    }
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
     setYear(y);
     setMonth(m);
   };
@@ -151,9 +165,7 @@ export function OrderCalendarCard() {
 
       <div class="grid grid-cols-7 gap-1 mb-1">
         <For each={WEEKDAY_LABELS}>
-          {(label) => (
-            <div class="text-center text-[11px] font-semibold text-[#5F6F62] py-1">{label}</div>
-          )}
+          {(label) => <div class="text-center text-[11px] font-semibold text-[#5F6F62] py-1">{label}</div>}
         </For>
       </div>
 
@@ -165,7 +177,7 @@ export function OrderCalendarCard() {
             const isCutiBersama = () => holiday()?.type === 'cuti_bersama';
             const isWeekend = () => weekendSet().has(cell.weekday);
             const isOffDay = () => Boolean(holiday()) || isWeekend();
-            const dayOrders = () => (isOffDay() ? [] : ordersByDay().get(cell.key) ?? []);
+            const dayOrders = () => (isOffDay() ? [] : (ordersByDay().get(cell.key) ?? []));
             const isToday = () => cell.key === todayKey();
             const isSelected = () => isMobile() && selectedKey() === cell.key;
             const hasPaused = () => dayOrders().some((o) => Boolean(o.paused_at));
@@ -179,10 +191,10 @@ export function OrderCalendarCard() {
                   isCutiBersama()
                     ? 'bg-amber-50 border-amber-300'
                     : holiday()
-                    ? 'bg-rose-50 border-rose-200'
-                    : isWeekend()
-                    ? 'bg-slate-100 border-slate-200'
-                    : 'bg-white border-[#DCE5DD]'
+                      ? 'bg-rose-50 border-rose-200'
+                      : isWeekend()
+                        ? 'bg-slate-100 border-slate-200'
+                        : 'bg-white border-[#DCE5DD]'
                 } ${isToday() ? 'ring-2 ring-matcha-500' : ''} ${
                   isSelected() && !isToday() ? 'ring-2 ring-matcha-400' : ''
                 } ${isMobile() ? 'cursor-pointer active:scale-[0.98] transition-transform' : 'cursor-default'}`}
@@ -193,10 +205,10 @@ export function OrderCalendarCard() {
                       isCutiBersama()
                         ? 'text-amber-800'
                         : holiday()
-                        ? 'text-rose-700'
-                        : isWeekend()
-                        ? 'text-slate-500'
-                        : 'text-[#131B14]'
+                          ? 'text-rose-700'
+                          : isWeekend()
+                            ? 'text-slate-500'
+                            : 'text-[#131B14]'
                     }`}
                   >
                     {cell.dayNum}
@@ -204,9 +216,7 @@ export function OrderCalendarCard() {
                   <Show when={holiday()}>
                     <span
                       class={`text-[9px] font-semibold px-1 py-0.5 rounded truncate max-w-[52px] ${
-                        isCutiBersama()
-                          ? 'bg-amber-200/80 text-amber-900'
-                          : 'bg-rose-100 text-rose-700'
+                        isCutiBersama() ? 'bg-amber-200/80 text-amber-900' : 'bg-rose-100 text-rose-700'
                       }`}
                       title={holiday()!.name}
                     >
@@ -284,9 +294,7 @@ export function OrderCalendarCard() {
               >
                 <span
                   class={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
-                    h().type === 'cuti_bersama'
-                      ? 'bg-amber-200 text-amber-900'
-                      : 'bg-rose-100 text-rose-700'
+                    h().type === 'cuti_bersama' ? 'bg-amber-200 text-amber-900' : 'bg-rose-100 text-rose-700'
                   }`}
                 >
                   {h().type === 'cuti_bersama' ? 'Cuti Bersama' : 'Libur Nasional'}
@@ -322,7 +330,8 @@ export function OrderCalendarCard() {
                       <span class="truncate">{o.code}</span>
                     </span>
                     <span class="text-[10px] font-normal text-[#5F6F62] shrink-0">
-                      Deadline {formatDateIndo(o.estimated_end_date ?? o.start_date)}{o.paused_at ? ' · dijeda' : ''}
+                      Deadline {formatDateIndo(o.estimated_end_date ?? o.start_date)}
+                      {o.paused_at ? ' · dijeda' : ''}
                     </span>
                   </button>
                 )}
@@ -357,11 +366,21 @@ export function OrderCalendarCard() {
       </Show>
 
       <div class="flex flex-wrap items-center gap-3 mt-3 text-[11px] text-[#5F6F62]">
-        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300" /> Akhir pekan</span>
-        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-50 border border-rose-300" /> Libur nasional</span>
-        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> Cuti bersama</span>
-        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-matcha-100 border border-matcha-300" /> Pesanan diproses</span>
-        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> Pesanan dijeda</span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300" /> Akhir pekan
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-3 h-3 rounded bg-rose-50 border border-rose-300" /> Libur nasional
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> Cuti bersama
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-3 h-3 rounded bg-matcha-100 border border-matcha-300" /> Pesanan diproses
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> Pesanan dijeda
+        </span>
       </div>
       <Show when={holidayMap().size > 0}>
         <Text variant="caption" class="mt-2 block">

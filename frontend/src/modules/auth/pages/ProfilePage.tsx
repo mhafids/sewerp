@@ -24,9 +24,7 @@ export function ProfilePage() {
         </div>
 
         <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
-          <h2 class="text-base font-semibold text-slate-900 border-b border-slate-100 pb-3">
-            Informasi Akun
-          </h2>
+          <h2 class="text-base font-semibold text-slate-900 border-b border-slate-100 pb-3">Informasi Akun</h2>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -56,9 +54,7 @@ export function ProfilePage() {
           <div>
             <label class="text-xs font-medium text-slate-400 block mb-1.5">Peran</label>
             <div class="flex flex-wrap gap-1.5">
-              <For each={auth.user()?.roles ?? []}>
-                {(role) => <StatusBadge status="active" label={role.name} />}
-              </For>
+              <For each={auth.user()?.roles ?? []}>{(role) => <StatusBadge status="active" label={role.name} />}</For>
             </div>
           </div>
 
@@ -70,9 +66,7 @@ export function ProfilePage() {
               <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
                 <For each={auth.user()?.permissions ?? []}>
                   {(code) => (
-                    <span class="text-[11px] font-mono bg-slate-100 text-slate-600 rounded px-1.5 py-0.5">
-                      {code}
-                    </span>
+                    <span class="text-[11px] font-mono bg-slate-100 text-slate-600 rounded px-1.5 py-0.5">{code}</span>
                   )}
                 </For>
               </div>

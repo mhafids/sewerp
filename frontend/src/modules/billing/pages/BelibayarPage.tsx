@@ -149,21 +149,14 @@ export function BelibayarPage() {
                 <span>Belibayar</span>
               </Heading>
               <Text variant="caption">
-                Operasional pembayaran, tautan pembayaran, QRIS statis, penarikan saldo, dan log
-                transaksi Belibayar.
+                Operasional pembayaran, tautan pembayaran, QRIS statis, penarikan saldo, dan log transaksi Belibayar.
               </Text>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <Show when={status()}>
-              <StatusBadge
-                domain="gateway_env"
-                status={status()!.live ? 'production' : 'sandbox'}
-              />
-              <StatusBadge
-                domain="payment_gateway"
-                status={status()!.configured ? 'active' : 'inactive'}
-              />
+              <StatusBadge domain="gateway_env" status={status()!.live ? 'production' : 'sandbox'} />
+              <StatusBadge domain="payment_gateway" status={status()!.configured ? 'active' : 'inactive'} />
             </Show>
             <Button
               variant="outline"
@@ -177,10 +170,7 @@ export function BelibayarPage() {
           </div>
         </div>
 
-        <Show
-          when={!statusQuery.isPending}
-          fallback={<ShimmerSkeleton variant="card" count={2} />}
-        >
+        <Show when={!statusQuery.isPending} fallback={<ShimmerSkeleton variant="card" count={2} />}>
           <Show
             when={configured()}
             fallback={
@@ -190,8 +180,8 @@ export function BelibayarPage() {
                   <div class="font-bold">Kunci akses Belibayar belum diisi</div>
                   <p class="text-xs">
                     Isi <code>BELIBAYAR_API_KEY</code>, <code>BELIBAYAR_SECRET_KEY</code>, dan{' '}
-                    <code>BELIBAYAR_WEBHOOK_SECRET</code> pada environment backend. Pastikan juga IP
-                    server terdaftar di whitelist dashboard Belibayar.
+                    <code>BELIBAYAR_WEBHOOK_SECRET</code> pada environment backend. Pastikan juga IP server terdaftar di
+                    whitelist dashboard Belibayar.
                   </p>
                 </div>
               </div>
@@ -203,8 +193,7 @@ export function BelibayarPage() {
                 <code class="font-mono">{status()!.base_url}</code>
               </span>
               <span>
-                Webhook secret:{' '}
-                <strong>{status()!.webhook_configured ? 'terkonfigurasi' : 'belum diisi'}</strong>
+                Webhook secret: <strong>{status()!.webhook_configured ? 'terkonfigurasi' : 'belum diisi'}</strong>
               </span>
             </div>
           </Show>
@@ -260,10 +249,7 @@ export function BelibayarPage() {
           </TabPanel>
 
           <TabPanel value="links">
-            <LinksTab
-              channels={channelsQuery.data ?? []}
-              sandbox={Boolean(status()?.sandbox)}
-            />
+            <LinksTab channels={channelsQuery.data ?? []} sandbox={Boolean(status()?.sandbox)} />
           </TabPanel>
 
           <TabPanel value="static-qr">
@@ -329,9 +315,7 @@ function OverviewTab(props: {
             >
               {(b) => (
                 <div class="space-y-2">
-                  <div class="text-2xl font-mono font-bold text-emerald-700">
-                    {formatRupiah(b().available)}
-                  </div>
+                  <div class="text-2xl font-mono font-bold text-emerald-700">{formatRupiah(b().available)}</div>
                   <div class="text-xs text-[#5F6F62]">
                     Pending {formatRupiah(b().pending)} • Hold {formatRupiah(b().hold)}
                   </div>
@@ -345,10 +329,7 @@ function OverviewTab(props: {
         </AdaptiveCard>
 
         <AdaptiveCard title="Metode Tersedia">
-          <Show
-            when={!props.channelsLoading}
-            fallback={<ShimmerSkeleton variant="text" count={3} />}
-          >
+          <Show when={!props.channelsLoading} fallback={<ShimmerSkeleton variant="text" count={3} />}>
             <Show
               when={props.channels && props.channels.length > 0}
               fallback={
@@ -413,9 +394,7 @@ function PaymentsTab(props: {
   onChanged: () => void;
 }) {
   const [busyId, setBusyId] = createSignal<string | null>(null);
-  const payments = createMemo(() =>
-    props.items.filter((t) => t.kind === 'payment' || t.kind === 'payment_link')
-  );
+  const payments = createMemo(() => props.items.filter((t) => t.kind === 'payment' || t.kind === 'payment_link'));
 
   const run = async (id: string, fn: () => Promise<unknown>, success: string, fallback: string) => {
     setBusyId(id);
@@ -512,10 +491,7 @@ function PaymentsTab(props: {
 
 // ---- Tautan Pembayarans ----------------------------------------------------------
 
-function LinksTab(props: {
-  channels: Array<{ code: string; name: string }>;
-  sandbox: boolean;
-}) {
+function LinksTab(props: { channels: Array<{ code: string; name: string }>; sandbox: boolean }) {
   const [links, setLinks] = createSignal<BelibayarPaymentLink[]>([]);
   const [loading, setLoading] = createSignal(false);
   const [busyId, setBusyId] = createSignal<string | null>(null);
@@ -540,9 +516,7 @@ function LinksTab(props: {
   void load();
 
   const toggleChannel = (code: string) => {
-    setChannelsAllowed((prev) =>
-      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
-    );
+    setChannelsAllowed((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]));
   };
 
   const handleCreate = async () => {
@@ -711,9 +685,7 @@ function LinksTab(props: {
             />
           </div>
           <div>
-            <div class="text-sm font-medium text-[#435246] mb-1">
-              Metode Diizinkan (kosong = semua)
-            </div>
+            <div class="text-sm font-medium text-[#435246] mb-1">Metode Diizinkan (kosong = semua)</div>
             <div class="flex flex-wrap gap-2">
               <For each={props.channels}>
                 {(ch) => (
@@ -892,12 +864,7 @@ function StaticQRTab(props: { sandbox: boolean }) {
         </Show>
       </AdaptiveCard>
 
-      <AdaptiveSheetModal
-        isOpen={createOpen()}
-        onClose={() => setCreateOpen(false)}
-        title="Buat QRIS Statis"
-        size="sm"
-      >
+      <AdaptiveSheetModal isOpen={createOpen()} onClose={() => setCreateOpen(false)} title="Buat QRIS Statis" size="sm">
         <ModalBody class="p-0 space-y-3">
           <TextInput
             label="Label *"
@@ -992,9 +959,7 @@ function QrPreview(props: { value: string }) {
   return (
     <div class="text-center space-y-2">
       <div class="text-xs text-[#5F6F62]">Konten QR</div>
-      <div class="font-mono text-[11px] break-all bg-slate-50 p-2 rounded-lg max-h-32 overflow-auto">
-        {props.value}
-      </div>
+      <div class="font-mono text-[11px] break-all bg-slate-50 p-2 rounded-lg max-h-32 overflow-auto">{props.value}</div>
     </div>
   );
 }
@@ -1104,8 +1069,7 @@ function WithdrawTab(props: {
         <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2">
           <AlertTriangle class="w-5 h-5 shrink-0 mt-0.5" />
           <span>
-            Penarikan saldo hanya bisa di mode aktif. Di mode uji belum bisa
-            mendukung inquiry maupun penarikan dana.
+            Penarikan saldo hanya bisa di mode aktif. Di mode uji belum bisa mendukung inquiry maupun penarikan dana.
           </span>
         </div>
       </AdaptiveCard>
@@ -1178,11 +1142,7 @@ function WithdrawTab(props: {
       <AdaptiveCard title="Kirim Penarikan">
         <Show
           when={inquiry()}
-          fallback={
-            <Text variant="caption">
-              Cek rekening terlebih dahulu sebelum mengirim penarikan.
-            </Text>
-          }
+          fallback={<Text variant="caption">Cek rekening terlebih dahulu sebelum mengirim penarikan.</Text>}
         >
           <div class="space-y-4">
             <Button variant="primary" loading={busy()} onClick={() => void handleWithdraw()}>
@@ -1222,12 +1182,7 @@ function WithdrawTab(props: {
 
 // ---- Logs -------------------------------------------------------------------
 
-function LogsTab(props: {
-  items: BelibayarTransaction[];
-  loading: boolean;
-  error: unknown;
-  onRetry: () => void;
-}) {
+function LogsTab(props: { items: BelibayarTransaction[]; loading: boolean; error: unknown; onRetry: () => void }) {
   return (
     <AdaptiveCard
       title="Riwayat Transaksi"

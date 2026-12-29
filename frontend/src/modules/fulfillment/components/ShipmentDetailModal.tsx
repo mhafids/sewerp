@@ -159,11 +159,7 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
                               }
                               class="group relative aspect-square rounded-lg overflow-hidden border border-slate-200 bg-slate-50 hover:ring-2 hover:ring-matcha-500 transition"
                             >
-                              <img
-                                src={photo.url}
-                                alt={photo.file_name}
-                                class="w-full h-full object-cover"
-                              />
+                              <img src={photo.url} alt={photo.file_name} class="w-full h-full object-cover" />
                             </button>
                           )}
                         </For>
@@ -176,7 +172,9 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
                 <div class="rounded-xl border border-slate-200 p-3.5 space-y-3 bg-white">
                   <div class="flex items-center justify-between gap-2">
                     <div>
-                      <Text variant="caption" class="mb-0.5">Lacak Pengiriman</Text>
+                      <Text variant="caption" class="mb-0.5">
+                        Lacak Pengiriman
+                      </Text>
                       <div class="text-xs text-[#5F6F62]">
                         {(() => {
                           const isKalog =
@@ -248,10 +246,7 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
         </Show>
       </AdaptiveSheetModal>
 
-      <MockupPreviewModal
-        mockup={previewTarget()}
-        onClose={() => setPreviewTarget(null)}
-      />
+      <MockupPreviewModal mockup={previewTarget()} onClose={() => setPreviewTarget(null)} />
     </>
   );
 }

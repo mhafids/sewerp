@@ -8,10 +8,7 @@ import { SidebarIcon } from './SidebarIcon';
 
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = 'sewerp-sidebar-collapsed';
 
-export function readStoredSidebarCollapsed(
-  storageKey = SIDEBAR_COLLAPSED_STORAGE_KEY,
-  fallback = false
-): boolean {
+export function readStoredSidebarCollapsed(storageKey = SIDEBAR_COLLAPSED_STORAGE_KEY, fallback = false): boolean {
   if (typeof window === 'undefined') return fallback;
   try {
     const stored = window.localStorage.getItem(storageKey);
@@ -23,10 +20,7 @@ export function readStoredSidebarCollapsed(
   return fallback;
 }
 
-export function writeStoredSidebarCollapsed(
-  collapsed: boolean,
-  storageKey = SIDEBAR_COLLAPSED_STORAGE_KEY
-): void {
+export function writeStoredSidebarCollapsed(collapsed: boolean, storageKey = SIDEBAR_COLLAPSED_STORAGE_KEY): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(storageKey, String(collapsed));
@@ -64,8 +58,7 @@ export function DesktopSidebar(props: DesktopSidebarProps) {
     readStoredSidebarCollapsed(storageKey(), props.defaultCollapsed ?? false)
   );
 
-  const isCollapsed = () =>
-    props.collapsed !== undefined ? props.collapsed : internalCollapsed();
+  const isCollapsed = () => (props.collapsed !== undefined ? props.collapsed : internalCollapsed());
   const collapseMode = () => props.collapseMode ?? 'rail';
   const isHiddenMode = () => collapseMode() === 'hidden';
   const isRailCollapsed = () => isCollapsed() && !isHiddenMode();
@@ -99,8 +92,8 @@ export function DesktopSidebar(props: DesktopSidebarProps) {
             ? 'w-60 -translate-x-full opacity-0 pointer-events-none'
             : 'w-60 translate-x-0 opacity-100'
           : isCollapsed()
-          ? 'w-[72px]'
-          : 'w-60',
+            ? 'w-[72px]'
+            : 'w-60',
         props.class,
         props.classNames?.root
       )}
@@ -118,9 +111,7 @@ export function DesktopSidebar(props: DesktopSidebarProps) {
               src={url()}
               alt={props.brandTitle ?? resolved().brandTitle}
               class={
-                isRailCollapsed()
-                  ? 'w-9 h-9 object-contain shrink-0'
-                  : 'max-w-[150px] max-h-10 object-contain shrink-0'
+                isRailCollapsed() ? 'w-9 h-9 object-contain shrink-0' : 'max-w-[150px] max-h-10 object-contain shrink-0'
               }
             />
           )}
@@ -130,7 +121,9 @@ export function DesktopSidebar(props: DesktopSidebarProps) {
             aria-hidden={isRailCollapsed() ? 'true' : undefined}
             class={cn(
               'font-bold text-lg text-matcha-900 truncate whitespace-nowrap overflow-hidden transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-              isRailCollapsed() ? 'max-w-0 opacity-0 -translate-x-2 pointer-events-none' : 'max-w-[160px] opacity-100 translate-x-0',
+              isRailCollapsed()
+                ? 'max-w-0 opacity-0 -translate-x-2 pointer-events-none'
+                : 'max-w-[160px] opacity-100 translate-x-0',
               props.classNames?.brand
             )}
           >
@@ -236,11 +229,7 @@ export function DesktopSidebar(props: DesktopSidebarProps) {
                         aria-label={item.label}
                         title={isRailCollapsed() ? item.label : undefined}
                         activeClass={cn('bg-matcha-100 text-matcha-800 font-semibold', props.classNames?.activeItem)}
-                        class={cn(
-                          itemLayoutClass,
-                          'text-[#435246] hover:bg-matcha-50',
-                          props.classNames?.item
-                        )}
+                        class={cn(itemLayoutClass, 'text-[#435246] hover:bg-matcha-50', props.classNames?.item)}
                       >
                         <SidebarIcon
                           name={item.icon ?? (isRailCollapsed() ? 'circle' : undefined)}

@@ -1,3 +1,4 @@
+/* eslint-disable solid/no-innerhtml -- SVG is generated locally by the qrcode encoder, not raw user HTML. */
 import { createResource } from 'solid-js';
 import QRCode from 'qrcode';
 

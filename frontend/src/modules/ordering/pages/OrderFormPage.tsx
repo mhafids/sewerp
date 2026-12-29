@@ -173,9 +173,7 @@ export function OrderFormPage() {
     }));
   });
   const shippingMode = createMemo(() => resolveCourierShippingMode(selectedCourier()));
-  const routableBiteshipServiceIds = createMemo(() =>
-    getRoutableBiteshipServiceIds(selectedCourier())
-  );
+  const routableBiteshipServiceIds = createMemo(() => getRoutableBiteshipServiceIds(selectedCourier()));
   const manualCourierServices = createMemo(() =>
     (selectedCourier()?.services ?? []).filter((s) => s.status === 'active')
   );
@@ -230,9 +228,7 @@ export function OrderFormPage() {
                 sku: it.sku,
                 product_name: it.product_name,
                 description: it.description,
-                duration_days: it.estimated_days != null
-                  ? Math.max(0, (it.base_days ?? 0))
-                  : undefined,
+                duration_days: it.estimated_days != null ? Math.max(0, it.base_days ?? 0) : undefined,
                 mockups: it.mockups.map((m) => ({ ...m })),
                 per_item_surcharge_ids: [...it.per_item_surcharge_ids],
                 sizes: it.sizes.map((s) => ({
@@ -282,9 +278,7 @@ export function OrderFormPage() {
     const addrs = customerDetailQuery.data?.addresses ?? [];
     return [...addrs].sort((a, b) => Number(b.is_default) - Number(a.is_default));
   });
-  const selectedAddress = createMemo(() =>
-    customerAddresses().find((a) => a.id === selectedAddressId()) ?? null
-  );
+  const selectedAddress = createMemo(() => customerAddresses().find((a) => a.id === selectedAddressId()) ?? null);
   const totalOrderQty = createMemo(() =>
     Math.max(
       1,
@@ -416,7 +410,11 @@ export function OrderFormPage() {
       .map((it) => {
         const quantity = it.sizes.reduce((sum, row) => sum + (row.qty || 0), 0);
         const value = it.sizes.reduce((sum, row) => sum + (row.qty || 0) * (row.unit_price || 0), 0);
-        return { name: it.product_name.trim() || 'Item pesanan', quantity: Math.max(1, quantity), value: Math.max(0, value) };
+        return {
+          name: it.product_name.trim() || 'Item pesanan',
+          quantity: Math.max(1, quantity),
+          value: Math.max(0, value),
+        };
       })
       .filter((it) => it.quantity > 0);
     if (rateItems.length === 0) {
@@ -509,9 +507,7 @@ export function OrderFormPage() {
 
   const availablePriceLists = createMemo(() => customerPriceListsQuery.data ?? []);
   const hasCustomerPriceLists = createMemo(() => availablePriceLists().length > 0);
-  const selectedPriceList = createMemo(() =>
-    availablePriceLists().find((pl) => pl.id === priceListId()) ?? null
-  );
+  const selectedPriceList = createMemo(() => availablePriceLists().find((pl) => pl.id === priceListId()) ?? null);
 
   const surchargeMap = createMemo(() => {
     const map = new Map<string, Surcharge>();
@@ -598,9 +594,7 @@ export function OrderFormPage() {
     const tierPrice = resolveTierUnitPrice(plItem, Math.max(1, totalQty));
     const map = surchargeMap();
     const plPerItemIds = plItem.surcharge_ids.filter((sid) => map.get(sid)?.scope === 'per_item');
-    const plPerSizeIds = new Set(
-      plItem.surcharge_ids.filter((sid) => map.get(sid)?.scope === 'per_size')
-    );
+    const plPerSizeIds = new Set(plItem.surcharge_ids.filter((sid) => map.get(sid)?.scope === 'per_size'));
 
     setItems(
       itemIdx,
@@ -614,56 +608,60 @@ export function OrderFormPage() {
         draft.per_item_surcharge_ids = [...plPerItemIds];
         for (const row of draft.sizes) {
           row.unit_price = tierPrice;
-          row.per_size_surcharge_ids = row.per_size_surcharge_ids.filter((sid) =>
-            plPerSizeIds.has(sid)
-          );
+          row.per_size_surcharge_ids = row.per_size_surcharge_ids.filter((sid) => plPerSizeIds.has(sid));
         }
       })
     );
   };
 
-  const buildPayload = (): OrderFormInput => ({
-    customer_id: customerId(),
-    name: name(),
-    description: description().trim() || undefined,
-    deadline: deadline(),
-    price_list_id: priceListId() || undefined,
-    shipping_fee: deliveryMode() === 'pickup' ? 0 : shippingFee(),
-    per_order_surcharge_ids: [...perOrderSurchargeIds()],
-    items: unwrap(items).map((it) => ({
-      ...it,
-      mockups: it.mockups.map((m) => ({ ...m })),
-      per_item_surcharge_ids: [...it.per_item_surcharge_ids],
-      sizes: it.sizes.map((s) => ({
-        ...s,
-        per_size_surcharge_ids: [...s.per_size_surcharge_ids],
+  const buildPayload = (): OrderFormInput => {
+    const addressId = selectedAddressId();
+    return {
+      customer_id: customerId(),
+      name: name(),
+      description: description().trim() || undefined,
+      deadline: deadline(),
+      price_list_id: priceListId() || undefined,
+      shipping_fee: deliveryMode() === 'pickup' ? 0 : shippingFee(),
+      per_order_surcharge_ids: [...perOrderSurchargeIds()],
+      items: unwrap(items).map((it) => ({
+        ...it,
+        mockups: it.mockups.map((m) => ({ ...m })),
+        per_item_surcharge_ids: [...it.per_item_surcharge_ids],
+        sizes: it.sizes.map((s) => ({
+          ...s,
+          per_size_surcharge_ids: [...s.per_size_surcharge_ids],
+        })),
       })),
-    })),
-    shipping:
-      deliveryMode() === 'shipping' && selectedAddressId()
-        ? {
-          customer_address_id: selectedAddressId(),
-          weight_grams: actualWeight() > 0 ? actualWeight() : undefined,
-          length_cm: actualLength() > 0 ? actualLength() : undefined,
-          width_cm: actualWidth() > 0 ? actualWidth() : undefined,
-          height_cm: actualHeight() > 0 ? actualHeight() : undefined,
-          courier_id:
-            selectedRate()?.courier_id ??
-            kalogRate()?.courier_id ??
-            (selectedCourierId() || existingPlan()?.courier_id),
-          service_id:
-            selectedRate()?.service_id ??
-            kalogRate()?.service_id ??
-            (selectedServiceId() || existingPlan()?.service_id),
-          biteship_quote_id: selectedRate()?.quote_id ?? existingPlan()?.biteship_quote_id,
-          external_courier_code: selectedRate()?.courier_code ?? kalogRate()?.courier_code ?? existingPlan()?.external_courier_code,
-          external_service_code: selectedRate()?.service_code ?? kalogRate()?.product_code ?? existingPlan()?.external_service_code,
-          destination_area_id: kalogRate()?.destination_code ?? (kalogDestinationCode() || existingPlan()?.destination_area_id),
-          destination_latitude: existingPlan()?.destination_latitude,
-          destination_longitude: existingPlan()?.destination_longitude,
-        }
-      : undefined,
-  });
+      shipping:
+        deliveryMode() === 'shipping' && addressId
+          ? {
+              customer_address_id: addressId,
+              weight_grams: actualWeight() > 0 ? actualWeight() : undefined,
+              length_cm: actualLength() > 0 ? actualLength() : undefined,
+              width_cm: actualWidth() > 0 ? actualWidth() : undefined,
+              height_cm: actualHeight() > 0 ? actualHeight() : undefined,
+              courier_id:
+                selectedRate()?.courier_id ??
+                kalogRate()?.courier_id ??
+                (selectedCourierId() || existingPlan()?.courier_id),
+              service_id:
+                selectedRate()?.service_id ??
+                kalogRate()?.service_id ??
+                (selectedServiceId() || existingPlan()?.service_id),
+              biteship_quote_id: selectedRate()?.quote_id ?? existingPlan()?.biteship_quote_id,
+              external_courier_code:
+                selectedRate()?.courier_code ?? kalogRate()?.courier_code ?? existingPlan()?.external_courier_code,
+              external_service_code:
+                selectedRate()?.service_code ?? kalogRate()?.product_code ?? existingPlan()?.external_service_code,
+              destination_area_id:
+                kalogRate()?.destination_code ?? (kalogDestinationCode() || existingPlan()?.destination_area_id),
+              destination_latitude: existingPlan()?.destination_latitude,
+              destination_longitude: existingPlan()?.destination_longitude,
+            }
+          : undefined,
+    };
+  };
 
   const validateSinglePath = (path: string) => {
     const parsed = orderFormSchema.safeParse(buildPayload());
@@ -734,49 +732,31 @@ export function OrderFormPage() {
 
   const calcSizeRowTotal = (row: OrderItemSizeRowInput): number => {
     const map = surchargeMap();
-    const perSizeUnit = row.per_size_surcharge_ids.reduce(
-      (sum, sid) => sum + (map.get(sid)?.amount ?? 0),
-      0
-    );
+    const perSizeUnit = row.per_size_surcharge_ids.reduce((sum, sid) => sum + (map.get(sid)?.amount ?? 0), 0);
     return (row.unit_price + perSizeUnit) * row.qty;
   };
 
   const calcItemTotal = (item: OrderDetailItemInput): number => {
     const map = surchargeMap();
-    const perItemFlat = item.per_item_surcharge_ids.reduce(
-      (sum, sid) => sum + (map.get(sid)?.amount ?? 0),
-      0
-    );
+    const perItemFlat = item.per_item_surcharge_ids.reduce((sum, sid) => sum + (map.get(sid)?.amount ?? 0), 0);
     const sizesTotal = item.sizes.reduce((sum, r) => sum + calcSizeRowTotal(r), 0);
     return sizesTotal + perItemFlat;
   };
 
-  const subtotalItems = createMemo(() =>
-    items.reduce((sum, item) => sum + calcItemTotal(item), 0)
-  );
+  const subtotalItems = createMemo(() => items.reduce((sum, item) => sum + calcItemTotal(item), 0));
   const totalPerOrderSurcharges = createMemo(() => {
     const map = surchargeMap();
     return perOrderSurchargeIds().reduce((sum, sid) => sum + (map.get(sid)?.amount ?? 0), 0);
   });
-  const grandTotal = createMemo(
-    () => subtotalItems() + totalPerOrderSurcharges() + shippingFee()
-  );
+  const grandTotal = createMemo(() => subtotalItems() + totalPerOrderSurcharges() + shippingFee());
 
   const calcItemEstimatedDays = (item: OrderDetailItemInput): number => {
     const map = surchargeMap();
     const plItem = getPriceListItem(item.price_list_item_id);
     const baseDays = item.duration_days ?? plItem?.duration_days ?? 0;
-    const perItemDays = item.per_item_surcharge_ids.reduce(
-      (sum, sid) => sum + (map.get(sid)?.duration_days ?? 0),
-      0
-    );
+    const perItemDays = item.per_item_surcharge_ids.reduce((sum, sid) => sum + (map.get(sid)?.duration_days ?? 0), 0);
     const perSizeDays = item.sizes.reduce(
-      (sum, row) =>
-        sum +
-        row.per_size_surcharge_ids.reduce(
-          (s2, sid) => s2 + (map.get(sid)?.duration_days ?? 0),
-          0
-        ),
+      (sum, row) => sum + row.per_size_surcharge_ids.reduce((s2, sid) => s2 + (map.get(sid)?.duration_days ?? 0), 0),
       0
     );
     return baseDays + perItemDays + perSizeDays;
@@ -785,10 +765,7 @@ export function OrderFormPage() {
   const estimatedDays = createMemo(() => {
     const map = surchargeMap();
     const itemDays = items.reduce((sum, item) => sum + calcItemEstimatedDays(item), 0);
-    const perOrderDays = perOrderSurchargeIds().reduce(
-      (sum, sid) => sum + (map.get(sid)?.duration_days ?? 0),
-      0
-    );
+    const perOrderDays = perOrderSurchargeIds().reduce((sum, sid) => sum + (map.get(sid)?.duration_days ?? 0), 0);
     return itemDays + perOrderDays;
   });
 
@@ -862,7 +839,10 @@ export function OrderFormPage() {
           <div class="acrylic-tint-sakura rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-sm font-medium text-sakura-800">
               <Lock class="w-4 h-4 shrink-0" />
-              <span>Pesanan ini berstatus <strong>{detailQuery.data?.status}</strong> dan tidak dapat diedit (hanya status Draft yang boleh diedit).</span>
+              <span>
+                Pesanan ini berstatus <strong>{detailQuery.data?.status}</strong> dan tidak dapat diedit (hanya status
+                Draft yang boleh diedit).
+              </span>
             </div>
             <Button
               variant="outline"
@@ -875,10 +855,7 @@ export function OrderFormPage() {
           </div>
         </Show>
 
-        <Show
-          when={!(params.id && detailQuery.isPending)}
-          fallback={<ShimmerSkeleton variant="card" count={3} />}
-        >
+        <Show when={!(params.id && detailQuery.isPending)} fallback={<ShimmerSkeleton variant="card" count={3} />}>
           <form onSubmit={(e) => void handleSubmit(e)} noValidate class="space-y-5">
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
               {/* Lane 1: Main Information */}
@@ -966,12 +943,8 @@ export function OrderFormPage() {
                     <div class="rounded-xl border border-matcha-200/70 bg-matcha-50/20 p-3 space-y-2">
                       <div class="flex items-center justify-between gap-2">
                         <div>
-                          <div class="text-xs font-semibold text-[#435246]">
-                            Biaya Tambahan per Pesanan (Opsional)
-                          </div>
-                          <div class="text-[11px] text-[#5F6F62]">
-                            Biaya tambahan yang berlaku sekali per pesanan.
-                          </div>
+                          <div class="text-xs font-semibold text-[#435246]">Biaya Tambahan per Pesanan (Opsional)</div>
+                          <div class="text-[11px] text-[#5F6F62]">Biaya tambahan yang berlaku sekali per pesanan.</div>
                         </div>
                         <Button
                           type="button"
@@ -1037,9 +1010,7 @@ export function OrderFormPage() {
                                     aria-label="Hapus biaya tambahan per pesanan"
                                     leftIcon={<Trash2 class="w-3.5 h-3.5 text-rose-600" />}
                                     onClick={() =>
-                                      setPerOrderSurchargeIds((prev) =>
-                                        prev.filter((_, i) => i !== sIdx())
-                                      )
+                                      setPerOrderSurchargeIds((prev) => prev.filter((_, i) => i !== sIdx()))
                                     }
                                   >
                                     Hapus
@@ -1055,9 +1026,7 @@ export function OrderFormPage() {
                 </AdaptiveCard>
 
                 {/* Summary Total Harga */}
-                <AdaptiveCard
-                  header={<Heading level={2}>Summary Total Harga</Heading>}
-                >
+                <AdaptiveCard header={<Heading level={2}>Summary Total Harga</Heading>}>
                   <div class="space-y-2 text-sm">
                     <div class="flex justify-between text-[#5F6F62]">
                       <span>Subtotal Produk ({items.length} item)</span>
@@ -1065,9 +1034,7 @@ export function OrderFormPage() {
                     </div>
                     <div class="flex justify-between text-[#5F6F62]">
                       <span>Biaya Tambahan per Pesanan</span>
-                      <span class="font-mono tabular-nums">
-                        +{formatRupiah(totalPerOrderSurcharges())}
-                      </span>
+                      <span class="font-mono tabular-nums">+{formatRupiah(totalPerOrderSurcharges())}</span>
                     </div>
                     <div class="flex justify-between text-[#5F6F62]">
                       <span>Ongkos Kirim</span>
@@ -1075,9 +1042,7 @@ export function OrderFormPage() {
                     </div>
                     <div class="flex justify-between pt-2.5 border-t border-matcha-200 font-bold text-base text-[#131B14]">
                       <span>Grand Total</span>
-                      <span class="font-mono tabular-nums text-matcha-800">
-                        {formatRupiah(grandTotal())}
-                      </span>
+                      <span class="font-mono tabular-nums text-matcha-800">{formatRupiah(grandTotal())}</span>
                     </div>
                     <div class="flex justify-between pt-2 border-t border-matcha-100 text-[#435246]">
                       <span>Deadline</span>
@@ -1141,11 +1106,7 @@ export function OrderFormPage() {
 
                         return (
                           <div
-                            class={
-                              idx() > 0
-                                ? 'pt-6 border-t border-dashed border-matcha-200 space-y-4'
-                                : 'space-y-4'
-                            }
+                            class={idx() > 0 ? 'pt-6 border-t border-dashed border-matcha-200 space-y-4' : 'space-y-4'}
                           >
                             <div class="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-matcha-200">
                               <span class="text-xs font-bold text-matcha-800">
@@ -1222,9 +1183,7 @@ export function OrderFormPage() {
                                 </span>
                                 <label class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-matcha-200 bg-white text-xs font-semibold text-matcha-800 hover:bg-matcha-50 cursor-pointer">
                                   <Upload class="w-3.5 h-3.5" />
-                                  <span>
-                                    {uploadingIndex() === idx() ? 'Memproses...' : 'Unggah Desain'}
-                                  </span>
+                                  <span>{uploadingIndex() === idx() ? 'Memproses...' : 'Unggah Desain'}</span>
                                   <input
                                     type="file"
                                     accept="image/*,application/pdf"
@@ -1335,13 +1294,9 @@ export function OrderFormPage() {
                                               value: s.id,
                                               label: s.name,
                                               sublabel: `+${formatRupiah(s.amount)} flat`,
-                                              disabled:
-                                                s.id !== sid &&
-                                                item.per_item_surcharge_ids.includes(s.id),
+                                              disabled: s.id !== sid && item.per_item_surcharge_ids.includes(s.id),
                                             }))}
-                                            onChange={(val) =>
-                                              setItems(idx(), 'per_item_surcharge_ids', sIdx(), val)
-                                            }
+                                            onChange={(val) => setItems(idx(), 'per_item_surcharge_ids', sIdx(), val)}
                                           />
                                         </div>
                                         <Button
@@ -1383,13 +1338,11 @@ export function OrderFormPage() {
                                   leftIcon={<Plus class="w-3.5 h-3.5" />}
                                   onClick={() => {
                                     const used = new Set(item.sizes.map((r) => r.size));
-                                    const nextSize =
-                                      GARMENT_SIZE_VALUES.find((sz) => !used.has(sz)) ?? 'Custom';
+                                    const nextSize = GARMENT_SIZE_VALUES.find((sz) => !used.has(sz)) ?? 'Custom';
                                     const pl = linkedPlItem();
                                     const nextRow = createEmptySizeRow(nextSize);
                                     if (pl) {
-                                      const totalQty =
-                                        item.sizes.reduce((sum, r) => sum + r.qty, 0) + 1;
+                                      const totalQty = item.sizes.reduce((sum, r) => sum + r.qty, 0) + 1;
                                       nextRow.unit_price = resolveTierUnitPrice(pl, totalQty);
                                     }
                                     setItems(
@@ -1435,9 +1388,7 @@ export function OrderFormPage() {
                                         </div>
 
                                         <div class="sm:col-span-3">
-                                          <label class="block text-sm font-medium text-[#435246] mb-1.5">
-                                            Qty *
-                                          </label>
+                                          <label class="block text-sm font-medium text-[#435246] mb-1.5">Qty *</label>
                                           <NumberStepper
                                             value={row.qty}
                                             min={1}
@@ -1457,11 +1408,7 @@ export function OrderFormPage() {
                                             onValueChange={(val) => {
                                               setItems(idx(), 'sizes', rIdx(), 'unit_price', val);
                                             }}
-                                            error={
-                                              fieldErrors()[
-                                                `items.${idx()}.sizes.${rIdx()}.unit_price`
-                                              ]
-                                            }
+                                            error={fieldErrors()[`items.${idx()}.sizes.${rIdx()}.unit_price`]}
                                           />
                                         </div>
 
@@ -1640,353 +1587,366 @@ export function OrderFormPage() {
                   </div>
 
                   <Show when={deliveryMode() === 'shipping'}>
-                  <div class="space-y-2">
-                    <div class="text-sm font-semibold text-[#131B14]">Kirim ke mana?</div>
-                    <Show
-                      when={customerAddresses().length > 0}
-                      fallback={
-                        <p class="text-sm text-[#5F6F62]">
-                          Pelanggan ini belum punya alamat. Pilih <strong>Datang Langsung</strong> di atas atau tambahkan alamat di profil pelanggan.
-                        </p>
-                      }
-                    >
-                      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        <For each={customerAddresses()}>
-                          {(addr) => (
-                            <button
-                              type="button"
-                              disabled={isEditLocked()}
-                              onClick={() => handleSelectAddress(addr.id)}
-                              class={`text-left rounded-xl border p-3 space-y-1 transition ${
-                                selectedAddressId() === addr.id
-                                  ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
-                                  : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
-                              } ${isEditLocked() ? 'opacity-70 cursor-not-allowed' : ''}`}
-                            >
-                              <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-semibold text-sm text-[#131B14]">{addr.label}</span>
-                                <Show when={addr.is_default}>
-                                  <span class="text-[10px] font-semibold text-matcha-700 bg-matcha-100 rounded-full px-2 py-0.5">
-                                    Alamat Utama
-                                  </span>
-                                </Show>
-                              </div>
-                              <div class="text-xs text-[#435246]">
-                                {addr.recipient_name} · {addr.recipient_phone}
-                              </div>
-                              <div class="text-xs text-[#5F6F62]">
-                                {addr.street}, {addr.city}, {addr.province} {addr.postal_code}
-                              </div>
-                            </button>
-                          )}
-                        </For>
-                      </div>
-                    </Show>
-                  </div>
-
-                  <div class="rounded-xl border border-matcha-200 bg-matcha-50/30 p-3 space-y-1.5">
-                    <div class="text-sm font-semibold text-[#131B14]">
-                      Estimasi berat: {(estimatedWeightGrams() / 1000).toFixed(1)} kg
-                    </div>
-                    <div class="text-xs text-[#5F6F62]">
-                      {totalOrderQty()} pcs × 700 gram (sudah termasuk kemasan)
-                    </div>
-                    <p class="text-[11px] text-[#5F6F62]">
-                      Berat masih perkiraan. Kami pakai rata-rata seragam fullset 700 gram per pcs. Ongkir bisa berubah setelah ditimbang kurir.
-                    </p>
-                  </div>
-
-                  <div class="space-y-2">
-                    <SearchableSelect
-                      label="Pilih Kurir (Master Data Kurir)"
-                      placeholder="Pilih kurir pengiriman..."
-                      searchPlaceholder="Cari nama atau kode kurir..."
-                      clearable
-                      value={selectedCourierId()}
-                      loading={couriersQuery.isPending}
-                      disabled={isEditLocked()}
-                      options={courierOptions()}
-                      onSearchChange={setCourierSearch}
-                      onChange={handleSelectCourier}
-                    />
-                  </div>
-
-                  <Show when={shippingMode() === 'biteship'}>
-                    <Show
-                      when={routableBiteshipServiceIds().length > 0}
-                      fallback={
-                        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3 text-xs text-amber-900 space-y-2">
-                          <div>
-                            Layanan Biteship untuk <strong>{selectedCourier()?.name}</strong> belum diaktifkan di master kurir. Aktifkan di menu Kelola Kurir atau isi ongkir manual di bawah.
-                          </div>
-                          <Show when={manualCourierServices().length > 0}>
-                            <Select
-                              label="Layanan Kurir (Manual)"
-                              value={selectedServiceId()}
-                              disabled={isEditLocked()}
-                              options={[
-                                { value: '', label: '-- Pilih layanan (opsional) --' },
-                                ...manualCourierServices().map((s) => ({
-                                  value: s.id,
-                                  label: s.sla_label ? `${s.name} (${s.sla_label})` : s.name,
-                                })),
-                              ]}
-                              onChange={(e) => setSelectedServiceId(e.currentTarget.value)}
-                            />
-                          </Show>
-                        </div>
-                      }
-                    >
-                      <div class="flex flex-wrap items-center gap-3">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          disabled={!selectedAddress() || isEditLocked()}
-                          loading={rateMutation.isPending}
-                          leftIcon={<Package class="w-4 h-4" />}
-                          onClick={() => void handleCheckRate()}
-                        >
-                          Cek Ongkir {selectedCourier()?.name}
-                        </Button>
-                        <Show when={rateQuote()}>
-                          {(q) => (
-                            <Text variant="caption">
-                              Estimasi dipakai: {q().weight_source === 'actual' ? 'berat aktual' : '700 g fullset'} · {q().length_cm}×{q().width_cm}×{q().height_cm} cm
-                            </Text>
-                          )}
-                        </Show>
-                      </div>
-
-                      <Show when={(rateQuote()?.pricing?.length ?? 0) > 0}>
-                        <div class="space-y-2">
-                          <div class="text-sm font-semibold text-[#131B14]">
-                            Pilih Layanan {selectedCourier()?.name}
-                          </div>
-                          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            <For each={rateQuote()!.pricing}>
-                              {(rate) => (
-                                <button
-                                  type="button"
-                                  disabled={isEditLocked()}
-                                  onClick={() => handleSelectRate(rate)}
-                                  class={`text-left rounded-xl border p-3 space-y-1 transition ${
-                                    selectedRate()?.service_id === rate.service_id &&
-                                    selectedRate()?.courier_code === rate.courier_code &&
-                                    selectedRate()?.service_code === rate.service_code
-                                      ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
-                                      : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
-                                  }`}
-                                >
-                                  <div class="flex items-center justify-between gap-2">
-                                    <span class="font-semibold text-sm text-[#131B14]">
-                                      {rate.courier_name} — {rate.service_name}
+                    <div class="space-y-2">
+                      <div class="text-sm font-semibold text-[#131B14]">Kirim ke mana?</div>
+                      <Show
+                        when={customerAddresses().length > 0}
+                        fallback={
+                          <p class="text-sm text-[#5F6F62]">
+                            Pelanggan ini belum punya alamat. Pilih <strong>Datang Langsung</strong> di atas atau
+                            tambahkan alamat di profil pelanggan.
+                          </p>
+                        }
+                      >
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          <For each={customerAddresses()}>
+                            {(addr) => (
+                              <button
+                                type="button"
+                                disabled={isEditLocked()}
+                                onClick={() => handleSelectAddress(addr.id)}
+                                class={`text-left rounded-xl border p-3 space-y-1 transition ${
+                                  selectedAddressId() === addr.id
+                                    ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
+                                    : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
+                                } ${isEditLocked() ? 'opacity-70 cursor-not-allowed' : ''}`}
+                              >
+                                <div class="flex items-center gap-2 flex-wrap">
+                                  <span class="font-semibold text-sm text-[#131B14]">{addr.label}</span>
+                                  <Show when={addr.is_default}>
+                                    <span class="text-[10px] font-semibold text-matcha-700 bg-matcha-100 rounded-full px-2 py-0.5">
+                                      Alamat Utama
                                     </span>
-                                    <span class="font-mono font-bold text-sm text-matcha-800">
-                                      {formatRupiah(rate.price)}
-                                    </span>
-                                  </div>
-                                  <div class="text-xs text-[#5F6F62]">
-                                    {rate.duration || rate.description || 'Estimasi sesuai kurir'}
-                                  </div>
-                                </button>
-                              )}
-                            </For>
-                          </div>
+                                  </Show>
+                                </div>
+                                <div class="text-xs text-[#435246]">
+                                  {addr.recipient_name} · {addr.recipient_phone}
+                                </div>
+                                <div class="text-xs text-[#5F6F62]">
+                                  {addr.street}, {addr.city}, {addr.province} {addr.postal_code}
+                                </div>
+                              </button>
+                            )}
+                          </For>
                         </div>
                       </Show>
-                    </Show>
-                  </Show>
+                    </div>
 
-                  <Show when={shippingMode() === 'kalog'}>
-                    <div class="rounded-xl border border-amber-200 bg-amber-50/30 p-3 space-y-3">
-                      <div>
-                        <div class="text-sm font-semibold text-[#131B14]">
-                          Cek Ongkir KALOG (Kereta Api Logistik)
-                        </div>
-                        <p class="text-[11px] text-[#5F6F62] mt-0.5">
-                          Asal pengiriman:{' '}
-                          <strong class="text-[#435246]">{kalogOriginLabel() || 'Jakarta Barat'}</strong> · Jenis kiriman:{' '}
-                          <strong class="text-[#435246]">{selectedKalogProduct()?.label || 'Paket'}</strong> (otomatis untuk kiriman baju).
-                        </p>
+                    <div class="rounded-xl border border-matcha-200 bg-matcha-50/30 p-3 space-y-1.5">
+                      <div class="text-sm font-semibold text-[#131B14]">
+                        Estimasi berat: {(estimatedWeightGrams() / 1000).toFixed(1)} kg
                       </div>
+                      <div class="text-xs text-[#5F6F62]">
+                        {totalOrderQty()} pcs × 700 gram (sudah termasuk kemasan)
+                      </div>
+                      <p class="text-[11px] text-[#5F6F62]">
+                        Berat masih perkiraan. Kami pakai rata-rata seragam fullset 700 gram per pcs. Ongkir bisa
+                        berubah setelah ditimbang kurir.
+                      </p>
+                    </div>
+
+                    <div class="space-y-2">
+                      <SearchableSelect
+                        label="Pilih Kurir (Master Data Kurir)"
+                        placeholder="Pilih kurir pengiriman..."
+                        searchPlaceholder="Cari nama atau kode kurir..."
+                        clearable
+                        value={selectedCourierId()}
+                        loading={couriersQuery.isPending}
+                        disabled={isEditLocked()}
+                        options={courierOptions()}
+                        onSearchChange={setCourierSearch}
+                        onChange={handleSelectCourier}
+                      />
+                    </div>
+
+                    <Show when={shippingMode() === 'biteship'}>
                       <Show
-                        when={kalogOptionsQuery.data}
+                        when={routableBiteshipServiceIds().length > 0}
                         fallback={
-                          <div class="text-xs text-[#5F6F62]">
-                            {kalogOptionsQuery.isError
-                              ? 'Gagal memuat daftar kota KALOG. Coba muat ulang halaman.'
-                              : 'Memuat daftar kota tujuan KALOG...'}
+                          <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3 text-xs text-amber-900 space-y-2">
+                            <div>
+                              Layanan Biteship untuk <strong>{selectedCourier()?.name}</strong> belum diaktifkan di
+                              master kurir. Aktifkan di menu Kelola Kurir atau isi ongkir manual di bawah.
+                            </div>
+                            <Show when={manualCourierServices().length > 0}>
+                              <Select
+                                label="Layanan Kurir (Manual)"
+                                value={selectedServiceId()}
+                                disabled={isEditLocked()}
+                                options={[
+                                  { value: '', label: '-- Pilih layanan (opsional) --' },
+                                  ...manualCourierServices().map((s) => ({
+                                    value: s.id,
+                                    label: s.sla_label ? `${s.name} (${s.sla_label})` : s.name,
+                                  })),
+                                ]}
+                                onChange={(e) => setSelectedServiceId(e.currentTarget.value)}
+                              />
+                            </Show>
                           </div>
                         }
                       >
-                        {(opts) => (
-                          <div class="space-y-1">
-                            <SearchableSelect
-                              label="Kota Tujuan KALOG *"
-                              placeholder="Cari kota tujuan KALOG..."
-                              searchPlaceholder="Contoh: Surabaya, Bandung..."
-                              clearable
-                              value={kalogDestinationCode()}
-                              disabled={isEditLocked()}
-                              options={opts().destinations.map((o) => ({ value: o.code, label: o.label }))}
-                              onChange={(value) => {
-                                setKalogDestinationTouched(true);
-                                setKalogDestinationCode(value);
-                                clearKalogRate();
-                              }}
-                            />
-                            <Show when={selectedAddress()?.city}>
-                              <p class="text-[11px] text-[#5F6F62]">
-                                {kalogDestinationCode()
-                                  ? `Dicocokkan dari kota alamat customer (${selectedAddress()!.city}). Bisa diubah bila perlu.`
-                                  : `Kota "${selectedAddress()!.city}" belum cocok otomatis — pilih kota tujuan KALOG terdekat.`}
-                              </p>
-                            </Show>
-                          </div>
-                        )}
-                      </Show>
-                      <div class="flex flex-wrap items-center gap-3">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          disabled={!selectedAddress() || !kalogDestinationCode() || !kalogOptionsQuery.data || isEditLocked()}
-                          loading={kalogRateMutation.isPending}
-                          leftIcon={<Package class="w-4 h-4" />}
-                          onClick={() => void handleCheckKalogRate()}
-                        >
-                          Cek Ongkir KALOG
-                        </Button>
-                        <Text variant="caption">Estimasi berat KALOG: {kalogWeightKg()} kg (dibulatkan ke atas)</Text>
-                      </div>
-                      <Show when={kalogRate()}>
-                        {(rate) => (
-                          <div class="rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-[#435246] space-y-0.5">
-                            <div class="flex items-center justify-between gap-2">
-                              <span class="font-semibold text-[#131B14]">
-                                {rate().product_label} · {rate().origin_label} → {rate().destination_label}
-                              </span>
-                              <span class="font-mono font-bold text-matcha-800">{formatRupiah(rate().price)}</span>
+                        <div class="flex flex-wrap items-center gap-3">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={!selectedAddress() || isEditLocked()}
+                            loading={rateMutation.isPending}
+                            leftIcon={<Package class="w-4 h-4" />}
+                            onClick={() => void handleCheckRate()}
+                          >
+                            Cek Ongkir {selectedCourier()?.name}
+                          </Button>
+                          <Show when={rateQuote()}>
+                            {(q) => (
+                              <Text variant="caption">
+                                Estimasi dipakai: {q().weight_source === 'actual' ? 'berat aktual' : '700 g fullset'} ·{' '}
+                                {q().length_cm}×{q().width_cm}×{q().height_cm} cm
+                              </Text>
+                            )}
+                          </Show>
+                        </div>
+
+                        <Show when={(rateQuote()?.pricing?.length ?? 0) > 0}>
+                          <div class="space-y-2">
+                            <div class="text-sm font-semibold text-[#131B14]">
+                              Pilih Layanan {selectedCourier()?.name}
                             </div>
-                            <div>{rate().weight_kg} kg · estimasi tarif KALOG</div>
-                            <div class="text-[11px] text-[#5F6F62]">{rate().disclaimer}</div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                              <For each={rateQuote()!.pricing}>
+                                {(rate) => (
+                                  <button
+                                    type="button"
+                                    disabled={isEditLocked()}
+                                    onClick={() => handleSelectRate(rate)}
+                                    class={`text-left rounded-xl border p-3 space-y-1 transition ${
+                                      selectedRate()?.service_id === rate.service_id &&
+                                      selectedRate()?.courier_code === rate.courier_code &&
+                                      selectedRate()?.service_code === rate.service_code
+                                        ? 'border-matcha-600 bg-matcha-50/60 ring-1 ring-matcha-500'
+                                        : 'border-matcha-200 bg-white hover:bg-matcha-50/30'
+                                    }`}
+                                  >
+                                    <div class="flex items-center justify-between gap-2">
+                                      <span class="font-semibold text-sm text-[#131B14]">
+                                        {rate.courier_name} — {rate.service_name}
+                                      </span>
+                                      <span class="font-mono font-bold text-sm text-matcha-800">
+                                        {formatRupiah(rate.price)}
+                                      </span>
+                                    </div>
+                                    <div class="text-xs text-[#5F6F62]">
+                                      {rate.duration || rate.description || 'Estimasi sesuai kurir'}
+                                    </div>
+                                  </button>
+                                )}
+                              </For>
+                            </div>
                           </div>
-                        )}
+                        </Show>
                       </Show>
-                    </div>
-                  </Show>
-
-                  <Show when={shippingMode() === 'manual'}>
-                    <div class="rounded-xl border border-matcha-200 bg-matcha-50/20 p-3 space-y-3">
-                      <Show when={manualCourierServices().length > 0}>
-                        <Select
-                          label={`Layanan ${selectedCourier()?.name ?? 'Kurir'}`}
-                          value={selectedServiceId()}
-                          disabled={isEditLocked()}
-                          options={[
-                            { value: '', label: '-- Pilih layanan (opsional) --' },
-                            ...manualCourierServices().map((s) => ({
-                              value: s.id,
-                              label: s.sla_label ? `${s.name} (${s.sla_label})` : s.name,
-                            })),
-                          ]}
-                          onChange={(e) => setSelectedServiceId(e.currentTarget.value)}
-                        />
-                      </Show>
-                      <p class="text-xs text-[#5F6F62]">
-                        Kurir ini tidak terhubung cek ongkir otomatis. Isi ongkos kirim secara manual di bawah.
-                      </p>
-                    </div>
-                  </Show>
-
-                  <Show when={selectedRate() || kalogRate() || existingPlan()}>
-                    <div class="rounded-xl border border-matcha-200 bg-white p-3 text-xs text-[#435246]">
-                      Kurir dipilih:{' '}
-                      <strong class="text-[#131B14]">
-                        {(selectedRate()?.courier_name ?? kalogRate()?.courier_name ?? existingPlan()?.courier_name) || '-'}
-                        {' — '}
-                        {(selectedRate()?.service_name ?? kalogRate()?.service_name ?? existingPlan()?.service_name) || '-'}
-                      </strong>
-                      <Show when={selectedRate()?.quote_id ?? existingPlan()?.biteship_quote_id}>
-                        {' '}· Quote tersimpan
-                      </Show>
-                      <Show when={kalogRate()}>
-                        {(rate) => (
-                          <span>
-                            {' '}· {rate().origin_label} → {rate().destination_label} ({rate().weight_kg} kg)
-                          </span>
-                        )}
-                      </Show>
-                    </div>
-                  </Show>
-
-                  <div class="max-w-xs">
-                    <RupiahInput
-                      label="Ongkos Kirim (Rp)"
-                      value={shippingFee()}
-                      disabled={isEditLocked() || Boolean(selectedRate()) || Boolean(kalogRate())}
-                      onValueChange={(val) => {
-                        setShippingFee(val);
-                        setSelectedRate(null);
-                        setKalogRate(null);
-                        setExistingPlan(null);
-                        handleFieldChange('shipping_fee');
-                      }}
-                      error={fieldErrors()['shipping_fee']}
-                    />
-                    <Show when={!selectedRate() && !kalogRate()}>
-                      <p class="text-[11px] text-[#5F6F62] mt-1">
-                        Bisa isi manual kalau tidak memakai cek ongkir Biteship/KALOG.
-                      </p>
                     </Show>
-                  </div>
 
-                  {/* Berat & dimensi aktual selalu di paling akhir */}
-                  <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-                    <div>
-                      <div class="text-sm font-semibold text-[#131B14]">Berat & Dimensi Aktual (Opsional)</div>
-                      <p class="text-xs text-[#5F6F62] mt-0.5">
-                        Isi kalau sudah ditimbang. Kalau diubah, cek ongkir ulang ya.
-                      </p>
+                    <Show when={shippingMode() === 'kalog'}>
+                      <div class="rounded-xl border border-amber-200 bg-amber-50/30 p-3 space-y-3">
+                        <div>
+                          <div class="text-sm font-semibold text-[#131B14]">Cek Ongkir KALOG (Kereta Api Logistik)</div>
+                          <p class="text-[11px] text-[#5F6F62] mt-0.5">
+                            Asal pengiriman:{' '}
+                            <strong class="text-[#435246]">{kalogOriginLabel() || 'Jakarta Barat'}</strong> · Jenis
+                            kiriman: <strong class="text-[#435246]">{selectedKalogProduct()?.label || 'Paket'}</strong>{' '}
+                            (otomatis untuk kiriman baju).
+                          </p>
+                        </div>
+                        <Show
+                          when={kalogOptionsQuery.data}
+                          fallback={
+                            <div class="text-xs text-[#5F6F62]">
+                              {kalogOptionsQuery.isError
+                                ? 'Gagal memuat daftar kota KALOG. Coba muat ulang halaman.'
+                                : 'Memuat daftar kota tujuan KALOG...'}
+                            </div>
+                          }
+                        >
+                          {(opts) => (
+                            <div class="space-y-1">
+                              <SearchableSelect
+                                label="Kota Tujuan KALOG *"
+                                placeholder="Cari kota tujuan KALOG..."
+                                searchPlaceholder="Contoh: Surabaya, Bandung..."
+                                clearable
+                                value={kalogDestinationCode()}
+                                disabled={isEditLocked()}
+                                options={opts().destinations.map((o) => ({ value: o.code, label: o.label }))}
+                                onChange={(value) => {
+                                  setKalogDestinationTouched(true);
+                                  setKalogDestinationCode(value);
+                                  clearKalogRate();
+                                }}
+                              />
+                              <Show when={selectedAddress()?.city}>
+                                <p class="text-[11px] text-[#5F6F62]">
+                                  {kalogDestinationCode()
+                                    ? `Dicocokkan dari kota alamat customer (${selectedAddress()!.city}). Bisa diubah bila perlu.`
+                                    : `Kota "${selectedAddress()!.city}" belum cocok otomatis — pilih kota tujuan KALOG terdekat.`}
+                                </p>
+                              </Show>
+                            </div>
+                          )}
+                        </Show>
+                        <div class="flex flex-wrap items-center gap-3">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={
+                              !selectedAddress() || !kalogDestinationCode() || !kalogOptionsQuery.data || isEditLocked()
+                            }
+                            loading={kalogRateMutation.isPending}
+                            leftIcon={<Package class="w-4 h-4" />}
+                            onClick={() => void handleCheckKalogRate()}
+                          >
+                            Cek Ongkir KALOG
+                          </Button>
+                          <Text variant="caption">Estimasi berat KALOG: {kalogWeightKg()} kg (dibulatkan ke atas)</Text>
+                        </div>
+                        <Show when={kalogRate()}>
+                          {(rate) => (
+                            <div class="rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-[#435246] space-y-0.5">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="font-semibold text-[#131B14]">
+                                  {rate().product_label} · {rate().origin_label} → {rate().destination_label}
+                                </span>
+                                <span class="font-mono font-bold text-matcha-800">{formatRupiah(rate().price)}</span>
+                              </div>
+                              <div>{rate().weight_kg} kg · estimasi tarif KALOG</div>
+                              <div class="text-[11px] text-[#5F6F62]">{rate().disclaimer}</div>
+                            </div>
+                          )}
+                        </Show>
+                      </div>
+                    </Show>
+
+                    <Show when={shippingMode() === 'manual'}>
+                      <div class="rounded-xl border border-matcha-200 bg-matcha-50/20 p-3 space-y-3">
+                        <Show when={manualCourierServices().length > 0}>
+                          <Select
+                            label={`Layanan ${selectedCourier()?.name ?? 'Kurir'}`}
+                            value={selectedServiceId()}
+                            disabled={isEditLocked()}
+                            options={[
+                              { value: '', label: '-- Pilih layanan (opsional) --' },
+                              ...manualCourierServices().map((s) => ({
+                                value: s.id,
+                                label: s.sla_label ? `${s.name} (${s.sla_label})` : s.name,
+                              })),
+                            ]}
+                            onChange={(e) => setSelectedServiceId(e.currentTarget.value)}
+                          />
+                        </Show>
+                        <p class="text-xs text-[#5F6F62]">
+                          Kurir ini tidak terhubung cek ongkir otomatis. Isi ongkos kirim secara manual di bawah.
+                        </p>
+                      </div>
+                    </Show>
+
+                    <Show when={selectedRate() || kalogRate() || existingPlan()}>
+                      <div class="rounded-xl border border-matcha-200 bg-white p-3 text-xs text-[#435246]">
+                        Kurir dipilih:{' '}
+                        <strong class="text-[#131B14]">
+                          {(selectedRate()?.courier_name ??
+                            kalogRate()?.courier_name ??
+                            existingPlan()?.courier_name) ||
+                            '-'}
+                          {' — '}
+                          {(selectedRate()?.service_name ??
+                            kalogRate()?.service_name ??
+                            existingPlan()?.service_name) ||
+                            '-'}
+                        </strong>
+                        <Show when={selectedRate()?.quote_id ?? existingPlan()?.biteship_quote_id}>
+                          {' '}
+                          · Quote tersimpan
+                        </Show>
+                        <Show when={kalogRate()}>
+                          {(rate) => (
+                            <span>
+                              {' '}
+                              · {rate().origin_label} → {rate().destination_label} ({rate().weight_kg} kg)
+                            </span>
+                          )}
+                        </Show>
+                      </div>
+                    </Show>
+
+                    <div class="max-w-xs">
+                      <RupiahInput
+                        label="Ongkos Kirim (Rp)"
+                        value={shippingFee()}
+                        disabled={isEditLocked() || Boolean(selectedRate()) || Boolean(kalogRate())}
+                        onValueChange={(val) => {
+                          setShippingFee(val);
+                          setSelectedRate(null);
+                          setKalogRate(null);
+                          setExistingPlan(null);
+                          handleFieldChange('shipping_fee');
+                        }}
+                        error={fieldErrors()['shipping_fee']}
+                      />
+                      <Show when={!selectedRate() && !kalogRate()}>
+                        <p class="text-[11px] text-[#5F6F62] mt-1">
+                          Bisa isi manual kalau tidak memakai cek ongkir Biteship/KALOG.
+                        </p>
+                      </Show>
                     </div>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      <TextInput
-                        label="Berat (gram)"
-                        type="number"
-                        value={actualWeight() ? String(actualWeight()) : ''}
-                        disabled={isEditLocked()}
-                        placeholder={String(estimatedWeightGrams())}
-                        onInput={(e) => setActualWeight(Math.max(0, Number(e.currentTarget.value) || 0))}
-                        onChange={() => invalidateRate()}
-                      />
-                      <TextInput
-                        label="Panjang (cm)"
-                        type="number"
-                        value={actualLength() ? String(actualLength()) : ''}
-                        disabled={isEditLocked()}
-                        placeholder="30"
-                        onInput={(e) => setActualLength(Math.max(0, Number(e.currentTarget.value) || 0))}
-                        onChange={() => invalidateRate()}
-                      />
-                      <TextInput
-                        label="Lebar (cm)"
-                        type="number"
-                        value={actualWidth() ? String(actualWidth()) : ''}
-                        disabled={isEditLocked()}
-                        placeholder="25"
-                        onInput={(e) => setActualWidth(Math.max(0, Number(e.currentTarget.value) || 0))}
-                        onChange={() => invalidateRate()}
-                      />
-                      <TextInput
-                        label="Tinggi (cm)"
-                        type="number"
-                        value={actualHeight() ? String(actualHeight()) : ''}
-                        disabled={isEditLocked()}
-                        placeholder="10"
-                        onInput={(e) => setActualHeight(Math.max(0, Number(e.currentTarget.value) || 0))}
-                        onChange={() => invalidateRate()}
-                      />
+
+                    {/* Berat & dimensi aktual selalu di paling akhir */}
+                    <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+                      <div>
+                        <div class="text-sm font-semibold text-[#131B14]">Berat & Dimensi Aktual (Opsional)</div>
+                        <p class="text-xs text-[#5F6F62] mt-0.5">
+                          Isi kalau sudah ditimbang. Kalau diubah, cek ongkir ulang ya.
+                        </p>
+                      </div>
+                      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <TextInput
+                          label="Berat (gram)"
+                          type="number"
+                          value={actualWeight() ? String(actualWeight()) : ''}
+                          disabled={isEditLocked()}
+                          placeholder={String(estimatedWeightGrams())}
+                          onInput={(e) => setActualWeight(Math.max(0, Number(e.currentTarget.value) || 0))}
+                          onChange={() => invalidateRate()}
+                        />
+                        <TextInput
+                          label="Panjang (cm)"
+                          type="number"
+                          value={actualLength() ? String(actualLength()) : ''}
+                          disabled={isEditLocked()}
+                          placeholder="30"
+                          onInput={(e) => setActualLength(Math.max(0, Number(e.currentTarget.value) || 0))}
+                          onChange={() => invalidateRate()}
+                        />
+                        <TextInput
+                          label="Lebar (cm)"
+                          type="number"
+                          value={actualWidth() ? String(actualWidth()) : ''}
+                          disabled={isEditLocked()}
+                          placeholder="25"
+                          onInput={(e) => setActualWidth(Math.max(0, Number(e.currentTarget.value) || 0))}
+                          onChange={() => invalidateRate()}
+                        />
+                        <TextInput
+                          label="Tinggi (cm)"
+                          type="number"
+                          value={actualHeight() ? String(actualHeight()) : ''}
+                          disabled={isEditLocked()}
+                          placeholder="10"
+                          onInput={(e) => setActualHeight(Math.max(0, Number(e.currentTarget.value) || 0))}
+                          onChange={() => invalidateRate()}
+                        />
+                      </div>
                     </div>
-                  </div>
                   </Show>
                 </Show>
               </div>
@@ -2005,14 +1965,9 @@ export function OrderFormPage() {
               </Button>
               <Show when={!isEditLocked()}>
                 <Can anyOf={['ordering.order.create', 'ordering.order.update']}>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  loading={isSubmitting()}
-                  leftIcon={<Save class="w-4 h-4" />}
-                >
-                  {isEditMode() ? 'Simpan Perubahan (Draft)' : 'Simpan Order (Draft)'}
-                </Button>
+                  <Button type="submit" variant="primary" loading={isSubmitting()} leftIcon={<Save class="w-4 h-4" />}>
+                    {isEditMode() ? 'Simpan Perubahan (Draft)' : 'Simpan Order (Draft)'}
+                  </Button>
                 </Can>
               </Show>
             </div>
@@ -2020,10 +1975,7 @@ export function OrderFormPage() {
         </Show>
       </div>
 
-      <MockupPreviewModal
-        mockup={previewMockup()}
-        onClose={() => setPreviewMockup(null)}
-      />
+      <MockupPreviewModal mockup={previewMockup()} onClose={() => setPreviewMockup(null)} />
     </AppShell>
   );
 }

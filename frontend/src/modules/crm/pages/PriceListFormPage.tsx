@@ -66,11 +66,7 @@ function createEmptyDetailItem(index = 1): PriceListDetailItemInput {
   };
 }
 
-function normalizeItemTiers(item: {
-  tiers?: PriceListTier[];
-  min_qty?: number;
-  unit_price?: number;
-}): PriceListTier[] {
+function normalizeItemTiers(item: { tiers?: PriceListTier[]; min_qty?: number; unit_price?: number }): PriceListTier[] {
   if (item.tiers && item.tiers.length > 0) {
     return item.tiers.map((tier) => ({
       ...(tier.id ? { id: tier.id } : {}),
@@ -97,12 +93,7 @@ export function PriceListFormPage() {
 
   const isEditMode = createMemo(() => Boolean(params.id && detailQuery.data));
   const isNotFoundFallback = createMemo(() =>
-    Boolean(
-      params.id &&
-        !detailQuery.isPending &&
-        !detailQuery.isError &&
-        detailQuery.data === null
-    )
+    Boolean(params.id && !detailQuery.isPending && !detailQuery.isError && detailQuery.data === null)
   );
 
   // Lane 1: Main Information
@@ -113,9 +104,7 @@ export function PriceListFormPage() {
   const [description, setDescription] = createSignal('');
 
   // Lane 2: Detail Information (Multi)
-  const [items, setItems] = createStore<PriceListDetailItemInput[]>([
-    createEmptyDetailItem(1),
-  ]);
+  const [items, setItems] = createStore<PriceListDetailItemInput[]>([createEmptyDetailItem(1)]);
 
   const [fieldErrors, setFieldErrors] = createSignal<Record<string, string>>({});
   const [hasSubmitted, setHasSubmitted] = createSignal(false);
@@ -204,8 +193,7 @@ export function PriceListFormPage() {
   });
 
   const surchargeOptionsFor = (item: PriceListDetailItemInput, scope: SurchargeScope) => {
-    const source =
-      scope === 'per_size' ? sizeSurchargesQuery.data ?? [] : itemSurchargesQuery.data ?? [];
+    const source = scope === 'per_size' ? (sizeSurchargesQuery.data ?? []) : (itemSurchargesQuery.data ?? []);
     const optionMap = new Map<string, SurchargeOption>();
     for (const s of source) optionMap.set(s.id, s);
     for (const sid of item.surcharge_ids) {
@@ -226,9 +214,7 @@ export function PriceListFormPage() {
     status: status(),
     items: unwrap(items).map((it) => ({
       ...it,
-      tiers: [...it.tiers]
-        .sort((a, b) => a.min_qty - b.min_qty)
-        .map((tier) => ({ ...tier })),
+      tiers: [...it.tiers].sort((a, b) => a.min_qty - b.min_qty).map((tier) => ({ ...tier })),
       surcharge_ids: [...it.surcharge_ids],
       mockups: it.mockups.map((m) => ({ ...m })),
     })),
@@ -269,9 +255,7 @@ export function PriceListFormPage() {
 
   const validateTierGroup = (itemIndex: number) => {
     const prefix = `items.${itemIndex}.tiers`;
-    const hasTierError = Object.keys(fieldErrors()).some(
-      (key) => key === prefix || key.startsWith(`${prefix}.`)
-    );
+    const hasTierError = Object.keys(fieldErrors()).some((key) => key === prefix || key.startsWith(`${prefix}.`));
     if (!hasSubmitted() && !hasTierError) return;
 
     const parsed = priceListFormSchema.safeParse(buildPayload());
@@ -332,16 +316,12 @@ export function PriceListFormPage() {
 
   const tierRangeText = (itemIndex: number, tierIndex: number) => {
     const tiers = items[itemIndex]?.tiers ?? [];
-    const sorted = tiers
-      .map((tier, index) => ({ tier, index }))
-      .sort((a, b) => a.tier.min_qty - b.tier.min_qty);
+    const sorted = tiers.map((tier, index) => ({ tier, index })).sort((a, b) => a.tier.min_qty - b.tier.min_qty);
     const position = sorted.findIndex((entry) => entry.index === tierIndex);
     if (position < 0) return '-';
     const current = sorted[position];
     const next = sorted[position + 1];
-    return next
-      ? `${current.tier.min_qty}–${next.tier.min_qty - 1}`
-      : `${current.tier.min_qty}+`;
+    return next ? `${current.tier.min_qty}–${next.tier.min_qty - 1}` : `${current.tier.min_qty}+`;
   };
 
   const handleAddItem = () => {
@@ -424,11 +404,8 @@ export function PriceListFormPage() {
   };
 
   const handleAddSurchargeLine = (itemIndex: number, scope: SurchargeScope) => {
-    const source =
-      scope === 'per_size' ? sizeSurchargesQuery.data ?? [] : itemSurchargesQuery.data ?? [];
-    const available = source.find(
-      (s) => !items[itemIndex]?.surcharge_ids.includes(s.id)
-    );
+    const source = scope === 'per_size' ? (sizeSurchargesQuery.data ?? []) : (itemSurchargesQuery.data ?? []);
+    const available = source.find((s) => !items[itemIndex]?.surcharge_ids.includes(s.id));
     if (!available) {
       toast.error(
         scope === 'per_size'
@@ -447,11 +424,7 @@ export function PriceListFormPage() {
     handleFieldChange(`items.${itemIndex}.surcharge_ids`);
   };
 
-  const handleChangeSurchargeLine = (
-    itemIndex: number,
-    lineIndex: number,
-    newSurchargeId: string
-  ) => {
+  const handleChangeSurchargeLine = (itemIndex: number, lineIndex: number, newSurchargeId: string) => {
     setItems(itemIndex, 'surcharge_ids', lineIndex, newSurchargeId);
     handleFieldChange(`items.${itemIndex}.surcharge_ids`);
   };
@@ -490,11 +463,7 @@ export function PriceListFormPage() {
             variant="outline"
             size="sm"
             aria-label={`Tambah ${title} item ${itemIndex + 1}`}
-            disabled={
-              scope === 'per_size'
-                ? sizeSurchargesQuery.isPending
-                : itemSurchargesQuery.isPending
-            }
+            disabled={scope === 'per_size' ? sizeSurchargesQuery.isPending : itemSurchargesQuery.isPending}
             leftIcon={<Plus class="w-3.5 h-3.5" />}
             onClick={() => handleAddSurchargeLine(itemIndex, scope)}
           >
@@ -502,10 +471,7 @@ export function PriceListFormPage() {
           </Button>
         </div>
 
-        <Show
-          when={lines.length > 0}
-          fallback={<p class="text-xs text-[#5F6F62]">Belum ada biaya dipilih.</p>}
-        >
+        <Show when={lines.length > 0} fallback={<p class="text-xs text-[#5F6F62]">Belum ada biaya dipilih.</p>}>
           <div class="space-y-2">
             <For each={lines}>
               {(line) => {
@@ -525,9 +491,7 @@ export function PriceListFormPage() {
                         searchPlaceholder={`Cari ${title.toLowerCase()}...`}
                         value={line.sid}
                         options={options()}
-                        onChange={(val) =>
-                          handleChangeSurchargeLine(itemIndex, line.index, val)
-                        }
+                        onChange={(val) => handleChangeSurchargeLine(itemIndex, line.index, val)}
                       />
                     </div>
                     <Show when={matched()}>
@@ -627,18 +591,12 @@ export function PriceListFormPage() {
         </div>
 
         <Show when={isNotFoundFallback()}>
-          <div
-            role="status"
-            class="acrylic-tint-sakura rounded-2xl p-4 text-xs text-sakura-800 font-medium"
-          >
+          <div role="status" class="acrylic-tint-sakura rounded-2xl p-4 text-xs text-sakura-800 font-medium">
             Daftar harga dengan ID tersebut tidak tersedia. Formulir dialihkan ke mode Buat Baru.
           </div>
         </Show>
 
-        <Show
-          when={!(params.id && detailQuery.isPending)}
-          fallback={<ShimmerSkeleton variant="card" count={3} />}
-        >
+        <Show when={!(params.id && detailQuery.isPending)} fallback={<ShimmerSkeleton variant="card" count={3} />}>
           <form onSubmit={(e) => void handleSubmit(e)} noValidate class="space-y-5">
             {/* 2-Lane Layout Full Width */}
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
@@ -653,7 +611,7 @@ export function PriceListFormPage() {
                   }
                 >
                   <div class="space-y-4">
-                      <SearchableSelect
+                    <SearchableSelect
                       label="Pelanggan *"
                       placeholder="Pilih pelanggan (maks 20)..."
                       searchPlaceholder="Cari nama pelanggan..."
@@ -737,11 +695,11 @@ export function PriceListFormPage() {
                   <div class="space-y-4">
                     <For each={items}>
                       {(item, idx) => (
-                        <div class={idx() > 0 ? 'pt-5 border-t border-dashed border-matcha-200 space-y-4' : 'space-y-4'}>
+                        <div
+                          class={idx() > 0 ? 'pt-5 border-t border-dashed border-matcha-200 space-y-4' : 'space-y-4'}
+                        >
                           <div class="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-matcha-200">
-                            <span class="text-xs font-bold text-matcha-800">
-                              Item #{idx() + 1}
-                            </span>
+                            <span class="text-xs font-bold text-matcha-800">Item #{idx() + 1}</span>
                             <Button
                               type="button"
                               variant="ghost"
@@ -760,9 +718,7 @@ export function PriceListFormPage() {
                               label="SKU *"
                               placeholder="Contoh: KCS-30S-BLK"
                               value={item.sku}
-                              onInput={(e) =>
-                                updateItemField(idx(), 'sku', e.currentTarget.value)
-                              }
+                              onInput={(e) => updateItemField(idx(), 'sku', e.currentTarget.value)}
                               onBlur={() => validateSinglePath(`items.${idx()}.sku`)}
                               error={fieldErrors()[`items.${idx()}.sku`]}
                               classNames={{ input: 'font-mono uppercase' }}
@@ -772,9 +728,7 @@ export function PriceListFormPage() {
                               label="Nama Produk *"
                               placeholder="Contoh: Kaos Combed 30s Custom"
                               value={item.item_name}
-                              onInput={(e) =>
-                                updateItemField(idx(), 'item_name', e.currentTarget.value)
-                              }
+                              onInput={(e) => updateItemField(idx(), 'item_name', e.currentTarget.value)}
                               onBlur={() => validateSinglePath(`items.${idx()}.item_name`)}
                               error={fieldErrors()[`items.${idx()}.item_name`]}
                             />
@@ -797,11 +751,10 @@ export function PriceListFormPage() {
                             <div class="md:col-span-2 rounded-xl border border-matcha-200/70 bg-matcha-50/20 p-3 space-y-3">
                               <div class="flex flex-wrap items-start justify-between gap-2">
                                 <div class="min-w-0">
-                                  <div class="text-xs font-semibold text-[#435246]">
-                                    Harga Bertingkat *
-                                  </div>
+                                  <div class="text-xs font-semibold text-[#435246]">Harga Bertingkat *</div>
                                   <div class="text-[11px] text-[#5F6F62]">
-                                    Jumlah minimum tidak boleh sama. Wajib ada tingkat jumlah minimum 1 sebagai harga dasar.
+                                    Jumlah minimum tidak boleh sama. Wajib ada tingkat jumlah minimum 1 sebagai harga
+                                    dasar.
                                   </div>
                                 </div>
                                 <Button
@@ -843,30 +796,16 @@ export function PriceListFormPage() {
 
                                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         <div class="space-y-1.5">
-                                          <label class="block text-xs font-medium text-[#435246]">
-                                            Min. Jumlah
-                                          </label>
+                                          <label class="block text-xs font-medium text-[#435246]">Min. Jumlah</label>
                                           <NumberStepper
                                             value={tier.min_qty}
                                             min={1}
                                             max={100000}
-                                            onChange={(val) =>
-                                              updateTierField(idx(), tierIdx(), 'min_qty', val)
-                                            }
+                                            onChange={(val) => updateTierField(idx(), tierIdx(), 'min_qty', val)}
                                           />
-                                          <Show
-                                            when={
-                                              fieldErrors()[
-                                                `items.${idx()}.tiers.${tierIdx()}.min_qty`
-                                              ]
-                                            }
-                                          >
+                                          <Show when={fieldErrors()[`items.${idx()}.tiers.${tierIdx()}.min_qty`]}>
                                             <p class="text-xs font-medium text-rose-600">
-                                              {
-                                                fieldErrors()[
-                                                  `items.${idx()}.tiers.${tierIdx()}.min_qty`
-                                                ]
-                                              }
+                                              {fieldErrors()[`items.${idx()}.tiers.${tierIdx()}.min_qty`]}
                                             </p>
                                           </Show>
                                         </div>
@@ -875,14 +814,8 @@ export function PriceListFormPage() {
                                           label="Harga Satuan"
                                           aria-label={`Harga satuan tier ${tierIdx() + 1} item ${idx() + 1}`}
                                           value={tier.unit_price}
-                                          onValueChange={(val) =>
-                                            updateTierField(idx(), tierIdx(), 'unit_price', val)
-                                          }
-                                          error={
-                                            fieldErrors()[
-                                              `items.${idx()}.tiers.${tierIdx()}.unit_price`
-                                            ]
-                                          }
+                                          onValueChange={(val) => updateTierField(idx(), tierIdx(), 'unit_price', val)}
+                                          error={fieldErrors()[`items.${idx()}.tiers.${tierIdx()}.unit_price`]}
                                         />
                                       </div>
                                     </div>
@@ -891,9 +824,7 @@ export function PriceListFormPage() {
                               </div>
 
                               <Show when={fieldErrors()[`items.${idx()}.tiers`]}>
-                                <p class="text-xs font-medium text-rose-600">
-                                  {fieldErrors()[`items.${idx()}.tiers`]}
-                                </p>
+                                <p class="text-xs font-medium text-rose-600">{fieldErrors()[`items.${idx()}.tiers`]}</p>
                               </Show>
                             </div>
 
@@ -901,9 +832,7 @@ export function PriceListFormPage() {
                               label="Deskripsi Produk *"
                               placeholder="Spesifikasi bahan, sablon, jahitan, finishing..."
                               value={item.description}
-                              onInput={(e) =>
-                                updateItemField(idx(), 'description', e.currentTarget.value)
-                              }
+                              onInput={(e) => updateItemField(idx(), 'description', e.currentTarget.value)}
                               onBlur={() => validateSinglePath(`items.${idx()}.description`)}
                               error={fieldErrors()[`items.${idx()}.description`]}
                               class="md:col-span-2"
@@ -913,16 +842,10 @@ export function PriceListFormPage() {
                           {/* Multi Mockup Upload (hanya gambar / pdf) */}
                           <div class="border-t border-dashed border-matcha-200 pt-3 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                              <span class="text-xs font-semibold text-[#435246]">
-                                Desain (gambar / PDF)
-                              </span>
+                              <span class="text-xs font-semibold text-[#435246]">Desain (gambar / PDF)</span>
                               <label class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-matcha-200 bg-white text-xs font-semibold text-matcha-800 hover:bg-matcha-50 cursor-pointer">
                                 <Upload class="w-3.5 h-3.5" />
-                                <span>
-                                  {uploadingIndex() === idx()
-                                    ? 'Memproses...'
-                                    : 'Unggah Desain'}
-                                </span>
+                                <span>{uploadingIndex() === idx() ? 'Memproses...' : 'Unggah Desain'}</span>
                                 <input
                                   type="file"
                                   accept="image/*,application/pdf"
@@ -1027,24 +950,16 @@ export function PriceListFormPage() {
                 Batal
               </Button>
               <Can anyOf={['crm.pricelist.create', 'crm.pricelist.update']}>
-              <Button
-                type="submit"
-                variant="primary"
-                loading={isSubmitting()}
-                leftIcon={<Save class="w-4 h-4" />}
-              >
-                {isEditMode() ? 'Simpan Perubahan' : 'Simpan Daftar Harga'}
-              </Button>
+                <Button type="submit" variant="primary" loading={isSubmitting()} leftIcon={<Save class="w-4 h-4" />}>
+                  {isEditMode() ? 'Simpan Perubahan' : 'Simpan Daftar Harga'}
+                </Button>
               </Can>
             </div>
           </form>
         </Show>
       </div>
 
-      <MockupPreviewModal
-        mockup={previewMockup()}
-        onClose={() => setPreviewMockup(null)}
-      />
+      <MockupPreviewModal mockup={previewMockup()} onClose={() => setPreviewMockup(null)} />
     </AppShell>
   );
 }

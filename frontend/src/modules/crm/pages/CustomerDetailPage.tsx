@@ -58,9 +58,7 @@ export function CustomerDetailPage() {
     try {
       await archiveMutation.mutateAsync({ id: cust.id, archived: willArchive });
       toast.success(
-        willArchive
-          ? `Pelanggan "${cust.name}" berhasil diarsipkan.`
-          : `Pelanggan "${cust.name}" berhasil dipulihkan.`
+        willArchive ? `Pelanggan "${cust.name}" berhasil diarsipkan.` : `Pelanggan "${cust.name}" berhasil dipulihkan.`
       );
     } catch (err) {
       if (err instanceof ProblemDetailsException) {
@@ -133,13 +131,7 @@ export function CustomerDetailPage() {
                     iconOnlyOnMobile
                     aria-label={isArchived() ? `Pulihkan ${cust().name}` : `Arsipkan ${cust().name}`}
                     loading={archiveMutation.isPending}
-                    leftIcon={
-                      isArchived() ? (
-                        <ArchiveRestore class="w-4 h-4" />
-                      ) : (
-                        <Archive class="w-4 h-4" />
-                      )
-                    }
+                    leftIcon={isArchived() ? <ArchiveRestore class="w-4 h-4" /> : <Archive class="w-4 h-4" />}
                     onClick={() => void handleToggleArchive()}
                   >
                     {isArchived() ? 'Pulihkan' : 'Archive'}
@@ -161,10 +153,7 @@ export function CustomerDetailPage() {
         </div>
 
         {/* Content 4-State */}
-        <Show
-          when={!detailQuery.isPending}
-          fallback={<ShimmerSkeleton variant="card" count={2} />}
-        >
+        <Show when={!detailQuery.isPending} fallback={<ShimmerSkeleton variant="card" count={2} />}>
           <Show
             when={detailQuery.data}
             fallback={
@@ -201,9 +190,7 @@ export function CustomerDetailPage() {
                         <Phone class="w-4 h-4 text-[#5F6F62] mt-0.5 shrink-0" />
                         <div class="min-w-0">
                           <Text variant="muted">WhatsApp / Telepon</Text>
-                          <div class="font-mono tabular-nums font-medium text-[#131B14]">
-                            {cust().phone}
-                          </div>
+                          <div class="font-mono tabular-nums font-medium text-[#131B14]">{cust().phone}</div>
                         </div>
                       </div>
 
@@ -211,9 +198,7 @@ export function CustomerDetailPage() {
                         <Mail class="w-4 h-4 text-[#5F6F62] mt-0.5 shrink-0" />
                         <div class="min-w-0">
                           <Text variant="muted">Email</Text>
-                          <div class="font-medium text-[#131B14] break-all">
-                            {cust().email || '-'}
-                          </div>
+                          <div class="font-medium text-[#131B14] break-all">{cust().email || '-'}</div>
                         </div>
                       </div>
 
@@ -250,40 +235,36 @@ export function CustomerDetailPage() {
                           </p>
                         }
                       >
-                      <For each={cust().addresses}>
-                        {(addr) => (
-                          <div
-                            class={`rounded-2xl p-4 border space-y-2 ${
-                              addr.is_default
-                                ? 'acrylic-tint-matcha border-matcha-300'
-                                : 'bg-white/80 border-matcha-200'
-                            }`}
-                          >
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                              <div class="font-semibold text-sm text-[#131B14]">
-                                {addr.label}
+                        <For each={cust().addresses}>
+                          {(addr) => (
+                            <div
+                              class={`rounded-2xl p-4 border space-y-2 ${
+                                addr.is_default
+                                  ? 'acrylic-tint-matcha border-matcha-300'
+                                  : 'bg-white/80 border-matcha-200'
+                              }`}
+                            >
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="font-semibold text-sm text-[#131B14]">{addr.label}</div>
+                                <Show when={addr.is_default}>
+                                  <span class="inline-flex items-center gap-1 px-2.5 h-6 rounded-full text-xs font-semibold bg-matcha-600 text-white">
+                                    <CheckCircle2 class="w-3 h-3" />
+                                    Alamat Utama
+                                  </span>
+                                </Show>
                               </div>
-                              <Show when={addr.is_default}>
-                                <span class="inline-flex items-center gap-1 px-2.5 h-6 rounded-full text-xs font-semibold bg-matcha-600 text-white">
-                                  <CheckCircle2 class="w-3 h-3" />
-                                  Alamat Utama
-                                </span>
-                              </Show>
+                              <div class="text-sm text-[#131B14]">{addr.street}</div>
+                              <div class="text-xs text-[#435246]">
+                                {addr.city}, {addr.province} —{' '}
+                                <span class="font-mono tabular-nums">{addr.postal_code}</span>
+                              </div>
+                              <div class="pt-1 text-xs text-[#5F6F62] flex flex-wrap gap-3">
+                                <span>Penerima: {addr.recipient_name}</span>
+                                <span class="font-mono tabular-nums">Telp: {addr.recipient_phone}</span>
+                              </div>
                             </div>
-                            <div class="text-sm text-[#131B14]">{addr.street}</div>
-                            <div class="text-xs text-[#435246]">
-                              {addr.city}, {addr.province} —{' '}
-                              <span class="font-mono tabular-nums">{addr.postal_code}</span>
-                            </div>
-                            <div class="pt-1 text-xs text-[#5F6F62] flex flex-wrap gap-3">
-                              <span>Penerima: {addr.recipient_name}</span>
-                              <span class="font-mono tabular-nums">
-                                Telp: {addr.recipient_phone}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                      </For>
+                          )}
+                        </For>
                       </Show>
                     </div>
                   </AdaptiveCard>
@@ -303,24 +284,15 @@ export function CustomerDetailPage() {
       >
         <ModalBody class="p-0">
           <Text variant="body">
-            Apakah Anda yakin ingin menghapus pelanggan{' '}
-            <strong class="text-[#131B14]">{detailQuery.data?.name}</strong>? Tindakan ini
-            tidak dapat dibatalkan.
+            Apakah Anda yakin ingin menghapus pelanggan <strong class="text-[#131B14]">{detailQuery.data?.name}</strong>
+            ? Tindakan ini tidak dapat dibatalkan.
           </Text>
         </ModalBody>
         <ModalFooter class="px-0 pb-0 pt-3 mt-4">
-          <Button
-            variant="ghost"
-            onClick={() => setConfirmDeleteOpen(false)}
-            disabled={deleteMutation.isPending}
-          >
+          <Button variant="ghost" onClick={() => setConfirmDeleteOpen(false)} disabled={deleteMutation.isPending}>
             Batal
           </Button>
-          <Button
-            variant="danger"
-            loading={deleteMutation.isPending}
-            onClick={() => void handleConfirmDelete()}
-          >
+          <Button variant="danger" loading={deleteMutation.isPending} onClick={() => void handleConfirmDelete()}>
             Hapus Permanen
           </Button>
         </ModalFooter>

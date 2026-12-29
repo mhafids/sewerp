@@ -25,7 +25,13 @@ export function Text(rawProps: TextProps) {
     <Dynamic
       component={local.as}
       {...rest}
-      class={cn('min-w-0', VARIANTS[local.variant], local.tabular && 'font-mono tabular-nums', local.truncate && 'truncate', local.class)}
+      class={cn(
+        'min-w-0',
+        VARIANTS[local.variant],
+        local.tabular && 'font-mono tabular-nums',
+        local.truncate && 'truncate',
+        local.class
+      )}
     >
       {local.children}
     </Dynamic>

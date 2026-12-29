@@ -23,7 +23,7 @@ import {
  * Menguji couriers.api.ts yang sudah memakai apiClient (bukan mock store).
  */
 function installCourierFetchMock() {
-  let couriers: Courier[] = INITIAL_COURIERS.map((c) => ({ ...c }));
+  const couriers: Courier[] = INITIAL_COURIERS.map((c) => ({ ...c }));
   const shipments: CourierShipment[] = [...INITIAL_COURIER_SHIPMENTS];
 
   const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -43,9 +43,7 @@ function installCourierFetchMock() {
       let list = [...couriers];
       const search = (url.searchParams.get('search') || '').trim().toLowerCase();
       if (search) {
-        list = list.filter(
-          (c) => c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search)
-        );
+        list = list.filter((c) => c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search));
       }
       const type = url.searchParams.get('type');
       if (type && type !== 'all') list = list.filter((c) => c.type === type);
@@ -86,7 +84,6 @@ function installCourierFetchMock() {
       }
       return jsonResp(200, { data: counts });
     }
-
 
     // Shipments per courier
     const shipMatch = path.match(/^\/api\/v1\/fulfillment\/couriers\/([^/]+)\/shipments$/);
@@ -163,16 +160,7 @@ describe('Couriers Zod Schema & REST API', () => {
 
   it('seeds 8 master kurir dari constants', () => {
     expect(INITIAL_COURIERS).toHaveLength(8);
-    expect(INITIAL_COURIERS.map((c) => c.code)).toEqual([
-      'JNE',
-      'JNT',
-      'SCP',
-      'ANA',
-      'NIN',
-      'KLG',
-      'GRB',
-      'GOS',
-    ]);
+    expect(INITIAL_COURIERS.map((c) => c.code)).toEqual(['JNE', 'JNT', 'SCP', 'ANA', 'NIN', 'KLG', 'GRB', 'GOS']);
   });
 
   it('rejects unknown keys on status payload via .strict()', () => {
@@ -350,9 +338,7 @@ describe('Couriers Zod Schema & REST API', () => {
   });
 
   it('semua order_number mengikuti format ORD + Base32', () => {
-    expect(
-      INITIAL_COURIER_SHIPMENTS.every((s) => /^ORD[0-9A-V]{9,10}$/.test(s.order_number))
-    ).toBe(true);
+    expect(INITIAL_COURIER_SHIPMENTS.every((s) => /^ORD[0-9A-V]{9,10}$/.test(s.order_number))).toBe(true);
   });
 
   it('fetchAllShipments meneruskan search, date_from, dan date_to sebagai query params', async () => {

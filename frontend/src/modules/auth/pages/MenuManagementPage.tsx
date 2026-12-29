@@ -82,10 +82,16 @@ export function MenuManagementPage() {
       () =>
         data.id
           ? iamApi.updateSection(data.id, {
-              key: data.key, title: data.title, sort_order: data.sort_order, is_active: data.is_active,
+              key: data.key,
+              title: data.title,
+              sort_order: data.sort_order,
+              is_active: data.is_active,
             })
           : iamApi.createSection({
-              key: data.key, title: data.title, sort_order: data.sort_order, is_active: data.is_active,
+              key: data.key,
+              title: data.title,
+              sort_order: data.sort_order,
+              is_active: data.is_active,
             }),
       data.id ? 'Bagian diperbarui' : 'Bagian dibuat'
     );
@@ -124,7 +130,10 @@ export function MenuManagementPage() {
     const data = actionForm();
     if (!menu || !data || !data.permission_id) return;
     const payload = {
-      key: data.key, label: data.label, sort_order: data.sort_order, permission_id: data.permission_id,
+      key: data.key,
+      label: data.label,
+      sort_order: data.sort_order,
+      permission_id: data.permission_id,
     };
     const ok = await run(
       () => (data.id ? iamApi.updateAction(menu.id, data.id, payload) : iamApi.createAction(menu.id, payload)),
@@ -158,8 +167,7 @@ export function MenuManagementPage() {
     }
   };
 
-  const openCreateSection = () =>
-    setSectionForm({ key: '', title: '', sort_order: 0, is_active: true });
+  const openCreateSection = () => setSectionForm({ key: '', title: '', sort_order: 0, is_active: true });
 
   const openCreateMenu = () => {
     const first = sections()?.[0];
@@ -192,8 +200,12 @@ export function MenuManagementPage() {
             <Text variant="muted">Atur urutan dan tampilan menu di sidebar.</Text>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" onClick={openCreateSection} leftIcon={<Plus class="w-4 h-4" />}>Bagian</Button>
-            <Button onClick={openCreateMenu} leftIcon={<Plus class="w-4 h-4" />}>Menu</Button>
+            <Button variant="outline" onClick={openCreateSection} leftIcon={<Plus class="w-4 h-4" />}>
+              Bagian
+            </Button>
+            <Button onClick={openCreateMenu} leftIcon={<Plus class="w-4 h-4" />}>
+              Menu
+            </Button>
           </div>
         </div>
 
@@ -205,16 +217,23 @@ export function MenuManagementPage() {
                 <div class="rounded-xl border border-slate-200 p-2.5 flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <p class="text-sm font-semibold text-slate-800 truncate">{section.title || section.key}</p>
-                    <p class="text-[10px] font-mono text-slate-400">{section.key} · #{section.sort_order}</p>
+                    <p class="text-[10px] font-mono text-slate-400">
+                      {section.key} · #{section.sort_order}
+                    </p>
                   </div>
                   <div class="flex flex-col gap-1 shrink-0">
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => setSectionForm({
-                        id: section.id, key: section.key, title: section.title,
-                        sort_order: section.sort_order, is_active: section.is_active,
-                      })}
+                      onClick={() =>
+                        setSectionForm({
+                          id: section.id,
+                          key: section.key,
+                          title: section.title,
+                          sort_order: section.sort_order,
+                          is_active: section.is_active,
+                        })
+                      }
                     >
                       Ubah
                     </Button>
@@ -241,22 +260,39 @@ export function MenuManagementPage() {
                             <StatusBadge status="archived" label="nonaktif" class="ml-2 text-[10px]" />
                           </Show>
                         </p>
-                        <p class="text-[11px] font-mono text-slate-400">{menu.key} → {menu.href}</p>
+                        <p class="text-[11px] font-mono text-slate-400">
+                          {menu.key} → {menu.href}
+                        </p>
                         <p class="text-[10px] text-slate-400">{menu.actions.length} aksi</p>
                       </div>
                       <div class="flex items-center gap-1.5">
-                        <Button size="sm" variant="outline" onClick={() => { setActionMenu(menu); setActionForm(null); }}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setActionMenu(menu);
+                            setActionForm(null);
+                          }}
+                        >
                           Action
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => setMenuForm({
-                            id: menu.id, section_id: menu.section_id, key: menu.key, label: menu.label,
-                            mobile_label: menu.mobile_label ?? '', href: menu.href, icon: menu.icon ?? '',
-                            sort_order: menu.sort_order, is_active: menu.is_active,
-                            permission_id: menu.permission_id ?? '',
-                          })}
+                          onClick={() =>
+                            setMenuForm({
+                              id: menu.id,
+                              section_id: menu.section_id,
+                              key: menu.key,
+                              label: menu.label,
+                              mobile_label: menu.mobile_label ?? '',
+                              href: menu.href,
+                              icon: menu.icon ?? '',
+                              sort_order: menu.sort_order,
+                              is_active: menu.is_active,
+                              permission_id: menu.permission_id ?? '',
+                            })
+                          }
                         >
                           Ubah
                         </Button>
@@ -278,8 +314,16 @@ export function MenuManagementPage() {
         <Show when={sectionForm()}>
           {(data) => (
             <div class="space-y-3">
-              <Input label="Kode" value={data().key} onInput={(e) => setSectionForm({ ...data(), key: e.currentTarget.value })} />
-              <Input label="Judul" value={data().title} onInput={(e) => setSectionForm({ ...data(), title: e.currentTarget.value })} />
+              <Input
+                label="Kode"
+                value={data().key}
+                onInput={(e) => setSectionForm({ ...data(), key: e.currentTarget.value })}
+              />
+              <Input
+                label="Judul"
+                value={data().title}
+                onInput={(e) => setSectionForm({ ...data(), title: e.currentTarget.value })}
+              />
               <Input
                 label="Urutan"
                 type="number"
@@ -295,7 +339,9 @@ export function MenuManagementPage() {
                 Aktif
               </label>
               <div class="flex justify-end pt-3 border-t border-slate-100">
-                <Button onClick={saveSection} loading={saving()}>Simpan</Button>
+                <Button onClick={saveSection} loading={saving()}>
+                  Simpan
+                </Button>
               </div>
             </div>
           )}
@@ -314,11 +360,31 @@ export function MenuManagementPage() {
                 onChange={(e) => setMenuForm({ ...data(), section_id: e.currentTarget.value })}
               />
               <div class="grid grid-cols-2 gap-3">
-                <Input label="Kode" value={data().key} onInput={(e) => setMenuForm({ ...data(), key: e.currentTarget.value })} />
-                <Input label="Nama Tampilan" value={data().label} onInput={(e) => setMenuForm({ ...data(), label: e.currentTarget.value })} />
-                <Input label="Nama di Ponsel" value={data().mobile_label} onInput={(e) => setMenuForm({ ...data(), mobile_label: e.currentTarget.value })} />
-                <Input label="Alamat Halaman" value={data().href} onInput={(e) => setMenuForm({ ...data(), href: e.currentTarget.value })} />
-                <Input label="Ikon" value={data().icon} onInput={(e) => setMenuForm({ ...data(), icon: e.currentTarget.value })} />
+                <Input
+                  label="Kode"
+                  value={data().key}
+                  onInput={(e) => setMenuForm({ ...data(), key: e.currentTarget.value })}
+                />
+                <Input
+                  label="Nama Tampilan"
+                  value={data().label}
+                  onInput={(e) => setMenuForm({ ...data(), label: e.currentTarget.value })}
+                />
+                <Input
+                  label="Nama di Ponsel"
+                  value={data().mobile_label}
+                  onInput={(e) => setMenuForm({ ...data(), mobile_label: e.currentTarget.value })}
+                />
+                <Input
+                  label="Alamat Halaman"
+                  value={data().href}
+                  onInput={(e) => setMenuForm({ ...data(), href: e.currentTarget.value })}
+                />
+                <Input
+                  label="Ikon"
+                  value={data().icon}
+                  onInput={(e) => setMenuForm({ ...data(), icon: e.currentTarget.value })}
+                />
                 <Input
                   label="Urutan"
                   type="number"
@@ -341,7 +407,9 @@ export function MenuManagementPage() {
                 Aktif
               </label>
               <div class="flex justify-end pt-3 border-t border-slate-100">
-                <Button onClick={saveMenu} loading={saving()}>Simpan</Button>
+                <Button onClick={saveMenu} loading={saving()}>
+                  Simpan
+                </Button>
               </div>
             </div>
           )}
@@ -351,7 +419,10 @@ export function MenuManagementPage() {
       {/* Actions modal */}
       <AdaptiveSheetModal
         isOpen={!!actionMenu()}
-        onClose={() => { setActionMenu(null); setActionForm(null); }}
+        onClose={() => {
+          setActionMenu(null);
+          setActionForm(null);
+        }}
         title={`Aksi — ${actionMenu()?.label ?? ''}`}
         size="md"
       >
@@ -361,18 +432,23 @@ export function MenuManagementPage() {
               <div class="rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2">
                 <div>
                   <p class="text-sm font-medium text-slate-700">{action.label}</p>
-                  <p class="text-[10px] font-mono text-slate-400">{action.key} · {action.permission}</p>
+                  <p class="text-[10px] font-mono text-slate-400">
+                    {action.key} · {action.permission}
+                  </p>
                 </div>
                 <div class="flex gap-1">
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={() => setActionForm({
-                      id: action.id, key: action.key, label: action.label,
-                      sort_order: action.sort_order,
-                      permission_id:
-                        (permissions() ?? []).find((p) => p.code === action.permission)?.id ?? '',
-                    })}
+                    onClick={() =>
+                      setActionForm({
+                        id: action.id,
+                        key: action.key,
+                        label: action.label,
+                        sort_order: action.sort_order,
+                        permission_id: (permissions() ?? []).find((p) => p.code === action.permission)?.id ?? '',
+                      })
+                    }
                   >
                     Ubah
                   </Button>
@@ -388,8 +464,16 @@ export function MenuManagementPage() {
             {(data) => (
               <div class="rounded-xl border border-matcha-200 bg-matcha-50/40 p-3 space-y-2.5">
                 <div class="grid grid-cols-2 gap-2.5">
-                  <Input label="Kode" value={data().key} onInput={(e) => setActionForm({ ...data(), key: e.currentTarget.value })} />
-                  <Input label="Nama Tampilan" value={data().label} onInput={(e) => setActionForm({ ...data(), label: e.currentTarget.value })} />
+                  <Input
+                    label="Kode"
+                    value={data().key}
+                    onInput={(e) => setActionForm({ ...data(), key: e.currentTarget.value })}
+                  />
+                  <Input
+                    label="Nama Tampilan"
+                    value={data().label}
+                    onInput={(e) => setActionForm({ ...data(), label: e.currentTarget.value })}
+                  />
                 </div>
                 <Select
                   label="Izin"
@@ -398,8 +482,12 @@ export function MenuManagementPage() {
                   onChange={(e) => setActionForm({ ...data(), permission_id: e.currentTarget.value })}
                 />
                 <div class="flex justify-end gap-2">
-                  <Button size="sm" variant="outline" onClick={() => setActionForm(null)}>Batal</Button>
-                  <Button size="sm" onClick={saveAction} loading={saving()}>Simpan</Button>
+                  <Button size="sm" variant="outline" onClick={() => setActionForm(null)}>
+                    Batal
+                  </Button>
+                  <Button size="sm" onClick={saveAction} loading={saving()}>
+                    Simpan
+                  </Button>
                 </div>
               </div>
             )}

@@ -116,7 +116,9 @@ export function RoleManagementPage() {
             </Heading>
             <Text variant="muted">Peran dan izin bisa diatur langsung dari sini.</Text>
           </div>
-          <Button onClick={openCreate} leftIcon={<Plus class="w-4 h-4" />}>Peran Baru</Button>
+          <Button onClick={openCreate} leftIcon={<Plus class="w-4 h-4" />}>
+            Peran Baru
+          </Button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -155,7 +157,9 @@ export function RoleManagementPage() {
                         </td>
                         <td class="px-5 py-4">
                           <div class="flex items-center justify-end gap-1.5">
-                            <Button size="sm" variant="outline" onClick={() => openEdit(role)}>Ubah</Button>
+                            <Button size="sm" variant="outline" onClick={() => openEdit(role)}>
+                              Ubah
+                            </Button>
                             <Button
                               size="sm"
                               variant="outline"
@@ -214,7 +218,9 @@ export function RoleManagementPage() {
                 onInput={(e) => setForm({ ...data(), description: e.currentTarget.value })}
               />
               <div class="flex justify-end pt-3 border-t border-slate-100">
-                <Button onClick={saveRole} loading={saving()}>Simpan</Button>
+                <Button onClick={saveRole} loading={saving()}>
+                  Simpan
+                </Button>
               </div>
             </div>
           )}
@@ -256,8 +262,12 @@ export function RoleManagementPage() {
             )}
           </For>
           <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-            <Button variant="outline" onClick={() => setPermissionRole(null)}>Batal</Button>
-            <Button onClick={savePermissions} loading={saving()}>Simpan Izin</Button>
+            <Button variant="outline" onClick={() => setPermissionRole(null)}>
+              Batal
+            </Button>
+            <Button onClick={savePermissions} loading={saving()}>
+              Simpan Izin
+            </Button>
           </div>
         </div>
       </AdaptiveSheetModal>

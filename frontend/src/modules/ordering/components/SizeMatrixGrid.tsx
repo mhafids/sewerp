@@ -24,9 +24,7 @@ export function SizeMatrixGrid(props: SizeMatrixGridProps) {
     <div class="space-y-3">
       <div class="flex items-center justify-between text-xs font-semibold text-slate-700 uppercase tracking-wider">
         <span>Ukuran & Jumlah</span>
-        <span class="text-indigo-600 font-bold lowercase sm:hidden text-[11px]">
-          Total: {totalQty()} Pcs
-        </span>
+        <span class="text-indigo-600 font-bold lowercase sm:hidden text-[11px]">Total: {totalQty()} Pcs</span>
       </div>
 
       {/* Mobile Touch Stepper Grid (< 640px) */}
@@ -54,11 +52,7 @@ export function SizeMatrixGrid(props: SizeMatrixGridProps) {
                       min="0"
                       value={qty()}
                       onInput={(e) => {
-                        orderFormStore.updateSizeQty(
-                          props.itemIndex,
-                          size,
-                          parseInt(e.currentTarget.value, 10) || 0
-                        );
+                        orderFormStore.updateSizeQty(props.itemIndex, size, parseInt(e.currentTarget.value, 10) || 0);
                       }}
                       class="w-12 h-9 text-center font-bold font-mono text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
                     />
@@ -96,15 +90,9 @@ export function SizeMatrixGrid(props: SizeMatrixGridProps) {
           <thead>
             <tr class="bg-slate-100 text-slate-700 text-xs font-semibold uppercase">
               <For each={STANDARD_SIZES}>
-                {(size) => (
-                  <th class="py-2.5 px-3 min-w-[64px] border-r border-slate-200 last:border-r-0">
-                    {size}
-                  </th>
-                )}
+                {(size) => <th class="py-2.5 px-3 min-w-[64px] border-r border-slate-200 last:border-r-0">{size}</th>}
               </For>
-              <th class="py-2.5 px-4 bg-indigo-50/80 text-indigo-900 border-l border-slate-200">
-                Total Jumlah
-              </th>
+              <th class="py-2.5 px-4 bg-indigo-50/80 text-indigo-900 border-l border-slate-200">Total Jumlah</th>
               <th class="py-2.5 px-4 bg-emerald-50/80 text-emerald-900">Subtotal</th>
             </tr>
           </thead>
@@ -120,11 +108,7 @@ export function SizeMatrixGrid(props: SizeMatrixGridProps) {
                         min="0"
                         value={qty()}
                         onInput={(e) => {
-                          orderFormStore.updateSizeQty(
-                            props.itemIndex,
-                            size,
-                            parseInt(e.currentTarget.value, 10) || 0
-                          );
+                          orderFormStore.updateSizeQty(props.itemIndex, size, parseInt(e.currentTarget.value, 10) || 0);
                         }}
                         class="w-full h-9 text-center font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 transition"
                       />

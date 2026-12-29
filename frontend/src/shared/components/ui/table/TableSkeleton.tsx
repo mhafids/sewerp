@@ -28,15 +28,7 @@ function renderCellSkeleton(col: TableSkeletonColumn, rowIndex: number) {
   const alignCenter = col.align === 'center';
 
   if (col.skeletonShape === 'badge') {
-    return (
-      <div
-        class={cn(
-          'h-6 w-20 rounded-full sw-shimmer',
-          alignRight && 'ml-auto',
-          alignCenter && 'mx-auto'
-        )}
-      />
-    );
+    return <div class={cn('h-6 w-20 rounded-full sw-shimmer', alignRight && 'ml-auto', alignCenter && 'mx-auto')} />;
   }
 
   if (col.skeletonShape === 'avatar-text') {
@@ -89,9 +81,7 @@ export function TableSkeleton(props: TableSkeletonProps) {
                 <div class="w-4 h-4 rounded sw-shimmer" />
               </td>
             </Show>
-            <For each={cols()}>
-              {(col) => <td class="px-4">{renderCellSkeleton(col, rIdx)}</td>}
-            </For>
+            <For each={cols()}>{(col) => <td class="px-4">{renderCellSkeleton(col, rIdx)}</td>}</For>
           </tr>
         )}
       </For>
@@ -137,10 +127,7 @@ export function TableSkeleton(props: TableSkeletonProps) {
                       col.align === 'center' && 'text-center'
                     )}
                   >
-                    <Show
-                      when={col.header !== undefined}
-                      fallback={<div class="h-3.5 w-20 rounded sw-shimmer" />}
-                    >
+                    <Show when={col.header !== undefined} fallback={<div class="h-3.5 w-20 rounded sw-shimmer" />}>
                       {typeof col.header === 'function' ? col.header() : col.header}
                     </Show>
                   </th>
@@ -157,9 +144,7 @@ export function TableSkeleton(props: TableSkeletonProps) {
                       <div class="w-4 h-4 rounded sw-shimmer" />
                     </td>
                   </Show>
-                  <For each={cols()}>
-                    {(col) => <td class="px-4">{renderCellSkeleton(col, rIdx)}</td>}
-                  </For>
+                  <For each={cols()}>{(col) => <td class="px-4">{renderCellSkeleton(col, rIdx)}</td>}</For>
                 </tr>
               )}
             </For>

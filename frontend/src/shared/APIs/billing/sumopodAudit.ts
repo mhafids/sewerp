@@ -54,9 +54,7 @@ function writeRawLogs(logs: SumopodAuditLogEntry[]): void {
   }
 }
 
-export async function logSumopodPaymentEvent(
-  input: LogSumopodEventInput
-): Promise<SumopodAuditLogEntry> {
+export async function logSumopodPaymentEvent(input: LogSumopodEventInput): Promise<SumopodAuditLogEntry> {
   const sanitizedDetail = redactSensitiveFields({
     ...input.sensitiveDetail,
   });
@@ -121,9 +119,7 @@ export function getSumopodAuditLogs(orderId?: string): SumopodAuditLogEntry[] {
   return all.filter((item) => item.order_id === orderId);
 }
 
-export async function decryptSumopodAuditEntry(
-  entry: SumopodAuditLogEntry
-): Promise<SumopodDecryptedAuditDetail> {
+export async function decryptSumopodAuditEntry(entry: SumopodAuditLogEntry): Promise<SumopodDecryptedAuditDetail> {
   return decryptSensitiveJson<SumopodDecryptedAuditDetail>(entry.encrypted_payload, AUDIT_AAD);
 }
 
@@ -160,17 +156,11 @@ export async function loadAllEncryptedQrisSessions(): Promise<PendingQrisCacheIt
   }
 }
 
-export async function findActivePendingQrisForOrder(
-  orderId: string
-): Promise<PendingQrisCacheItem | null> {
+export async function findActivePendingQrisForOrder(orderId: string): Promise<PendingQrisCacheItem | null> {
   const items = await loadAllEncryptedQrisSessions();
   const now = Date.now();
   return (
-    items.find(
-      (x) =>
-        x.order_id === orderId &&
-        x.status === 'pending' &&
-        new Date(x.expires_at).getTime() > now
-    ) ?? null
+    items.find((x) => x.order_id === orderId && x.status === 'pending' && new Date(x.expires_at).getTime() > now) ??
+    null
   );
 }

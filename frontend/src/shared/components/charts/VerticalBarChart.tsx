@@ -6,13 +6,7 @@ import { ChartStateWrapper } from './ChartStateWrapper';
 import { CartesianChartFrame } from './CartesianChartFrame';
 import { ChartHoverCard } from './ChartHoverCard';
 import { Legends, type LegendsProps } from './Legends';
-import type {
-  BaseChartProps,
-  CalloutRenderer,
-  ChartCalloutData,
-  ChartLegendItem,
-  VerticalBarDataPoint,
-} from './types';
+import type { BaseChartProps, CalloutRenderer, ChartCalloutData, ChartLegendItem, VerticalBarDataPoint } from './types';
 
 export interface VerticalBarChartProps extends BaseChartProps<'root' | 'svg' | 'legend'> {
   data: VerticalBarDataPoint[];
@@ -112,8 +106,7 @@ export function VerticalBarChart(rawProps: VerticalBarChartProps) {
               layout.margins.left,
               layout.margins.left + layout.plotWidth,
             ]);
-            const bw = () =>
-              props.barWidth ? Math.min(props.barWidth, band.bandwidth) : Math.min(40, band.bandwidth);
+            const bw = () => (props.barWidth ? Math.min(props.barWidth, band.bandwidth) : Math.min(40, band.bandwidth));
             const baselineY = layout.margins.top + layout.plotHeight;
 
             return (

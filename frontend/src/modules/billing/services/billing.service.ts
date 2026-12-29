@@ -1,10 +1,4 @@
-import {
-  fetchPayments,
-  recordPayment,
-  uploadPaymentProof,
-  verifyPayment,
-  voidPayment,
-} from '@/shared/APIs/billing';
+import { fetchPayments, recordPayment, uploadPaymentProof, verifyPayment, voidPayment } from '@/shared/APIs/billing';
 
 export const billingService = {
   listPayments: fetchPayments,

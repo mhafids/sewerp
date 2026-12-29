@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+docs/
+design.md
+public/
+bun.lock
+package-lock.json
+.env*
+*.timestamp-*.mjs

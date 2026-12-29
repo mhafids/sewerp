@@ -48,18 +48,14 @@ export function PrintLetterhead(props: PrintLetterheadProps) {
           />
         </Show>
         <Show when={props.showLogo !== false && site.wideLogoUrl()}>
-          <img
-            src={site.wideLogoUrl()}
-            alt=""
-            class="thermal:hidden print-logo-wide object-contain shrink-0"
-          />
+          <img src={site.wideLogoUrl()} alt="" class="thermal:hidden print-logo-wide object-contain shrink-0" />
         </Show>
         <div class="min-w-0 w-full break-words">
-          <div class="font-bold text-base sm:text-lg print:text-lg leading-tight thermal:text-xs">{site.companyName()}</div>
+          <div class="font-bold text-base sm:text-lg print:text-lg leading-tight thermal:text-xs">
+            {site.companyName()}
+          </div>
           <Show when={settings().legal_name.trim()}>
-            <div class="text-[11px] text-slate-500 thermal:text-[8px]">
-              {settings().legal_name}
-            </div>
+            <div class="text-[11px] text-slate-500 thermal:text-[8px]">{settings().legal_name}</div>
           </Show>
           <Show when={addressLine()}>
             <div class="text-[11px] text-slate-600 thermal:text-[8px]">{addressLine()}</div>
@@ -68,9 +64,7 @@ export function PrintLetterhead(props: PrintLetterheadProps) {
             <div class="text-[11px] text-slate-600 thermal:text-[8px]">{contactLine()}</div>
           </Show>
           <Show when={settings().tax_id.trim()}>
-            <div class="text-[10px] text-slate-500 thermal:text-[8px]">
-              NPWP: {settings().tax_id}
-            </div>
+            <div class="text-[10px] text-slate-500 thermal:text-[8px]">NPWP: {settings().tax_id}</div>
           </Show>
         </div>
       </div>

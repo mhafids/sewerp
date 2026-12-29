@@ -14,10 +14,8 @@ export function PrintInvoicePage() {
   const orderQuery = createOrderDetailQuery(() => params.id);
   const bankAccountsQuery = createManualTransferAccountsQuery();
 
-  const gatewayFees = () =>
-    (orderQuery.data?.payment_logs ?? []).reduce((sum, log) => sum + (log.gateway_fee ?? 0), 0);
-  const remaining = () =>
-    Math.max(0, (orderQuery.data?.grand_total ?? 0) - (orderQuery.data?.paid_amount ?? 0));
+  const gatewayFees = () => (orderQuery.data?.payment_logs ?? []).reduce((sum, log) => sum + (log.gateway_fee ?? 0), 0);
+  const remaining = () => Math.max(0, (orderQuery.data?.grand_total ?? 0) - (orderQuery.data?.paid_amount ?? 0));
 
   return (
     <PrintLayout title={`FAKTUR & KWITANSI ${(orderQuery.data?.code ?? '').toUpperCase()}`}>
@@ -36,113 +34,109 @@ export function PrintInvoicePage() {
               </div>
               <div class="text-left sm:text-right print:text-right thermal:text-left thermal:mt-1">
                 <div class="text-xs text-slate-500 thermal:text-[9px]">Jatuh Tempo</div>
-                <div class="font-bold text-base text-rose-700 thermal:text-sm">
-                  {formatDateIndo(ord().deadline)}
-                </div>
-                <div class="text-xs text-slate-500 mt-1 thermal:mt-0">
-                  Tanggal: {formatDateIndo(ord().created_at)}
-                </div>
+                <div class="font-bold text-base text-rose-700 thermal:text-sm">{formatDateIndo(ord().deadline)}</div>
+                <div class="text-xs text-slate-500 mt-1 thermal:mt-0">Tanggal: {formatDateIndo(ord().created_at)}</div>
               </div>
             </div>
 
             <div class="overflow-x-auto print:overflow-visible">
-            <table class="w-full text-left border-collapse border border-slate-400 text-[11px] sm:text-sm thermal:text-[8px] thermal:leading-tight">
-              <thead>
-                <tr class="bg-slate-200 text-[11px] sm:text-xs font-bold uppercase thermal:text-[8px]">
-                  <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">Deskripsi Produk</th>
-                  <th class="border border-slate-400 p-1.5 sm:p-2.5 text-center thermal:p-1">Jumlah</th>
-                  <th class="border border-slate-400 p-1.5 sm:p-2.5 text-right thermal:p-1">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody>
-                <For each={ord().items}>
-                  {(item) => (
-                    <tr>
-                      <td class="border border-slate-400 p-2.5 thermal:p-1">
-                        <div class="font-bold">{item.product_name}</div>
-                        <div class="text-xs text-slate-500 thermal:text-[8px]">
-                          {item.sizes.map((s) => `${s.size} (${s.qty})`).join(', ')}
-                        </div>
-                      </td>
-                      <td class="border border-slate-400 p-2.5 text-center font-bold thermal:p-1">
-                        {item.total_qty}
-                      </td>
-                      <td class="border border-slate-400 p-2.5 text-right font-mono font-bold thermal:p-1">
-                        {formatRupiah(item.subtotal)}
-                      </td>
-                    </tr>
-                  )}
-                </For>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
-                    Subtotal Produk
-                  </td>
-                  <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
-                    {formatRupiah(ord().subtotal_items)}
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
-                    <span class="thermal:hidden">Biaya Tambahan per Pesanan</span>
-                    <span class="hidden thermal:inline">Biaya Tambahan</span>
-                  </td>
-                  <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
-                    {formatRupiah(ord().total_per_order_surcharges)}
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
-                    Ongkos Kirim
-                  </td>
-                  <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
-                    {formatRupiah(ord().shipping_fee)}
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
-                    <span class="thermal:hidden">Biaya Pembayaran (ditanggung pelanggan)</span>
-                    <span class="hidden thermal:inline">Biaya Pembayaran</span>
-                  </td>
-                  <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
-                    {formatRupiah(gatewayFees())}
-                  </td>
-                </tr>
-                <tr class="bg-slate-100">
-                  <td colspan="2" class="border border-slate-400 p-2.5 text-right font-bold thermal:p-1">
-                    Total
-                  </td>
-                  <td class="border border-slate-400 p-2.5 text-right font-mono font-bold thermal:p-1">
-                    {formatRupiah(ord().grand_total)}
-                  </td>
-                </tr>
-                <tr class="bg-emerald-50">
-                  <td
-                    colspan="2"
-                    class="border border-slate-400 p-2.5 text-right font-bold text-emerald-800 thermal:p-1"
-                  >
-                    <span class="thermal:hidden">Total Pembayaran Terverifikasi</span>
-                    <span class="hidden thermal:inline">Sudah Dibayar</span>
-                  </td>
-                  <td class="border border-slate-400 p-2.5 text-right font-mono font-bold text-emerald-800 thermal:p-1">
-                    {formatRupiah(ord().paid_amount)}
-                  </td>
-                </tr>
-                <tr class="bg-slate-100">
-                  <td
-                    colspan="2"
-                    class="border border-slate-400 p-2.5 text-right font-black text-rose-800 thermal:p-1"
-                  >
-                    <span class="thermal:hidden">Sisa Tagihan (Pelunasan)</span>
-                    <span class="hidden thermal:inline">Sisa Tagihan</span>
-                  </td>
-                  <td class="border border-slate-400 p-2.5 text-right font-mono font-black text-rose-800 text-base thermal:text-[9px] thermal:p-1">
-                    {formatRupiah(remaining())}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+              <table class="w-full text-left border-collapse border border-slate-400 text-[11px] sm:text-sm thermal:text-[8px] thermal:leading-tight">
+                <thead>
+                  <tr class="bg-slate-200 text-[11px] sm:text-xs font-bold uppercase thermal:text-[8px]">
+                    <th class="border border-slate-400 p-1.5 sm:p-2.5 thermal:p-1">Deskripsi Produk</th>
+                    <th class="border border-slate-400 p-1.5 sm:p-2.5 text-center thermal:p-1">Jumlah</th>
+                    <th class="border border-slate-400 p-1.5 sm:p-2.5 text-right thermal:p-1">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <For each={ord().items}>
+                    {(item) => (
+                      <tr>
+                        <td class="border border-slate-400 p-2.5 thermal:p-1">
+                          <div class="font-bold">{item.product_name}</div>
+                          <div class="text-xs text-slate-500 thermal:text-[8px]">
+                            {item.sizes.map((s) => `${s.size} (${s.qty})`).join(', ')}
+                          </div>
+                        </td>
+                        <td class="border border-slate-400 p-2.5 text-center font-bold thermal:p-1">
+                          {item.total_qty}
+                        </td>
+                        <td class="border border-slate-400 p-2.5 text-right font-mono font-bold thermal:p-1">
+                          {formatRupiah(item.subtotal)}
+                        </td>
+                      </tr>
+                    )}
+                  </For>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
+                      Subtotal Produk
+                    </td>
+                    <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
+                      {formatRupiah(ord().subtotal_items)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
+                      <span class="thermal:hidden">Biaya Tambahan per Pesanan</span>
+                      <span class="hidden thermal:inline">Biaya Tambahan</span>
+                    </td>
+                    <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
+                      {formatRupiah(ord().total_per_order_surcharges)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
+                      Ongkos Kirim
+                    </td>
+                    <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
+                      {formatRupiah(ord().shipping_fee)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" class="border border-slate-400 p-2.5 text-right font-semibold thermal:p-1">
+                      <span class="thermal:hidden">Biaya Pembayaran (ditanggung pelanggan)</span>
+                      <span class="hidden thermal:inline">Biaya Pembayaran</span>
+                    </td>
+                    <td class="border border-slate-400 p-2.5 text-right font-mono thermal:p-1">
+                      {formatRupiah(gatewayFees())}
+                    </td>
+                  </tr>
+                  <tr class="bg-slate-100">
+                    <td colspan="2" class="border border-slate-400 p-2.5 text-right font-bold thermal:p-1">
+                      Total
+                    </td>
+                    <td class="border border-slate-400 p-2.5 text-right font-mono font-bold thermal:p-1">
+                      {formatRupiah(ord().grand_total)}
+                    </td>
+                  </tr>
+                  <tr class="bg-emerald-50">
+                    <td
+                      colspan="2"
+                      class="border border-slate-400 p-2.5 text-right font-bold text-emerald-800 thermal:p-1"
+                    >
+                      <span class="thermal:hidden">Total Pembayaran Terverifikasi</span>
+                      <span class="hidden thermal:inline">Sudah Dibayar</span>
+                    </td>
+                    <td class="border border-slate-400 p-2.5 text-right font-mono font-bold text-emerald-800 thermal:p-1">
+                      {formatRupiah(ord().paid_amount)}
+                    </td>
+                  </tr>
+                  <tr class="bg-slate-100">
+                    <td
+                      colspan="2"
+                      class="border border-slate-400 p-2.5 text-right font-black text-rose-800 thermal:p-1"
+                    >
+                      <span class="thermal:hidden">Sisa Tagihan (Pelunasan)</span>
+                      <span class="hidden thermal:inline">Sisa Tagihan</span>
+                    </td>
+                    <td class="border border-slate-400 p-2.5 text-right font-mono font-black text-rose-800 text-base thermal:text-[9px] thermal:p-1">
+                      {formatRupiah(remaining())}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 sm:gap-6 pt-4 thermal:grid-cols-1 thermal:gap-3 thermal:pt-2">

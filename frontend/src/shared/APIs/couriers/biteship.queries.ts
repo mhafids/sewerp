@@ -92,7 +92,14 @@ export function createRefreshShipmentTrackingMutation() {
 
 export function createUpdateCourierServiceBiteshipStatusMutation() {
   return createMutation(() => ({
-    mutationFn: ({ courierId, serviceId, status }: { courierId: string; serviceId: string; status: 'unknown' | 'active' | 'inactive' }) =>
-      updateCourierServiceBiteshipStatus(courierId, serviceId, status),
+    mutationFn: ({
+      courierId,
+      serviceId,
+      status,
+    }: {
+      courierId: string;
+      serviceId: string;
+      status: 'unknown' | 'active' | 'inactive';
+    }) => updateCourierServiceBiteshipStatus(courierId, serviceId, status),
   }));
 }

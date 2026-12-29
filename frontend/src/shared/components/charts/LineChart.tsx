@@ -6,13 +6,7 @@ import { ChartStateWrapper } from './ChartStateWrapper';
 import { CartesianChartFrame } from './CartesianChartFrame';
 import { ChartHoverCard } from './ChartHoverCard';
 import { Legends, type LegendsProps } from './Legends';
-import type {
-  BaseChartProps,
-  CalloutRenderer,
-  ChartCalloutData,
-  ChartLegendItem,
-  LineChartData,
-} from './types';
+import type { BaseChartProps, CalloutRenderer, ChartCalloutData, ChartLegendItem, LineChartData } from './types';
 
 export interface LineChartProps extends BaseChartProps<'root' | 'svg' | 'legend'> {
   data: LineChartData;
@@ -44,9 +38,7 @@ export function LineChart(rawProps: LineChartProps) {
   const xLabels = createMemo(() => {
     const first = seriesList()[0];
     if (!first) return [];
-    return first.data.map((d) =>
-      d.x instanceof Date ? d.x.toLocaleDateString(props.culture) : String(d.x)
-    );
+    return first.data.map((d) => (d.x instanceof Date ? d.x.toLocaleDateString(props.culture) : String(d.x)));
   });
 
   const dataExtent = createMemo(() => {

@@ -126,12 +126,8 @@ export function VerticalStackedBarChart(rawProps: VerticalStackedBarChartProps) 
           ariaLabel={props.chartTitle ?? 'Grafik batang bertumpuk'}
         >
           {(layout) => {
-            const band = bandScale(points().length, [
-              layout.margins.left,
-              layout.margins.left + layout.plotWidth,
-            ]);
-            const bw = () =>
-              props.barWidth ? Math.min(props.barWidth, band.bandwidth) : Math.min(36, band.bandwidth);
+            const band = bandScale(points().length, [layout.margins.left, layout.margins.left + layout.plotWidth]);
+            const bw = () => (props.barWidth ? Math.min(props.barWidth, band.bandwidth) : Math.min(36, band.bandwidth));
             const sel = () => selectedLegends();
 
             const linePoints = createMemo(() =>
@@ -171,10 +167,7 @@ export function VerticalStackedBarChart(rawProps: VerticalStackedBarChartProps) 
                     });
 
                     return (
-                      <g
-                        onMouseEnter={() => setHoveredIdx(pIdx())}
-                        onMouseLeave={() => setHoveredIdx(null)}
-                      >
+                      <g onMouseEnter={() => setHoveredIdx(pIdx())} onMouseLeave={() => setHoveredIdx(null)}>
                         <For each={segments()}>
                           {(seg) => (
                             <rect
@@ -210,11 +203,7 @@ export function VerticalStackedBarChart(rawProps: VerticalStackedBarChartProps) 
 
         <ChartHoverCard
           visible={hoveredIdx() !== null}
-          x={
-            hoveredIdx() !== null
-              ? ((hoveredIdx()! + 0.5) / Math.max(1, points().length)) * width()
-              : width() / 2
-          }
+          x={hoveredIdx() !== null ? ((hoveredIdx()! + 0.5) / Math.max(1, points().length)) * width() : width() / 2}
           y={20}
           containerWidth={width()}
           data={calloutData()}

@@ -5,13 +5,7 @@ import { useChartContainer } from './utils/useChartContainer';
 import { ChartStateWrapper } from './ChartStateWrapper';
 import { ChartHoverCard } from './ChartHoverCard';
 import { Legends, type LegendsProps } from './Legends';
-import type {
-  BaseChartProps,
-  CalloutRenderer,
-  ChartCalloutData,
-  ChartLegendItem,
-  DonutChartData,
-} from './types';
+import type { BaseChartProps, CalloutRenderer, ChartCalloutData, ChartLegendItem, DonutChartData } from './types';
 
 export interface DonutChartProps extends BaseChartProps<'root' | 'svg' | 'legend'> {
   data: DonutChartData;
@@ -31,8 +25,7 @@ export function DonutChart(rawProps: DonutChartProps) {
   const [selectedLegends, setSelectedLegends] = createSignal<string[]>([]);
 
   const rawItems = () => props.data?.chartData ?? [];
-  const isEmpty = () =>
-    rawItems().length === 0 || rawItems().every((d) => safeNumber(d.data, 0) <= 0);
+  const isEmpty = () => rawItems().length === 0 || rawItems().every((d) => safeNumber(d.data, 0) <= 0);
 
   const activeItems = createMemo(() => {
     const sel = selectedLegends();
@@ -41,9 +34,7 @@ export function DonutChart(rawProps: DonutChartProps) {
     return list.filter((d) => sel.includes(d.legend ?? ''));
   });
 
-  const totalValue = createMemo(() =>
-    activeItems().reduce((sum, d) => sum + Math.max(0, safeNumber(d.data, 0)), 0)
-  );
+  const totalValue = createMemo(() => activeItems().reduce((sum, d) => sum + Math.max(0, safeNumber(d.data, 0)), 0));
 
   const slices = createMemo(() => {
     const total = Math.max(1e-6, totalValue());

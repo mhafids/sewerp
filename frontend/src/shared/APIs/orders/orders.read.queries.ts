@@ -15,10 +15,7 @@ import {
 import { ORDERS_QUERY_KEYS } from './orders.query-keys';
 import type { OrderListParams } from './orders.types';
 
-export function createOrdersQuery(
-  params?: () => OrderListParams | undefined,
-  customClient?: QueryClient
-) {
+export function createOrdersQuery(params?: () => OrderListParams | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -74,10 +71,7 @@ export function createOrderCustomerSearchQuery(q: () => string, customClient?: Q
   );
 }
 
-export function createCustomerPriceListsQuery(
-  customerId: () => string | undefined,
-  customClient?: QueryClient
-) {
+export function createCustomerPriceListsQuery(customerId: () => string | undefined, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -92,10 +86,7 @@ export function createCustomerPriceListsQuery(
   );
 }
 
-export function createOrderSurchargeLookupQuery(
-  scope: () => SurchargeScope,
-  customClient?: QueryClient
-) {
+export function createOrderSurchargeLookupQuery(scope: () => SurchargeScope, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {
@@ -131,11 +122,7 @@ export function createOrderPaymentGatewaysQuery(customClient?: QueryClient) {
   );
 }
 
-export function createOrderCalendarQuery(
-  year: () => number,
-  month: () => number,
-  customClient?: QueryClient
-) {
+export function createOrderCalendarQuery(year: () => number, month: () => number, customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createQuery(
     () => {

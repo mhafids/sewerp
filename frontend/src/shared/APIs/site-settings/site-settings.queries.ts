@@ -7,11 +7,7 @@ import {
   updateSiteSettings,
   uploadSiteLogo,
 } from './site-settings.api';
-import type {
-  SiteLogoVariant,
-  SiteSettings,
-  UpdateSiteSettingsInput,
-} from './site-settings.types';
+import type { SiteLogoVariant, SiteSettings, UpdateSiteSettingsInput } from './site-settings.types';
 
 export const SITE_SETTINGS_QUERY_KEYS = {
   public: ['site-settings', 'public'] as const,
@@ -63,8 +59,7 @@ export function createUploadSiteLogoMutation(customClient?: QueryClient) {
   const client = resolveQueryClient(customClient);
   return createMutation(
     () => ({
-      mutationFn: ({ variant, file }: { variant: SiteLogoVariant; file: File }) =>
-        uploadSiteLogo(variant, file),
+      mutationFn: ({ variant, file }: { variant: SiteLogoVariant; file: File }) => uploadSiteLogo(variant, file),
       onSuccess: (data) => syncSettingsCaches(client, data),
     }),
     () => client

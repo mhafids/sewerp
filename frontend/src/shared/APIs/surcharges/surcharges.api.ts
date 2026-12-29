@@ -1,10 +1,7 @@
 import { apiClient } from '../client';
 import { API_ENDPOINTS } from '../endpoints';
 import { ProblemDetailsException, type ApiResponse } from '../types';
-import {
-  createSurchargePayloadSchema,
-  updateSurchargePayloadSchema,
-} from './surcharges.schema';
+import { createSurchargePayloadSchema, updateSurchargePayloadSchema } from './surcharges.schema';
 import type {
   CreateSurchargeInput,
   Surcharge,
@@ -31,9 +28,7 @@ export async function fetchSurchargeById(id: string): Promise<Surcharge | null> 
   }
 }
 
-export async function fetchSurcharges(
-  params?: SurchargeListParams
-): Promise<ApiResponse<Surcharge[]>> {
+export async function fetchSurcharges(params?: SurchargeListParams): Promise<ApiResponse<Surcharge[]>> {
   return apiClient<Surcharge[]>(API_ENDPOINTS.SURCHARGES, {
     method: 'GET',
     params: {
@@ -48,10 +43,7 @@ export async function fetchSurcharges(
   });
 }
 
-export async function searchSurchargesLookup(
-  q: string,
-  scope?: SurchargeScope
-): Promise<Surcharge[]> {
+export async function searchSurchargesLookup(q: string, scope?: SurchargeScope): Promise<Surcharge[]> {
   const res = await apiClient<Surcharge[]>(API_ENDPOINTS.SURCHARGES_SEARCH, {
     method: 'GET',
     params: {
@@ -62,17 +54,11 @@ export async function searchSurchargesLookup(
   return res.data;
 }
 
-export async function fetchActiveSurchargesByScope(
-  scope?: SurchargeScope,
-  q = ''
-): Promise<Surcharge[]> {
+export async function fetchActiveSurchargesByScope(scope?: SurchargeScope, q = ''): Promise<Surcharge[]> {
   return searchSurchargesLookup(q, scope);
 }
 
-export async function createSurcharge(
-  input: CreateSurchargeInput,
-  idempotencyKey?: string
-): Promise<Surcharge> {
+export async function createSurcharge(input: CreateSurchargeInput, idempotencyKey?: string): Promise<Surcharge> {
   const parsed = createSurchargePayloadSchema.safeParse(input);
   if (!parsed.success) {
     throw new ProblemDetailsException({

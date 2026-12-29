@@ -25,9 +25,7 @@ export function calculateGatewayFee(
   };
 }
 
-export function formatGatewayFeeLabel(
-  gateway: Pick<PaymentGateway, 'fee_type' | 'fee_flat' | 'fee_percent'>
-): string {
+export function formatGatewayFeeLabel(gateway: Pick<PaymentGateway, 'fee_type' | 'fee_flat' | 'fee_percent'>): string {
   if (gateway.fee_type === 'none') return 'Gratis (Rp 0)';
   const parts: string[] = [];
   if ((gateway.fee_percent ?? 0) > 0) {

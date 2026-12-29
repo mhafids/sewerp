@@ -1,19 +1,7 @@
 import { createMemo, For, Show } from 'solid-js';
 import { useNavigate, useParams } from '@solidjs/router';
-import {
-  ArrowLeft,
-  CreditCard,
-  ExternalLink,
-  Printer,
-  Receipt,
-  RefreshCw,
-  Wallet,
-} from 'lucide-solid';
-import {
-  createOrderDetailQuery,
-  createPaymentsQuery,
-  type PaymentRecord,
-} from '@/shared/APIs';
+import { ArrowLeft, CreditCard, ExternalLink, Printer, Receipt, RefreshCw, Wallet } from 'lucide-solid';
+import { createOrderDetailQuery, createPaymentsQuery, type PaymentRecord } from '@/shared/APIs';
 import {
   AdaptiveCard,
   AppShell,
@@ -41,9 +29,7 @@ export function OrderBillingDetailPage() {
   const navigate = useNavigate();
 
   const orderQuery = createOrderDetailQuery(() => params.id);
-  const paymentsQuery = createPaymentsQuery(() =>
-    params.id ? { order_id: params.id, per_page: 50 } : undefined
-  );
+  const paymentsQuery = createPaymentsQuery(() => (params.id ? { order_id: params.id, per_page: 50 } : undefined));
 
   const remaining = createMemo(() => {
     const o = orderQuery.data;
@@ -110,11 +96,7 @@ export function OrderBillingDetailPage() {
       align: 'right',
       cell: (row) => (
         <div class="inline-flex justify-end" onClick={(e) => e.stopPropagation()}>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate(`/payments/${row.id}`)}
-          >
+          <Button variant="outline" size="sm" onClick={() => navigate(`/payments/${row.id}`)}>
             Detail Log
           </Button>
         </div>
@@ -140,9 +122,7 @@ export function OrderBillingDetailPage() {
             <div class="min-w-0">
               <Heading level={1} class="flex items-center gap-2 truncate">
                 <Wallet class="w-6 h-6 text-matcha-600 shrink-0" />
-                <span>
-                  Tagihan Order #{orderQuery.data?.code || params.id.slice(0, 8)}
-                </span>
+                <span>Tagihan Order #{orderQuery.data?.code || params.id.slice(0, 8)}</span>
               </Heading>
               <Text variant="caption" class="mt-0.5 truncate">
                 {orderQuery.data?.customer_name || 'Memuat data pelanggan...'}
@@ -246,9 +226,7 @@ export function OrderBillingDetailPage() {
 
                   <AdaptiveCard>
                     <Text variant="caption">Tanggal Pesanan</Text>
-                    <div class="text-lg font-bold text-[#131B14] mt-1">
-                      {formatDateIndo(order().created_at)}
-                    </div>
+                    <div class="text-lg font-bold text-[#131B14] mt-1">{formatDateIndo(order().created_at)}</div>
                     <Text variant="caption" class="mt-2 block">
                       {paymentsQuery.data?.data?.length ?? order().payment_logs?.length ?? 0} log pembayaran
                     </Text>
@@ -270,6 +248,19 @@ export function OrderBillingDetailPage() {
                     error={paymentsQuery.error}
                     onRetry={() => void paymentsQuery.refetch()}
                     onRowClick={(row) => navigate(`/payments/${row.id}`)}
+                    renderMobileCard={(row) => (
+                      <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-1">
+                        <div class="flex items-start justify-between gap-3">
+                          <span class="text-sm font-semibold text-[#131B14]">
+                            {METHOD_LABELS[row.payment_method] ?? row.payment_method}
+                          </span>
+                          <span class="font-mono text-sm font-bold text-emerald-700">{formatRupiah(row.amount)}</span>
+                        </div>
+                        <div class="text-xs text-[#5F6F62]">
+                          {formatDateIndo(row.payment_date)} · {formatDateTimeIndo(row.created_at)}
+                        </div>
+                      </div>
+                    )}
                     emptyTitle="Belum ada log pembayaran"
                     emptyDescription="Belum ada transaksi pembayaran yang tercatat untuk pesanan ini."
                   />

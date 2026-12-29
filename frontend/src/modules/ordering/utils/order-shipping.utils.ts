@@ -15,10 +15,7 @@ export function resolveCourierShippingMode(courier?: Courier | null): CourierShi
   ) {
     return 'kalog';
   }
-  if (
-    provider === 'biteship' ||
-    services.some((s) => s.integration_provider?.toLowerCase() === 'biteship')
-  ) {
+  if (provider === 'biteship' || services.some((s) => s.integration_provider?.toLowerCase() === 'biteship')) {
     return 'biteship';
   }
   return 'manual';
@@ -29,9 +26,7 @@ export function getRoutableBiteshipServiceIds(courier?: Courier | null): string[
   return courier.services
     .filter(
       (s) =>
-        s.status === 'active' &&
-        s.integration_provider?.toLowerCase() === 'biteship' &&
-        s.external_status === 'active'
+        s.status === 'active' && s.integration_provider?.toLowerCase() === 'biteship' && s.external_status === 'active'
     )
     .map((s) => s.id);
 }
@@ -44,10 +39,7 @@ export function getPreferredKalogServiceId(courier?: Courier | null): string {
 
 const NON_GARMENT_PRODUCT_RE = /motor|sepeda|hewan|tanaman|dokumen/i;
 
-export function selectKalogPackageProduct(
-  opts?: KalogOptions | null,
-  preferredCode?: string
-): KalogOption | undefined {
+export function selectKalogPackageProduct(opts?: KalogOptions | null, preferredCode?: string): KalogOption | undefined {
   if (!opts || opts.products.length === 0) return undefined;
   const products = opts.products;
   const garmentSafe = products.filter((p) => !NON_GARMENT_PRODUCT_RE.test(p.label));

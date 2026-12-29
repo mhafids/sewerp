@@ -34,18 +34,14 @@ export function SearchableSelect(props: SearchableSelectProps) {
   let rootRef: HTMLDivElement | undefined;
   let searchRef: HTMLInputElement | undefined;
 
-  const selectedOption = createMemo(() =>
-    props.options.find((opt) => opt.value === props.value)
-  );
+  const selectedOption = createMemo(() => props.options.find((opt) => opt.value === props.value));
 
   const filteredOptions = createMemo(() => {
     if (props.onSearchChange) return props.options;
     const q = query().trim().toLowerCase();
     if (!q) return props.options;
     return props.options.filter(
-      (opt) =>
-        opt.label.toLowerCase().includes(q) ||
-        (opt.sublabel && opt.sublabel.toLowerCase().includes(q))
+      (opt) => opt.label.toLowerCase().includes(q) || (opt.sublabel && opt.sublabel.toLowerCase().includes(q))
     );
   });
 
@@ -110,9 +106,7 @@ export function SearchableSelect(props: SearchableSelectProps) {
         )}
       >
         <span class={cn('truncate', selectedOption() ? 'text-[#131B14]' : 'text-[#5F6F62]')}>
-          {selectedOption()
-            ? selectedOption()!.label
-            : props.placeholder ?? 'Pilih...'}
+          {selectedOption() ? selectedOption()!.label : (props.placeholder ?? 'Pilih...')}
         </span>
         <div class="flex items-center gap-1 shrink-0">
           <Show when={props.clearable && props.value}>
@@ -129,12 +123,7 @@ export function SearchableSelect(props: SearchableSelectProps) {
               <X class="w-3.5 h-3.5" />
             </span>
           </Show>
-          <ChevronDown
-            class={cn(
-              'w-4 h-4 text-[#5F6F62] transition-transform',
-              open() && 'rotate-180'
-            )}
-          />
+          <ChevronDown class={cn('w-4 h-4 text-[#5F6F62] transition-transform', open() && 'rotate-180')} />
         </div>
       </button>
 
@@ -167,16 +156,12 @@ export function SearchableSelect(props: SearchableSelectProps) {
           <div class="max-h-60 overflow-y-auto p-1.5 space-y-0.5">
             <Show
               when={!props.loading}
-              fallback={
-                <div class="py-4 text-center text-xs text-[#5F6F62]">Memuat data...</div>
-              }
+              fallback={<div class="py-4 text-center text-xs text-[#5F6F62]">Memuat data...</div>}
             >
               <Show
                 when={filteredOptions().length > 0}
                 fallback={
-                  <div class="py-4 text-center text-xs text-[#5F6F62]">
-                    {props.emptyText ?? 'Data tidak ditemukan'}
-                  </div>
+                  <div class="py-4 text-center text-xs text-[#5F6F62]">{props.emptyText ?? 'Data tidak ditemukan'}</div>
                 }
               >
                 <For each={filteredOptions()}>

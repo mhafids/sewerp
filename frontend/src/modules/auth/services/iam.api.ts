@@ -1,14 +1,6 @@
 import { apiClient } from '@/shared/APIs/client';
 import { API_ENDPOINTS } from '@/shared/APIs/endpoints';
-import type {
-  Menu,
-  MenuAction,
-  MenuSection,
-  Permission,
-  Role,
-  UserProfile,
-  UsersListPayload,
-} from '../types';
+import type { Menu, MenuAction, MenuSection, Permission, Role, UserProfile, UsersListPayload } from '../types';
 
 export interface UsersListParams {
   status?: string;
@@ -111,7 +103,12 @@ export const iamApi = {
     return res.data;
   },
 
-  async createSection(input: { key: string; title: string; sort_order: number; is_active: boolean }): Promise<MenuSection> {
+  async createSection(input: {
+    key: string;
+    title: string;
+    sort_order: number;
+    is_active: boolean;
+  }): Promise<MenuSection> {
     const res = await apiClient<MenuSection>(API_ENDPOINTS.MENU_SECTIONS, {
       method: 'POST',
       body: JSON.stringify(input),
@@ -119,7 +116,10 @@ export const iamApi = {
     return res.data;
   },
 
-  async updateSection(id: string, input: { key: string; title: string; sort_order: number; is_active: boolean }): Promise<MenuSection> {
+  async updateSection(
+    id: string,
+    input: { key: string; title: string; sort_order: number; is_active: boolean }
+  ): Promise<MenuSection> {
     const res = await apiClient<MenuSection>(API_ENDPOINTS.MENU_SECTION_DETAIL(id), {
       method: 'PUT',
       body: JSON.stringify(input),
@@ -154,17 +154,20 @@ export const iamApi = {
     return res.data;
   },
 
-  async updateMenu(id: string, input: {
-    section_id: string;
-    key: string;
-    label: string;
-    mobile_label?: string;
-    href: string;
-    icon?: string;
-    sort_order: number;
-    is_active: boolean;
-    permission_id?: string;
-  }): Promise<Menu> {
+  async updateMenu(
+    id: string,
+    input: {
+      section_id: string;
+      key: string;
+      label: string;
+      mobile_label?: string;
+      href: string;
+      icon?: string;
+      sort_order: number;
+      is_active: boolean;
+      permission_id?: string;
+    }
+  ): Promise<Menu> {
     const res = await apiClient<Menu>(API_ENDPOINTS.MENU_DETAIL(id), {
       method: 'PUT',
       body: JSON.stringify(input),
@@ -181,7 +184,10 @@ export const iamApi = {
     return res.data;
   },
 
-  async createAction(menuId: string, input: { key: string; label: string; sort_order: number; permission_id: string }): Promise<MenuAction> {
+  async createAction(
+    menuId: string,
+    input: { key: string; label: string; sort_order: number; permission_id: string }
+  ): Promise<MenuAction> {
     const res = await apiClient<MenuAction>(API_ENDPOINTS.MENU_ACTIONS(menuId), {
       method: 'POST',
       body: JSON.stringify(input),
@@ -189,7 +195,11 @@ export const iamApi = {
     return res.data;
   },
 
-  async updateAction(menuId: string, actionId: string, input: { key: string; label: string; sort_order: number; permission_id: string }): Promise<MenuAction> {
+  async updateAction(
+    menuId: string,
+    actionId: string,
+    input: { key: string; label: string; sort_order: number; permission_id: string }
+  ): Promise<MenuAction> {
     const res = await apiClient<MenuAction>(API_ENDPOINTS.MENU_ACTION_DETAIL(menuId, actionId), {
       method: 'PUT',
       body: JSON.stringify(input),

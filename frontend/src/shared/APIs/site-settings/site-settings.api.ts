@@ -2,11 +2,7 @@ import { apiClient } from '../client';
 import { API_ENDPOINTS } from '../endpoints';
 import { ProblemDetailsException } from '../types';
 import { LOGO_MAX_BYTES, LOGO_ACCEPTED_MIME, siteSettingsPayloadSchema } from './site-settings.schema';
-import type {
-  SiteLogoVariant,
-  SiteSettings,
-  UpdateSiteSettingsInput,
-} from './site-settings.types';
+import type { SiteLogoVariant, SiteSettings, UpdateSiteSettingsInput } from './site-settings.types';
 
 export async function fetchPublicSiteSettings(): Promise<SiteSettings> {
   const res = await apiClient<SiteSettings>(API_ENDPOINTS.SITE_SETTINGS_PUBLIC, {

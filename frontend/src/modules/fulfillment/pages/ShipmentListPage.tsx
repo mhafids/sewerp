@@ -40,31 +40,57 @@ export function ShipmentListPage() {
   const hasActiveFilters = () =>
     Boolean(
       search().trim() ||
-        dateFrom() ||
-        dateTo() ||
-        courierFilter() !== 'all' ||
-        serviceTypeFilter() !== 'all' ||
-        ongoingOnly()
+      dateFrom() ||
+      dateTo() ||
+      courierFilter() !== 'all' ||
+      serviceTypeFilter() !== 'all' ||
+      ongoingOnly()
     );
 
   const filterCount = () =>
-    (dateFrom() ? 1 : 0) + (dateTo() ? 1 : 0) +
+    (dateFrom() ? 1 : 0) +
+    (dateTo() ? 1 : 0) +
     (courierFilter() !== 'all' ? 1 : 0) +
     (serviceTypeFilter() !== 'all' ? 1 : 0) +
     (ongoingOnly() ? 1 : 0);
   const filterChips = () => {
     const chips: { label: string; onRemove: () => void }[] = [];
     if (dateFrom() || dateTo()) {
-      chips.push({ label: `${dateFrom() || '...'} s/d ${dateTo() || '...'}`, onRemove: () => { setDateFrom(''); setDateTo(''); setPage(1); } });
+      chips.push({
+        label: `${dateFrom() || '...'} s/d ${dateTo() || '...'}`,
+        onRemove: () => {
+          setDateFrom('');
+          setDateTo('');
+          setPage(1);
+        },
+      });
     }
     if (courierFilter() !== 'all') {
-      chips.push({ label: `Kurir: ${activeCouriersQuery.data?.find((c) => c.id === courierFilter())?.name ?? 'Dipilih'}`, onRemove: () => { setCourierFilter('all'); setPage(1); } });
+      chips.push({
+        label: `Kurir: ${activeCouriersQuery.data?.find((c) => c.id === courierFilter())?.name ?? 'Dipilih'}`,
+        onRemove: () => {
+          setCourierFilter('all');
+          setPage(1);
+        },
+      });
     }
     if (serviceTypeFilter() !== 'all') {
-      chips.push({ label: `Layanan: ${serviceTypeFilter()}`, onRemove: () => { setServiceTypeFilter('all'); setPage(1); } });
+      chips.push({
+        label: `Layanan: ${serviceTypeFilter()}`,
+        onRemove: () => {
+          setServiceTypeFilter('all');
+          setPage(1);
+        },
+      });
     }
     if (ongoingOnly()) {
-      chips.push({ label: 'Sedang Dikirim', onRemove: () => { setOngoingOnly(false); setPage(1); } });
+      chips.push({
+        label: 'Sedang Dikirim',
+        onRemove: () => {
+          setOngoingOnly(false);
+          setPage(1);
+        },
+      });
     }
     return chips;
   };
@@ -226,7 +252,12 @@ export function ShipmentListPage() {
           mobileToolbar={
             <div class="space-y-2">
               <MobileFilterButton count={filterCount()} onClick={() => setFilterOpen(true)} />
-              <FilterChipList chips={filterChips()} onClearAll={() => { resetFilters(); }} />
+              <FilterChipList
+                chips={filterChips()}
+                onClearAll={() => {
+                  resetFilters();
+                }}
+              />
             </div>
           }
           toolbar={
@@ -302,12 +333,7 @@ export function ShipmentListPage() {
                 class="w-36"
               />
               <Show when={hasActiveFilters()}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leftIcon={<RotateCcw class="w-3.5 h-3.5" />}
-                  onClick={resetFilters}
-                >
+                <Button variant="ghost" size="sm" leftIcon={<RotateCcw class="w-3.5 h-3.5" />} onClick={resetFilters}>
                   Reset
                 </Button>
               </Show>
@@ -318,9 +344,7 @@ export function ShipmentListPage() {
               icon={<Truck class="w-6 h-6" />}
               title={hasActiveFilters() ? 'Tidak Ada Pengiriman' : 'Belum Ada Pengiriman'}
               description={
-                hasActiveFilters()
-                  ? 'Ubah kata kunci, tanggal, atau filter layanan.'
-                  : 'Belum ada pengiriman dibuat.'
+                hasActiveFilters() ? 'Ubah kata kunci, tanggal, atau filter layanan.' : 'Belum ada pengiriman dibuat.'
               }
             />
           }
@@ -358,9 +382,7 @@ export function ShipmentListPage() {
                   <span class="font-mono font-bold text-indigo-600">
                     {s.tracking_number || '-'} ({s.packages?.length || 1} koli)
                   </span>
-                  <div class="text-[11px] text-slate-500 mt-0.5">
-                    {s.receipt_photos?.length ?? 0}/5 foto resi
-                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">{s.receipt_photos?.length ?? 0}/5 foto resi</div>
                 </div>
               </div>
               <div class="mt-3 pt-2 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
@@ -391,17 +413,32 @@ export function ShipmentListPage() {
         isOpen={filterOpen()}
         onClose={() => setFilterOpen(false)}
         activeCount={filterCount()}
-        onReset={() => { resetFilters(); setSearch(''); }}
+        onReset={() => {
+          resetFilters();
+          setSearch('');
+        }}
       >
         <FilterSection title="Tanggal Kirim">
           <div class="grid grid-cols-2 gap-2">
             <label class="text-xs font-medium text-[#5F6F62]">
               Dari
-              <input type="date" value={dateFrom()} max={dateTo() || undefined} onInput={(e) => handleDateFromChange(e.currentTarget.value)} class="mt-1 w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+              <input
+                type="date"
+                value={dateFrom()}
+                max={dateTo() || undefined}
+                onInput={(e) => handleDateFromChange(e.currentTarget.value)}
+                class="mt-1 w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+              />
             </label>
             <label class="text-xs font-medium text-[#5F6F62]">
               Sampai
-              <input type="date" value={dateTo()} min={dateFrom() || undefined} onInput={(e) => handleDateToChange(e.currentTarget.value)} class="mt-1 w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+              <input
+                type="date"
+                value={dateTo()}
+                min={dateFrom() || undefined}
+                onInput={(e) => handleDateToChange(e.currentTarget.value)}
+                class="mt-1 w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+              />
             </label>
           </div>
         </FilterSection>
@@ -409,7 +446,10 @@ export function ShipmentListPage() {
           <Select
             aria-label="Filter Kurir"
             value={courierFilter()}
-            onChange={(e) => { setCourierFilter(e.currentTarget.value); setPage(1); }}
+            onChange={(e) => {
+              setCourierFilter(e.currentTarget.value);
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Kurir' },
               ...(activeCouriersQuery.data ?? []).map((c) => ({ value: c.id, label: c.name })),
@@ -420,7 +460,10 @@ export function ShipmentListPage() {
           <Select
             aria-label="Filter Layanan"
             value={serviceTypeFilter()}
-            onChange={(e) => { setServiceTypeFilter(e.currentTarget.value as CourierServiceType | 'all'); setPage(1); }}
+            onChange={(e) => {
+              setServiceTypeFilter(e.currentTarget.value as CourierServiceType | 'all');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Layanan' },
               { value: 'regular', label: 'Reguler' },
@@ -437,7 +480,10 @@ export function ShipmentListPage() {
           <Select
             aria-label="Filter Status"
             value={ongoingOnly() ? 'ongoing' : 'all'}
-            onChange={(e) => { setOngoingOnly(e.currentTarget.value === 'ongoing'); setPage(1); }}
+            onChange={(e) => {
+              setOngoingOnly(e.currentTarget.value === 'ongoing');
+              setPage(1);
+            }}
             options={[
               { value: 'all', label: 'Semua Status' },
               { value: 'ongoing', label: 'Sedang Dikirim' },

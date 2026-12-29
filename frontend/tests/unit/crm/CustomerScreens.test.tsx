@@ -1,12 +1,23 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
-import { resetCustomersStore } from '@/shared/APIs';
+import { INITIAL_CUSTOMERS, resetCustomersStore } from '@/shared/APIs';
+import { SiteSettingsProvider } from '@/shared/contexts/SiteSettingsContext';
+import { clearSession, setSessionUser } from '@/modules/auth/stores/session.store';
+import { installPriceListAndSurchargeFetchMock } from './mockPriceListFetch';
 import { ToastContainer } from '@/shared/components';
 import { CustomerListPage } from '@/modules/crm/pages/CustomerListPage';
 import { CustomerFormPage } from '@/modules/crm/pages/CustomerFormPage';
 import { CustomerDetailPage } from '@/modules/crm/pages/CustomerDetailPage';
+
+vi.mock('@/shared/APIs/site-settings/site-settings.api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/shared/APIs/site-settings/site-settings.api')>();
+  return {
+    ...actual,
+    fetchPublicSiteSettings: vi.fn(async () => ({ company_name: 'SewERP', logos: {} })),
+  };
+});
 
 function renderWithProviders(initialPath: string) {
   const queryClient = new QueryClient({
@@ -20,22 +31,46 @@ function renderWithProviders(initialPath: string) {
   return {
     history,
     ...render(() => (
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter history={history}>
-          <Route path="/customers" component={CustomerListPage} />
-          <Route path="/customers/new" component={CustomerFormPage} />
-          <Route path="/customers/:id" component={CustomerDetailPage} />
-          <Route path="/customers/:id/edit" component={CustomerFormPage} />
-        </MemoryRouter>
-        <ToastContainer />
-      </QueryClientProvider>
+      <SiteSettingsProvider>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter history={history}>
+            <Route path="/customers" component={CustomerListPage} />
+            <Route path="/customers/new" component={CustomerFormPage} />
+            <Route path="/customers/:id" component={CustomerDetailPage} />
+            <Route path="/customers/:id/edit" component={CustomerFormPage} />
+          </MemoryRouter>
+          <ToastContainer />
+        </QueryClientProvider>
+      </SiteSettingsProvider>
     )),
   };
 }
 
 describe('Customer Screens (List, Create/Edit, Detail)', () => {
+  let restoreFetch: (() => void) | undefined;
+
   beforeEach(() => {
     resetCustomersStore();
+    restoreFetch = installPriceListAndSurchargeFetchMock();
+    setSessionUser(
+      {
+        id: 'u-1',
+        email: 'user@example.test',
+        full_name: 'User Test',
+        avatar_url: '',
+        status: 'active',
+        is_owner: true,
+        roles: [{ id: 'r1', slug: 'owner', name: 'Owner', is_owner: true }],
+        permissions: [],
+        created_at: '2026-01-01T00:00:00Z',
+      },
+      'test-token'
+    );
+  });
+
+  afterEach(() => {
+    restoreFetch?.();
+    clearSession();
   });
 
   it('renders CustomerListPage from TanStack Query, supports search, column toggle, and navigation', async () => {
@@ -62,19 +97,18 @@ describe('Customer Screens (List, Create/Edit, Detail)', () => {
 
     expect(await screen.findByText('Buat Pelanggan Baru')).toBeInTheDocument();
 
-    // Submit empty form
+    // Add an address row, then submit empty form
+    await fireEvent.click(screen.getByRole('button', { name: 'Tambah Alamat' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Simpan Pelanggan' }));
 
     expect(await screen.findByText('Nama pelanggan minimal 2 karakter')).toBeInTheDocument();
-    expect(
-      screen.getByText('Nomor WhatsApp/HP tidak valid (contoh: 081234567890)')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Nomor WhatsApp/HP tidak valid (contoh: 081234567890)')).toBeInTheDocument();
     expect(screen.getByText('Label alamat minimal 2 karakter')).toBeInTheDocument();
     expect(screen.getByText('Kode pos harus 5 digit angka')).toBeInTheDocument();
   });
 
   it('loads existing customer in Edit mode and renders CustomerDetailPage', async () => {
-    renderWithProviders('/customers/cust-1/edit');
+    renderWithProviders(`/customers/${INITIAL_CUSTOMERS[0].id}/edit`);
 
     expect(await screen.findByText('Edit Pelanggan')).toBeInTheDocument();
     const nameInput = screen.getByPlaceholderText('Contoh: PT Maju Jaya Garment') as HTMLInputElement;
@@ -83,9 +117,9 @@ describe('Customer Screens (List, Create/Edit, Detail)', () => {
     });
 
     // Render detail page
-    renderWithProviders('/customers/cust-1');
+    renderWithProviders(`/customers/${INITIAL_CUSTOMERS[0].id}`);
     expect(await screen.findByText('Detail Pelanggan')).toBeInTheDocument();
-    expect(await screen.findByText('Daftar Alamat (2)')).toBeInTheDocument();
+    expect((await screen.findAllByText('Daftar Alamat (2)')).length).toBeGreaterThan(0);
     expect(screen.getByText('Alamat Utama')).toBeInTheDocument();
   });
 
@@ -94,6 +128,7 @@ describe('Customer Screens (List, Create/Edit, Detail)', () => {
 
     expect(await screen.findByText('Buat Pelanggan Baru')).toBeInTheDocument();
 
+    await fireEvent.click(screen.getByRole('button', { name: 'Tambah Alamat' }));
     const labelInput = screen.getByPlaceholderText('Kantor Pusat / Gudang / Rumah') as HTMLInputElement;
     labelInput.focus();
     expect(document.activeElement).toBe(labelInput);

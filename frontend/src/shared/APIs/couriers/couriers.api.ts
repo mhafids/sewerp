@@ -36,9 +36,7 @@ export function resetCouriersStore(): void {
   // No-op: backed by Go REST API
 }
 
-export async function fetchCouriers(
-  params?: CourierListParams
-): Promise<ApiResponse<Courier[]>> {
+export async function fetchCouriers(params?: CourierListParams): Promise<ApiResponse<Courier[]>> {
   return apiClient<Courier[]>(API_ENDPOINTS.COURIERS, {
     method: 'GET',
     params: {
@@ -86,10 +84,7 @@ export async function fetchCourierOngoingCounts(): Promise<CourierOngoingCounts>
   return res.data;
 }
 
-export async function updateCourierStatus(
-  id: string,
-  input: UpdateCourierStatusInput
-): Promise<Courier> {
+export async function updateCourierStatus(id: string, input: UpdateCourierStatusInput): Promise<Courier> {
   const parsed = updateCourierStatusPayloadSchema.safeParse(input);
   if (!parsed.success) {
     throw new ProblemDetailsException({
@@ -166,14 +161,11 @@ export async function updateCourierService(
       })),
     });
   }
-  const res = await apiClient<CourierService>(
-    API_ENDPOINTS.COURIER_SERVICE_DETAIL(courierId, serviceId),
-    {
-      method: 'PUT',
-      idempotent: true,
-      body: JSON.stringify(parsed.data),
-    }
-  );
+  const res = await apiClient<CourierService>(API_ENDPOINTS.COURIER_SERVICE_DETAIL(courierId, serviceId), {
+    method: 'PUT',
+    idempotent: true,
+    body: JSON.stringify(parsed.data),
+  });
   return res.data;
 }
 
@@ -182,19 +174,14 @@ export async function updateCourierServiceStatus(
   serviceId: string,
   status: CourierStatus
 ): Promise<CourierService> {
-  const res = await apiClient<CourierService>(
-    API_ENDPOINTS.COURIER_SERVICE_STATUS(courierId, serviceId),
-    {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    }
-  );
+  const res = await apiClient<CourierService>(API_ENDPOINTS.COURIER_SERVICE_STATUS(courierId, serviceId), {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
   return res.data;
 }
 
-export async function fetchAllShipments(
-  params?: ShipmentListParams
-): Promise<ApiResponse<CourierShipment[]>> {
+export async function fetchAllShipments(params?: ShipmentListParams): Promise<ApiResponse<CourierShipment[]>> {
   return apiClient<CourierShipment[]>(API_ENDPOINTS.SHIPMENTS, {
     method: 'GET',
     params: {
@@ -225,9 +212,7 @@ export async function fetchShipmentById(shipmentId: string): Promise<CourierShip
   }
 }
 
-export async function createMultiPackageShipments(
-  input: CreateShipmentsBatchInput
-): Promise<CourierShipment[]> {
+export async function createMultiPackageShipments(input: CreateShipmentsBatchInput): Promise<CourierShipment[]> {
   const parsed = createMultiPackageShipmentsPayloadSchema.safeParse(input);
   if (!parsed.success) {
     throw new ProblemDetailsException({
@@ -259,12 +244,8 @@ export async function updateShipmentStatus(
   return res.data;
 }
 
-export async function uploadShipmentReceiptPhoto(
-  file: File,
-  idempotencyKey?: string
-): Promise<ShipmentReceiptPhoto> {
-  const declaredMime =
-    file.type && file.type.startsWith('image/') ? file.type : 'image/webp';
+export async function uploadShipmentReceiptPhoto(file: File, idempotencyKey?: string): Promise<ShipmentReceiptPhoto> {
+  const declaredMime = file.type && file.type.startsWith('image/') ? file.type : 'image/webp';
 
   const keyRes = await apiClient<UploadKeyResponse>(API_ENDPOINTS.ASSET_UPLOAD_KEYS, {
     method: 'POST',

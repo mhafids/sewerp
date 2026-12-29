@@ -20,8 +20,7 @@ export interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 type ButtonAccessibilityProps =
-  | { iconOnlyOnMobile: true; 'aria-label': string }
-  | { iconOnlyOnMobile?: false; 'aria-label'?: string };
+  { iconOnlyOnMobile: true; 'aria-label': string } | { iconOnlyOnMobile?: false; 'aria-label'?: string };
 
 export type ButtonComponentProps = ButtonProps & ButtonAccessibilityProps;
 
@@ -94,13 +93,7 @@ export function Button(rawProps: ButtonComponentProps) {
           <Loader2 class={cn('w-4 h-4 animate-spin', local.classNames?.spinner)} />
         </span>
       </Show>
-      <span
-        class={cn(
-          'truncate',
-          local.iconOnlyOnMobile && 'max-md:hidden',
-          local.classNames?.label
-        )}
-      >
+      <span class={cn('truncate', local.iconOnlyOnMobile && 'max-md:hidden', local.classNames?.label)}>
         {local.children}
       </span>
       <Show when={!local.loading && local.rightIcon}>

@@ -13,7 +13,11 @@ export const priceListMockupSchema = z
       message: 'Mockup harus berformat WEBP atau PDF',
     }),
     url: z.string().min(1, 'URL mockup tidak valid'),
-    size_bytes: z.number().int().min(0).max(10 * 1024 * 1024, 'Ukuran mockup maksimal 10 MB'),
+    size_bytes: z
+      .number()
+      .int()
+      .min(0)
+      .max(10 * 1024 * 1024, 'Ukuran mockup maksimal 10 MB'),
   })
   .strict();
 
@@ -42,11 +46,7 @@ export const priceListDetailItemSchema = z
       .min(2, 'SKU minimal 2 karakter')
       .max(40, 'SKU maksimal 40 karakter')
       .regex(/^[A-Za-z0-9._-]+$/, 'SKU hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung'),
-    item_name: z
-      .string()
-      .trim()
-      .min(2, 'Nama item minimal 2 karakter')
-      .max(120, 'Nama item maksimal 120 karakter'),
+    item_name: z.string().trim().min(2, 'Nama item minimal 2 karakter').max(120, 'Nama item maksimal 120 karakter'),
     duration_days: z
       .number({ message: 'Durasi harus berupa angka' })
       .int('Durasi harus bilangan bulat hari')
@@ -62,9 +62,7 @@ export const priceListDetailItemSchema = z
       .trim()
       .min(2, 'Deskripsi item minimal 2 karakter')
       .max(500, 'Deskripsi item maksimal 500 karakter'),
-    mockups: z
-      .array(priceListMockupSchema)
-      .max(20, 'Maksimal 20 desain per produk'),
+    mockups: z.array(priceListMockupSchema).max(20, 'Maksimal 20 desain per produk'),
     surcharge_ids: z
       .array(z.string().min(1, 'ID biaya tambahan tidak valid'))
       .refine((ids) => new Set(ids).size === ids.length, {
@@ -99,26 +97,16 @@ export const priceListDetailItemSchema = z
 
 export const priceListFormSchema = z
   .object({
-    code: z
-      .string()
-      .trim()
-      .regex(PRICE_LIST_CODE_REGEX, 'Kode daftar harga harus diawali PL + Base32')
-      .optional(),
+    code: z.string().trim().regex(PRICE_LIST_CODE_REGEX, 'Kode daftar harga harus diawali PL + Base32').optional(),
     customer_id: z.string().min(1, 'Pelanggan wajib dipilih'),
     name: z
       .string()
       .trim()
       .min(2, 'Nama daftar harga minimal 2 karakter')
       .max(120, 'Nama daftar harga maksimal 120 karakter'),
-    description: z
-      .string()
-      .trim()
-      .max(500, 'Deskripsi maksimal 500 karakter')
-      .optional(),
+    description: z.string().trim().max(500, 'Deskripsi maksimal 500 karakter').optional(),
     status: priceListStatusSchema,
-    items: z
-      .array(priceListDetailItemSchema)
-      .min(1, 'Minimal 1 detail item wajib diisi'),
+    items: z.array(priceListDetailItemSchema).min(1, 'Minimal 1 detail item wajib diisi'),
   })
   .strict()
   .superRefine((data, ctx) => {

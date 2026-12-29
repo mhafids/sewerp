@@ -7,6 +7,7 @@ const SIZES = {
   md: 'sm:max-w-lg',
   lg: 'sm:max-w-2xl',
   xl: 'sm:max-w-4xl',
+  '2xl': 'sm:max-w-6xl',
 } as const;
 
 // Track open modal stack so Escape only closes the topmost modal (TS-XCOMP-NEG-02)
@@ -21,6 +22,7 @@ export interface AdaptiveSheetModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  description?: string;
   size?: keyof typeof SIZES;
   class?: string;
   children: JSX.Element;
@@ -67,8 +69,8 @@ export function AdaptiveSheetModal(rawProps: AdaptiveSheetModalProps) {
             props.class
           )}
         >
-          <Show when={props.title}>
-            <ModalHeader title={props.title!} onClose={props.onClose} />
+          <Show when={props.title || props.description}>
+            <ModalHeader title={props.title ?? ''} description={props.description} onClose={props.onClose} />
           </Show>
           <div class="p-3 sm:p-3.5 overflow-y-auto flex-1 min-w-0">{props.children}</div>
         </div>

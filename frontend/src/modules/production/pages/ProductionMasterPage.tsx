@@ -15,13 +15,14 @@ export function ProductionMasterPage() {
           <HardHat class="w-6 h-6 text-amber-600" />
           Antrean Produksi
         </h1>
-        <p class="text-sm text-slate-500">
-          Pantau semua perintah kerja aktif dan temukan hambatan produksi.
-        </p>
+        <p class="text-sm text-slate-500">Pantau semua perintah kerja aktif dan temukan hambatan produksi.</p>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <Show when={!jobs.loading} fallback={<ShimmerSkeleton rows={6} class="border-0 shadow-none" />}>
+        <Show
+          when={!jobs.loading}
+          fallback={<ShimmerSkeleton count={6} variant="table-row" class="border-0 shadow-none" />}
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
               <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
@@ -34,22 +35,23 @@ export function ProductionMasterPage() {
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                <For each={jobs()} fallback={
-                  <tr>
-                    <td colspan="5" class="p-8 text-center text-slate-500">
-                      Belum ada perintah kerja aktif di produksi.
-                    </td>
-                  </tr>
-                }>
+                <For
+                  each={jobs()}
+                  fallback={
+                    <tr>
+                      <td colspan="5" class="p-8 text-center text-slate-500">
+                        Belum ada perintah kerja aktif di produksi.
+                      </td>
+                    </tr>
+                  }
+                >
                   {(j: ProductionJob) => (
                     <tr class="hover:bg-slate-50/80 transition-colors">
                       <td class="px-6 py-4">
                         <div class="font-mono font-bold text-indigo-700">Perintah Kerja #{j.spk_number}</div>
                         <div class="text-xs text-slate-400 font-mono">Pesanan #{j.order_number_snapshot}</div>
                       </td>
-                      <td class="px-6 py-4 font-semibold text-slate-800 uppercase">
-                        {j.current_stage}
-                      </td>
+                      <td class="px-6 py-4 font-semibold text-slate-800 uppercase">{j.current_stage}</td>
                       <td class="px-6 py-4">
                         <div class="font-semibold text-slate-900">
                           {j.completed_quantity} / {j.target_quantity} Pcs
@@ -64,9 +66,7 @@ export function ProductionMasterPage() {
                       <td class="px-6 py-4">
                         <StatusBadge status={j.status === 'blocked' ? 'blocked' : 'in_production'} />
                       </td>
-                      <td class="px-6 py-4 text-xs text-slate-500 max-w-xs truncate">
-                        {j.issue_notes || '-'}
-                      </td>
+                      <td class="px-6 py-4 text-xs text-slate-500 max-w-xs truncate">{j.issue_notes || '-'}</td>
                     </tr>
                   )}
                 </For>

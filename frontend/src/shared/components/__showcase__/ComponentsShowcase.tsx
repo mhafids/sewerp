@@ -211,7 +211,11 @@ export function ComponentsShowcase() {
               error={pwdErr()}
               onInput={(e) => {
                 setPwd(e.currentTarget.value);
-                setPwdErr(e.currentTarget.value.length > 0 && e.currentTarget.value.length < 6 ? 'Minimal 6 karakter' : undefined);
+                setPwdErr(
+                  e.currentTarget.value.length > 0 && e.currentTarget.value.length < 6
+                    ? 'Minimal 6 karakter'
+                    : undefined
+                );
               }}
             />
             <Select
@@ -236,7 +240,12 @@ export function ComponentsShowcase() {
               Query: {searchApplied()}
             </div>
             <NumberStepper value={qty()} min={0} max={5} presets={[1, 5, 10]} onChange={setQty} />
-            <Textarea label="Catatan" maxLength={100} value={notes()} onInput={(e) => setNotes(e.currentTarget.value)} />
+            <Textarea
+              label="Catatan"
+              maxLength={100}
+              value={notes()}
+              onInput={(e) => setNotes(e.currentTarget.value)}
+            />
             <Checkbox label="Setuju syarat produksi" checked={checked()} onChange={setChecked} />
             <RadioGroup
               name="filter"
@@ -278,7 +287,12 @@ export function ComponentsShowcase() {
               <Button data-testid="open-modal-btn" variant="primary" size="floor" onClick={() => setModalOpen(true)}>
                 Buka Modal
               </Button>
-              <Button data-testid="open-scanner-btn" variant="outline" size="floor" onClick={() => setScannerOpen(true)}>
+              <Button
+                data-testid="open-scanner-btn"
+                variant="outline"
+                size="floor"
+                onClick={() => setScannerOpen(true)}
+              >
                 Scan SPK
               </Button>
               <Dropdown>
@@ -375,9 +389,15 @@ export function ComponentsShowcase() {
             }}
             renderExpandedRow={(row) => (
               <div class="text-xs text-[#435246] flex flex-wrap items-center gap-4">
-                <span>Pelanggan: <strong>{row.customer}</strong></span>
-                <span>Order: <MonoCode code={row.orderNumber} /></span>
-                <span>Total: <CurrencyText amount={row.total} /></span>
+                <span>
+                  Pelanggan: <strong>{row.customer}</strong>
+                </span>
+                <span>
+                  Order: <MonoCode code={row.orderNumber} />
+                </span>
+                <span>
+                  Total: <CurrencyText amount={row.total} />
+                </span>
               </div>
             )}
             renderMobileCard={(row) => (
@@ -415,11 +435,7 @@ export function ComponentsShowcase() {
               >
                 Simulasi Initial Load
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setInfLayout((l) => (l === 'grid' ? 'list' : 'grid'))}
-              >
+              <Button size="sm" variant="outline" onClick={() => setInfLayout((l) => (l === 'grid' ? 'list' : 'grid'))}>
                 Layout: {infLayout()}
               </Button>
             </div>
@@ -624,7 +640,11 @@ export function ComponentsShowcase() {
         <ModalBody class="p-0 space-y-3">
           <Text>Contoh modal adaptif dengan DatePicker bersarang.</Text>
           <DatePicker label="Tanggal Lahir / Target" value={pickedDate()} onChange={setPickedDate} />
-          <Button data-testid="modal-toast-btn" variant="secondary" onClick={() => toast.success('Toast di atas modal')}>
+          <Button
+            data-testid="modal-toast-btn"
+            variant="secondary"
+            onClick={() => toast.success('Toast di atas modal')}
+          >
             Tampilkan Toast
           </Button>
         </ModalBody>

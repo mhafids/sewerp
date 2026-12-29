@@ -27,8 +27,22 @@ export const PRINT_PAPER_OPTIONS: PrintPaperOption[] = [
   { value: 'A5', label: 'A5 (148×210mm)', pageSize: 'A5', cssWidth: '148mm', margin: '8mm', thermal: false },
   { value: '58mm', label: 'Thermal 58mm', pageSize: '58mm auto', cssWidth: '58mm', margin: '2mm', thermal: true },
   { value: '80mm', label: 'Thermal 80mm', pageSize: '80mm auto', cssWidth: '80mm', margin: '3mm', thermal: true },
-  { value: 'label', label: 'Label 100×150mm', pageSize: '100mm 150mm', cssWidth: '100mm', margin: '2mm', thermal: true },
-  { value: '50x80mm', label: 'Label 50×80mm (2")', pageSize: '50mm 80mm', cssWidth: '50mm', margin: '2mm', thermal: true },
+  {
+    value: 'label',
+    label: 'Label 100×150mm',
+    pageSize: '100mm 150mm',
+    cssWidth: '100mm',
+    margin: '2mm',
+    thermal: true,
+  },
+  {
+    value: '50x80mm',
+    label: 'Label 50×80mm (2")',
+    pageSize: '50mm 80mm',
+    cssWidth: '50mm',
+    margin: '2mm',
+    thermal: true,
+  },
 ];
 
 export const DEFAULT_PRINT_PREFERENCES: PrintPreferences = {
@@ -53,10 +67,7 @@ export function isThermalPaper(paperSize: PrintPaperSize): boolean {
 }
 
 /** Kertas thermal/label tidak mendukung warna; paksa hitam-putih. */
-export function effectiveColorMode(
-  paperSize: PrintPaperSize,
-  colorMode: PrintColorMode
-): PrintColorMode {
+export function effectiveColorMode(paperSize: PrintPaperSize, colorMode: PrintColorMode): PrintColorMode {
   return isThermalPaper(paperSize) ? 'mono' : colorMode;
 }
 
