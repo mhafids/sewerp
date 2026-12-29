@@ -1,0 +1,93 @@
+name: Test & Security Gate (All Checks)
+
+on:
+  workflow_call:
+  pull_request:
+    branches:
+      - main
+      - qa
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.0"
+
+jobs:
+  test-all:
+    name: Test All (Positive, Negative & Pentest)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sewerp
+          POSTGRES_PASSWORD: sewerp_ci_password
+          POSTGRES_DB: sewerp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U sewerp -d sewerp_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      APP_ENV: test
+      REQUIRE_DB_TESTS: "1"
+      TEST_DATABASE_URL: postgres://sewerp:sewerp_ci_password@127.0.0.1:5432/sewerp_test?sslmode=disable
+      APP_ACTIVE_KEK_VERSION: "1"
+      APP_KEK_V1: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      APP_BLIND_INDEX_SECRET: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go (from backend/go.mod)
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Backend gofmt & go vet
+        working-directory: backend
+        run: |
+          set -Eeuo pipefail
+          UNFORMATTED="$(gofmt -l cmd internal tests)"
+          if [[ -n "$UNFORMATTED" ]]; then
+            echo "::error::Unformatted Go files:"
+            echo "$UNFORMATTED"
+            exit 1
+          fi
+          go vet ./...
+
+      - name: Backend full test suite (unit, API, positive, negative & security)
+        working-directory: backend
+        run: |
+          set -Eeuo pipefail
+          go test -race -count=1 ./...
+
+      - name: Backend SAST (gosec) & CVE audit (govulncheck)
+        working-directory: backend
+        run: |
+          set -Eeuo pipefail
+          go install github.com/securego/gosec/v2/cmd/gosec@latest
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          gosec -severity medium -confidence medium ./...
+          govulncheck ./...
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  frontend-quality:
+    name: Frontend Quality Gate
+    # Pull requests are covered by the reusable workflow's own pull_request
+    # trigger; push/manual deploy runs inherit those event names here.
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/frontend-quality-gate.yml

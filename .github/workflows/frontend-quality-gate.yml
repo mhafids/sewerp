@@ -1,0 +1,86 @@
+name: Frontend Quality Gate
+
+on:
+  workflow_call:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.0"
+
+concurrency:
+  group: frontend-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-quality:
+    name: Format, Lint, Typecheck, Test, Build & E2E
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('frontend/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Prettier format check
+        working-directory: frontend
+        run: bun run format:check
+
+      - name: ESLint
+        working-directory: frontend
+        run: bun run lint
+
+      - name: Strict TypeScript typecheck
+        working-directory: frontend
+        run: bun run typecheck
+
+      - name: Unit tests with coverage
+        working-directory: frontend
+        run: bun run test:unit:coverage
+
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: bunx playwright install --with-deps chromium
+
+      - name: Production build & Playwright E2E smoke tests
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: http://127.0.0.1:8080
+        run: |
+          set -Eeuo pipefail
+          bun run test:e2e
+          [[ -f "dist/index.html" ]] || { echo "dist/index.html tidak ditemukan"; exit 1; }
+
+      - name: Upload frontend test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-quality-artifacts
+          path: |
+            frontend/coverage
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 7

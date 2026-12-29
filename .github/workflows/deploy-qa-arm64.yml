@@ -20,11 +20,6 @@ on:
         required: false
         default: true
         type: boolean
-      run_checks:
-        description: "Jalankan go vet dan bun run typecheck"
-        required: false
-        default: true
-        type: boolean
       deploy:
         description: "Lanjutkan deploy ke server QA (matikan untuk build-only)"
         required: false
@@ -49,7 +44,6 @@ jobs:
     outputs:
       target: ${{ steps.meta.outputs.target }}
       run_migrate: ${{ steps.meta.outputs.run_migrate }}
-      run_checks: ${{ steps.meta.outputs.run_checks }}
       should_deploy: ${{ steps.meta.outputs.should_deploy }}
       short_sha: ${{ steps.meta.outputs.short_sha }}
 
@@ -60,28 +54,30 @@ jobs:
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             TARGET="${{ inputs.target }}"
             RUN_MIGRATE="${{ inputs.run_migrate && '1' || '0' }}"
-            RUN_CHECKS="${{ inputs.run_checks && '1' || '0' }}"
             SHOULD_DEPLOY="${{ inputs.deploy && 'true' || 'false' }}"
           else
             TARGET="all"
             RUN_MIGRATE="1"
-            RUN_CHECKS="1"
             SHOULD_DEPLOY="true"
           fi
           SHORT_SHA="${GITHUB_SHA::7}"
           {
             echo "target=${TARGET}"
             echo "run_migrate=${RUN_MIGRATE}"
-            echo "run_checks=${RUN_CHECKS}"
             echo "should_deploy=${SHOULD_DEPLOY}"
             echo "short_sha=${SHORT_SHA}"
           } >> "$GITHUB_OUTPUT"
-          echo "Target=${TARGET}, RunMigrate=${RUN_MIGRATE}, RunChecks=${RUN_CHECKS}, Deploy=${SHOULD_DEPLOY}, SHA=${SHORT_SHA}"
+          echo "Target=${TARGET}, RunMigrate=${RUN_MIGRATE}, Deploy=${SHOULD_DEPLOY}, SHA=${SHORT_SHA}"
+
+  test-all:
+    name: Pre-Build Test & Security Gate
+    needs: meta
+    uses: ./.github/workflows/ci-test-gate.yml
 
   build-backend:
     name: Build Backend (linux/arm64)
     runs-on: ubuntu-latest
-    needs: meta
+    needs: [meta, test-all]
     if: needs.meta.outputs.target == 'all' || needs.meta.outputs.target == 'backend'
 
     steps:
@@ -100,12 +96,6 @@ jobs:
           set -Eeuo pipefail
           OUT="${RUNNER_TEMP}/release/backend"
           mkdir -p "$OUT"
-
-          if [[ "${{ needs.meta.outputs.run_checks }}" == "1" ]]; then
-            echo "::group::go vet ./..."
-            go vet ./...
-            echo "::endgroup::"
-          fi
 
           echo "::group::go build sewerp-app & sewerp-migrate (linux/arm64)"
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 GOFLAGS=-mod=readonly \
@@ -129,7 +119,7 @@ jobs:
   build-frontend:
     name: Build Frontend (SolidJS)
     runs-on: ubuntu-latest
-    needs: meta
+    needs: [meta, test-all]
     if: needs.meta.outputs.target == 'all' || needs.meta.outputs.target == 'frontend'
 
     steps:
@@ -152,19 +142,12 @@ jobs:
       - name: Build Frontend (Vite + SolidJS)
         working-directory: frontend
         env:
-          VITE_SENSITIVE_DATA_SECRET: ${{ secrets.VITE_SENSITIVE_DATA_SECRET }}
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: |
           set -Eeuo pipefail
           echo "::group::bun install --frozen-lockfile"
           bun install --frozen-lockfile
           echo "::endgroup::"
-
-          if [[ "${{ needs.meta.outputs.run_checks }}" == "1" ]]; then
-            echo "::group::bun run typecheck"
-            bun run typecheck || echo "::warning::bun run typecheck menemukan error TS pre-existing; lanjut ke vite build"
-            echo "::endgroup::"
-          fi
 
           echo "::group::bun run build"
           bun run build
