@@ -10,6 +10,7 @@ import (
 
 	"github.com/hikuga/sewerp/backend/internal/config"
 	"github.com/hikuga/sewerp/backend/internal/infrastructure/crypto"
+	"github.com/hikuga/sewerp/backend/tests/testdb"
 )
 
 func makeTestKey(t *testing.T) []byte {
@@ -22,8 +23,16 @@ func makeTestKey(t *testing.T) []byte {
 }
 
 func TestRotateDEKs_RewrapsWithActiveKEK(t *testing.T) {
+	if os.Getenv("TEST_DATABASE_URL") != "" || os.Getenv("DATABASE_URL") != "" || os.Getenv("REQUIRE_DB_TESTS") == "1" {
+		if err := testdb.Configure("database"); err != nil {
+			t.Fatalf("testdb.Configure: %v", err)
+		}
+	}
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
+		if os.Getenv("REQUIRE_DB_TESTS") == "1" {
+			t.Fatal("DATABASE_URL not set and REQUIRE_DB_TESTS=1")
+		}
 		t.Skip("DATABASE_URL not set; skipping integration test")
 	}
 

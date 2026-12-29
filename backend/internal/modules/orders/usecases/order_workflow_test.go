@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/joho/godotenv"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
 
@@ -31,6 +30,7 @@ import (
 	srguc "github.com/hikuga/sewerp/backend/internal/modules/surcharges/usecases"
 	sharedentities "github.com/hikuga/sewerp/backend/internal/shared/entities"
 	"github.com/hikuga/sewerp/backend/internal/shared/workingdays"
+	"github.com/hikuga/sewerp/backend/tests/testdb"
 )
 
 // workflowEnv holds the real DB-backed dependencies for the workflow unit
@@ -48,11 +48,7 @@ type workflowEnv struct {
 
 func setupWorkflowEnv(t *testing.T) workflowEnv {
 	t.Helper()
-	_ = godotenv.Load("../../../../.env")
-	_ = os.Setenv("APP_ENV", "test")
-	if os.Getenv("DATABASE_URL") == "" {
-		_ = os.Setenv("DATABASE_URL", "postgres://sewerp:sewerp_dev_password@127.0.0.1:5433/sewerp?sslmode=disable")
-	}
+	require.NoError(t, testdb.Configure("order_workflow"))
 	if os.Getenv("APP_KEK_V1") == "" {
 		_ = os.Setenv("APP_KEK_V1", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
 	}

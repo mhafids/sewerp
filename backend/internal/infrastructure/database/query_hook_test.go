@@ -12,6 +12,8 @@ import (
 	"github.com/uptrace/bun/dialect/pgdialect"
 	"github.com/uptrace/bun/driver/pgdriver"
 	"github.com/uptrace/bun/extra/bunotel"
+
+	"github.com/hikuga/sewerp/backend/tests/testdb"
 )
 
 // TestQueryLoggingHookNeverReturnsNilContext guards against the startup panic
@@ -29,8 +31,14 @@ func TestQueryLoggingHookNeverReturnsNilContext(t *testing.T) {
 // (OTEL_ENABLED=false), i.e. the noop global tracer. Any hook returning a nil
 // context makes bunotel's tracer.Start panic. Requires a reachable Postgres.
 func TestQueryHookChainWithoutOTelRegistrated(t *testing.T) {
+	if os.Getenv("TEST_DATABASE_URL") != "" || os.Getenv("DATABASE_URL") != "" || os.Getenv("REQUIRE_DB_TESTS") == "1" {
+		require.NoError(t, testdb.Configure("database"))
+	}
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
+		if os.Getenv("REQUIRE_DB_TESTS") == "1" {
+			t.Fatal("DATABASE_URL not set and REQUIRE_DB_TESTS=1")
+		}
 		t.Skip("DATABASE_URL not set; skipping DB-backed regression test")
 	}
 
