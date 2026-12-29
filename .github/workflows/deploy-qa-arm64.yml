@@ -36,6 +36,8 @@ permissions:
 env:
   TARGET_ARCH: arm64
   BUN_VERSION: "1.4.0"
+  # Local git hooks are not installed on CI runners.
+  HUSKY: "0"
 
 jobs:
   meta:

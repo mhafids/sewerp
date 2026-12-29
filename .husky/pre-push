@@ -1,0 +1,15 @@
+set -e
+
+root="$(git rev-parse --show-toplevel)"
+
+if [ "${SKIP_FRONTEND:-0}" != "1" ]; then
+  if [ -x "$root/frontend/node_modules/.bin/vitest" ]; then
+    ( cd "$root/frontend" && bun run quality:push )
+  else
+    echo "frontend dependencies are missing; skipping the frontend gate." >&2
+  fi
+fi
+
+if [ "${SKIP_BACKEND:-0}" != "1" ]; then
+  ( cd "$root/backend" && sh ./scripts/pre-push.sh )
+fi

@@ -37,6 +37,8 @@ env:
   TARGET_ARCH: amd64
   EXPECTED_ARCH: x86_64
   BUN_VERSION: "1.4.0"
+  # Local git hooks are not installed on CI runners.
+  HUSKY: "0"
 
 jobs:
   meta:

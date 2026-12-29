@@ -1,0 +1,9 @@
+root="$(git rev-parse --show-toplevel)"
+
+if [ ! -x "$root/frontend/node_modules/.bin/lint-staged" ]; then
+  echo "frontend dependencies are missing; skipping staged formatters and linters." >&2
+  exit 0
+fi
+
+cd "$root" || exit 1
+exec frontend/node_modules/.bin/lint-staged --config lint-staged.config.mjs

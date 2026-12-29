@@ -15,7 +15,9 @@
     "test:unit": "vitest run",
     "test:unit:coverage": "vitest run --coverage",
     "test:unit:watch": "vitest",
-    "test:e2e": "bun run build && playwright test"
+    "test:e2e": "bun run build && playwright test",
+    "quality:push": "bun run format:check && bun run lint && bun run typecheck && bun run test:unit",
+    "prepare": "cd .. && husky .husky"
   },
   "dependencies": {
     "@solidjs/router": "^0.13.6",
@@ -40,7 +42,9 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-solid": "^0.20.1",
     "globals": "^17.15.1",
+    "husky": "^9.1.7",
     "jsdom": "^24.1.0",
+    "lint-staged": "^17.7.1",
     "postcss": "^8.4.38",
     "prettier": "^3.10.3",
     "tailwindcss": "^3.4.4",

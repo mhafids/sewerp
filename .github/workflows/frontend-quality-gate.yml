@@ -13,6 +13,8 @@ permissions:
 
 env:
   BUN_VERSION: "1.4.0"
+  # Local git hooks are not installed on CI runners.
+  HUSKY: "0"
 
 concurrency:
   group: frontend-quality-${{ github.event.pull_request.number || github.ref }}
