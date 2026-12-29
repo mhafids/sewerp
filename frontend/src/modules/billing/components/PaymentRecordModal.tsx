@@ -26,7 +26,7 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
   const [amount, setAmount] = createSignal(remaining() > 0 ? remaining() : 0);
   const [method, setMethod] = createSignal<PaymentMethod>('manual_transfer');
   const [refNo, setRefNo] = createSignal('');
-  const [paymentDate, setPaymentDate] = createSignal(new Date().toISOString().split('T')[0]);
+  const [paymentDate, setPaymentDate] = createSignal(new Date().toISOString().slice(0, 10));
   const [proofPhotos, setProofPhotos] = createSignal<PaymentProofPhoto[]>([]);
   const [uploadingProof, setUploadingProof] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
@@ -179,7 +179,7 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
             />
           ) : (
             <div class="flex items-center justify-between p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 text-xs">
-              <span class="truncate font-medium text-emerald-900">{proofPhotos()[0].file_name}</span>
+              <span class="truncate font-medium text-emerald-900">{proofPhotos()[0]?.file_name ?? ''}</span>
               <button
                 type="button"
                 class="text-rose-600 font-semibold hover:underline ml-2 shrink-0"

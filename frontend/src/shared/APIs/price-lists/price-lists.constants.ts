@@ -1,4 +1,5 @@
 import { INITIAL_CUSTOMERS } from '../customers/customers.constants';
+import { at } from '@/shared/utils/at';
 import { generatePriceListCode } from '@/shared/utils/priceListCode';
 import type { PriceList, PriceListDetailItem } from './price-lists.types';
 
@@ -16,6 +17,8 @@ const SAMPLE_PDF_DATA_URL =
   'data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCg==';
 
 const AVAILABLE_CUSTOMERS = INITIAL_CUSTOMERS.slice(0, 8);
+const PRIMARY_CUSTOMER = at(AVAILABLE_CUSTOMERS, 0);
+const SECONDARY_CUSTOMER = at(AVAILABLE_CUSTOMERS, 1);
 
 const LARGE_DETAIL_ITEMS: PriceListDetailItem[] = Array.from({ length: 14 }, (_, idx) => {
   const basePrice = 75000 + idx * 5000;
@@ -81,9 +84,9 @@ const BASE_PRICE_LISTS: PriceList[] = [
     id: 'pl-001',
     code: generatePriceListCode(new Date('2026-11-05T09:00:00+07:00')),
     name: 'Daftar Harga Seragam Q4 2026',
-    customer_id: AVAILABLE_CUSTOMERS[0].id,
-    customer_name: AVAILABLE_CUSTOMERS[0].name,
-    customer_code: AVAILABLE_CUSTOMERS[0].code,
+    customer_id: PRIMARY_CUSTOMER.id,
+    customer_name: PRIMARY_CUSTOMER.name,
+    customer_code: PRIMARY_CUSTOMER.code,
     description: 'Kontrak harga pengadaan seragam & kaos event Q4 untuk PT Maju Jaya Garment.',
     status: 'active',
     items: LARGE_DETAIL_ITEMS,
@@ -94,9 +97,9 @@ const BASE_PRICE_LISTS: PriceList[] = [
     id: 'pl-002',
     code: generatePriceListCode(new Date('2026-11-12T11:00:00+07:00')),
     name: 'Harga Jersey Lari Nusantara 2026',
-    customer_id: AVAILABLE_CUSTOMERS[1].id,
-    customer_name: AVAILABLE_CUSTOMERS[1].name,
-    customer_code: AVAILABLE_CUSTOMERS[1].code,
+    customer_id: SECONDARY_CUSTOMER.id,
+    customer_name: SECONDARY_CUSTOMER.name,
+    customer_code: SECONDARY_CUSTOMER.code,
     description: 'Paket jersey dry-fit full printing sublimasi untuk event lari kuartalan.',
     status: 'active',
     items: [
@@ -145,7 +148,7 @@ const BASE_PRICE_LISTS: PriceList[] = [
 
 const GENERATED_PRICE_LISTS: PriceList[] = Array.from({ length: 23 }, (_, idx) => {
   const num = idx + 3;
-  const cust = AVAILABLE_CUSTOMERS[idx % AVAILABLE_CUSTOMERS.length];
+  const cust = at(AVAILABLE_CUSTOMERS, idx % AVAILABLE_CUSTOMERS.length);
   const isArchived = idx % 6 === 5;
   return {
     id: `pl-${String(num).padStart(3, '0')}`,

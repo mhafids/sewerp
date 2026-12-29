@@ -141,7 +141,7 @@ export function PaymentCreatePage() {
       return;
     }
 
-    const isoDate = paymentDate().toISOString().split('T')[0];
+    const isoDate = paymentDate().toISOString().slice(0, 10);
     const photo = proofPhotos()[0];
 
     try {
@@ -274,13 +274,13 @@ export function PaymentCreatePage() {
                       <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                           <img
-                            src={proofPhotos()[0].url}
+                            src={proofPhotos()[0]?.url ?? ''}
                             alt="Preview Bukti"
                             class="w-12 h-12 rounded-lg object-cover border border-emerald-300 shrink-0"
                           />
                           <div class="min-w-0">
                             <div class="text-xs font-semibold text-emerald-900 truncate">
-                              {proofPhotos()[0].file_name}
+                              {proofPhotos()[0]?.file_name ?? ''}
                             </div>
                             <div class="text-[11px] text-emerald-700">1/1 foto terunggah</div>
                           </div>

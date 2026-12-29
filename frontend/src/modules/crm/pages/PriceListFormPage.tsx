@@ -320,6 +320,7 @@ export function PriceListFormPage() {
     const position = sorted.findIndex((entry) => entry.index === tierIndex);
     if (position < 0) return '-';
     const current = sorted[position];
+    if (!current) return '-';
     const next = sorted[position + 1];
     return next ? `${current.tier.min_qty}–${next.tier.min_qty - 1}` : `${current.tier.min_qty}+`;
   };

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import {
   completeOrder,
   createOrder,
@@ -32,7 +33,7 @@ vi.mock('@/shared/APIs/client', async (importOriginal) => {
 const apiClientMock = vi.mocked(apiClient);
 
 function makeOrder(overrides: Partial<OrderRecord> = {}): OrderRecord {
-  const customer = INITIAL_CUSTOMERS[0];
+  const customer = at(INITIAL_CUSTOMERS, 0);
   const now = '2026-12-01T08:00:00.000Z';
   return {
     id: 'ord-1',
@@ -60,7 +61,7 @@ function makeOrder(overrides: Partial<OrderRecord> = {}): OrderRecord {
 }
 
 const validInput = {
-  customer_id: INITIAL_CUSTOMERS[0].id,
+  customer_id: at(INITIAL_CUSTOMERS, 0).id,
   name: 'Order Uji',
   deadline: '2026-12-31',
   shipping_fee: 0,
@@ -126,11 +127,11 @@ describe('Orders Zod Strict Schema & API wrappers', () => {
 
     const searched = await searchOrderCustomers('  ');
     expect(searched).toHaveLength(20);
-    expect(apiClientMock.mock.calls[0]?.[0]).toBe(API_ENDPOINTS.CUSTOMERS_SEARCH);
+    expect(at(apiClientMock.mock.calls, 0)?.[0]).toBe(API_ENDPOINTS.CUSTOMERS_SEARCH);
 
     const available = await fetchAvailableOrderCustomers();
     expect(available).toEqual([{ id: 'c-1', code: 'C1', name: 'Customer 1' }]);
-    expect(apiClientMock.mock.calls[1]?.[0]).toBe(API_ENDPOINTS.ORDERS_AVAILABLE_CUSTOMERS);
+    expect(at(apiClientMock.mock.calls, 1)?.[0]).toBe(API_ENDPOINTS.ORDERS_AVAILABLE_CUSTOMERS);
   });
 
   it('passes idempotency keys on create/update and validates input before calling the API', async () => {
@@ -141,14 +142,14 @@ describe('Orders Zod Strict Schema & API wrappers', () => {
     const second = await createOrder(validInput, 'idem-key-1');
     expect(first.id).toBe(second.id);
     expect(apiClientMock).toHaveBeenCalledTimes(2);
-    expect(apiClientMock.mock.calls[0]?.[0]).toBe(API_ENDPOINTS.ORDERS);
-    expect(apiClientMock.mock.calls[0]?.[1]?.headers).toEqual({ 'Idempotency-Key': 'idem-key-1' });
-    expect(apiClientMock.mock.calls[0]?.[1]?.method).toBe('POST');
+    expect(at(apiClientMock.mock.calls, 0)?.[0]).toBe(API_ENDPOINTS.ORDERS);
+    expect(at(apiClientMock.mock.calls, 0)?.[1]?.headers).toEqual({ 'Idempotency-Key': 'idem-key-1' });
+    expect(at(apiClientMock.mock.calls, 0)?.[1]?.method).toBe('POST');
 
     const updated = await updateOrder(order.id, validInput, 'idem-upd-1');
     expect(updated.id).toBe(order.id);
-    expect(apiClientMock.mock.calls[2]?.[0]).toBe(API_ENDPOINTS.ORDER_DETAIL(order.id));
-    expect(apiClientMock.mock.calls[2]?.[1]?.headers).toEqual({ 'Idempotency-Key': 'idem-upd-1' });
+    expect(at(apiClientMock.mock.calls, 2)?.[0]).toBe(API_ENDPOINTS.ORDER_DETAIL(order.id));
+    expect(at(apiClientMock.mock.calls, 2)?.[1]?.headers).toEqual({ 'Idempotency-Key': 'idem-upd-1' });
 
     await expect(createOrder({ ...validInput, deadline: '' })).rejects.toBeInstanceOf(ProblemDetailsException);
     expect(apiClientMock).toHaveBeenCalledTimes(3);
@@ -249,7 +250,7 @@ describe('Orders Zod Strict Schema & API wrappers', () => {
 
     const couriers = await fetchOrderCouriers();
     const afterShip = await shipOrder(created.id, {
-      courier_id: couriers[0].id,
+      courier_id: at(couriers, 0).id,
       weight_grams: 2500,
       length_cm: 40,
       width_cm: 30,
@@ -285,7 +286,7 @@ describe('Orders Zod Strict Schema & API wrappers', () => {
     const list = await fetchOrders({ page: 1, per_page: 10 });
     expect(list.data.length).toBe(10);
 
-    const pls = await fetchCustomerPriceLists(INITIAL_CUSTOMERS[0].id);
+    const pls = await fetchCustomerPriceLists(at(INITIAL_CUSTOMERS, 0).id);
     expect(pls.length).toBeGreaterThan(0);
   });
 });

@@ -111,7 +111,12 @@ export function OrderPaymentPage() {
       setSelectedAccountId('');
       return;
     }
-    setSelectedAccountId((accounts.find((acc) => acc.is_primary) ?? accounts[0]).id);
+    const primary = accounts.find((acc) => acc.is_primary) ?? accounts[0];
+    if (!primary) {
+      setSelectedAccountId('');
+      return;
+    }
+    setSelectedAccountId(primary.id);
   });
 
   const groupedGateways = createMemo(() => {
@@ -141,8 +146,9 @@ export function OrderPaymentPage() {
 
   createEffect(() => {
     const list = gateways();
-    if (list.length > 0 && !selectedGatewayId()) {
-      setSelectedGatewayId(list[0].id);
+    const firstGateway = list[0];
+    if (firstGateway && !selectedGatewayId()) {
+      setSelectedGatewayId(firstGateway.id);
     }
   });
 

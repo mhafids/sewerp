@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { at } from '@/shared/utils/at';
 import { clearSession, hasAnyPermission, hasPermission, setSessionUser } from '@/modules/auth/stores/session.store';
 import { resolveSidebarConfig } from '@/shared/constants/navigation';
 
@@ -66,6 +67,6 @@ describe('sidebar resolution', () => {
       ],
     });
     expect(resolved.sections).toHaveLength(1);
-    expect(resolved.sections[0].items.map((i) => i.id)).toEqual(['orders', 'customers']);
+    expect(at(resolved.sections, 0).items.map((i) => i.id)).toEqual(['orders', 'customers']);
   });
 });

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
@@ -133,7 +134,7 @@ describe('Price List & Surcharges Screens', () => {
   });
 
   it('renders PriceListDetailPage with Edit, Archive, Delete actions and >10 items infinite scroll', async () => {
-    renderWithProviders(`/price-lists/${INITIAL_PRICE_LISTS[0].id}`);
+    renderWithProviders(`/price-lists/${at(INITIAL_PRICE_LISTS, 0).id}`);
 
     expect(await screen.findByText('Detail Daftar Harga')).toBeInTheDocument();
     expect(await screen.findByText('Daftar Item (14)')).toBeInTheDocument();
@@ -154,7 +155,7 @@ describe('Price List & Surcharges Screens', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Tambah Biaya Tambahan' }));
     expect(await screen.findByText('Tambah Biaya tambahan')).toBeInTheDocument();
 
-    renderWithProviders(`/surcharges/${INITIAL_SURCHARGES[0].id}`);
+    renderWithProviders(`/surcharges/${at(INITIAL_SURCHARGES, 0).id}`);
     expect(await screen.findByText('Detail Biaya tambahan')).toBeInTheDocument();
     expect(await screen.findByText('Ukuran XXL')).toBeInTheDocument();
   });

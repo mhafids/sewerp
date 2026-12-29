@@ -38,16 +38,16 @@ import {
 import { formatDateTimeIndo } from '@/shared/utils/date';
 
 function courierInitials(name: string): string {
-  const parts = name.replace(/[&.]/g, ' ').trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
+  const parts = name.replace(/[&.]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  const first = parts[0] ?? '';
+  const second = parts[1] ?? '';
+  if (first && second) return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
   return name.slice(0, 2).toUpperCase();
 }
 
 export function CourierDetailPage() {
   const navigate = useNavigate();
-  const params = useParams();
+  const params = useParams<{ id: string }>();
 
   const courierId = () => params['id'];
   const courierQuery = createCourierDetailQuery(courierId);

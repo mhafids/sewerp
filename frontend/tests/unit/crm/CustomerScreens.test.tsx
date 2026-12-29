@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
@@ -108,7 +109,7 @@ describe('Customer Screens (List, Create/Edit, Detail)', () => {
   });
 
   it('loads existing customer in Edit mode and renders CustomerDetailPage', async () => {
-    renderWithProviders(`/customers/${INITIAL_CUSTOMERS[0].id}/edit`);
+    renderWithProviders(`/customers/${at(INITIAL_CUSTOMERS, 0).id}/edit`);
 
     expect(await screen.findByText('Edit Pelanggan')).toBeInTheDocument();
     const nameInput = screen.getByPlaceholderText('Contoh: PT Maju Jaya Garment') as HTMLInputElement;
@@ -117,7 +118,7 @@ describe('Customer Screens (List, Create/Edit, Detail)', () => {
     });
 
     // Render detail page
-    renderWithProviders(`/customers/${INITIAL_CUSTOMERS[0].id}`);
+    renderWithProviders(`/customers/${at(INITIAL_CUSTOMERS, 0).id}`);
     expect(await screen.findByText('Detail Pelanggan')).toBeInTheDocument();
     expect((await screen.findAllByText('Daftar Alamat (2)')).length).toBeGreaterThan(0);
     expect(screen.getByText('Alamat Utama')).toBeInTheDocument();

@@ -340,6 +340,7 @@ export function OrderFormPage() {
     }
     if (!selectedAddressId() || !addrs.some((a) => a.id === selectedAddressId())) {
       const def = addrs.find((a) => a.is_default) ?? addrs[0];
+      if (!def) return;
       setSelectedAddressId(def.id);
       setRateQuote(null);
       setSelectedRate(null);
@@ -362,7 +363,7 @@ export function OrderFormPage() {
       const addrs = customerAddresses();
       if (addrs.length > 0) {
         const def = addrs.find((a) => a.is_default) ?? addrs[0];
-        setSelectedAddressId(def.id);
+        if (def) setSelectedAddressId(def.id);
       }
     }
   };
@@ -390,8 +391,9 @@ export function OrderFormPage() {
       if (kalogSvcId) setSelectedServiceId(kalogSvcId);
     } else if (mode === 'manual') {
       const activeServices = (courier?.services ?? []).filter((s) => s.status === 'active');
-      if (activeServices.length === 1) {
-        setSelectedServiceId(activeServices[0].id);
+      const onlyService = activeServices[0];
+      if (activeServices.length === 1 && onlyService) {
+        setSelectedServiceId(onlyService.id);
       }
     }
   };
@@ -529,7 +531,8 @@ export function OrderFormPage() {
   // Sync tiered unit prices whenever an item is linked to a Price List item and its total qty changes
   const syncItemTierPriceIfLinked = (itemIdx: number) => {
     const item = items[itemIdx];
-    const plItem = getPriceListItem(item?.price_list_item_id);
+    if (!item) return;
+    const plItem = getPriceListItem(item.price_list_item_id);
     if (!plItem) return;
     const totalQty = item.sizes.reduce((sum, r) => sum + r.qty, 0);
     const tierPrice = resolveTierUnitPrice(plItem, Math.max(1, totalQty));
@@ -590,7 +593,9 @@ export function OrderFormPage() {
     const plItem = getPriceListItem(plItemId);
     if (!plItem) return;
 
-    const totalQty = items[itemIdx].sizes.reduce((sum, r) => sum + r.qty, 0);
+    const item = items[itemIdx];
+    if (!item) return;
+    const totalQty = item.sizes.reduce((sum, r) => sum + r.qty, 0);
     const tierPrice = resolveTierUnitPrice(plItem, Math.max(1, totalQty));
     const map = surchargeMap();
     const plPerItemIds = plItem.surcharge_ids.filter((sid) => map.get(sid)?.scope === 'per_item');

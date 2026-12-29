@@ -1,9 +1,10 @@
 import { vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import { DEFAULT_SIDEBAR_CONFIG } from '@/shared/constants';
 import { INITIAL_CUSTOMERS, type OrderPaymentLog, type OrderRecord } from '@/shared/APIs';
 
 function makeOrder(overrides: Partial<OrderRecord> & Pick<OrderRecord, 'id' | 'code' | 'name'>): OrderRecord {
-  const customer = INITIAL_CUSTOMERS[0];
+  const customer = at(INITIAL_CUSTOMERS, 0);
   const grandTotal = overrides.grand_total ?? 500_000;
   const paidAmount = overrides.paid_amount ?? 0;
   const now = '2026-12-01T08:00:00.000Z';

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { at } from '@/shared/utils/at';
 import { installPriceListAndSurchargeFetchMock } from './mockPriceListFetch';
 import {
   archivePriceList,
@@ -43,7 +44,7 @@ describe('Price Lists & Surcharges Zod Strict Schema & Constant API', () => {
   it('rejects unknown keys via .strict() on priceListFormSchema and surchargeFormSchema', () => {
     const plRes = priceListFormSchema.safeParse({
       code: 'PL6144C9B',
-      customer_id: INITIAL_CUSTOMERS[0].id,
+      customer_id: at(INITIAL_CUSTOMERS, 0).id,
       name: 'Harga Uji',
       status: 'active',
       extra_field: 'not-allowed',
@@ -78,7 +79,7 @@ describe('Price Lists & Surcharges Zod Strict Schema & Constant API', () => {
   it('rejects duplicate SKU across items and duplicate surcharge_ids within one item', () => {
     const dupSku = priceListFormSchema.safeParse({
       code: 'PL6144C9B',
-      customer_id: INITIAL_CUSTOMERS[0].id,
+      customer_id: at(INITIAL_CUSTOMERS, 0).id,
       name: 'Harga Duplikat SKU',
       status: 'active',
       items: [
@@ -102,7 +103,7 @@ describe('Price Lists & Surcharges Zod Strict Schema & Constant API', () => {
 
     const dupSrg = priceListFormSchema.safeParse({
       code: 'PL6144C9B',
-      customer_id: INITIAL_CUSTOMERS[0].id,
+      customer_id: at(INITIAL_CUSTOMERS, 0).id,
       name: 'Harga Duplikat Surcharge',
       status: 'active',
       items: [
@@ -121,7 +122,7 @@ describe('Price Lists & Surcharges Zod Strict Schema & Constant API', () => {
   it('rejects overlapping min_qty tiers and requires a min_qty 1 tier', () => {
     const basePayload = {
       code: 'PL6144C9B',
-      customer_id: INITIAL_CUSTOMERS[0].id,
+      customer_id: at(INITIAL_CUSTOMERS, 0).id,
       name: 'Harga Tier Uji',
       status: 'active' as const,
       items: [
@@ -200,7 +201,7 @@ describe('Price Lists & Surcharges Zod Strict Schema & Constant API', () => {
     const key = '01955555-5555-7555-8555-555555555555';
     const payload = {
       code: generatePriceListCode(),
-      customer_id: INITIAL_CUSTOMERS[0].id,
+      customer_id: at(INITIAL_CUSTOMERS, 0).id,
       name: 'Harga Idempotent',
       description: 'Uji idempotency',
       status: 'active' as const,

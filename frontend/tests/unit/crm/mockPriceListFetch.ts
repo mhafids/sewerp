@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import {
   INITIAL_CUSTOMERS,
   INITIAL_PRICE_LISTS,
@@ -120,11 +121,11 @@ export function installPriceListAndSurchargeFetchMock() {
       const sub = parts[6];
       const idx = customers.findIndex((c) => c.id === id);
       if (idx === -1) return jsonResp(404, { title: 'Not Found', status: 404 });
-      if (method === 'GET') return jsonResp(200, { data: customers[idx] });
+      if (method === 'GET') return jsonResp(200, { data: at(customers, idx) });
       if (method === 'PUT') {
         const input = JSON.parse(String(init?.body || '{}'));
         const updated = {
-          ...customers[idx],
+          ...at(customers, idx),
           ...input,
           addresses: (input.addresses || []).map((a: any, addrIdx: number) => ({
             ...a,
@@ -137,8 +138,8 @@ export function installPriceListAndSurchargeFetchMock() {
       }
       if (method === 'PATCH' && sub === 'archive') {
         const { archived } = JSON.parse(String(init?.body || '{}'));
-        customers[idx] = { ...customers[idx], status: archived ? 'archived' : 'active' };
-        return jsonResp(200, { data: customers[idx] });
+        customers[idx] = { ...at(customers, idx), status: archived ? 'archived' : 'active' };
+        return jsonResp(200, { data: at(customers, idx) });
       }
       if (method === 'DELETE') {
         customers = customers.filter((c) => c.id !== id);
@@ -242,7 +243,7 @@ export function installPriceListAndSurchargeFetchMock() {
     // PriceLists create
     if (path === '/api/v1/crm/price-lists' && method === 'POST') {
       const input = JSON.parse(String(init?.body || '{}'));
-      const cust = INITIAL_CUSTOMERS.find((c) => c.id === input.customer_id) || INITIAL_CUSTOMERS[0];
+      const cust = INITIAL_CUSTOMERS.find((c) => c.id === input.customer_id) ?? at(INITIAL_CUSTOMERS, 0);
       const now = new Date().toISOString();
       const created: PriceList = {
         ...input,
@@ -270,10 +271,10 @@ export function installPriceListAndSurchargeFetchMock() {
       const idx = priceLists.findIndex((p) => p.id === id);
       if (idx === -1) return jsonResp(404, { title: 'Not Found', status: 404 });
 
-      if (method === 'GET') return jsonResp(200, { data: priceLists[idx] });
+      if (method === 'GET') return jsonResp(200, { data: at(priceLists, idx) });
       if (method === 'PUT') {
         const input = JSON.parse(String(init?.body || '{}'));
-        const updated = { ...priceLists[idx], ...input, updated_at: new Date().toISOString() };
+        const updated = { ...at(priceLists, idx), ...input, updated_at: new Date().toISOString() };
         priceLists[idx] = updated;
         const body = { data: updated };
         if (idempKey) idempCache.set(`${method}:${path}:${idempKey}`, { status: 200, body });
@@ -281,8 +282,8 @@ export function installPriceListAndSurchargeFetchMock() {
       }
       if (method === 'PATCH' && sub === 'archive') {
         const { archived } = JSON.parse(String(init?.body || '{}'));
-        priceLists[idx] = { ...priceLists[idx], status: archived ? 'archived' : 'active' };
-        return jsonResp(200, { data: priceLists[idx] });
+        priceLists[idx] = { ...at(priceLists, idx), status: archived ? 'archived' : 'active' };
+        return jsonResp(200, { data: at(priceLists, idx) });
       }
       if (method === 'DELETE') {
         priceLists = priceLists.filter((p) => p.id !== id);

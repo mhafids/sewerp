@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 
 vi.mock('@/shared/APIs/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/shared/APIs/client')>();
@@ -64,7 +65,7 @@ describe('site settings API and validation', () => {
     await expect(updateSiteSettings({ company_name: '  PT Baru  ', email: '' } as never)).resolves.toEqual({
       company_name: 'PT Baru',
     });
-    const [, options] = apiClientMock.mock.calls[0]!;
+    const [, options] = at(apiClientMock.mock.calls, 0)!;
     expect(options?.method).toBe('PUT');
     expect(JSON.parse(String(options?.body))).toMatchObject({ company_name: 'PT Baru' });
   });
@@ -86,7 +87,7 @@ describe('site settings API and validation', () => {
     apiClientMock.mockResolvedValueOnce({ data: { company_name: 'Logo' } as never });
     const valid = new File(['png'], 'logo.png', { type: 'image/png' });
     await expect(uploadSiteLogo('wide', valid)).resolves.toEqual({ company_name: 'Logo' });
-    const [url, options] = apiClientMock.mock.calls[0]!;
+    const [url, options] = at(apiClientMock.mock.calls, 0)!;
     expect(url).toBe(API_ENDPOINTS.SITE_SETTINGS_LOGO('wide'));
     expect(options?.method).toBe('POST');
     expect(options?.body).toBeInstanceOf(FormData);
@@ -194,7 +195,7 @@ describe('notifications, navigation, reporting, production, and QC APIs', () => 
     });
     expect(clickSpy).toHaveBeenCalledTimes(1);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:xlsx');
-    const fetchCall = vi.mocked(fetch).mock.calls[0];
+    const fetchCall = at(vi.mocked(fetch).mock.calls, 0);
     expect(String(fetchCall[0])).toContain('search=budi');
     expect(String(fetchCall[0])).toContain('margin_percent=25');
     expect(fetchCall[1]?.headers).toEqual({ Authorization: 'Bearer token-xlsx' });

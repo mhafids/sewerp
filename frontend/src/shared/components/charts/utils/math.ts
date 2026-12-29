@@ -106,17 +106,20 @@ export function bandScale(
 
 export function buildPolylinePath(points: Point2D[], smooth = false): string {
   if (points.length === 0) return '';
-  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+  const firstPoint = points[0];
+  if (!firstPoint) return '';
+  if (points.length === 1) return `M ${firstPoint.x} ${firstPoint.y}`;
   if (!smooth || points.length === 2) {
     return points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
   }
 
-  let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+  let d = `M ${firstPoint.x.toFixed(2)} ${firstPoint.y.toFixed(2)}`;
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[Math.max(0, i - 1)];
     const p1 = points[i];
     const p2 = points[i + 1];
     const p3 = points[Math.min(points.length - 1, i + 2)];
+    if (!p0 || !p1 || !p2 || !p3) continue;
 
     const cp1x = p1.x + (p2.x - p0.x) / 6;
     const cp1y = p1.y + (p2.y - p0.y) / 6;
@@ -133,6 +136,7 @@ export function buildAreaPath(points: Point2D[], baselineY: number, smooth = fal
   const line = buildPolylinePath(points, smooth);
   const last = points[points.length - 1];
   const first = points[0];
+  if (!last || !first) return '';
   return `${line} L ${last.x.toFixed(2)} ${baselineY.toFixed(2)} L ${first.x.toFixed(2)} ${baselineY.toFixed(2)} Z`;
 }
 

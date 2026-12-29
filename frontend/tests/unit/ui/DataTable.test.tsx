@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import { render, fireEvent, screen } from '@solidjs/testing-library';
 import { DataTable, type ColumnDef } from '@/shared/components/ui/table';
 
@@ -78,7 +79,7 @@ describe('DataTable & TableSkeleton', () => {
 
     // Expand first row
     const expandBtns = screen.getAllByLabelText('Lihat detail baris');
-    await fireEvent.click(expandBtns[0]);
+    await fireEvent.click(at(expandBtns, 0));
     expect(screen.getByText('Detail: ORD-001')).toBeInTheDocument();
 
     // Sort by Total

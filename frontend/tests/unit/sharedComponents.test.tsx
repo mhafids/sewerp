@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { CurrencyText } from '@/shared/components/typography/CurrencyText';
@@ -134,7 +135,7 @@ describe('AdaptiveSheetModal', () => {
     expect(onSecond).toHaveBeenCalledTimes(1);
 
     const overlays = openContainer.querySelectorAll('.fixed.inset-0');
-    fireEvent.click(overlays[0]);
+    fireEvent.click(at(Array.from(overlays), 0));
     expect(onFirst).toHaveBeenCalledTimes(1);
     unmountOpen();
   });

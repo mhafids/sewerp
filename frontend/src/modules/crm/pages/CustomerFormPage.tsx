@@ -159,8 +159,9 @@ export function CustomerFormPage() {
       produce((draft) => {
         const targetWasDefault = draft[index]?.is_default;
         draft.splice(index, 1);
-        if (targetWasDefault && draft.length > 0 && !draft.some((a) => a.is_default)) {
-          draft[0].is_default = true;
+        const firstAddress = draft[0];
+        if (targetWasDefault && firstAddress && !draft.some((a) => a.is_default)) {
+          firstAddress.is_default = true;
         }
       })
     );

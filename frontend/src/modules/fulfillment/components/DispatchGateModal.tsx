@@ -160,6 +160,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
 
     for (let i = 0; i < shipments().length; i++) {
       const s = shipments()[i];
+      if (!s) continue;
       if (s.delivery_method === 'third_party_courier') {
         if (s.tracking_number.trim().length < 4) {
           toast.error('Validasi Gagal', `Pengiriman #${i + 1}: Nomor Resi / AWB wajib diisi (minimal 4 karakter).`);

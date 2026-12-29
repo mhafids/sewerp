@@ -1,3 +1,5 @@
+import { at } from '@/shared/utils/at';
+
 export type PrintPaperSize = 'A4' | 'A5' | '58mm' | '80mm' | 'label' | '50x80mm';
 
 export type PrintColorMode = 'color' | 'mono';
@@ -59,7 +61,7 @@ export function isPrintColorMode(value: unknown): value is PrintColorMode {
 }
 
 export function printPaperOption(paperSize: PrintPaperSize): PrintPaperOption {
-  return PRINT_PAPER_OPTIONS.find((opt) => opt.value === paperSize) ?? PRINT_PAPER_OPTIONS[0];
+  return PRINT_PAPER_OPTIONS.find((opt) => opt.value === paperSize) ?? at(PRINT_PAPER_OPTIONS, 0);
 }
 
 export function isThermalPaper(paperSize: PrintPaperSize): boolean {

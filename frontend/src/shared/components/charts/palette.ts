@@ -1,3 +1,5 @@
+import { at } from '@/shared/utils/at';
+
 export const SEWERP_CHART_PALETTE = [
   '#3F6F34', // matcha-600 (Primary)
   '#D9537C', // sakura-500 (Secondary)
@@ -11,5 +13,5 @@ export const SEWERP_CHART_PALETTE = [
 
 export function resolveChartColor(color?: string, index = 0): string {
   if (color && color.trim().length > 0) return color;
-  return SEWERP_CHART_PALETTE[Math.abs(index) % SEWERP_CHART_PALETTE.length];
+  return at(SEWERP_CHART_PALETTE, Math.abs(index) % SEWERP_CHART_PALETTE.length);
 }

@@ -1,3 +1,4 @@
+import { at } from '@/shared/utils/at';
 import type { Customer } from './customers.types';
 
 function generateUuidV7(timestampMs = Date.now()): string {
@@ -12,8 +13,8 @@ function generateUuidV7(timestampMs = Date.now()): string {
   bytes[4] = Number((ts >> 8n) & 0xffn);
   bytes[5] = Number(ts & 0xffn);
 
-  bytes[6] = (bytes[6] & 0x0f) | 0x70;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x70;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
 
   const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
@@ -217,10 +218,10 @@ const GENERATED_STATUSES = ['active', 'active', 'active', 'active', 'archived', 
 
 const GENERATED_CUSTOMERS: Customer[] = Array.from({ length: 300 - BASE_CUSTOMERS.length }, (_, idx) => {
   const num = BASE_CUSTOMERS.length + idx + 1;
-  const loc = GENERATED_CITIES[idx % GENERATED_CITIES.length];
-  const loc2 = GENERATED_CITIES[(idx + 3) % GENERATED_CITIES.length];
-  const category = GENERATED_CATEGORIES[idx % GENERATED_CATEGORIES.length];
-  const status = GENERATED_STATUSES[idx % GENERATED_STATUSES.length];
+  const loc = at(GENERATED_CITIES, idx % GENERATED_CITIES.length);
+  const loc2 = at(GENERATED_CITIES, (idx + 3) % GENERATED_CITIES.length);
+  const category = at(GENERATED_CATEGORIES, idx % GENERATED_CATEGORIES.length);
+  const status = at(GENERATED_STATUSES, idx % GENERATED_STATUSES.length);
   const phoneSuffix = String(10000000 + num).padStart(8, '0');
   const isMulti = idx % 3 === 0;
 

@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import { at } from '@/shared/utils/at';
 import { Package, Plus, Trash2, CheckCircle2, AlertTriangle, MoreVertical } from 'lucide-solid';
 import {
   AppShell,
@@ -70,7 +71,7 @@ const DEMO_ORDERS: DemoOrder[] = [
 ];
 
 const ALL_DEMO_ORDERS: DemoOrder[] = Array.from({ length: 45 }, (_, idx) => {
-  const base = DEMO_ORDERS[idx % DEMO_ORDERS.length];
+  const base = at(DEMO_ORDERS, idx % DEMO_ORDERS.length);
   return {
     id: String(idx + 1),
     orderNumber: `${base.orderNumber.slice(0, 8)}${String(idx + 1).padStart(2, '0')}`,

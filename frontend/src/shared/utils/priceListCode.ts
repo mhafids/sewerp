@@ -12,7 +12,7 @@ export function generatePriceListCode(date: Date = new Date()): string {
   if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.getRandomValues === 'function') {
     const buf = new Uint32Array(1);
     globalThis.crypto.getRandomValues(buf);
-    randomValue = buf[0] % 1000;
+    randomValue = (buf[0] ?? 0) % 1000;
   }
   const random3 = String(randomValue).padStart(3, '0');
   const encoded = Number(`${yyyymm}${random3}`).toString(32).toUpperCase();

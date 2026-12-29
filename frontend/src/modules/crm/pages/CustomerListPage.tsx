@@ -558,13 +558,15 @@ export function CustomerListPage() {
                       <span class="truncate">{row.email}</span>
                     </div>
                   </Show>
-                  <Show when={isFieldVisible('defaultAddress') && defAddr}>
-                    <div class="flex items-start gap-1.5">
-                      <MapPin class="w-3.5 h-3.5 text-matcha-600 shrink-0 mt-0.5" />
-                      <span class="line-clamp-2">
-                        {defAddr.label}: {defAddr.street}, {defAddr.city}
-                      </span>
-                    </div>
+                  <Show when={isFieldVisible('defaultAddress') ? defAddr : undefined}>
+                    {(addr) => (
+                      <div class="flex items-start gap-1.5">
+                        <MapPin class="w-3.5 h-3.5 text-matcha-600 shrink-0 mt-0.5" />
+                        <span class="line-clamp-2">
+                          {addr().label}: {addr().street}, {addr().city}
+                        </span>
+                      </div>
+                    )}
                   </Show>
                   <div class="flex items-center gap-2 pt-1">
                     <Show when={isFieldVisible('category')}>

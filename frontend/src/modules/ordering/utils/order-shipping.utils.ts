@@ -86,7 +86,8 @@ export function matchKalogDestinationCode(
     .map((d) => ({ option: d, norm: normalizeCityName(d.label) }))
     .filter(({ norm }) => norm.length > 0 && (target.includes(norm) || norm.includes(target)))
     .sort((a, b) => b.norm.length - a.norm.length);
-  if (substringMatches.length > 0) return substringMatches[0].option.code;
+  const bestSubstring = substringMatches[0];
+  if (bestSubstring) return bestSubstring.option.code;
 
   const firstToken = target.split(' ')[0];
   if (firstToken && firstToken.length >= 3) {

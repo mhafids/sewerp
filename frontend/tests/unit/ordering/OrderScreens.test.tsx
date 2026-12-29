@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
@@ -103,7 +104,7 @@ describe('Order Screens (List, Create/Edit, Detail, Payment)', () => {
     const bayarBtns = screen.getAllByRole('button', { name: 'Bayar' });
     expect(bayarBtns.length).toBeGreaterThan(0);
 
-    await fireEvent.click(bayarBtns[0]);
+    await fireEvent.click(at(bayarBtns, 0));
     expect(await screen.findByText('Pembayaran Pesanan')).toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import {
   belibayarLinkPayloadSchema,
   belibayarPaymentPayloadSchema,
@@ -67,7 +68,7 @@ describe('Billing, Belibayar & Payment Gateway — Positive, Negative & Security
     });
 
     expect(res.id).toBe('pay-001');
-    const [, init] = fetchSpy.mock.calls[0];
+    const [, init] = at(fetchSpy.mock.calls, 0);
     const headers = init?.headers as Headers;
     expect(headers.get('Idempotency-Key')).toBeTruthy();
   });
@@ -126,7 +127,7 @@ describe('Billing, Belibayar & Payment Gateway — Positive, Negative & Security
     );
 
     expect(payment.gateway_status).toBe('pending');
-    const [url, init] = fetchSpy.mock.calls[0];
+    const [url, init] = at(fetchSpy.mock.calls, 0);
     expect(String(url)).toContain('/api/v1/billing/belibayar/payments');
     expect((init?.headers as Headers).get('Idempotency-Key')).toBe('idem-001');
   });
@@ -247,7 +248,7 @@ describe('Billing, Belibayar & Payment Gateway — Positive, Negative & Security
       );
 
     await fetchPaymentGateways({ page: 1, per_page: 50, channel_type: 'qris', status: 'active' });
-    const [listUrl] = fetchSpy.mock.calls[0];
+    const [listUrl] = at(fetchSpy.mock.calls, 0);
     expect(String(listUrl)).toContain('per_page=50');
     expect(String(listUrl)).toContain('channel_type=qris');
 
@@ -260,6 +261,6 @@ describe('Billing, Belibayar & Payment Gateway — Positive, Negative & Security
       fee_bearer: 'customer',
     });
     expect(feeUpdated.fee_flat).toBe(500);
-    expect(String(fetchSpy.mock.calls[2][0])).toContain('/payment-gateways/gw-1/fee');
+    expect(String(at(fetchSpy.mock.calls, 2)[0])).toContain('/payment-gateways/gw-1/fee');
   });
 });

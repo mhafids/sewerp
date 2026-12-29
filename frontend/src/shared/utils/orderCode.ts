@@ -6,7 +6,7 @@ const BASE32_DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUV';
  */
 export function encodeOrderCodePayload(payloadDigits: string): string {
   let n = BigInt(payloadDigits);
-  if (n <= 0n) return BASE32_DIGITS[0];
+  if (n <= 0n) return BASE32_DIGITS.charAt(0);
   let out = '';
   while (n > 0n) {
     out = BASE32_DIGITS[Number(n % 32n)] + out;

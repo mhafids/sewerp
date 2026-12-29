@@ -34,7 +34,7 @@ interface OrderFormState {
 const defaultDeadline = () => {
   const d = new Date();
   d.setDate(d.getDate() + 7);
-  return d.toISOString().split('T')[0];
+  return d.toISOString().slice(0, 10);
 };
 
 const [orderForm, setOrderForm] = createStore<OrderFormState>({

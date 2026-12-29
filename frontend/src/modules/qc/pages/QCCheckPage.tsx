@@ -71,10 +71,16 @@ export function QCCheckPage() {
       return;
     }
 
+    const productionId = params['id'];
+    if (!productionId) {
+      toast.error('Gagal', 'ID produksi tidak ditemukan pada tautan.');
+      return;
+    }
+
     setLoading(true);
     try {
       await qcService.submitCheck({
-        production_id: params['id'],
+        production_id: productionId,
         quantity_checked: totalBatch(),
         quantity_passed: passedQty(),
         quantity_failed: failedQty(),

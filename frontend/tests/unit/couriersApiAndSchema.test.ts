@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from '@/shared/utils/at';
 import {
   createMultiPackageShipmentsPayloadSchema,
   fetchAllShipments,
@@ -118,7 +119,7 @@ function installCourierFetchMock() {
       }
       const body = JSON.parse(String(init?.body || '{}'));
       const updated: Courier = {
-        ...couriers[idx],
+        ...at(couriers, idx),
         status: body.status,
         updated_at: new Date().toISOString(),
       };
@@ -198,11 +199,11 @@ describe('Couriers Zod Schema & REST API', () => {
 
   it('returns null for unknown courier detail', async () => {
     expect(await fetchCourierById('tidak-ada')).toBeNull();
-    expect(await fetchCourierById(INITIAL_COURIERS[0].id)).toMatchObject({ code: 'JNE' });
+    expect(await fetchCourierById(at(INITIAL_COURIERS, 0).id)).toMatchObject({ code: 'JNE' });
   });
 
   it('lists only ongoing shipments per courier (status terakhir saja)', async () => {
-    const jneId = INITIAL_COURIERS[0].id;
+    const jneId = at(INITIAL_COURIERS, 0).id;
     const res = await fetchCourierShipments(jneId);
     expect(res.meta?.total).toBe(3);
     for (const shipment of res.data) {
@@ -227,11 +228,14 @@ describe('Couriers Zod Schema & REST API', () => {
 
   it('returns ongoing shipment counts per courier', async () => {
     const counts = await fetchCourierOngoingCounts();
-    const jneId = INITIAL_COURIERS[0].id;
+    const jneId = at(INITIAL_COURIERS, 0).id;
     expect(counts[jneId]).toBe(3); // in_transit + out_for_delivery + pending_pickup
 
     // Kurir tanpa pengiriman berjalan tidak punya entri (0 di sisi UI)
-    const grabId = INITIAL_COURIERS.find((c) => c.code === 'GRB')!.id;
+    const grabId = at(
+      INITIAL_COURIERS.filter((c) => c.code === 'GRB'),
+      0
+    ).id;
     expect(counts[grabId] ?? 0).toBe(0); // satu-satunya shipment sudah delivered
   });
 
@@ -245,7 +249,7 @@ describe('Couriers Zod Schema & REST API', () => {
   it('requires AWB and 1-5 receipt photos for third_party_courier', () => {
     const baseItem = {
       delivery_method: 'third_party_courier' as const,
-      courier_id: INITIAL_COURIERS[0].id,
+      courier_id: at(INITIAL_COURIERS, 0).id,
       tracking_number: 'JNE2606123456',
       recipient_name: 'Toko Kaos',
       destination: 'Bandung',
@@ -289,7 +293,10 @@ describe('Couriers Zod Schema & REST API', () => {
   });
 
   it('toggles courier status and updates updated_at', async () => {
-    const target = INITIAL_COURIERS.find((c) => c.code === 'JNE')!;
+    const target = at(
+      INITIAL_COURIERS.filter((c) => c.code === 'JNE'),
+      0
+    );
     const updated = await updateCourierStatus(target.id, { status: 'inactive' });
     expect(updated.status).toBe('inactive');
     expect(updated.updated_at >= target.updated_at).toBe(true);
@@ -300,7 +307,7 @@ describe('Couriers Zod Schema & REST API', () => {
   });
 
   it('updates shipment AWB and receipt photos via PATCH /receipt', async () => {
-    const target = INITIAL_COURIER_SHIPMENTS[0];
+    const target = at(INITIAL_COURIER_SHIPMENTS, 0);
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -334,7 +341,7 @@ describe('Couriers Zod Schema & REST API', () => {
     });
     expect(updated.tracking_number).toBe('JNE9999999999');
     expect(updated.receipt_photos).toHaveLength(1);
-    expect(String(fetchSpy.mock.calls[0][0])).toContain(`/api/v1/fulfillment/shipments/${target.id}/receipt`);
+    expect(String(at(fetchSpy.mock.calls, 0)[0])).toContain(`/api/v1/fulfillment/shipments/${target.id}/receipt`);
   });
 
   it('semua order_number mengikuti format ORD + Base32', () => {
@@ -363,7 +370,7 @@ describe('Couriers Zod Schema & REST API', () => {
     });
 
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const calledUrl = String(fetchSpy.mock.calls[0][0]);
+    const calledUrl = String(at(fetchSpy.mock.calls, 0)[0]);
     const url = new URL(calledUrl, 'http://localhost');
     expect(url.pathname).toBe('/api/v1/fulfillment/shipments');
     expect(url.searchParams.get('search')).toBe('JNE2606');

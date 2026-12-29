@@ -35,10 +35,10 @@ import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
 import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
 
 function courierInitials(name: string): string {
-  const parts = name.replace(/[&.]/g, ' ').trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
+  const parts = name.replace(/[&.]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  const first = parts[0] ?? '';
+  const second = parts[1] ?? '';
+  if (first && second) return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
   return name.slice(0, 2).toUpperCase();
 }
 
