@@ -24,7 +24,7 @@ export function MobileHeader(props: MobileHeaderProps) {
         <button
           type="button"
           aria-label="Buka Menu Navigasi"
-          onClick={props.onOpenMenu}
+          onClick={() => props.onOpenMenu()}
           class="w-11 h-11 -ml-1 rounded-xl hover:bg-matcha-50 inline-flex items-center justify-center shrink-0"
         >
           <Menu class="w-5 h-5" />

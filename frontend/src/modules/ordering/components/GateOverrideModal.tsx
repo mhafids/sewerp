@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { useToast } from '@/shared/hooks/useToast';
 import { orderService } from '../services/order.service';
 import { ShieldAlert } from '@/shared/components/icons';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface GateOverrideModalProps {
   isOpen: boolean;
@@ -31,8 +32,8 @@ export function GateOverrideModal(props: GateOverrideModalProps) {
       toast.success('Akses Dibuka', `Pembukaan paksa berhasil dicatat untuk pesanan #${props.orderNumber}.`);
       props.onSuccess();
       props.onClose();
-    } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal membuka paksa.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal membuka paksa.'));
     } finally {
       setLoading(false);
     }

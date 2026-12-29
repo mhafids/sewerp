@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, Show } from 'solid-js';
+import { createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 
@@ -43,7 +43,7 @@ export function CameraBarcodeScannerModal(props: CameraBarcodeScannerModalProps)
     }
   };
 
-  props.ref?.({ startCamera, stopCamera });
+  untrack(() => props.ref?.({ startCamera, stopCamera }));
   onCleanup(stopCamera);
 
   const submitCode = () => {

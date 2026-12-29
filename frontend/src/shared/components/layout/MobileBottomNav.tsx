@@ -35,7 +35,7 @@ export function MobileBottomNav(props: MobileBottomNavProps) {
       </A>
       <button
         type="button"
-        onClick={props.onOpenMenu}
+        onClick={() => props.onOpenMenu()}
         class="min-w-[48px] h-[52px] flex-1 flex flex-col items-center justify-center gap-0.5 text-xs text-[#435246]"
       >
         <Menu class="w-4 h-4 shrink-0" />

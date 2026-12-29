@@ -85,7 +85,7 @@ export function PriceListFormPage() {
   );
 
   // Lane 1: Main Information
-  const [, setCode] = createSignal(generatePriceListCode());
+  const [_code, setCode] = createSignal(generatePriceListCode());
   const [customerId, setCustomerId] = createSignal('');
   const [name, setName] = createSignal('');
   const [status, setStatus] = createSignal<PriceListStatus>('active');

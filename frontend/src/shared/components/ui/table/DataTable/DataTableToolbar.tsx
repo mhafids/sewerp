@@ -8,10 +8,10 @@ import type { DataTableProps } from './types';
 import { getColumnId } from './utils';
 
 export function DataTableToolbar<T>(props: DataTableProps<T> & { state: DataTableState<T> }) {
-  const state = props.state;
+  const state = () => props.state;
 
   return (
-    <Show when={state.showToolbar()}>
+    <Show when={state().showToolbar()}>
       <div class={cn('flex flex-wrap items-center justify-between gap-2.5 min-w-0', props.classNames?.toolbar)}>
         <Show when={props.mobileToolbar}>
           <div class="w-full md:hidden space-y-2">{props.mobileToolbar}</div>
@@ -19,16 +19,16 @@ export function DataTableToolbar<T>(props: DataTableProps<T> & { state: DataTabl
         <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
           <Show when={props.searchable}>
             <SearchInput
-              value={state.activeSearch()}
+              value={state().activeSearch()}
               placeholder={props.searchPlaceholder ?? 'Cari data...'}
-              onSearch={state.handleSearch}
+              onSearch={state().handleSearch}
               class="w-full sm:w-64"
             />
           </Show>
-          <Show when={props.selectable && state.selectedRows().length > 0 && props.bulkActions}>
+          <Show when={props.selectable && state().selectedRows().length > 0 && props.bulkActions}>
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-matcha-100/80 border border-matcha-200 text-xs font-medium text-matcha-900">
-              <span>{state.selectedRows().length} dipilih</span>
-              {props.bulkActions!(state.selectedRows(), () => state.updateSelection([]))}
+              <span>{state().selectedRows().length} dipilih</span>
+              {props.bulkActions!(state().selectedRows(), () => state().updateSelection([]))}
             </div>
           </Show>
           {props.toolbar}
@@ -49,9 +49,9 @@ export function DataTableToolbar<T>(props: DataTableProps<T> & { state: DataTabl
                 <For each={props.columns.filter((c) => c.hideable !== false)}>
                   {(col) => {
                     const colId = getColumnId(col);
-                    const isVisible = () => !state.activeHiddenCols().includes(colId);
+                    const isVisible = () => !state().activeHiddenCols().includes(colId);
                     return (
-                      <DropdownItem onSelect={() => state.toggleColumnVisibility(colId)}>
+                      <DropdownItem onSelect={() => state().toggleColumnVisibility(colId)}>
                         <span class="flex items-center justify-between w-full gap-2">
                           <span class="truncate">{typeof col.header === 'function' ? col.key : col.header}</span>
                           <span

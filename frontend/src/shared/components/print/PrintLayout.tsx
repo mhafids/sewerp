@@ -1,4 +1,4 @@
-import { createEffect, createSignal, mergeProps, Show, type JSX } from 'solid-js';
+import { createEffect, createSignal, For, mergeProps, Show, untrack, type JSX } from 'solid-js';
 import { Printer } from 'lucide-solid';
 import { Button } from '@/shared/components/ui/Button';
 import { cn } from '@/shared/utils/cn';
@@ -30,7 +30,7 @@ export interface PrintLayoutProps {
 
 export function PrintLayout(rawProps: PrintLayoutProps) {
   const props = mergeProps({ defaultPaperSize: 'A4' as PrintPaperSize }, rawProps);
-  const defaults = resolveInitialPrintPreferences(props.paperSize ?? props.defaultPaperSize);
+  const defaults = untrack(() => resolveInitialPrintPreferences(props.paperSize ?? props.defaultPaperSize));
 
   const [paperSize, setPaperSize] = createSignal<PrintPaperSize>(defaults.paperSize);
   const [colorMode, setColorMode] = createSignal<PrintColorMode>(defaults.colorMode);
@@ -64,9 +64,7 @@ export function PrintLayout(rawProps: PrintLayoutProps) {
                   if (isThermalPaper(next)) setColorMode('mono');
                 }}
               >
-                {PRINT_PAPER_OPTIONS.map((opt) => (
-                  <option value={opt.value}>{opt.label}</option>
-                ))}
+                <For each={PRINT_PAPER_OPTIONS}>{(opt) => <option value={opt.value}>{opt.label}</option>}</For>
               </select>
             </label>
             <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600">

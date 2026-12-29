@@ -20,6 +20,7 @@ import {
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
 import { AlertTriangle, Package, Search, Truck } from 'lucide-solid';
+import { problemMessage } from '@/shared/APIs/types';
 
 type ProviderFilter = 'all' | 'biteship' | 'kalog';
 
@@ -164,8 +165,8 @@ export function CekOngkirPage() {
       if (res.items.length === 0 && res.provider_errors.length === 0) {
         toast.info('Belum ada layanan kurir yang cocok.');
       }
-    } catch (err: any) {
-      const message = err?.problem?.detail || err?.message || 'Gagal cek ongkir. Coba lagi.';
+    } catch (err) {
+      const message = problemMessage(err, 'Gagal cek ongkir. Coba lagi.');
       setSubmitError(message);
       toast.error(message);
     }

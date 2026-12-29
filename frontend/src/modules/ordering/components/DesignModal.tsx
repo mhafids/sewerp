@@ -5,6 +5,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { useToast } from '@/shared/hooks/useToast';
 import { orderService } from '../services/order.service';
 import { UploadCloud, CheckCircle } from '@/shared/components/icons';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface DesignModalProps {
   isOpen: boolean;
@@ -39,8 +40,8 @@ export function DesignModal(props: DesignModalProps) {
       toast.success('Berhasil', 'Desain dan bukti ACC WhatsApp berhasil diunggah.');
       props.onSuccess();
       props.onClose();
-    } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal mengunggah desain.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal mengunggah desain.'));
     } finally {
       setLoading(false);
     }

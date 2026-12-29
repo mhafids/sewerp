@@ -71,8 +71,75 @@ export function TableSkeleton(props: TableSkeletonProps) {
 
   const rowItems = () => Array.from({ length: rowCount() }, (_, i) => i);
 
-  if (props.mode === 'rowsOnly') {
-    return (
+  return (
+    <Show
+      when={props.mode === 'rowsOnly'}
+      fallback={
+        <div aria-busy="true" aria-label="Memuat data tabel" class={cn('min-w-0', props.class)}>
+          {/* Mobile Card Skeletons (< 768px) */}
+          <div class="md:hidden space-y-3">
+            <For each={rowItems()}>
+              {() => (
+                <div class="acrylic-card rounded-2xl p-4 space-y-3 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="h-4 w-28 rounded sw-shimmer" />
+                    <div class="h-6 w-20 rounded-full sw-shimmer" />
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="h-3.5 w-36 rounded sw-shimmer" />
+                    <div class="h-4 w-24 rounded sw-shimmer" />
+                  </div>
+                </div>
+              )}
+            </For>
+          </div>
+
+          {/* Desktop Table Skeleton (>= 768px) */}
+          <div class="hidden md:block acrylic-card rounded-2xl overflow-hidden">
+            <table class="hidden md:table w-full text-left border-collapse">
+              <thead class="bg-matcha-50/90 border-b border-matcha-200 h-11">
+                <tr>
+                  <Show when={props.selectable}>
+                    <th class="px-4 w-11">
+                      <div class="w-4 h-4 rounded sw-shimmer" />
+                    </th>
+                  </Show>
+                  <For each={cols()}>
+                    {(col) => (
+                      <th
+                        class={cn(
+                          'h-11 px-4 text-xs font-semibold text-[#435246] whitespace-nowrap',
+                          (col.align === 'right' || col.numeric) && 'text-right',
+                          col.align === 'center' && 'text-center'
+                        )}
+                      >
+                        <Show when={col.header !== undefined} fallback={<div class="h-3.5 w-20 rounded sw-shimmer" />}>
+                          {typeof col.header === 'function' ? col.header() : col.header}
+                        </Show>
+                      </th>
+                    )}
+                  </For>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-matcha-100">
+                <For each={rowItems()}>
+                  {(rIdx) => (
+                    <tr class={cn(DENSITY_ROW_CLS[props.density ?? 'comfortable'])}>
+                      <Show when={props.selectable}>
+                        <td class="px-4 w-11">
+                          <div class="w-4 h-4 rounded sw-shimmer" />
+                        </td>
+                      </Show>
+                      <For each={cols()}>{(col) => <td class="px-4">{renderCellSkeleton(col, rIdx)}</td>}</For>
+                    </tr>
+                  )}
+                </For>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    >
       <For each={rowItems()}>
         {(rIdx) => (
           <tr aria-hidden="true" class={cn(DENSITY_ROW_CLS[props.density ?? 'comfortable'])}>
@@ -85,72 +152,6 @@ export function TableSkeleton(props: TableSkeletonProps) {
           </tr>
         )}
       </For>
-    );
-  }
-
-  return (
-    <div aria-busy="true" aria-label="Memuat data tabel" class={cn('min-w-0', props.class)}>
-      {/* Mobile Card Skeletons (< 768px) */}
-      <div class="md:hidden space-y-3">
-        <For each={rowItems()}>
-          {() => (
-            <div class="acrylic-card rounded-2xl p-4 space-y-3 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <div class="h-4 w-28 rounded sw-shimmer" />
-                <div class="h-6 w-20 rounded-full sw-shimmer" />
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <div class="h-3.5 w-36 rounded sw-shimmer" />
-                <div class="h-4 w-24 rounded sw-shimmer" />
-              </div>
-            </div>
-          )}
-        </For>
-      </div>
-
-      {/* Desktop Table Skeleton (>= 768px) */}
-      <div class="hidden md:block acrylic-card rounded-2xl overflow-hidden">
-        <table class="hidden md:table w-full text-left border-collapse">
-          <thead class="bg-matcha-50/90 border-b border-matcha-200 h-11">
-            <tr>
-              <Show when={props.selectable}>
-                <th class="px-4 w-11">
-                  <div class="w-4 h-4 rounded sw-shimmer" />
-                </th>
-              </Show>
-              <For each={cols()}>
-                {(col) => (
-                  <th
-                    class={cn(
-                      'h-11 px-4 text-xs font-semibold text-[#435246] whitespace-nowrap',
-                      (col.align === 'right' || col.numeric) && 'text-right',
-                      col.align === 'center' && 'text-center'
-                    )}
-                  >
-                    <Show when={col.header !== undefined} fallback={<div class="h-3.5 w-20 rounded sw-shimmer" />}>
-                      {typeof col.header === 'function' ? col.header() : col.header}
-                    </Show>
-                  </th>
-                )}
-              </For>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-matcha-100">
-            <For each={rowItems()}>
-              {(rIdx) => (
-                <tr class={cn(DENSITY_ROW_CLS[props.density ?? 'comfortable'])}>
-                  <Show when={props.selectable}>
-                    <td class="px-4 w-11">
-                      <div class="w-4 h-4 rounded sw-shimmer" />
-                    </td>
-                  </Show>
-                  <For each={cols()}>{(col) => <td class="px-4">{renderCellSkeleton(col, rIdx)}</td>}</For>
-                </tr>
-              )}
-            </For>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    </Show>
   );
 }

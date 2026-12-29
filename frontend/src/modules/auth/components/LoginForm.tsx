@@ -5,6 +5,7 @@ import { useAuth } from '@/shared/hooks/useAuth';
 import { useToast } from '@/shared/hooks/useToast';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
+import { problemMessage } from '@/shared/APIs/types';
 
 export function LoginForm() {
   const auth = useAuth();
@@ -29,8 +30,8 @@ export function LoginForm() {
       } else {
         void navigate('/pending');
       }
-    } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Masuk pengembangan gagal.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Masuk pengembangan gagal.'));
     } finally {
       setLoading(false);
     }

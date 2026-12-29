@@ -10,17 +10,18 @@ interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
 
 export function Input(props: InputProps) {
   const [local, rest] = splitProps(props, ['label', 'error', 'helperText', 'class', 'id']);
-  const id = local.id || `input-${Math.random().toString(36).substr(2, 9)}`;
+  const generatedId = `input-${Math.random().toString(36).substr(2, 9)}`;
+  const id = () => local.id || generatedId;
 
   return (
     <div class="w-full flex flex-col gap-1.5">
       {local.label && (
-        <label for={id} class="text-sm font-medium text-slate-700">
+        <label for={id()} class="text-sm font-medium text-slate-700">
           {local.label}
         </label>
       )}
       <input
-        id={id}
+        id={id()}
         {...rest}
         class={twMerge(
           clsx(

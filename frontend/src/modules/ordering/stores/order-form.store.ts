@@ -64,8 +64,8 @@ export const orderFormStore = {
     setOrderForm('items', (prev) => prev.filter((_, i) => i !== index));
   },
 
-  updateItem: (index: number, field: keyof OrderItemFormState, value: any) => {
-    setOrderForm('items', index, field as any, value);
+  updateItem: <K extends keyof OrderItemFormState>(index: number, field: K, value: OrderItemFormState[K]) => {
+    setOrderForm('items', index, field, value);
   },
 
   updateSizeQty: (itemIndex: number, sizeKey: string, qty: number) => {

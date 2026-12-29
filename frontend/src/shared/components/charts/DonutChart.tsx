@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, mergeProps } from 'solid-js';
+import { For, Show, createMemo, createSignal, mergeProps, untrack } from 'solid-js';
 import { resolveChartColor } from './palette';
 import { describeDonutSlice, formatChartNumber, safeNumber } from './utils/math';
 import { useChartContainer } from './utils/useChartContainer';
@@ -20,7 +20,10 @@ export interface DonutChartProps extends BaseChartProps<'root' | 'svg' | 'legend
 
 export function DonutChart(rawProps: DonutChartProps) {
   const props = mergeProps({ size: 200, innerRadius: 56, culture: 'id-ID', showLabelsInDonut: false }, rawProps);
-  const { setRef, width } = useChartContainer(() => props.width, props.size);
+  const { setRef, width } = useChartContainer(
+    () => props.width,
+    untrack(() => props.size)
+  );
   const [hoveredIdx, setHoveredIdx] = createSignal<number | null>(null);
   const [selectedLegends, setSelectedLegends] = createSignal<string[]>([]);
 

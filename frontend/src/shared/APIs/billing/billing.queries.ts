@@ -248,7 +248,7 @@ export function createBelibayarLinksQuery(
       const current = params?.();
       return {
         queryKey: BILLING_QUERY_KEYS.belibayarLinks(current),
-        queryFn: () => fetchBelibayarPaymentLinks(current as never),
+        queryFn: () => fetchBelibayarPaymentLinks(current),
       };
     },
     () => client
@@ -265,7 +265,7 @@ export function createBelibayarStaticQRQuery(
       const current = params?.();
       return {
         queryKey: BILLING_QUERY_KEYS.belibayarStaticQR(current),
-        queryFn: () => fetchBelibayarStaticQR(current as never),
+        queryFn: () => fetchBelibayarStaticQR(current),
       };
     },
     () => client

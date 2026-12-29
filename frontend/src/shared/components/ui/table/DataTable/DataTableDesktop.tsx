@@ -14,7 +14,7 @@ export interface DataTableDesktopProps<T> extends DataTableProps<T> {
 }
 
 export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
-  const state = props.state;
+  const state = () => props.state;
 
   return (
     <div
@@ -44,27 +44,29 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
                 <input
                   type="checkbox"
                   aria-label="Pilih semua baris"
-                  checked={state.allSelected()}
-                  onChange={state.toggleSelectAll}
+                  checked={state().allSelected()}
+                  onChange={() => state().toggleSelectAll()}
                   class="w-4 h-4 rounded border-matcha-300 text-matcha-600 focus:ring-matcha-500 cursor-pointer"
                 />
               </th>
             </Show>
-            <For each={state.visibleColumns()}>
+            <For each={state().visibleColumns()}>
               {(col) => {
                 const colId = getColumnId(col);
                 return (
                   <Th
                     sortable={col.sortable}
                     sortDir={
-                      state.activeSortBy() === colId || state.activeSortBy() === col.key ? state.activeSortDir() : null
+                      state().activeSortBy() === colId || state().activeSortBy() === col.key
+                        ? state().activeSortDir()
+                        : null
                     }
                     align={col.align ?? (col.numeric ? 'right' : 'left')}
                     width={col.width}
                     minWidth={col.minWidth}
                     maxWidth={col.maxWidth}
                     sticky={col.sticky}
-                    onSort={() => state.handleSortClick(colId)}
+                    onSort={() => state().handleSortClick(colId)}
                     class={cn(
                       col.hideBelow === 'lg' && 'hidden lg:table-cell',
                       col.hideBelow === 'xl' && 'hidden xl:table-cell',
@@ -81,11 +83,11 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
         </TableHeader>
 
         <TableBody class={props.classNames?.tbody}>
-          <For each={state.paginatedData()}>
+          <For each={state().paginatedData()}>
             {(row, idx) => {
-              const id = state.resolveRowId(row, idx());
-              const isSelected = () => state.selectedSet().has(id);
-              const isExpanded = () => state.expandedSet().has(id);
+              const id = () => state().resolveRowId(row, idx());
+              const isSelected = () => state().selectedSet().has(id());
+              const isExpanded = () => state().expandedSet().has(id());
               const customRowCls = () =>
                 typeof props.rowClass === 'function' ? props.rowClass(row, idx()) : props.rowClass;
 
@@ -103,7 +105,7 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
                         class="px-3 w-10"
                         onClick={(e) => {
                           e.stopPropagation();
-                          state.toggleRowExpand(id);
+                          state().toggleRowExpand(id());
                         }}
                       >
                         <button
@@ -122,12 +124,12 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
                           type="checkbox"
                           aria-label={`Pilih baris ${idx() + 1}`}
                           checked={isSelected()}
-                          onChange={() => state.toggleRowSelection(id)}
+                          onChange={() => state().toggleRowSelection(id())}
                           class="w-4 h-4 rounded border-matcha-300 text-matcha-600 focus:ring-matcha-500 cursor-pointer"
                         />
                       </td>
                     </Show>
-                    <For each={state.visibleColumns()}>
+                    <For each={state().visibleColumns()}>
                       {(col) => {
                         const customCellCls = () =>
                           typeof col.cellClass === 'function' ? col.cellClass(row, idx()) : col.cellClass;
@@ -165,7 +167,7 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
                   </Tr>
                   <Show when={props.expandable && isExpanded() && props.renderExpandedRow}>
                     <tr class="bg-matcha-50/40">
-                      <td colSpan={state.totalColSpan()} class="px-4 py-3 text-sm text-[#131B14]">
+                      <td colSpan={state().totalColSpan()} class="px-4 py-3 text-sm text-[#131B14]">
                         {props.renderExpandedRow!(row)}
                       </td>
                     </tr>
@@ -176,10 +178,10 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
           </For>
 
           {/* Append Skeleton Rows when loadingMore */}
-          <Show when={state.isLoadingMore()}>
+          <Show when={state().isLoadingMore()}>
             <TableSkeleton
               mode="rowsOnly"
-              columns={state.visibleColumns()}
+              columns={state().visibleColumns()}
               rows={props.loadMoreSkeletonRows ?? 2}
               density={props.density}
               selectable={props.selectable}
@@ -187,7 +189,7 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
           </Show>
         </TableBody>
 
-        <Show when={state.hasFooter()}>
+        <Show when={state().hasFooter()}>
           <TableFooter class={props.classNames?.tfoot}>
             <tr>
               <Show when={props.expandable}>
@@ -196,7 +198,7 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
               <Show when={props.selectable}>
                 <td class="px-4 py-3" />
               </Show>
-              <For each={state.visibleColumns()}>
+              <For each={state().visibleColumns()}>
                 {(col) => (
                   <td
                     class={cn(
@@ -205,7 +207,7 @@ export function DataTableDesktop<T>(props: DataTableDesktopProps<T>) {
                       col.align === 'center' && 'text-center'
                     )}
                   >
-                    {col.footer ? col.footer(state.processedData()) : null}
+                    {col.footer ? col.footer(state().processedData()) : null}
                   </td>
                 )}
               </For>

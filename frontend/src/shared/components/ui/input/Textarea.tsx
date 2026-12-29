@@ -1,4 +1,4 @@
-import { createSignal, splitProps, Show, type JSX } from 'solid-js';
+import { createSignal, splitProps, Show, untrack, type JSX } from 'solid-js';
 import { cn } from '@/shared/utils/cn';
 
 export interface TextareaProps extends JSX.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -9,7 +9,7 @@ export interface TextareaProps extends JSX.TextareaHTMLAttributes<HTMLTextAreaEl
 
 export function Textarea(props: TextareaProps) {
   const [local, rest] = splitProps(props, ['label', 'error', 'maxLength', 'class', 'onInput']);
-  const [len, setLen] = createSignal(typeof props.value === 'string' ? props.value.length : 0);
+  const [len, setLen] = createSignal(untrack(() => (typeof props.value === 'string' ? props.value.length : 0)));
 
   return (
     <div class={cn('space-y-1.5 min-w-0', local.class)}>

@@ -48,6 +48,29 @@ export default [
     },
   },
   {
+    files: [
+      'src/shared/APIs/**/*.{ts,tsx}',
+      'src/shared/utils/**/*.{ts,tsx}',
+      'src/shared/hooks/**/*.{ts,tsx}',
+      'src/shared/constants/**/*.{ts,tsx}',
+      'src/modules/**/services/**/*.{ts,tsx}',
+      'src/modules/**/stores/**/*.{ts,tsx}',
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.eslint.json',
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'warn',
+      '@typescript-eslint/no-misused-promises': 'warn',
+      '@typescript-eslint/await-thenable': 'warn',
+      '@typescript-eslint/no-unnecessary-type-assertion': 'warn',
+      '@typescript-eslint/require-await': 'warn',
+    },
+  },
+  {
     files: ['tests/**/*.{ts,tsx}', '**/*.test.{ts,tsx}'],
     languageOptions: {
       globals: {

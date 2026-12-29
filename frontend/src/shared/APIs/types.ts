@@ -30,3 +30,11 @@ export class ProblemDetailsException extends Error {
     this.problem = problem;
   }
 }
+
+export function problemMessage(err: unknown, fallback: string): string {
+  const problem = err instanceof ProblemDetailsException ? err.problem : undefined;
+  if (problem?.detail) return problem.detail;
+  if (problem?.title) return problem.title;
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}

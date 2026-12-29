@@ -35,6 +35,7 @@ import {
   type ColumnDef,
 } from '@/shared/components';
 import { formatDateTimeIndo } from '@/shared/utils/date';
+import { problemMessage } from '@/shared/APIs/types';
 
 function courierInitials(name: string): string {
   const parts = name.replace(/[&.]/g, ' ').trim().split(/\s+/).filter(Boolean);
@@ -64,8 +65,8 @@ export function CourierDetailPage() {
       toast.success(
         status === 'active' ? 'Kurir ditandai aktif di Biteship.' : 'Kurir ditandai belum aktif di Biteship.'
       );
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal mengubah status Biteship.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal mengubah status Biteship.'));
     } finally {
       setPendingServiceId(null);
     }
@@ -140,8 +141,8 @@ export function CourierDetailPage() {
         toast.success(`Layanan "${svcName()}" ditambahkan.`);
       }
       setIsServiceModalOpen(false);
-    } catch (err: any) {
-      toast.error(err?.problem?.detail ?? 'Gagal menyimpan layanan kurir.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal menyimpan layanan kurir.'));
     } finally {
       setSvcSaving(false);
     }

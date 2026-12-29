@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
@@ -17,6 +17,7 @@ import { ReceiptProofUploader } from './ReceiptProofUploader';
 import { formatRupiah } from '@/shared/utils/currency';
 import { useToast } from '@/shared/hooks/useToast';
 import { Check, Lock, Plus, Trash2, Truck } from 'lucide-solid';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface DispatchGateModalProps {
   isOpen: boolean;
@@ -80,7 +81,7 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
   const couriersQuery = createSearchActiveCouriersQuery();
   const createBatchMutation = createMultiPackageShipmentsMutation();
 
-  const [shipments, setShipments] = createSignal<ShipmentDraft[]>([createEmptyShipment(props.order)]);
+  const [shipments, setShipments] = createSignal<ShipmentDraft[]>([createEmptyShipment(untrack(() => props.order))]);
   const [loading, setLoading] = createSignal(false);
   const [previewTarget, setPreviewTarget] = createSignal<MockupPreviewTarget | null>(null);
 
@@ -212,8 +213,8 @@ export function DispatchGateModal(props: DispatchGateModalProps) {
       );
       props.onSuccess();
       props.onClose();
-    } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Gagal membuat pengiriman multi-paket.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal membuat pengiriman multi-paket.'));
     } finally {
       setLoading(false);
     }

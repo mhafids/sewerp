@@ -7,6 +7,7 @@ import { Input } from '@/shared/components/ui/Input';
 import { useToast } from '@/shared/hooks/useToast';
 import { haptics } from '@/shared/utils/haptics';
 import { CheckCircle, Camera, ArrowLeft, Plus, Minus } from '@/shared/components/icons';
+import { problemMessage } from '@/shared/APIs/types';
 
 export function QCCheckPage() {
   const params = useParams();
@@ -95,9 +96,9 @@ export function QCCheckPage() {
       haptics.success();
       toast.success('Inspeksi Selesai', 'Hasil pemeriksaan berhasil dicatat.');
       navigate('/qc');
-    } catch (err: any) {
+    } catch (err) {
       haptics.warning();
-      toast.error('Gagal', err.problem?.detail || 'Gagal menyimpan hasil pemeriksaan.');
+      toast.error('Gagal', problemMessage(err, 'Gagal menyimpan hasil pemeriksaan.'));
     } finally {
       setLoading(false);
     }

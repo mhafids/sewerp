@@ -23,7 +23,7 @@ export function ModalHeader(props: ModalHeaderProps) {
         <button
           type="button"
           aria-label="Tutup"
-          onClick={props.onClose}
+          onClick={() => props.onClose()}
           class="p-2 rounded-lg text-[#435246] hover:bg-matcha-50 shrink-0 inline-flex items-center justify-center"
         >
           <X class="w-5 h-5" />

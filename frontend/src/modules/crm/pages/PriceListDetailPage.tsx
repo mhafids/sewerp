@@ -314,12 +314,13 @@ export function PriceListDetailPage() {
                                 </div>
                                 <For each={sortedTiers}>
                                   {(tier, tierIdx) => {
-                                    const nextTier = sortedTiers[tierIdx() + 1];
+                                    const rangeLabel = () => {
+                                      const next = sortedTiers[tierIdx() + 1];
+                                      return next ? `${tier.min_qty}–${next.min_qty - 1}` : `${tier.min_qty}+`;
+                                    };
                                     return (
                                       <div class="flex items-center justify-between text-xs">
-                                        <span class="text-[#435246] tabular-nums">
-                                          {nextTier ? `${tier.min_qty}–${nextTier.min_qty - 1}` : `${tier.min_qty}+`}
-                                        </span>
+                                        <span class="text-[#435246] tabular-nums">{rangeLabel()}</span>
                                         <span class="font-mono tabular-nums text-[#131B14]">
                                           {formatRupiah(tier.unit_price)}
                                         </span>

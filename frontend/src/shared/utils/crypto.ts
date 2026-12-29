@@ -161,12 +161,12 @@ export async function encryptSensitiveJson<T>(data: T, context: string): Promise
   const ciphertextBuf = await subtle.encrypt(
     {
       name: 'AES-GCM',
-      iv: iv.buffer as ArrayBuffer,
-      additionalData: aadBytes.buffer as ArrayBuffer,
+      iv: iv.buffer,
+      additionalData: aadBytes.buffer,
       tagLength: 128,
     },
     key,
-    plaintext.buffer as ArrayBuffer
+    plaintext.buffer
   );
 
   return {
@@ -198,7 +198,7 @@ export async function decryptSensitiveJson<T>(envelope: EncryptedEnvelope, expec
     {
       name: 'AES-GCM',
       iv: iv.buffer as ArrayBuffer,
-      additionalData: aadBytes.buffer as ArrayBuffer,
+      additionalData: aadBytes.buffer,
       tagLength: 128,
     },
     key,

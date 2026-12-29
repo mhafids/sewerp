@@ -12,6 +12,7 @@ import {
   toast,
 } from '@/shared/components';
 import { AlertTriangle, ExternalLink, PackageSearch, Search, Truck, User } from 'lucide-solid';
+import { problemMessage } from '@/shared/APIs/types';
 
 function providerOf(tracking: ShippingTracking): { key: string; label: string } {
   const source = (tracking.source ?? '').toLowerCase();
@@ -73,8 +74,8 @@ export function CekResiPage() {
         courier_id: courierID() || undefined,
       });
       setResult(res);
-    } catch (err: any) {
-      const message = err?.problem?.detail || err?.message || 'Gagal cek resi. Coba lagi beberapa saat.';
+    } catch (err) {
+      const message = problemMessage(err, 'Gagal cek resi. Coba lagi beberapa saat.');
       setSubmitError(message);
       toast.error(message);
     }

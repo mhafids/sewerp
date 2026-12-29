@@ -33,7 +33,7 @@ export interface TrProps {
 export function Tr(props: TrProps) {
   return (
     <tr
-      onClick={props.onClick}
+      onClick={() => props.onClick?.()}
       class={cn(
         DENSITY_ROW_CLS[props.density ?? 'comfortable'],
         'hover:bg-matcha-50/50 transition-colors',

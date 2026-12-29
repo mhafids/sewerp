@@ -11,6 +11,7 @@ import { Text } from '@/shared/components/typography/Text';
 import { useToast } from '@/shared/hooks/useToast';
 import { iamApi } from '@/modules/auth/services/iam.api';
 import type { Menu, MenuAction, MenuSection, Permission } from '@/modules/auth/types';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface SectionForm {
   id?: string;
@@ -67,8 +68,8 @@ export function MenuManagementPage() {
       await task();
       toast.success(message, '');
       return true;
-    } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Aksi gagal.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Aksi gagal.'));
       return false;
     } finally {
       setSaving(false);

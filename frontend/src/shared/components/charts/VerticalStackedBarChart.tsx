@@ -126,8 +126,10 @@ export function VerticalStackedBarChart(rawProps: VerticalStackedBarChartProps) 
           ariaLabel={props.chartTitle ?? 'Grafik batang bertumpuk'}
         >
           {(layout) => {
-            const band = bandScale(points().length, [layout.margins.left, layout.margins.left + layout.plotWidth]);
-            const bw = () => (props.barWidth ? Math.min(props.barWidth, band.bandwidth) : Math.min(36, band.bandwidth));
+            const band = () =>
+              bandScale(points().length, [layout.margins.left, layout.margins.left + layout.plotWidth]);
+            const bw = () =>
+              props.barWidth ? Math.min(props.barWidth, band().bandwidth) : Math.min(36, band().bandwidth);
             const sel = () => selectedLegends();
 
             const linePoints = createMemo(() =>
@@ -135,7 +137,7 @@ export function VerticalStackedBarChart(rawProps: VerticalStackedBarChartProps) 
                 .map((p, idx) =>
                   p.lineData
                     ? {
-                        x: band.position(idx) + band.bandwidth / 2,
+                        x: band().position(idx) + band().bandwidth / 2,
                         y: layout.yScale(safeNumber(p.lineData.y, 0)),
                       }
                     : null
@@ -147,7 +149,7 @@ export function VerticalStackedBarChart(rawProps: VerticalStackedBarChartProps) 
               <g>
                 <For each={points()}>
                   {(point, pIdx) => {
-                    const xPos = () => band.position(pIdx()) + (band.bandwidth - bw()) / 2;
+                    const xPos = () => band().position(pIdx()) + (band().bandwidth - bw()) / 2;
                     const activeItems = () =>
                       point.chartData.filter((i) => sel().length === 0 || sel().includes(i.legend));
 

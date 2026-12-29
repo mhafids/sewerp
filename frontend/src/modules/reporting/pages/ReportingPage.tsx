@@ -159,15 +159,26 @@ export function ReportingPage() {
       numeric: col.format === 'currency' || col.format === 'number',
       cell: (row: Record<string, unknown>) => {
         const val = row[col.key];
-        if (col.format === 'currency') {
-          return (
-            <span class="font-mono font-semibold tabular-nums text-[#131B14]">{formatRupiah(Number(val ?? 0))}</span>
-          );
-        }
-        if (col.format === 'number') {
-          return <span class="font-mono tabular-nums">{Number(val ?? 0)}</span>;
-        }
-        return <span class="text-sm text-[#131B14]">{String(val ?? '-')}</span>;
+        const isCurrency = col.format === 'currency';
+        const isNumber = col.format === 'number';
+        const formatted = isCurrency
+          ? formatRupiah(Number(val ?? 0))
+          : isNumber
+            ? String(Number(val ?? 0))
+            : String(val ?? '-');
+        return (
+          <span
+            class={
+              isCurrency
+                ? 'font-mono font-semibold tabular-nums text-[#131B14]'
+                : isNumber
+                  ? 'font-mono tabular-nums'
+                  : 'text-sm text-[#131B14]'
+            }
+          >
+            {formatted}
+          </span>
+        );
       },
     }));
   });

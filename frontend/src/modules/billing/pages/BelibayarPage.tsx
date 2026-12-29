@@ -1058,120 +1058,121 @@ function WithdrawTab(props: {
     }
   };
 
-  if (props.sandbox) {
-    return (
-      <AdaptiveCard title="Penarikan Saldo">
-        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2">
-          <AlertTriangle class="w-5 h-5 shrink-0 mt-0.5" />
-          <span>
-            Penarikan saldo hanya bisa di mode aktif. Di mode uji belum bisa mendukung inquiry maupun penarikan dana.
-          </span>
-        </div>
-      </AdaptiveCard>
-    );
-  }
-
   return (
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <AdaptiveCard title="Saldo & Inquiry Rekening">
-        <div class="space-y-4">
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-            <Text variant="caption">Saldo Tersedia</Text>
-            <div class="text-xl font-mono font-bold text-emerald-700">
-              {formatRupiah(props.balance?.available ?? 0)}
-            </div>
+    <Show
+      when={!props.sandbox}
+      fallback={
+        <AdaptiveCard title="Penarikan Saldo">
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2">
+            <AlertTriangle class="w-5 h-5 shrink-0 mt-0.5" />
+            <span>
+              Penarikan saldo hanya bisa di mode aktif. Di mode uji belum bisa mendukung inquiry maupun penarikan dana.
+            </span>
           </div>
-          <Select
-            label="Jenis Tujuan"
-            value={destination()}
-            onChange={(e) => {
-              setDestination(e.currentTarget.value as 'bank' | 'ewallet');
-              setBankCode('');
-              setInquiry(null);
-            }}
-            options={[
-              { value: 'bank', label: 'Bank' },
-              { value: 'ewallet', label: 'Dompet Digital' },
-            ]}
-          />
-          <Select
-            label="Bank / Dompet Digital Tujuan"
-            value={bankCode()}
-            onChange={(e) => {
-              setBankCode(e.currentTarget.value);
-              setInquiry(null);
-            }}
-            options={bankOptions()}
-          />
-          <TextInput
-            label="Nomor Rekening"
-            value={accountNo()}
-            onInput={(e) => {
-              setAccountNo(e.currentTarget.value);
-              setInquiry(null);
-            }}
-          />
-          <RupiahInput label="Nominal Penarikan" value={amount()} onValueChange={setAmount} />
-          <Button variant="primary" loading={busy()} onClick={() => void handleInquiry()}>
-            Cek Rekening
-          </Button>
-          <Show when={inquiry()}>
-            {(inq) => (
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                <div>
-                  Nama Penerima: <strong>{inq().account_name}</strong>
-                </div>
-                <div>Nominal: {formatRupiah(inq().amount)}</div>
-                <div>
-                  Nomor Pengecekan: <span class="font-mono">{inq().inquiry_id}</span>
-                </div>
-                <div class="text-[11px] text-[#5F6F62]">
-                  Hasil pengecekan berlaku 24 jam dan hanya bisa dipakai sekali.
-                </div>
-              </div>
-            )}
-          </Show>
-        </div>
-      </AdaptiveCard>
-
-      <AdaptiveCard title="Kirim Penarikan">
-        <Show
-          when={inquiry()}
-          fallback={<Text variant="caption">Cek rekening terlebih dahulu sebelum mengirim penarikan.</Text>}
-        >
+        </AdaptiveCard>
+      }
+    >
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <AdaptiveCard title="Saldo & Inquiry Rekening">
           <div class="space-y-4">
-            <Button variant="primary" loading={busy()} onClick={() => void handleWithdraw()}>
-              Kirim Penarikan
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <Text variant="caption">Saldo Tersedia</Text>
+              <div class="text-xl font-mono font-bold text-emerald-700">
+                {formatRupiah(props.balance?.available ?? 0)}
+              </div>
+            </div>
+            <Select
+              label="Jenis Tujuan"
+              value={destination()}
+              onChange={(e) => {
+                setDestination(e.currentTarget.value as 'bank' | 'ewallet');
+                setBankCode('');
+                setInquiry(null);
+              }}
+              options={[
+                { value: 'bank', label: 'Bank' },
+                { value: 'ewallet', label: 'Dompet Digital' },
+              ]}
+            />
+            <Select
+              label="Bank / Dompet Digital Tujuan"
+              value={bankCode()}
+              onChange={(e) => {
+                setBankCode(e.currentTarget.value);
+                setInquiry(null);
+              }}
+              options={bankOptions()}
+            />
+            <TextInput
+              label="Nomor Rekening"
+              value={accountNo()}
+              onInput={(e) => {
+                setAccountNo(e.currentTarget.value);
+                setInquiry(null);
+              }}
+            />
+            <RupiahInput label="Nominal Penarikan" value={amount()} onValueChange={setAmount} />
+            <Button variant="primary" loading={busy()} onClick={() => void handleInquiry()}>
+              Cek Rekening
             </Button>
-            <Show when={withdrawResult()}>
-              {(res) => (
-                <div class="p-3 rounded-xl bg-white border border-matcha-200 text-xs space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span>Status</span>
-                    <strong>{statusLabel(res().status)}</strong>
+            <Show when={inquiry()}>
+              {(inq) => (
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                  <div>
+                    Nama Penerima: <strong>{inq().account_name}</strong>
                   </div>
-                  <div class="flex items-center justify-between">
-                    <span>Nominal</span>
-                    <span class="font-mono">{formatRupiah(res().amount)}</span>
+                  <div>Nominal: {formatRupiah(inq().amount)}</div>
+                  <div>
+                    Nomor Pengecekan: <span class="font-mono">{inq().inquiry_id}</span>
                   </div>
-                  <div class="flex items-center justify-between">
-                    <span>Diterima Bersih</span>
-                    <span class="font-mono">{formatRupiah(res().net_received)}</span>
+                  <div class="text-[11px] text-[#5F6F62]">
+                    Hasil pengecekan berlaku 24 jam dan hanya bisa dipakai sekali.
                   </div>
-                  <div class="flex items-center justify-between">
-                    <span>Referensi</span>
-                    <span class="font-mono">{res().reference}</span>
-                  </div>
-                  <Button size="sm" variant="outline" loading={busy()} onClick={() => void handleCheckStatus()}>
-                    Cek Status
-                  </Button>
                 </div>
               )}
             </Show>
           </div>
-        </Show>
-      </AdaptiveCard>
-    </div>
+        </AdaptiveCard>
+
+        <AdaptiveCard title="Kirim Penarikan">
+          <Show
+            when={inquiry()}
+            fallback={<Text variant="caption">Cek rekening terlebih dahulu sebelum mengirim penarikan.</Text>}
+          >
+            <div class="space-y-4">
+              <Button variant="primary" loading={busy()} onClick={() => void handleWithdraw()}>
+                Kirim Penarikan
+              </Button>
+              <Show when={withdrawResult()}>
+                {(res) => (
+                  <div class="p-3 rounded-xl bg-white border border-matcha-200 text-xs space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span>Status</span>
+                      <strong>{statusLabel(res().status)}</strong>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span>Nominal</span>
+                      <span class="font-mono">{formatRupiah(res().amount)}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span>Diterima Bersih</span>
+                      <span class="font-mono">{formatRupiah(res().net_received)}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span>Referensi</span>
+                      <span class="font-mono">{res().reference}</span>
+                    </div>
+                    <Button size="sm" variant="outline" loading={busy()} onClick={() => void handleCheckStatus()}>
+                      Cek Status
+                    </Button>
+                  </div>
+                )}
+              </Show>
+            </div>
+          </Show>
+        </AdaptiveCard>
+      </div>
+    </Show>
   );
 }
 

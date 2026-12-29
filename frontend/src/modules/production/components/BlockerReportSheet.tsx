@@ -1,10 +1,11 @@
-import { createSignal } from 'solid-js';
+import { createSignal, For } from 'solid-js';
 import { AdaptiveSheetModal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { ProductionJob } from '../types/production.types';
 import { productionService } from '../services/production.service';
 import { useToast } from '@/shared/hooks/useToast';
 import { AlertTriangle } from '@/shared/components/icons';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface BlockerReportSheetProps {
   isOpen: boolean;
@@ -37,8 +38,8 @@ export function BlockerReportSheet(props: BlockerReportSheetProps) {
       props.onSuccess();
       props.onClose();
       setNotes('');
-    } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal melaporkan kendala.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal melaporkan kendala.'));
     } finally {
       setLoading(false);
     }
@@ -50,19 +51,21 @@ export function BlockerReportSheet(props: BlockerReportSheetProps) {
         <div>
           <label class="text-xs font-semibold text-slate-700 block mb-2">Kategori Kendala *</label>
           <div class="space-y-2">
-            {categories.map((c) => (
-              <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition">
-                <input
-                  type="radio"
-                  name="blocker_category"
-                  value={c.id}
-                  checked={category() === c.id}
-                  onChange={() => setCategory(c.id)}
-                  class="w-4 h-4 text-amber-600 focus:ring-amber-500"
-                />
-                <span class="text-sm font-medium text-slate-800">{c.label}</span>
-              </label>
-            ))}
+            <For each={categories}>
+              {(c) => (
+                <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition">
+                  <input
+                    type="radio"
+                    name="blocker_category"
+                    value={c.id}
+                    checked={category() === c.id}
+                    onChange={() => setCategory(c.id)}
+                    class="w-4 h-4 text-amber-600 focus:ring-amber-500"
+                  />
+                  <span class="text-sm font-medium text-slate-800">{c.label}</span>
+                </label>
+              )}
+            </For>
           </div>
         </div>
 

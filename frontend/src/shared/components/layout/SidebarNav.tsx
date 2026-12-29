@@ -1,3 +1,4 @@
+import { For } from 'solid-js';
 import { useAuth } from '@/shared/hooks/useAuth';
 import {
   LayoutDashboard,
@@ -37,23 +38,25 @@ export function SidebarNav() {
 
       {/* Nav list */}
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
-        {links.map((link) => {
-          const Icon = link.icon;
-          const isActive = () => window.location.pathname.startsWith(link.path);
-          return (
-            <a
-              href={link.path}
-              class={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
-                isActive()
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-              }`}
-            >
-              <Icon class="w-4 h-4 flex-shrink-0" />
-              <span>{link.label}</span>
-            </a>
-          );
-        })}
+        <For each={links}>
+          {(link) => {
+            const Icon = link.icon;
+            const isActive = () => window.location.pathname.startsWith(link.path);
+            return (
+              <a
+                href={link.path}
+                class={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                  isActive()
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                }`}
+              >
+                <Icon class="w-4 h-4 flex-shrink-0" />
+                <span>{link.label}</span>
+              </a>
+            );
+          }}
+        </For>
 
         {isOwner() && (
           <div class="pt-4 mt-4 border-t border-slate-800">

@@ -10,6 +10,7 @@ import { Text } from '@/shared/components/typography/Text';
 import { useToast } from '@/shared/hooks/useToast';
 import { iamApi } from '@/modules/auth/services/iam.api';
 import type { Permission, Role } from '@/modules/auth/types';
+import { problemMessage } from '@/shared/APIs/types';
 
 const KIND_LABEL: Record<string, string> = {
   menu: 'Menu',
@@ -63,8 +64,8 @@ export function RoleManagementPage() {
       }
       setForm(null);
       void refetch();
-    } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Gagal menyimpan peran.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal menyimpan peran.'));
     } finally {
       setSaving(false);
     }
@@ -79,8 +80,8 @@ export function RoleManagementPage() {
       toast.success('Izin peran diperbarui', '');
       setPermissionRole(null);
       void refetch();
-    } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Gagal menyimpan izin.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal menyimpan izin.'));
     } finally {
       setSaving(false);
     }
@@ -92,8 +93,8 @@ export function RoleManagementPage() {
       await iamApi.deleteRole(role.id);
       toast.success('Peran dihapus', '');
       void refetch();
-    } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Peran tidak bisa dihapus.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Peran tidak bisa dihapus.'));
     }
   };
 

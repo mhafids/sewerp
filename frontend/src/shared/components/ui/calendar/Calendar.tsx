@@ -10,14 +10,16 @@ export interface DayState {
   isToday: boolean;
 }
 
+export type CalendarValue = Date | { start?: Date; end?: Date } | Date[];
+
 export interface CalendarProps {
   mode?: 'single' | 'range' | 'multiple' | undefined;
-  value?: Date | { start?: Date; end?: Date } | Date[] | undefined;
+  value?: CalendarValue | undefined;
   minDate?: Date | undefined;
   maxDate?: Date | undefined;
   disabledDates?: Date[] | undefined;
   renderDay?: ((date: Date, state: DayState) => JSX.Element) | undefined;
-  onChange: (val: any) => void;
+  onChange: (val: CalendarValue) => void;
   class?: string | undefined;
 }
 

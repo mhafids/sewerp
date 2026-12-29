@@ -12,6 +12,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import { iamApi } from '@/modules/auth/services/iam.api';
 import type { Role, UserProfile } from '@/modules/auth/types';
 import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
+import { problemMessage } from '@/shared/APIs/types';
 
 export function UsersAdminPage() {
   const toast = useToast();
@@ -49,8 +50,8 @@ export function UsersAdminPage() {
       toast.success(success, '');
       close();
       void refetch();
-    } catch (err: any) {
-      toast.error('Gagal', err?.problem?.detail || 'Aksi gagal.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Aksi gagal.'));
     } finally {
       setSaving(false);
     }
@@ -59,23 +60,26 @@ export function UsersAdminPage() {
   const approve = () => {
     const user = selected();
     if (!user) return;
-    if (selectedRoles().length === 0) {
+    const roles = selectedRoles();
+    if (roles.length === 0) {
       toast.error('Gagal', 'Pilih minimal satu peran.');
       return;
     }
-    void run(() => iamApi.approveUser(user.id, selectedRoles()), 'Pengguna disetujui');
+    void run(() => iamApi.approveUser(user.id, roles), 'Pengguna disetujui');
   };
 
   const saveRoles = () => {
     const user = selected();
     if (!user) return;
-    void run(() => iamApi.assignRoles(user.id, selectedRoles()), 'Peran diperbarui');
+    const roles = selectedRoles();
+    void run(() => iamApi.assignRoles(user.id, roles), 'Peran diperbarui');
   };
 
   const reject = () => {
     const user = selected();
     if (!user) return;
-    void run(() => iamApi.rejectUser(user.id, reason()), 'Pengguna ditolak');
+    const rejectionReason = reason();
+    void run(() => iamApi.rejectUser(user.id, rejectionReason), 'Pengguna ditolak');
   };
 
   const toggleStatus = () => {

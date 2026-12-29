@@ -34,6 +34,7 @@ import {
 } from '@/shared/components';
 import { formatRupiah } from '@/shared/utils/currency';
 import { formatDateTimeIndo } from '@/shared/utils/date';
+import { problemMessage } from '@/shared/APIs/types';
 
 export function PaymentGatewayDetailPage() {
   const params = useParams<{ id: string }>();
@@ -84,8 +85,8 @@ export function PaymentGatewayDetailPage() {
         toast.success('Rekening berhasil ditambahkan.');
       }
       resetAccountForm();
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal menyimpan rekening.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal menyimpan rekening.'));
     } finally {
       setSavingAccount(false);
     }
@@ -126,8 +127,8 @@ export function PaymentGatewayDetailPage() {
         },
       });
       toast.success('Rekening utama diperbarui.');
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal mengubah rekening utama.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal mengubah rekening utama.'));
     }
   };
 
@@ -149,8 +150,8 @@ export function PaymentGatewayDetailPage() {
         },
       });
       toast.success(acc.is_active ? 'Rekening dinonaktifkan.' : 'Rekening diaktifkan.');
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal mengubah status rekening.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal mengubah status rekening.'));
     }
   };
 
@@ -160,8 +161,8 @@ export function PaymentGatewayDetailPage() {
       await deleteAccountMutation.mutateAsync(id);
       if (editingAccountId() === id) resetAccountForm();
       toast.success('Rekening dihapus.');
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal menghapus rekening.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal menghapus rekening.'));
     }
   };
 

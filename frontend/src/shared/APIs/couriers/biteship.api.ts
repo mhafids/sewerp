@@ -30,10 +30,13 @@ export async function searchBiteshipAreas(input: string): Promise<BiteshipArea[]
   return res.data;
 }
 
-export async function syncBiteshipCouriers(): Promise<{ synced: number; synced_at: string }> {
-  const res = await apiClient<{ synced: number; synced_at: string }>(API_ENDPOINTS.BITESHIP_SYNC_COURIERS, {
-    method: 'POST',
-  });
+export async function syncBiteshipCouriers(): Promise<{ synced: number; couriers: number; synced_at: string }> {
+  const res = await apiClient<{ synced: number; couriers: number; synced_at: string }>(
+    API_ENDPOINTS.BITESHIP_SYNC_COURIERS,
+    {
+      method: 'POST',
+    }
+  );
   return res.data;
 }
 

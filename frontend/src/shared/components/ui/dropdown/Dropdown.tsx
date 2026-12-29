@@ -1,4 +1,4 @@
-import { createContext, createSignal, onCleanup, onMount, useContext, type JSX } from 'solid-js';
+import { createContext, createSignal, onCleanup, onMount, untrack, useContext, type JSX } from 'solid-js';
 
 export interface DropdownRef {
   open: () => void;
@@ -33,11 +33,13 @@ export function Dropdown(props: {
     props.onOpenChange?.(v);
   };
 
-  props.ref?.({
-    open: () => setOpen(true),
-    close: () => setOpen(false),
-    toggle: () => setOpen(!isOpen()),
-  });
+  untrack(() =>
+    props.ref?.({
+      open: () => setOpen(true),
+      close: () => setOpen(false),
+      toggle: () => setOpen(!isOpen()),
+    })
+  );
 
   onMount(() => {
     const onDocClick = (e: MouseEvent) => {

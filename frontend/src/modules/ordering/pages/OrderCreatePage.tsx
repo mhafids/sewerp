@@ -10,6 +10,7 @@ import { CustomerModal } from '@/modules/crm/components/CustomerModal';
 import { useToast } from '@/shared/hooks/useToast';
 import { formatRupiah } from '@/shared/utils/currency';
 import { Plus, Trash2, ArrowLeft, UserPlus } from '@/shared/components/icons';
+import { problemMessage } from '@/shared/APIs/types';
 
 export function OrderCreatePage() {
   const navigate = useNavigate();
@@ -60,8 +61,8 @@ export function OrderCreatePage() {
       toast.success('Pesanan Dibuat', `Pesanan #${res.order_number} berhasil dibuat.`);
       orderFormStore.reset();
       navigate(`/orders/${res.id}`);
-    } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal menyimpan pesanan.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal menyimpan pesanan.'));
     } finally {
       setLoading(false);
     }

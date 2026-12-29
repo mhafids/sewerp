@@ -1,4 +1,4 @@
-import { For, Show, createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { For, Show, createEffect, createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 import { A } from '@solidjs/router';
 import { cn } from '@/shared/utils/cn';
 import { resolveSidebarConfig, type SidebarNavInput } from '@/shared/constants';
@@ -34,8 +34,8 @@ export function MobileDrawer(props: MobileDrawerProps) {
     })
   );
 
-  const [rendered, setRendered] = createSignal(props.isOpen);
-  const [visible, setVisible] = createSignal(props.isOpen);
+  const [rendered, setRendered] = createSignal(untrack(() => props.isOpen));
+  const [visible, setVisible] = createSignal(untrack(() => props.isOpen));
   let closeTimer: ReturnType<typeof setTimeout> | undefined;
 
   createEffect(() => {

@@ -7,6 +7,7 @@ import type { PaymentMethod, PaymentProofPhoto } from '../types/billing.types';
 import { FileCaptureInput } from '@/shared/components/ui/FileCaptureInput';
 import { formatRupiah } from '@/shared/utils/currency';
 import { useToast } from '@/shared/hooks/useToast';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface PaymentRecordModalProps {
   isOpen: boolean;
@@ -42,8 +43,8 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
     try {
       const uploaded = await billingService.uploadPaymentProof(file);
       setProofPhotos([uploaded]);
-    } catch (err: any) {
-      toast.error('Gagal Mengunggah', err?.problem?.detail || 'Gagal mengunggah foto bukti.');
+    } catch (err) {
+      toast.error('Gagal Mengunggah', problemMessage(err, 'Gagal mengunggah foto bukti.'));
     } finally {
       setUploadingProof(false);
     }
@@ -84,8 +85,8 @@ export function PaymentRecordModal(props: PaymentRecordModalProps) {
       );
       props.onSuccess();
       props.onClose();
-    } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal mencatat pembayaran.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal mencatat pembayaran.'));
     } finally {
       setLoading(false);
     }

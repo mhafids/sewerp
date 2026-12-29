@@ -61,7 +61,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
         <Calendar
           mode="range"
           value={props.value}
-          onChange={(d: Date) => {
+          onChange={(val) => {
+            if (!(val instanceof Date)) return;
+            const d = val;
             const start = props.value.start;
             if (!start || (props.value.start && props.value.end)) {
               props.onChange({ start: d, end: d });

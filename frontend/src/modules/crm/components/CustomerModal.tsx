@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { useToast } from '@/shared/hooks/useToast';
 import { customerService } from '../services/customer.service';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface CustomerModalProps {
   isOpen: boolean;
@@ -46,8 +47,8 @@ export function CustomerModal(props: CustomerModalProps) {
       setEmail('');
       setAddress('');
       setNotes('');
-    } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal menyimpan pelanggan.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal menyimpan pelanggan.'));
     } finally {
       setLoading(false);
     }

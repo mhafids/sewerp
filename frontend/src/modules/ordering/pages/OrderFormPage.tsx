@@ -55,7 +55,7 @@ import {
   selectKalogPackageProduct,
 } from '../utils/order-shipping.utils';
 import { generateIdempotencyKey } from '@/shared/APIs/client';
-import { ProblemDetailsException } from '@/shared/APIs/types';
+import { ProblemDetailsException, problemMessage } from '@/shared/APIs/types';
 import {
   AdaptiveCard,
   AppShell,
@@ -442,8 +442,8 @@ export function OrderFormPage() {
       if (quote.pricing.length === 0) {
         toast.error('Belum ada layanan kurir yang cocok untuk alamat ini.');
       }
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal cek ongkir. Coba lagi.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal cek ongkir. Coba lagi.'));
     }
   };
 
@@ -480,8 +480,8 @@ export function OrderFormPage() {
       setSelectedRate(null);
       setExistingPlan(null);
       setShippingFee(rate.price);
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal cek ongkir KALOG. Coba lagi.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal cek ongkir KALOG. Coba lagi.'));
     }
   };
 
@@ -735,20 +735,21 @@ export function OrderFormPage() {
     );
   };
 
-  const calcSizeRowTotal = (row: OrderItemSizeRowInput): number => {
-    const map = surchargeMap();
+  const calcSizeRowTotal = (row: OrderItemSizeRowInput, map: ReadonlyMap<string, Surcharge>): number => {
     const perSizeUnit = row.per_size_surcharge_ids.reduce((sum, sid) => sum + (map.get(sid)?.amount ?? 0), 0);
     return (row.unit_price + perSizeUnit) * row.qty;
   };
 
-  const calcItemTotal = (item: OrderDetailItemInput): number => {
-    const map = surchargeMap();
+  const calcItemTotal = (item: OrderDetailItemInput, map: ReadonlyMap<string, Surcharge>): number => {
     const perItemFlat = item.per_item_surcharge_ids.reduce((sum, sid) => sum + (map.get(sid)?.amount ?? 0), 0);
-    const sizesTotal = item.sizes.reduce((sum, r) => sum + calcSizeRowTotal(r), 0);
+    const sizesTotal = item.sizes.reduce((sum, r) => sum + calcSizeRowTotal(r, map), 0);
     return sizesTotal + perItemFlat;
   };
 
-  const subtotalItems = createMemo(() => items.reduce((sum, item) => sum + calcItemTotal(item), 0));
+  const subtotalItems = createMemo(() => {
+    const map = surchargeMap();
+    return items.reduce((sum, item) => sum + calcItemTotal(item, map), 0);
+  });
   const totalPerOrderSurcharges = createMemo(() => {
     const map = surchargeMap();
     return perOrderSurchargeIds().reduce((sum, sid) => sum + (map.get(sid)?.amount ?? 0), 0);
@@ -1497,7 +1498,7 @@ export function OrderFormPage() {
                                         </div>
 
                                         <div class="text-xs font-mono font-bold text-[#131B14]">
-                                          Total Size: {formatRupiah(calcSizeRowTotal(row))}
+                                          Total Size: {formatRupiah(calcSizeRowTotal(row, surchargeMap()))}
                                         </div>
                                       </div>
                                     </div>
@@ -1506,7 +1507,7 @@ export function OrderFormPage() {
                               </div>
 
                               <div class="flex justify-end pt-2 border-t border-matcha-200 text-sm font-bold text-matcha-800 font-mono">
-                                Total Produk #{idx() + 1}: {formatRupiah(calcItemTotal(item))}
+                                Total Produk #{idx() + 1}: {formatRupiah(calcItemTotal(item, surchargeMap()))}
                               </div>
                             </div>
                           </div>

@@ -14,6 +14,7 @@ import {
   type MockupPreviewTarget,
 } from '@/shared/components';
 import { formatDateTimeIndo } from '@/shared/utils/date';
+import { problemMessage } from '@/shared/APIs/types';
 
 export interface ShipmentDetailModalProps {
   shipment: CourierShipment | null;
@@ -34,8 +35,8 @@ export function ShipmentDetailModal(props: ShipmentDetailModalProps) {
       const res = await trackingMutation.mutateAsync(shipment.id);
       setTracking(res);
       toast.success('Status resi diperbarui.');
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal cek resi. Coba lagi beberapa saat.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal cek resi. Coba lagi beberapa saat.'));
     } finally {
       setTrackingLoading(false);
     }

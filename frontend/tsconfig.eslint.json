@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "node_modules/.cache/tsconfig.eslint.tsbuildinfo"
+  },
+  "include": [
+    "src/shared/APIs/**/*.ts",
+    "src/shared/APIs/**/*.tsx",
+    "src/shared/utils/**/*.ts",
+    "src/shared/utils/**/*.tsx",
+    "src/shared/hooks/**/*.ts",
+    "src/shared/hooks/**/*.tsx",
+    "src/shared/constants/**/*.ts",
+    "src/shared/constants/**/*.tsx",
+    "src/modules/**/services/**/*.ts",
+    "src/modules/**/services/**/*.tsx",
+    "src/modules/**/stores/**/*.ts",
+    "src/modules/**/stores/**/*.tsx"
+  ]
+}

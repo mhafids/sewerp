@@ -81,8 +81,9 @@ export function DatePicker(props: DatePickerProps) {
         <Calendar
           value={props.value}
           minDate={props.minDate}
-          onChange={(d: Date) => {
-            props.onChange(d);
+          onChange={(val) => {
+            if (!(val instanceof Date)) return;
+            props.onChange(val);
             setOpen(false);
           }}
         />

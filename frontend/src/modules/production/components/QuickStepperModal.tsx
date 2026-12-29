@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { ProductionJob, StageName } from '../types/production.types';
 import { productionService } from '../services/production.service';
 import { useToast } from '@/shared/hooks/useToast';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface QuickStepperModalProps {
   isOpen: boolean;
@@ -61,8 +62,8 @@ export function QuickStepperModal(props: QuickStepperModalProps) {
       );
       props.onSuccess();
       props.onClose();
-    } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal menyimpan kemajuan tahapan.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal menyimpan kemajuan tahapan.'));
     } finally {
       setLoading(false);
     }

@@ -102,11 +102,10 @@ export function VerticalBarChart(rawProps: VerticalBarChartProps) {
           ariaLabel={props.chartTitle ?? 'Grafik batang vertikal'}
         >
           {(layout) => {
-            const band = bandScale(filteredItems().length, [
-              layout.margins.left,
-              layout.margins.left + layout.plotWidth,
-            ]);
-            const bw = () => (props.barWidth ? Math.min(props.barWidth, band.bandwidth) : Math.min(40, band.bandwidth));
+            const band = () =>
+              bandScale(filteredItems().length, [layout.margins.left, layout.margins.left + layout.plotWidth]);
+            const bw = () =>
+              props.barWidth ? Math.min(props.barWidth, band().bandwidth) : Math.min(40, band().bandwidth);
             const baselineY = layout.margins.top + layout.plotHeight;
 
             return (
@@ -116,7 +115,7 @@ export function VerticalBarChart(rawProps: VerticalBarChartProps) {
                     const yVal = () => safeNumber(item.y, 0);
                     const barTop = () => layout.yScale(yVal());
                     const barHeight = () => Math.max(0, baselineY - barTop());
-                    const xPos = () => band.position(idx()) + (band.bandwidth - bw()) / 2;
+                    const xPos = () => band().position(idx()) + (band().bandwidth - bw()) / 2;
                     const color = () => resolveChartColor(item.color, idx());
 
                     return (

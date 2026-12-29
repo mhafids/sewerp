@@ -33,7 +33,7 @@ export function DesktopTopBar(props: DesktopTopBarProps) {
           <button
             type="button"
             aria-label="Tampilkan Sidebar"
-            onClick={props.onShowSidebar}
+            onClick={() => props.onShowSidebar?.()}
             class="w-9 h-9 rounded-xl flex items-center justify-center text-[#435246] hover:bg-matcha-50 transition-colors"
           >
             <Menu class="w-5 h-5" />

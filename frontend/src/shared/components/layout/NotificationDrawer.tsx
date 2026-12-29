@@ -52,7 +52,7 @@ export function NotificationDrawer(props: NotificationDrawerProps) {
           <h3 class="text-sm font-bold text-[#131B14]">Notifikasi</h3>
           <button
             type="button"
-            onClick={props.onMarkAllRead}
+            onClick={() => props.onMarkAllRead?.()}
             class="text-xs text-matcha-700 font-semibold hover:underline"
           >
             Tandai semua dibaca

@@ -2,6 +2,7 @@ import { apiClient } from '@/shared/APIs/client';
 import { API_ENDPOINTS } from '@/shared/APIs/endpoints';
 import { OrderDetail } from '../types/order.types';
 import { ApiResponse } from '@/shared/APIs/types';
+import type { OrderFormInput } from '@/shared/APIs/orders/orders.types';
 
 export const orderService = {
   async listOrders(params?: {
@@ -23,7 +24,7 @@ export const orderService = {
     return res.data;
   },
 
-  async createOrder(payload: any): Promise<{ id: string; order_number: string }> {
+  async createOrder(payload: OrderFormInput | Record<string, unknown>): Promise<{ id: string; order_number: string }> {
     const res = await apiClient<{ id: string; order_number: string }>(API_ENDPOINTS.ORDERS, {
       method: 'POST',
       idempotent: true,
@@ -52,7 +53,7 @@ export const orderService = {
     });
   },
 
-  async uploadDesign(orderId: string, itemId: string, formData: FormData): Promise<any> {
+  async uploadDesign(orderId: string, itemId: string, formData: FormData): Promise<unknown> {
     const res = await apiClient(API_ENDPOINTS.ORDER_DESIGNS(orderId, itemId), {
       method: 'POST',
       body: formData,

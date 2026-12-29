@@ -33,6 +33,7 @@ import {
 import { formatDateTimeIndo } from '@/shared/utils/date';
 import { useStandardPagination } from '@/shared/hooks/useStandardPagination';
 import { FilterChipList, FilterSection, MobileFilterButton, MobileFilterSheet } from '@/shared/components/ui/filter';
+import { problemMessage } from '@/shared/APIs/types';
 
 function courierInitials(name: string): string {
   const parts = name.replace(/[&.]/g, ' ').trim().split(/\s+/).filter(Boolean);
@@ -74,7 +75,7 @@ export function CourierListPage() {
   const [hiddenColumns, setHiddenColumns] = createSignal<string[]>([]);
   const [filterOpen, setFilterOpen] = createSignal(false);
   const [pendingStatusId, setPendingStatusId] = createSignal<string | null>(null);
-  const [, setIsRefreshing] = createSignal(false);
+  const [_isRefreshing, setIsRefreshing] = createSignal(false);
   const [biteshipModalOpen, setBiteshipModalOpen] = createSignal(false);
   const biteshipStatusQuery = createBiteshipStatusQuery();
   const biteshipSettingsQuery = createBiteshipSettingsQuery();
@@ -82,10 +83,10 @@ export function CourierListPage() {
   const handleSyncBiteship = async () => {
     try {
       const res = await syncBiteshipMutation.mutateAsync();
-      toast.success(`Sinkron ${res.synced} layanan dari ${(res as any).couriers ?? 0} kurir Biteship.`);
+      toast.success(`Sinkron ${res.synced} layanan dari ${res.couriers ?? 0} kurir Biteship.`);
       await refreshLists();
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal sinkron layanan Biteship.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal sinkron layanan Biteship.'));
     }
   };
 

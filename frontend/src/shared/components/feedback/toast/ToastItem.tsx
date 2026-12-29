@@ -37,7 +37,7 @@ export function ToastItem(props: { toast: ToastData; onDismiss: () => void }) {
       <button
         type="button"
         aria-label="Tutup notifikasi"
-        onClick={props.onDismiss}
+        onClick={() => props.onDismiss()}
         class="p-1 rounded-lg text-[#5F6F62] hover:bg-matcha-50 shrink-0 inline-flex items-center justify-center"
       >
         <X class="w-4 h-4" />

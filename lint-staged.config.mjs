@@ -7,7 +7,7 @@ const eslintConfig = 'frontend/eslint.config.js';
 export default {
   'frontend/**/*.{ts,tsx}': [
     `${prettier} --write`,
-    `${eslint} --fix --no-warn-ignored --config ${eslintConfig}`,
+    `${eslint} --fix --max-warnings 0 --no-warn-ignored --config ${eslintConfig}`,
   ],
   'frontend/**/*.{js,cjs,mjs,json,md,css}': `${prettier} --write`,
   'backend/**/*.go': 'gofmt -w',

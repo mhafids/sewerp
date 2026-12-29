@@ -5,6 +5,7 @@ import { Input } from '@/shared/components/ui/Input';
 import { useToast } from '@/shared/hooks/useToast';
 import { authService } from '../services/auth.service';
 import { UserRole } from '../stores/session.store';
+import { problemMessage } from '@/shared/APIs/types';
 
 interface UserCreateModalProps {
   isOpen: boolean;
@@ -58,8 +59,8 @@ export function UserCreateModal(props: UserCreateModalProps) {
       toast.success('Berhasil', 'Akun baru berhasil dibuat.');
       props.onSuccess();
       props.onClose();
-    } catch (err: any) {
-      toast.error('Gagal', err.problem?.detail || 'Gagal membuat akun.');
+    } catch (err) {
+      toast.error('Gagal', problemMessage(err, 'Gagal membuat akun.'));
     } finally {
       setLoading(false);
     }

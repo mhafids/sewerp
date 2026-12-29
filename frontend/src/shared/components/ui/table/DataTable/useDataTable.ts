@@ -1,21 +1,24 @@
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, untrack } from 'solid-js';
 import { DEFAULT_PAGE_SIZE_OPTIONS } from '../TablePagination';
 import type { DataTablePaginationConfig, DataTableProps, ColumnDef } from './types';
 import { filterRows, getColumnId, sortRows } from './utils';
 
 export function useDataTable<T>(props: DataTableProps<T>) {
-  const [internalSortBy, setInternalSortBy] = createSignal<string | undefined>(props.defaultSortBy);
-  const [internalSortDir, setInternalSortDir] = createSignal<'asc' | 'desc'>(props.defaultSortDir ?? 'asc');
+  const initialPagination = untrack(() => props.pagination);
+  const [internalSortBy, setInternalSortBy] = createSignal<string | undefined>(untrack(() => props.defaultSortBy));
+  const [internalSortDir, setInternalSortDir] = createSignal<'asc' | 'desc'>(
+    untrack(() => props.defaultSortDir ?? 'asc')
+  );
   const [internalSearch, setInternalSearch] = createSignal('');
   const [internalHiddenCols, setInternalHiddenCols] = createSignal<string[]>([]);
   const [internalSelected, setInternalSelected] = createSignal<Array<string | number>>([]);
   const [internalExpanded, setInternalExpanded] = createSignal<Array<string | number>>([]);
   const [internalPage, setInternalPage] = createSignal(
-    typeof props.pagination === 'object' ? (props.pagination.defaultPage ?? 1) : 1
+    typeof initialPagination === 'object' ? (initialPagination.defaultPage ?? 1) : 1
   );
   const [internalPageSize, setInternalPageSize] = createSignal(
-    typeof props.pagination === 'object'
-      ? (props.pagination.defaultPageSize ?? props.pagination.pageSizeOptions?.[0] ?? DEFAULT_PAGE_SIZE_OPTIONS[0])
+    typeof initialPagination === 'object'
+      ? (initialPagination.defaultPageSize ?? initialPagination.pageSizeOptions?.[0] ?? DEFAULT_PAGE_SIZE_OPTIONS[0])
       : DEFAULT_PAGE_SIZE_OPTIONS[0]
   );
   const [internalPageLoading, setInternalPageLoading] = createSignal(false);

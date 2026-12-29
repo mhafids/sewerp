@@ -49,7 +49,7 @@ import {
   type Surcharge,
 } from '@/shared/APIs';
 import { generateIdempotencyKey } from '@/shared/APIs/client';
-import { ProblemDetailsException } from '@/shared/APIs/types';
+import { ProblemDetailsException, problemMessage } from '@/shared/APIs/types';
 import {
   AdaptiveCard,
   AdaptiveSheetModal,
@@ -166,8 +166,8 @@ export function OrderDetailPage() {
       setCourierId(plan.courier_id || courierId());
       setServiceId(plan.service_id || serviceId());
       toast.success(`Order Biteship dibuat. Resi: ${res.waybill_id || res.tracking_id}`);
-    } catch (err: any) {
-      toast.error(err?.problem?.detail || 'Gagal membuat order Biteship.');
+    } catch (err) {
+      toast.error(problemMessage(err, 'Gagal membuat order Biteship.'));
     } finally {
       setCreatingBiteshipOrder(false);
     }

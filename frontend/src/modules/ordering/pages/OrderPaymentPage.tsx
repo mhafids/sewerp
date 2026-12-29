@@ -64,6 +64,8 @@ function groupLabel(gw: OrderPaymentGatewayOption): string {
   return isBelibayar(gw) ? 'Belibayar' : gw.provider;
 }
 
+const DP_PERCENT_PRESETS = [30, 50, 70];
+
 export function OrderPaymentPage() {
   const params = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -506,16 +508,18 @@ export function OrderPaymentPage() {
                               {isRemainingSettlement() ? 'Pilih Persentase Cicilan (%)' : 'Pilih Persentase DP (%)'}
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                              {[30, 50, 70].map((pct) => (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant={dpPercent() === pct ? 'primary' : 'outline'}
-                                  onClick={() => setDpPercent(Math.min(maxInstallmentPct(), pct))}
-                                >
-                                  {pct}%
-                                </Button>
-                              ))}
+                              <For each={DP_PERCENT_PRESETS}>
+                                {(pct) => (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant={dpPercent() === pct ? 'primary' : 'outline'}
+                                    onClick={() => setDpPercent(Math.min(maxInstallmentPct(), pct))}
+                                  >
+                                    {pct}%
+                                  </Button>
+                                )}
+                              </For>
                               <div class="w-36">
                                 <NumberStepper
                                   value={dpPercent()}
