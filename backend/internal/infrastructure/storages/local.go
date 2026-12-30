@@ -11,7 +11,8 @@ import (
 )
 
 type LocalDriver struct {
-	root string
+	rootPath string
+	root     *os.Root
 }
 
 func NewLocalDriver(rootDir string) (LocalDriver, error) {
@@ -22,7 +23,21 @@ func NewLocalDriver(rootDir string) (LocalDriver, error) {
 	if err := os.MkdirAll(abs, 0o750); err != nil {
 		return LocalDriver{}, fmt.Errorf("create local storage root: %w", err)
 	}
-	return LocalDriver{root: abs}, nil
+	root, err := os.OpenRoot(abs)
+	if err != nil {
+		// OpenRoot rejects a root that is itself a symlink; resolve it so a
+		// storage root symlinked to a volume still works.
+		resolved, evalErr := filepath.EvalSymlinks(abs)
+		if evalErr != nil {
+			return LocalDriver{}, fmt.Errorf("open local storage root: %w", err)
+		}
+		root, err = os.OpenRoot(resolved)
+		if err != nil {
+			return LocalDriver{}, fmt.Errorf("open local storage root: %w", err)
+		}
+		abs = resolved
+	}
+	return LocalDriver{rootPath: abs, root: root}, nil
 }
 
 func (d LocalDriver) Name() string { return "local" }
@@ -32,8 +47,8 @@ func (d LocalDriver) resolvePath(key string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	fullPath := filepath.Join(d.root, filepath.FromSlash(cleanKey))
-	rel, err := filepath.Rel(d.root, fullPath)
+	fullPath := filepath.Join(d.rootPath, filepath.FromSlash(cleanKey))
+	rel, err := filepath.Rel(d.rootPath, fullPath)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return "", "", ErrInvalidKey
 	}
@@ -70,7 +85,7 @@ func (d LocalDriver) Put(ctx context.Context, input PutObjectInput) (ObjectInfo,
 	if err != nil {
 		return ObjectInfo{}, fmt.Errorf("write local object: %w", err)
 	}
-	if err := tmp.Chmod(0o640); err != nil {
+	if err := tmp.Chmod(0o600); err != nil {
 		return ObjectInfo{}, fmt.Errorf("chmod local object: %w", err)
 	}
 	if err := tmp.Close(); err != nil {
@@ -92,11 +107,11 @@ func (d LocalDriver) Get(ctx context.Context, key string) (io.ReadCloser, Object
 	if err := ctx.Err(); err != nil {
 		return nil, ObjectInfo{}, err
 	}
-	cleanKey, fullPath, err := d.resolvePath(key)
+	cleanKey, _, err := d.resolvePath(key)
 	if err != nil {
 		return nil, ObjectInfo{}, err
 	}
-	f, err := os.Open(fullPath)
+	f, err := d.root.Open(cleanKey)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return nil, ObjectInfo{}, ErrObjectNotFound
@@ -115,11 +130,11 @@ func (d LocalDriver) Delete(ctx context.Context, key string) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	_, fullPath, err := d.resolvePath(key)
+	cleanKey, _, err := d.resolvePath(key)
 	if err != nil {
 		return err
 	}
-	err = os.Remove(fullPath)
+	err = d.root.Remove(cleanKey)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
@@ -130,11 +145,11 @@ func (d LocalDriver) Stat(ctx context.Context, key string) (ObjectInfo, error) {
 	if err := ctx.Err(); err != nil {
 		return ObjectInfo{}, err
 	}
-	cleanKey, fullPath, err := d.resolvePath(key)
+	cleanKey, _, err := d.resolvePath(key)
 	if err != nil {
 		return ObjectInfo{}, err
 	}
-	st, err := os.Stat(fullPath)
+	st, err := d.root.Stat(cleanKey)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return ObjectInfo{}, ErrObjectNotFound

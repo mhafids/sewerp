@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
 )
@@ -24,8 +25,8 @@ const defaultBaseURL = "postgres://sewerp:sewerp_dev_password@127.0.0.1:5433"
 // dedicated database named sewerp_test_<name>, creating it when missing.
 //
 // When TEST_DATABASE_URL is set explicitly its server/credentials are used to
-// create an isolated database per test package next to the configured base
-// database. Set TEST_DB_ISOLATE=false to use TEST_DATABASE_URL verbatim.
+// create an isolated database named sewerp_test_<name> on that server. Set
+// TEST_DB_ISOLATE=false to use TEST_DATABASE_URL verbatim.
 func Configure(name string) error {
 	loadEnv()
 	_ = os.Setenv("APP_ENV", "test")
@@ -38,11 +39,10 @@ func Configure(name string) error {
 		if err != nil {
 			return fmt.Errorf("parse TEST_DATABASE_URL: %w", err)
 		}
-		baseDB := strings.TrimPrefix(parsed.Path, "/")
-		if baseDB == "" {
-			baseDB = "sewerp_test"
-		}
-		dbName := baseDB + "_" + sanitize(name)
+		// The database name is built only from the package name, never from the
+		// user-supplied URL, so the CREATE DATABASE statement has no injected
+		// input. The admin connection still targets the configured server.
+		dbName := testDatabaseName(name)
 		if err := ensureDatabase(parsed, dbName); err != nil {
 			return err
 		}
@@ -56,7 +56,7 @@ func Configure(name string) error {
 		return fmt.Errorf("parse default test db url: %w", err)
 	}
 
-	dbName := "sewerp_test_" + sanitize(name)
+	dbName := testDatabaseName(name)
 	if err := ensureDatabase(base, dbName); err != nil {
 		return err
 	}
@@ -90,13 +90,20 @@ func ensureDatabase(base *url.URL, dbName string) error {
 	case err == nil:
 		return nil
 	case err == sql.ErrNoRows:
-		if _, err := db.Exec(fmt.Sprintf(`CREATE DATABASE %q`, dbName)); err != nil {
+		stmt := "CREATE DATABASE " + pgx.Identifier{dbName}.Sanitize()
+		if _, err := db.Exec(stmt); err != nil {
 			return fmt.Errorf("create test database %s: %w", dbName, err)
 		}
 		return nil
 	default:
 		return fmt.Errorf("check test database %s: %w", dbName, err)
 	}
+}
+
+// testDatabaseName names the per-package database. sanitize keeps only
+// [a-z0-9_], so the result is a plain identifier with no quoting risk.
+func testDatabaseName(name string) string {
+	return "sewerp_test_" + sanitize(name)
 }
 
 func sanitize(name string) string {

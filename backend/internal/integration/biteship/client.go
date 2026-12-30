@@ -404,7 +404,7 @@ func (c *Client) GetPublicTracking(ctx context.Context, waybillID, courierCode s
 
 func ParseDurationDays(rangeStr, unit string) (min, max *int16) {
 	parse := func(v string) *int16 {
-		n, err := strconv.Atoi(strings.TrimSpace(v))
+		n, err := strconv.ParseInt(strings.TrimSpace(v), 10, 16)
 		if err != nil || n < 0 {
 			return nil
 		}
